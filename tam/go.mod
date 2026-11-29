@@ -1,6 +1,6 @@
 module agile-suite/tam
 
-go 1.25.0
+go 1.26.0
 
 require (
 	agile-suite/core v0.0.0
