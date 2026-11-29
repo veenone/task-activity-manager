@@ -267,7 +267,7 @@ cd frontend; npx vitest run     # Vitest unit tests (query hooks + contexts)
 cd frontend; npx tsc --noEmit   # typecheck only
 ```
 
-Prerequisites: Go 1.25+, Node.js, and the Wails CLI
+Prerequisites: Go 1.26+, Node.js, and the Wails CLI
 (`go install github.com/wailsapp/wails/v2/cmd/wails@v2.15.0`).
 
 `npm install` runs at the repo root, not in `frontend/`, since this is an npm
