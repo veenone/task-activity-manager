@@ -17,7 +17,9 @@ APP_DIR=${GT_APP_DIR:-.}                            # ADAPT: where the test comm
 # ADAPT: which changed paths are unit tests, test support (travels along, not proven), non-code.
 UNIT_TEST_RE=${GT_UNIT_TEST_RE:-'(_test\.go|_test\.py|/test_[^/]+\.py|\.test\.[jt]sx?|_spec\.rb|Test\.java|Tests?\.cs|_test\.rs)$'}
 TEST_SUPPORT_RE=${GT_TEST_SUPPORT_RE:-'(^|/)(tests?|__tests__|spec|testdata|fixtures)/|conftest\.py$|/setup\.(ts|js)$|^scripts/'}
-NON_CODE_RE=${GT_NON_CODE_RE:-'^(docs/|agents/|\.github/|\.githooks/|Makefile$|\.ratchet-|.*\.(md|rst|txt|yml|yaml)$|.*baseline.*\.json$)'}
+# Dependency manifests count as non-code: a bump changes someone else's code,
+# which no test here could be red about; the full suite in `test` covers it (#626).
+NON_CODE_RE=${GT_NON_CODE_RE:-'^(docs/|agents/|\.github/|\.githooks/|Makefile$|\.ratchet-|.*\.(md|rst|txt|yml|yaml)$|.*baseline.*\.json$|(.*/)?(go\.(mod|sum)|go\.work(\.sum)?|package(-lock)?\.json)$)'}
 SKIP_TYPES='docs chore ci refactor build style test'
 # ADAPT: run only the given test files. This repo is two languages, so the list
 # is split by extension and each half goes to its own runner. Handing a .test.ts
