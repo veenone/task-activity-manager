@@ -53,6 +53,18 @@ describe("proven-red.sh", () => {
     expect(run.stdout).toContain("no source file changed");
   });
 
+  it("skips a bump that also regenerates the third-party notices (#628)", () => {
+    const run = provenRed(
+      {
+        "go.mod": "module m\n\ngo 1.26.0\n\nrequire golang.org/x/time v0.16.0\n",
+        "third-party.json": "{}\n",
+      },
+      "deps: bump golang.org/x/time",
+    );
+    expect(run.status).toBe(0);
+    expect(run.stdout).toContain("no source file changed");
+  });
+
   it("still fails a source change with no test, even titled as a bump", () => {
     const run = provenRed(
       { "main.go": "package main\n\nfunc main() { println(1) }\n" },
