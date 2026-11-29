@@ -19,7 +19,8 @@ UNIT_TEST_RE=${GT_UNIT_TEST_RE:-'(_test\.go|_test\.py|/test_[^/]+\.py|\.test\.[j
 TEST_SUPPORT_RE=${GT_TEST_SUPPORT_RE:-'(^|/)(tests?|__tests__|spec|testdata|fixtures)/|conftest\.py$|/setup\.(ts|js)$|^scripts/'}
 # Dependency manifests count as non-code: a bump changes someone else's code,
 # which no test here could be red about; the full suite in `test` covers it (#626).
-NON_CODE_RE=${GT_NON_CODE_RE:-'^(docs/|agents/|\.github/|\.githooks/|Makefile$|\.ratchet-|.*\.(md|rst|txt|yml|yaml)$|.*baseline.*\.json$|(.*/)?(go\.(mod|sum)|go\.work(\.sum)?|package(-lock)?\.json)$)'}
+# third-party.json is generated from them and has its own notices gate (#628).
+NON_CODE_RE=${GT_NON_CODE_RE:-'^(docs/|agents/|\.github/|\.githooks/|Makefile$|\.ratchet-|.*\.(md|rst|txt|yml|yaml)$|.*baseline.*\.json$|(.*/)?(go\.(mod|sum)|go\.work(\.sum)?|package(-lock)?\.json|third-party\.json)$)'}
 SKIP_TYPES='docs chore ci refactor build style test'
 # ADAPT: run only the given test files. This repo is two languages, so the list
 # is split by extension and each half goes to its own runner. Handing a .test.ts
