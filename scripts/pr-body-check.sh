@@ -10,6 +10,13 @@
 set -u
 : "${PR_BODY:?PR_BODY is required}"
 : "${PR_TITLE:=}"
+: "${PR_AUTHOR:=}"
+
+# Dependabot writes its own body and has no issue to quote (#621).
+if [ "$PR_AUTHOR" = "dependabot[bot]" ]; then
+  echo "Dependabot PR: acceptance and spec sections not required."
+  exit 0
+fi
 
 section() {
   printf '%s' "$PR_BODY" | awk -v h="$1" '$0 ~ "^##[[:space:]]*"h {f=1;next} /^##[[:space:]]/{f=0} f' | perl -0pe 's/<!--.*?-->//gs' | tr -d '[:space:]'
