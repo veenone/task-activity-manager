@@ -31,3 +31,15 @@ updates:
     groups:
       frontend:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
+    ignore:
+      # A major version is an upgrade with code changes (TypeScript 7, jsdom 31,
+      # jest-dom 8), not a bot bump; take each one as its own PR (#630).
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      # eslint-plugin-jsx-a11y 6.10.2 peers on eslint <= 9, so ESLint 10 breaks
+      # npm ci. Drop this once the plugin supports it, even if majors stay off.
+      - dependency-name: "eslint"
+        versions: [">=10"]
+      - dependency-name: "@eslint/js"
+        versions: [">=10"]
