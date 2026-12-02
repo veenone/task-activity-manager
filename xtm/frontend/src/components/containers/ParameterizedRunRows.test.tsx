@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import * as api from "../../api";
 import type { ParameterizedRun } from "../../api";
-import { ParameterizedRunIndicator, ParameterizedRunRows } from "./ParameterizedRunRows";
+import { ParameterizedRunIndicator, ParameterizedRunPendingStatus, ParameterizedRunRows } from "./ParameterizedRunRows";
 
 vi.mock("../../api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../api")>()),
@@ -104,13 +104,49 @@ describe("ParameterizedRunRows", () => {
     expect(screen.queryByRole("combobox", { name: /iteration 1 status/i })).not.toBeInTheDocument();
   });
 
-  it("patches the exact cached step after a supported edit", async () => {
+  // #301: the store rolls a step result up onto its iteration, and the write
+  // answers with the run as stored, so the view shows the roll-up it did not
+  // work out itself.
+  it("takes the run the store returns after an edit, roll-ups included", async () => {
+    const stored = structuredClone(run);
+    stored.iterations[0].status = "FAIL";
+    stored.iterations[0].uncommitted = true;
+    stored.iterations[0].steps[0] = { ...stored.iterations[0].steps[0], status: "FAIL", uncommitted: true };
+    vi.mocked(api.SetIterationStepStatus).mockResolvedValue(stored as never);
     const client = view(true);
     await screen.findByText("2 of 3 completed");
     await userEvent.click(screen.getByRole("button", { name: /iteration 1/i }));
     await userEvent.selectOptions(screen.getByRole("combobox", { name: /step 1 status/i }), "FAIL");
     await waitFor(() => expect(api.SetIterationStepStatus).toHaveBeenCalledWith("p1", "EXEC-1", "QA-1", "iteration-1", "result-1", "FAIL"));
-    expect((client.getQueryData(["parameterized-run", "p1", "EXEC-1", "QA-1"]) as ParameterizedRun).iterations[0].steps[0].status).toBe("FAIL");
+    const cached = client.getQueryData(["parameterized-run", "p1", "EXEC-1", "QA-1"]) as ParameterizedRun;
+    expect(cached.iterations[0].steps[0].status).toBe("FAIL");
+    expect(cached.iterations[0].status).toBe("FAIL");
+  });
+
+  // #301: the run's result is Xray's to set on Commit, so what the uncommitted
+  // results roll up to is shown beside it as pending, never in its place.
+  it("shows the run result the uncommitted iterations roll up to", async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    vi.mocked(api.GetParameterizedRun).mockResolvedValue({ ...structuredClone(run), pendingStatus: "PASS" } as never);
+    render(
+      <QueryClientProvider client={client}>
+        <ParameterizedRunPendingStatus profileId="p1" execKey="EXEC-1" testKey="QA-1" />
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByText("PASS")).toBeVisible();
+    expect(screen.getByText(/after commit/i)).toBeVisible();
+  });
+
+  it("shows no pending run result when nothing is uncommitted", async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    vi.mocked(api.GetParameterizedRun).mockResolvedValue(structuredClone(run) as never);
+    const { container } = render(
+      <QueryClientProvider client={client}>
+        <ParameterizedRunPendingStatus profileId="p1" execKey="EXEC-1" testKey="QA-1" />
+      </QueryClientProvider>,
+    );
+    await waitFor(() => expect(vi.mocked(api.GetParameterizedRun)).toHaveBeenCalled());
+    expect(container).toBeEmptyDOMElement();
   });
 
   it("keeps the current result visible and reports a write failure", async () => {
@@ -183,7 +219,7 @@ describe("ParameterizedRunRows", () => {
   // #365: nine iterations for a three-by-three dataset made marking a run that
   // went the same way everywhere nine picks, and more for the steps.
   it("applies one result to every selected iteration", async () => {
-    vi.mocked(api.SetIterationStatus).mockResolvedValue(undefined as never);
+    vi.mocked(api.SetIterationStatus).mockResolvedValue(structuredClone(run) as never);
     view(true);
     await screen.findByText("2 of 3 completed");
 
@@ -215,7 +251,7 @@ describe("ParameterizedRunRows", () => {
   });
 
   it("applies one result to the selected steps of an iteration", async () => {
-    vi.mocked(api.SetIterationStepStatus).mockResolvedValue(undefined as never);
+    vi.mocked(api.SetIterationStepStatus).mockResolvedValue(structuredClone(run) as never);
     view(true);
     await screen.findByText("2 of 3 completed");
     await userEvent.click(screen.getByRole("button", { name: /iteration 1/i }));
@@ -235,7 +271,7 @@ describe("ParameterizedRunRows", () => {
   // One refusal must not throw away the results that did apply.
   it("names the rows a bulk apply could not set and keeps the rest", async () => {
     vi.mocked(api.SetIterationStatus).mockImplementation((...args: unknown[]) =>
-      args[3] === "iteration-3" ? Promise.reject(new Error("refused")) : (Promise.resolve() as never),
+      args[3] === "iteration-3" ? Promise.reject(new Error("refused")) : (Promise.resolve(structuredClone(run)) as never),
     );
     view(true);
     await screen.findByText("2 of 3 completed");

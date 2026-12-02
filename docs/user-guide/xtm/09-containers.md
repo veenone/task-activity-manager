@@ -80,13 +80,19 @@ still apply, and the message above the table names the ones that did not.
   If somebody moved that iteration to a third result in between, your change is
   held as a conflict labelled **Dataset iteration result** rather than
   overwriting theirs.
-- Xray decides the test's own run result from its iterations, by a rule XTM
-  does not own. The **Execution** column therefore shows what Xray last
-  reported, which does not move until your results are committed.
+- A step result sets its iteration's result the way Xray does: one failed step
+  fails the iteration, and it passes only when every step passed. Xray takes a
+  result per iteration and not per step, so that iteration result is journalled
+  with the step and is what Xray receives when you commit.
+- Xray sets the test's own run result from its iterations when you commit.
+  Until then the **Execution** column keeps what Xray last reported and, beside
+  it, shows what your uncommitted results add up to, such as **PASS after
+  Commit**.
 - A step's result is recorded locally on any profile, but only a demo profile
   can send one. Xray gives a step inside an iteration no id of its own, so
   there is nothing for a step write to address, and committing one on a live
-  profile reports it as skipped and leaves it pending.
+  profile reports it as skipped and leaves it pending. The iteration result it
+  set is sent as usual.
 - A dataset of one row produces no iterations. Xray keeps that run's parameters
   on the run itself, so record the result in the test's own **Execution**
   column.

@@ -495,9 +495,9 @@ export function SetCoverageProjects(arg1:string,arg2:Array<coverage.ProjectConfi
 
 export function SetDefaultProfile(arg1:string):Promise<void>;
 
-export function SetIterationStatus(arg1:string,arg2:string,arg3:string,arg4:string,arg5:string):Promise<void>;
+export function SetIterationStatus(arg1:string,arg2:string,arg3:string,arg4:string,arg5:string):Promise<backend.ParameterizedRun>;
 
-export function SetIterationStepStatus(arg1:string,arg2:string,arg3:string,arg4:string,arg5:string,arg6:string):Promise<void>;
+export function SetIterationStepStatus(arg1:string,arg2:string,arg3:string,arg4:string,arg5:string,arg6:string):Promise<backend.ParameterizedRun>;
 
 export function SetMemberVersion(arg1:string,arg2:string,arg3:string,arg4:string):Promise<void>;
 
