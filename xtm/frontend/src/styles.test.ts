@@ -54,6 +54,11 @@ describe("the stylesheets App.css imports", () => {
       return m[1].split(",").map((s) => ({ selector: s.trim().replace(/\s+/g, " "), props }));
     });
   const own = rules(fs.readFileSync(path.join(__dirname, "App.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, " "));
+  // Same property, or a shorthand and a longhand it resets. These share the
+  // prefix but are not reset by it: flex leaves flex-wrap alone.
+  const notReset = new Set(["flex-wrap", "flex-direction", "flex-flow", "border-radius", "border-collapse", "border-spacing", "outline-offset"]);
+  const overlap = (p: string, q: string) =>
+    p === q || (p.startsWith(`${q}-`) && !notReset.has(p)) || (q.startsWith(`${p}-`) && !notReset.has(q));
 
   it("are found", () => {
     expect(appImports()).toContain("./components/misspellings.css");
@@ -63,7 +68,7 @@ describe("the stylesheets App.css imports", () => {
     const clashes = rules(readCss(file)).flatMap((moved) =>
       own
         .filter((kept) => kept.selector === moved.selector)
-        .flatMap((kept) => moved.props.filter((p) => kept.props.some((q) => p === q || p.startsWith(`${q}-`) || q.startsWith(`${p}-`))))
+        .flatMap((kept) => moved.props.filter((p) => kept.props.some((q) => overlap(p, q))))
         .map((p) => `${moved.selector} { ${p} }`),
     );
     expect(clashes).toEqual([]);

@@ -1,0 +1,387 @@
+/* The Containers view's picker bar, container card and detail panel (#644). */
+
+.container-stat-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: var(--fs-md);
+}
+.container-stat-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.container-stat-list li span:first-child {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+.container-stat-list li span:last-child {
+  color: var(--text-muted);
+}
+/* Lay the status pills on the same row as the exec-type / environment filter
+   selects, vertically centred with them, instead of on their own line above. */
+.container-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+/* The Type and Status pickers hold a few short options each, so they need far
+   less width than the item picker beside them. */
+.board-picker select.container-filter-select {
+  min-width: 0;
+  width: auto;
+}
+/* Fixed width so switching Type (Test Set / Plan / Execution) never resizes the
+   control and shifts the pickers or the action buttons after it. min-width: 0
+   is required to defeat the .board-picker select default of 280px; without it
+   the width below is ignored and the control renders at the full 280px. Sized
+   to fit the longest option ("Test Execution"). */
+.board-picker select.container-type-select {
+  min-width: 0;
+  width: 150px;
+}
+/* Frame weight: primary keeps the strong border (default), secondary lightens
+   to --border, tertiary lightens further and sits on a recessed surface. */
+.board-picker--secondary select.container-type-select {
+  border-color: var(--border);
+}
+/* The Status and Label filters are accent-coloured so they read clearly as
+   interactive filters rather than recessed fields, and group as "the filters"
+   beside the neutral Type/item pickers. Idle: an accent outline on the plain
+   surface. Applied: an accent-soft fill with accent text, so a constrained
+   view is unmistakable at a glance (mirroring the pills they replaced). */
+.board-picker--tertiary select.container-filter-select {
+  border-color: var(--accent);
+  background: var(--surface);
+  color: var(--text);
+}
+.board-picker--tertiary select.container-filter-select.is-filtering {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* The consolidated-results summary sits inline on the filter row: label and
+   result badges on one line, wrapping only when the row runs out of width. */
+.container-rollup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.container-rollup-label {
+  font-size: var(--fs-sm);
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+/* Container detail card (Sets / Plans / Executions) */
+.container-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 10px;
+  box-shadow: var(--e-1);
+  /* The card itself does not scroll, so the menu on its top line can open
+     over the table (#471). Its details scroll instead (below), and the
+     related bugs in their own box, so a data-heavy execution still cannot
+     push the member table off-screen (RND_P_4TFINT_05-311). (flex: 0 0 auto
+     already applies via the grouped rule above.) */
+}
+.container-card-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.container-environments {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 4px 0 8px;
+}
+.container-env-label {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.container-env-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+/* Related defects for the selected container (an execution's bugs, incl.
+   cross-project member bugs). */
+.container-bugs-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  /* Scroll the related-bugs list in place when there are many, so it does not
+     stretch the card (RND_P_4TFINT_05-311). */
+  max-height: 168px;
+  overflow-y: auto;
+}
+.container-bug {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-sm);
+}
+.container-bug-key {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+  font-size: var(--fs-sm);
+}
+.container-bug-key:hover {
+  text-decoration: underline;
+}
+.container-bug-summary {
+  color: var(--text-strong);
+}
+.container-bug-status {
+  font-size: var(--fs-2xs);
+}
+/* Fix version(s) chips are clickable filter controls (unlike the editable blue
+   environment chips). A distinct slate color marks them as separate; the active
+   state uses an accent ring + brighter background so the selected filter is
+   immediately obvious. */
+.fix-version-chip {
+  background: var(--slate-solid);
+  border: none;
+  cursor: pointer;
+  transition: background var(--dur-1), box-shadow var(--dur-1);
+}
+.fix-version-chip:hover {
+  background: var(--slate-solid-hover);
+}
+.fix-version-chip--active {
+  background: var(--info-fg);
+  box-shadow: 0 0 0 2px var(--info-border);
+}
+.fix-version-chip--active:hover {
+  background: var(--info-fg-strong);
+}
+.container-env-add {
+  font-size: var(--fs-sm);
+  padding: 2px 6px;
+  width: 140px;
+}
+.container-card-key {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text);
+}
+.container-card-count {
+  margin-left: auto;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+.container-card-add {
+  font-size: var(--fs-sm);
+  padding: 4px 10px;
+}
+/* The name sits in the card's one line and gives way to the rest, cut short
+   with an ellipsis; its title holds the whole name (#456). */
+.container-card-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text);
+  margin: 0;
+  cursor: text;
+  border-radius: 5px;
+}
+.container-card-name:hover {
+  color: var(--accent);
+}
+.container-card-name > button {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  font: inherit;
+  color: inherit;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  cursor: text;
+}
+.container-card-name-edit {
+  /* The same size as the name it replaces in the card's line (#456). */
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text);
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--accent);
+  border-radius: 5px;
+  padding: 3px 7px;
+  margin: 0 0 12px;
+  outline: 2px solid transparent;
+}
+.containers-mode {
+  display: inline-flex;
+  gap: 0;
+  margin-bottom: 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+/* ContainerDetailPanel: description markdown section. */
+.container-detail-description {
+  margin-bottom: 1rem;
+}
+
+/* ContainerDetailPanel: run-status histogram chips. */
+.container-detail-run-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.container-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 6px 0;
+}
+.container-filter-count {
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+.env-tools-row .container-env-add {
+  flex: 1 1 150px;
+  min-width: 140px;
+}
+/* Sub-task parent annotation on the container card — a quiet secondary note,
+   not a loud badge. The at-a-glance differentiation lives in the dropdown tint. */
+/* Parent annotation sits on its own row beneath the execution key, in
+   high-contrast text so a sub-task execution's parent is clearly noticeable. */
+.container-parent {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 6px;
+  font-size: var(--fs-sm);
+}
+.container-parent-link {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+  font-size: var(--fs-sm);
+}
+.container-parent-link:hover {
+  text-decoration: underline;
+}
+.container-parent-type {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+/* -273: cap the container picker (SearchableSelect) in the board-head so that
+   long Test Execution summaries cannot push the action buttons to the next
+   line. The multiselect-summary inside already carries text-overflow:ellipsis,
+   so bounding the wrapper is sufficient to trigger truncation. */
+/* Fixed-width item picker: it neither grows nor tracks the selected text, so a
+   long container name simply ellipsizes without shifting the action buttons.
+   The open panel below sizes to its own content so long names stay readable. */
+.container-exec-filter {
+  width: 160px;
+  flex-shrink: 0;
+}
+/* Match the plain .app-select box of the Type / Status pickers (border radius,
+   padding, font size) so the item picker reads as one of the same set rather
+   than a differently-styled control. */
+.container-exec-filter .multiselect-btn {
+  width: 100%;
+  max-width: none;
+  overflow: hidden;
+  border-radius: 4px;
+  padding: 5px 8px;
+  font-size: var(--fs-md);
+}
+.container-exec-filter .multiselect-panel {
+  width: max-content;
+  min-width: 160px;
+  max-width: 460px;
+}
+
+/* -274: the related-bugs list under the container card's line (#456). It
+   scrolls within a capped height, so even an enormous bug list cannot push
+   the member table below off-screen. */
+.tp-bugs-body {
+  max-height: 160px;
+  overflow-y: auto;
+  margin-top: 4px;
+}
+.board-picker--primary .container-exec-filter {
+  width: 100%;
+  min-width: 200px;
+  flex-shrink: 1;
+}
+/* The card's one line: a slim run bar, then its buttons at the right. The
+   bar's own 160px minimum made it spill over Related bugs (#471). */
+.container-card-runbar {
+  flex: none;
+  width: 120px;
+}
+.container-card-runbar .run-bar {
+  min-width: 0;
+}
+/* A main action with a menu of the others fixed to its right edge. */
+.split-btn {
+  display: inline-flex;
+}
+.split-btn > .btn:not(:last-child) {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.split-btn .split-btn-caret {
+  margin-left: -1px;
+  padding-inline: 6px;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.container-card-actions {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  margin-left: auto;
+}
+.container-card-details {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+  max-height: 34vh;
+  overflow-y: auto;
+}
+
+/* Motion off for readers who ask for it (#221). */
+@media (prefers-reduced-motion: reduce) {
+  .fix-version-chip {
+    transition: none;
+  }
+}

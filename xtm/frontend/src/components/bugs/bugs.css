@@ -1,0 +1,316 @@
+/* The Bugs panel, the bug detail card and the bug forms. Moved from App.css (#644). */
+
+.bug-link-key {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--accent, var(--info-solid));
+  cursor: pointer;
+  text-decoration: underline;
+  font: inherit;
+}
+.bug-link-key:hover {
+  color: var(--accent-strong, var(--accent-strong));
+}
+.bug-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+}
+.bug-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--fs-md);
+}
+/* All form controls in the bug-form (static and dynamic) share the same look
+   as the Affects Version/s multiselect-btn so Summary, Priority, Labels,
+   Description, and createmeta-driven fields render uniformly. */
+.bug-form input,
+.bug-form select,
+.bug-form textarea,
+.bug-form .multiselect-btn {
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  padding: 4px 8px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* Bugs master-detail: filterable/paginated list + selected-bug detail pane.
+   The list items scroll; the filter and Pager stay fixed above / below. */
+.bugs-md {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(320px, 420px) 1fr;
+  gap: 18px;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+/* When the in-view read-only test detail is open, add a third column on the
+   right (sized to the detail panel's own width) so the test detail sits beside
+   the center bug detail instead of wrapping below it. */
+.bugs-md-with-detail {
+  grid-template-columns: minmax(280px, 360px) minmax(0, 1fr) auto;
+}
+.bugs-md-with-detail .detail {
+  position: relative;
+}
+.bugs-md-list {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.bugs-md-head {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  margin-bottom: 8px;
+  flex: 0 0 auto;
+}
+.bugs-md-title {
+  font-weight: 600;
+  font-size: var(--fs-md);
+}
+.bugs-md-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.bugs-md-filter {
+  margin-bottom: 8px;
+  /* The base .search class sets flex: 1, which would let this input grow
+     vertically in the column flex layout and balloon when the bug list is
+     present. Pin it so it keeps a fixed height regardless of the list. */
+  flex: 0 0 auto;
+}
+.bugs-md-empty {
+  padding: 14px 4px;
+}
+.bugs-md-items {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+}
+/* Visible scrollbar on macOS (overlay scrollbars are hidden by default there).
+   Subtle styling that works in both light and dark themes. */
+.bugs-md-items::-webkit-scrollbar {
+  width: 6px;
+}
+.bugs-md-items::-webkit-scrollbar-track {
+  background: var(--surface-2);
+  border-radius: 3px;
+}
+.bugs-md-items::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 3px;
+}
+.bugs-md-items::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+.bugs-md-item {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 6px;
+  background: var(--surface);
+  cursor: pointer;
+}
+.bugs-md-item:hover {
+  border-color: var(--accent);
+}
+.bugs-md-item-selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent) inset;
+}
+.bugs-md-item-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+.bugs-md-item-top .chip-status {
+  margin-left: auto;
+}
+.bugs-md-check {
+  margin: 0;
+  flex: 0 0 auto;
+  cursor: pointer;
+}
+.bugs-md-select-all-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 2px 2px 2px 4px;
+}
+.bugs-md-select-all {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 2px 4px 10px;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  flex: 0 0 auto;
+  user-select: none;
+}
+.bugs-md-select-count {
+  font-size: var(--fs-sm);
+}
+.bugs-md-key {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text);
+}
+.bugs-md-item-summary {
+  font-size: var(--fs-md);
+  color: var(--text);
+  margin: 3px 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bugs-md-item-meta {
+  font-size: var(--fs-xs);
+}
+.bugs-md-detail {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 18px;
+  overflow: auto;
+  min-height: 0;
+}
+.bugs-md-detail-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.bugs-md-detail-key {
+  font-size: var(--fs-md);
+  font-weight: 600;
+}
+.bugs-md-detail-priority {
+  margin-left: auto;
+}
+.bugs-md-detail-summary {
+  font-size: var(--fs-xl);
+  font-weight: 600;
+  margin: 0 0 14px;
+}
+/* Bug detail card: structured field block shown above the affected-tests table. */
+.bugs-md-detail-card {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2, var(--surface));
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+.bugs-md-detail-card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.bugs-md-detail-fields {
+  margin: 8px 0 0;
+  row-gap: 5px;
+}
+/* Extended bug detail: description + defect fields rendered below the field grid. */
+.bugs-md-detail-extra {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.bugs-md-detail-extra-field strong {
+  display: block;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 3px;
+}
+.bugs-md-detail-extra-text {
+  white-space: pre-wrap;
+  font-size: var(--fs-md);
+  line-height: 1.5;
+}
+.bugs-md-detail-extra-loading {
+  margin-top: 8px;
+  font-size: var(--fs-sm);
+}
+/* Filter row: pill filters left, sort control right, on one line. */
+.bugs-md-filter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+.bugs-md-filter-row .filter-pill-row {
+  margin-bottom: 0;
+}
+.bugs-md-test-link-filter {
+  font-size: var(--fs-sm);
+  padding: 2px 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+/* Card meta badges: no-tests (amber/muted) and test-count (subtle). */
+.bugs-md-no-tests {
+  display: inline-block;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: var(--warn-badge-bg);
+  color: var(--warn-badge-fg);
+}
+.bugs-md-test-count {
+  display: inline-block;
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: var(--surface-2);
+  color: var(--text-muted);
+}
+/* 2-column detail fields grid: label value | label value per row. */
+.bugs-md-detail-fields-2col {
+  grid-template-columns: auto 1fr auto 1fr;
+}
+/* Collapsible description toggle button in bug detail extra. */
+.bugs-md-desc-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 3px;
+}
+.bugs-md-desc-toggle:hover {
+  color: var(--text);
+}
