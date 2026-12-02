@@ -66,7 +66,7 @@
 
 .dataset-editor-modal {
   display: flex;
-  width: min(1040px, calc(100vw - 32px));
+  width: min(1040px, 100% - 32px);
   max-height: calc(100vh - 48px);
   flex-direction: column;
   overflow: hidden;
@@ -226,7 +226,7 @@
 }
 
 .dataset-parameter-dialog {
-  width: min(520px, calc(100vw - 32px));
+  width: min(520px, 100% - 32px);
 }
 
 .dataset-dialog-head,
@@ -296,7 +296,7 @@
 
 @media (max-width: 720px) {
   .dataset-editor-modal {
-    width: calc(100vw - 24px);
+    width: calc(100% - 24px);
     max-height: calc(100vh - 24px);
   }
 

@@ -62,9 +62,9 @@
 /* driver.js sets the next button's colors inline on the element, which a plain
    rule cannot beat. This is the only place !important is warranted. */
 .driver-popover-next-btn {
-  background-color: var(--accent) !important;
-  border-color: var(--accent) !important;
-  color: #fff !important;
+  background-color: var(--accent-fill) !important;
+  border-color: var(--accent-fill) !important;
+  color: var(--on-accent) !important;
 }
 
 .driver-popover-close-btn {
