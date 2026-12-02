@@ -50,7 +50,7 @@ release.
 ## Development
 
 Prerequisites: Go 1.25+, Node.js, and the Wails CLI
-(`go install github.com/wailsapp/wails/v2/cmd/wails@v2.15.0`).
+(`go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.1`).
 
 ```sh
 wails dev                              # run with live reload

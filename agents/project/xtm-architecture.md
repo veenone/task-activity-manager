@@ -268,7 +268,7 @@ cd frontend; npx tsc --noEmit   # typecheck only
 ```
 
 Prerequisites: Go 1.26+, Node.js, and the Wails CLI
-(`go install github.com/wailsapp/wails/v2/cmd/wails@v2.15.0`).
+(`go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.1`).
 
 `npm install` runs at the repo root, not in `frontend/`, since this is an npm
 workspace now. The dialog system, `Modal`, `Menu`, `LiveRegion`, the API call
