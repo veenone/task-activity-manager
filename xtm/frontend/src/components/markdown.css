@@ -1,0 +1,114 @@
+/* MarkdownField and the rendered markdown body (#644). */
+
+
+/* --- Markdown fields (description + step text) --- */
+
+/* The idle, rendered view of a MarkdownField. It also carries the field's own
+   class (.detail-desc-edit / .step-edit) so its box matches the editor; here we
+   just make it read as click-to-edit. */
+.md-view {
+  cursor: text;
+  white-space: normal;
+}
+.md-view:hover {
+  border-color: var(--accent);
+}
+.md-view:focus-visible {
+  outline: 2px solid transparent;
+  border-color: var(--accent);
+}
+.md-placeholder {
+  font-style: italic;
+}
+
+/* Rendered markdown body — kept compact to fit the detail panel. Colours come
+   from theme variables so light/dark both work. */
+.md-body > *:first-child {
+  margin-top: 0;
+}
+.md-body > *:last-child {
+  margin-bottom: 0;
+}
+.md-body p {
+  margin: 0 0 8px;
+  white-space: pre-wrap;
+}
+.md-body h1,
+.md-body h2,
+.md-body h3,
+.md-body h4 {
+  margin: 10px 0 6px;
+  line-height: 1.25;
+  color: var(--text-strong);
+}
+.md-body h1 {
+  font-size: var(--fs-xl);
+}
+.md-body h2 {
+  font-size: var(--fs-lg);
+}
+.md-body h3 {
+  font-size: var(--fs-md);
+}
+.md-body h4 {
+  font-size: var(--fs-sm);
+}
+.md-body ul,
+.md-body ol {
+  margin: 0 0 8px;
+  padding-left: 20px;
+}
+.md-body li {
+  margin: 2px 0;
+}
+.md-body code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: var(--surface-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: 3px;
+  padding: 0 4px;
+}
+.md-body pre {
+  background: var(--surface-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  padding: 8px;
+  overflow-x: auto;
+}
+.md-body pre code {
+  background: none;
+  border: none;
+  padding: 0;
+}
+.md-body blockquote {
+  margin: 0 0 8px;
+  padding-left: 10px;
+  border-left: 3px solid var(--border-strong);
+  color: var(--text-muted);
+}
+.md-body a {
+  color: var(--accent);
+  cursor: pointer;
+}
+.md-body table {
+  border-collapse: collapse;
+  margin: 0 0 8px;
+}
+.md-body th,
+.md-body td {
+  border: 1px solid var(--border);
+  padding: 3px 8px;
+  text-align: left;
+}
+.md-body th {
+  background: var(--surface-2);
+}
+.md-body img {
+  max-width: 100%;
+}
+.md-body hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 10px 0;
+}
