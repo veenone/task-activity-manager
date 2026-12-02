@@ -13,7 +13,11 @@ const read = (rel: string) => fs.readFileSync(path.join(repoRoot, rel), 'utf8').
 const primitives = read('frontend/core/styles/primitives.css');
 const tokens = read('frontend/core/styles/tokens.css');
 const tamCss = read('tam/frontend/src/App.css');
-const xtmCss = read('xtm/frontend/src/App.css');
+// XTM's view rules live beside their components and App.css imports them (#644).
+const xtmCss = (fs.readdirSync(path.join(repoRoot, 'xtm/frontend/src'), { recursive: true }) as string[])
+  .filter((f) => f.endsWith('.css'))
+  .map((f) => read(path.posix.join('xtm/frontend/src', f.replace(/\\/g, '/'))))
+  .join('\n');
 
 /** Declarations of the rules whose selector list names `selector` exactly. */
 function rule(css: string, selector: string): string {

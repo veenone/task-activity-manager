@@ -1,11 +1,12 @@
 /// <reference types="node" />
-// jsdom applies no stylesheet, so these read App.css as text. Through fs,
-// not a ?raw import: with css off in the test config, ?raw hands back "".
+// jsdom applies no stylesheet, so these read App.css as text, with the
+// stylesheets it imports inlined (test/appCss.ts).
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { appImports, readCss } from "./test/appCss";
 
-const appCss = fs.readFileSync(path.join(__dirname, "App.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+const appCss = readCss();
 
 // The selector of every rule in the sheet, as written.
 const selectors = [...appCss.matchAll(/([^{}]+)\{/g)].map((m) => m[1].trim());
@@ -40,5 +41,31 @@ describe("the Requirements toolbar", () => {
   it("keeps no toolbar rules of its own", () => {
     expect(selectors).not.toContain(".reqs-list-toolbar");
     expect(selectors).not.toContain(".reqs-sources-btn");
+  });
+});
+
+// A view's rules moved out of App.css are imported at its top (#644), so they
+// now come before every rule App.css keeps. A kept rule with the same selector
+// and property would win where the moved one used to, so none may share both.
+describe("the stylesheets App.css imports", () => {
+  const rules = (css: string) =>
+    [...css.matchAll(/([^{}@]+)\{([^{}]*)\}/g)].flatMap((m) => {
+      const props = [...m[2].matchAll(/([a-z-]+)\s*:/g)].map((p) => p[1]);
+      return m[1].split(",").map((s) => ({ selector: s.trim().replace(/\s+/g, " "), props }));
+    });
+  const own = rules(fs.readFileSync(path.join(__dirname, "App.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, " "));
+
+  it("are found", () => {
+    expect(appImports()).toContain("./components/misspellings.css");
+  });
+
+  it.each(appImports())("%s shares no selector and property with a rule App.css keeps", (file) => {
+    const clashes = rules(readCss(file)).flatMap((moved) =>
+      own
+        .filter((kept) => kept.selector === moved.selector)
+        .flatMap((kept) => moved.props.filter((p) => kept.props.some((q) => p === q || p.startsWith(`${q}-`) || q.startsWith(`${p}-`))))
+        .map((p) => `${moved.selector} { ${p} }`),
+    );
+    expect(clashes).toEqual([]);
   });
 });

@@ -2,8 +2,8 @@
  * Label and icon gate (#641). Three habits the layout audit found across the
  * apps: labels set in tracked capitals, emoji used as icons (they render
  * differently on every Windows build and ignore the theme colour), and an
- * arrow glued to the end of a button's text. Plus XTM's App.css, which kept
- * its dark-theme colours as literals instead of tokens.
+ * arrow glued to the end of a button's text. Plus XTM's stylesheets, which kept
+ * their dark-theme colours as literals instead of tokens.
  */
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
@@ -67,13 +67,16 @@ describe('labels and icons', () => {
     expect(tsxLines().filter((l) => glued.test(l.slice(l.indexOf(' '))))).toEqual([]);
   });
 
-  it('keeps XTM App.css colours and mono faces in tokens', () => {
-    const literals = read('xtm/frontend/src/App.css')
-      .split('\n')
-      .map((line, i) => [i + 1, line.trim()] as const)
-      .filter(([, line]) => !line.startsWith('--'))
-      .filter(([, line]) => /#[0-9a-fA-F]{3,8}\b|rgba?\(|font-family:[^;]*Consolas/.test(line))
-      .map(([n, line]) => `${n}: ${line}`);
+  it('keeps XTM colours and mono faces in tokens', () => {
+    // App.css and the view stylesheets beside the components, which it imports (#644).
+    const literals = ['xtm/frontend/src/App.css', ...walk('xtm/frontend/src/components', /\.css$/)].flatMap((file) =>
+      read(file)
+        .split('\n')
+        .map((line, i) => [i + 1, line.trim()] as const)
+        .filter(([, line]) => !line.startsWith('--'))
+        .filter(([, line]) => /#[0-9a-fA-F]{3,8}\b|rgba?\(|font-family:[^;]*Consolas/.test(line))
+        .map(([n, line]) => `${file}:${n}: ${line}`),
+    );
     expect(literals).toEqual([]);
   });
 });
