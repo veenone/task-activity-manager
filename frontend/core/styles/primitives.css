@@ -396,6 +396,16 @@
   background: var(--chrome-btn-hover);
   border-color: var(--chrome-btn-hover-border);
 }
+/* A disabled top-bar button, Sync with no profile for one, drew exactly like
+   an enabled one (#643). The hover rule names it too, so an app's primary
+   hover cannot light it up. */
+.topbar-btn:disabled,
+.topbar-btn:disabled:hover {
+  background: transparent;
+  border-color: var(--chrome-chip-border);
+  color: var(--chrome-text-muted);
+  cursor: not-allowed;
+}
 
 /* Application shell, mirrored from XTM's App.css */
 .app {

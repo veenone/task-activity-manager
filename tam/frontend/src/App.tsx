@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { LiveRegion, SyncRibbon, ViewTabs, clearViewState, isModalOpen, useProfile, useTour, errMsg } from "@agile-suite/core";
+import { FirstRun, LiveRegion, SyncRibbon, ViewTabs, clearViewState, isModalOpen, useProfile, useTour, errMsg } from "@agile-suite/core";
 import { Health, EventsOn, SetTourSeenVersion, isDemoUrl } from "./api";
 import type { HealthInfo, Profile, Settings, SyncProgress } from "./api";
 import { VIEWS, useView } from "./nav";
@@ -19,7 +19,6 @@ import { ReportsView } from "./components/ReportsView";
 import { DashboardsView } from "./components/DashboardsView";
 import { RitualsView } from "./components/RitualsView";
 import { DependenciesView } from "./components/DependenciesView";
-import { FirstRun } from "./components/FirstRun";
 import { NavRail } from "./components/NavRail";
 import { PermissionNote } from "./components/PermissionNote";
 import { TopBarActions } from "./components/TopBarActions";
@@ -255,7 +254,7 @@ export default function App() {
           ) : !profilesRead ? (
             <p className="muted">Reading the profiles</p>
           ) : noProfile ? (
-            <FirstRun onCreate={() => openModal("profiles")} />
+            <FirstRun appName="Task Activity Manager" onCreate={() => openModal("profiles")} />
           ) : (
             // No per-view title bar, the way XTM has none: the active tab
             // already names the view and the topbar's profile select already

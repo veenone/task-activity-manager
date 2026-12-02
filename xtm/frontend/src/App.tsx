@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
-import { ViewTabs } from "@agile-suite/core";
+import { FirstRun, ViewTabs } from "@agile-suite/core";
 import { EventsOn } from "./api";
-import { ProfileForm } from "./components/ProfileForm";
 import { LiveRegion } from "./components/LiveRegion";
 import "./App.css";
 import { useAppState } from "./shell/useAppState";
@@ -21,7 +20,7 @@ function App() {
   const s = useAppState();
   const a = useAppActions(s);
   const { profiles, setNavRail, loadingProfiles, openModal, view, setView, shownViews, health } = s;
-  const { runSync, runFullSync, handleCreated } = a;
+  const { runSync, runFullSync } = a;
 
   // Native menu bar (built in main.go) drives the same actions via events. A ref
   // holds the latest handlers so a single subscription always sees current
@@ -89,16 +88,18 @@ function App() {
     return <div className="centered muted">Loading…</div>;
   }
 
+  // No profile yet: the shell stays, and the first-run screen TAM and PIE
+  // show takes the views' place. It used to drop the top bar and open the
+  // whole profile form, taller than the window (#643).
   if (profiles.length === 0) {
     return (
-      <div className="centered">
-        <div className="onboard">
-          <h1>Xray Test Manager</h1>
-          <p className="muted">
-            Connect to your Jira Data Center project to get started.
-          </p>
-          <ProfileForm onCreated={handleCreated} />
+      <div className="app">
+        <TopBar s={s} a={a} />
+        <div className="app-body">
+          <FirstRun appName="Xray Test Manager" onCreate={() => openModal("form")} />
         </div>
+        <DialogHost s={s} a={a} />
+        <StatusBar s={s} />
       </div>
     );
   }

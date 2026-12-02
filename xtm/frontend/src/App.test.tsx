@@ -103,6 +103,21 @@ describe("App shell", () => {
     ]);
   });
 
+  // With no profile XTM used to drop its top bar and open straight into the
+  // whole profile form, taller than the window (#643). It shows the shared
+  // first-run screen inside its shell now, like TAM and PIE.
+  it("keeps the top bar and shows the first-run screen when there is no profile", async () => {
+    mock(ListProfiles).mockImplementation(async () => []);
+    const user = userEvent.setup();
+    renderApp();
+    const firstRun = await screen.findByRole("region", { name: "Get started" });
+    expect(firstRun).toHaveTextContent("Xray Test Manager");
+    expect(within(screen.getByRole("banner")).getByText("Xray Test Manager")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Sync" })).toBeDisabled();
+    await user.click(within(firstRun).getByRole("button", { name: "Create a profile" }));
+    expect(await screen.findByRole("dialog", { name: "Profile" })).toBeInTheDocument();
+  });
+
   it("shows the backend error when startup fails", async () => {
     mock(Health).mockResolvedValueOnce({
       ok: false,
