@@ -98,7 +98,7 @@ export function EvidencePanel({
         <button type="button" className="btn" disabled={finding} onClick={() => void find()}>
           Find evidence
         </button>
-        {finding && <span className="muted">Asking Jira...</span>}
+        {finding && <span className="muted">Asking Jira…</span>}
         <span className="muted">Links are strong. Shared names and phrase matches are weak: check them before you rely on them.</span>
       </div>
       {error && (
@@ -107,7 +107,7 @@ export function EvidencePanel({
         </p>
       )}
 
-      {items === null && !error && <p className="muted">Reading the evidence...</p>}
+      {items === null && !error && <p className="muted">Reading the evidence…</p>}
       {items?.length === 0 && <p className="muted">No evidence yet.</p>}
       {groups.map((p) => (
         <div key={p} role="group" aria-label={`Evidence for ${p}`} className="pie-trace-project">

@@ -104,7 +104,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
         {error && <p className="error-text" role="alert">{error}</p>}
       </DialogBody>
       <DialogFooter>
-        <button type="button" className="btn" onClick={() => void browse()} disabled={saving}>Browse...</button>
+        <button type="button" className="btn" onClick={() => void browse()} disabled={saving}>Browse…</button>
         <button type="button" className="btn" onClick={onClose} disabled={saving}>Cancel</button>
         <button type="button" className="btn btn-primary" onClick={() => void save()} disabled={!loaded || saving}>
           {saving ? "Saving…" : "Save"}

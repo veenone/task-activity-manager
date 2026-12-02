@@ -82,6 +82,27 @@ describe("ui_em_dashes ratchet counter", () => {
   });
 });
 
+// Spacing off the 4px scale (#642). Values of 0 to 2px are hairlines and
+// nudges, not spacing; everything above counts unless it is a multiple of 4.
+describe("offscale_spacing ratchet counter", () => {
+  it.each([
+    ["LF", "\n"],
+    ["CRLF", "\r\n"],
+  ])("counts off-scale padding, margin and gap values from a %s-terminated list", (_label, lineEnding) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "offscale-spacing-"));
+    tempDirs.push(dir);
+    const sheet = path.join(dir, "app.css");
+    fs.writeFileSync(
+      sheet,
+      ".a { padding: 5px 12px; margin: 0 auto 6px; gap: 8px; }\n" +
+        ".b { padding-left: 2px; margin-top: -10px; width: 7px; }\n" +
+        "/* padding: 9px in a comment */\n",
+    );
+
+    expect(runCounter("offscale_spacing", [sheet], lineEnding)).toBe("3");
+  });
+});
+
 describe("bespoke_modals ratchet counter", () => {
   it.each([
     ["LF", "\n"],

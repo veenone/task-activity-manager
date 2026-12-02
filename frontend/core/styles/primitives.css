@@ -1630,6 +1630,8 @@
 
 /* Editor toolbar: grouped icon buttons, a tooltip on each, and the link
    popover. Disabled buttons stay drawn so a locked toolbar keeps its place. */
+/* Headings wrap to even lines rather than leaving one word on the last (#642). */
+h1, h2, h3 { text-wrap: balance; }
 /* An icon from the shared set (#641) sits on the text baseline beside a label. */
 .icon { flex: none; vertical-align: -0.2em; }
 .editor-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 4px 8px; border-bottom: 1px solid var(--border); background: var(--surface-2); }

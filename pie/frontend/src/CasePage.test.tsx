@@ -193,7 +193,7 @@ describe("project picker", () => {
     await user.click(await within(dialog).findByRole("button", { name: "Choose Readers (2 projects)" }));
     expect(within(dialog).getByRole("button", { name: "Add 2 projects" })).toBeVisible();
 
-    await user.click(within(dialog).getByRole("button", { name: "Save as group..." }));
+    await user.click(within(dialog).getByRole("button", { name: "Save as group…" }));
     const ask = (await screen.findAllByRole("dialog")).at(-1)!;
     await user.type(within(ask).getByRole("textbox"), "Two");
     await user.click(within(ask).getByRole("button", { name: "Save" }));

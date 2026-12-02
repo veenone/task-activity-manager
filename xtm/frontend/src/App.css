@@ -3227,10 +3227,10 @@ tr.row-selected td:first-child {
 .conflict-text {
   color: var(--warn-quiet-fg);
   background: var(--warn-quiet-bg);
-  border-left: 3px solid var(--warn-quiet-edge);
+  border: 1px solid var(--warn-quiet-edge);
   padding: 6px 8px;
   margin: 6px 0;
-  border-radius: 2px;
+  border-radius: var(--r-1);
   font-size: var(--fs-sm);
 }
 .conflict-text p {
@@ -5423,12 +5423,9 @@ tr.row-checked:hover {
   color: var(--text-strong);
   font-weight: 600;
 }
-/* Sub-task Test Executions in the picker get a subtle accent tint + left bar so
-   they stand out from standalone executions at a glance. */
+/* Sub-task Test Executions in the picker get a subtle accent tint so they
+   stand out from standalone executions at a glance. */
 .searchable-option.is-subtask {
-  border-left: 3px solid var(--accent);
-  padding-left: 6px;
-  background: color-mix(in srgb, var(--violet-solid) 10%, transparent);
   background: color-mix(in srgb, var(--accent) 12%, transparent);
 }
 .searchable-option.is-subtask.is-selected {
@@ -5674,7 +5671,7 @@ tr.row-checked:hover {
   border-bottom: 1px solid var(--border-subtle);
 }
 .cov-canon:hover { background: var(--row-hover); }
-.cov-canon-active { background: var(--row-hover); border-left: 3px solid var(--accent); }
+.cov-canon-active { background: var(--accent-soft); }
 .cov-canon-name { flex: 1; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cov-canon-meta { font-size: var(--fs-xs); color: var(--text-muted); }
 .cov-x {
@@ -5868,8 +5865,7 @@ tr.row-checked:hover {
 }
 .cov-member-locks-table td { padding: 6px 8px; border-bottom: 1px solid var(--border, var(--border)); }
 .cov-member-key { font-family: monospace; font-size: var(--fs-sm); }
-.cov-member-current { background: var(--surface-sunken); }
-.cov-member-current td:first-child { border-left: 3px solid var(--accent); }
+.cov-member-current { background: var(--accent-soft); }
 .cov-member-badge {
   display: inline-block;
   margin-left: 6px;
@@ -6067,8 +6063,8 @@ tr.row-checked:hover {
   margin-top: 12px;
   padding: 8px 12px;
   background: var(--surface-sunken);
-  border-left: 3px solid var(--accent);
-  border-radius: 0 4px 4px 0;
+  border: 1px solid var(--border);
+  border-radius: var(--r-1);
   color: var(--text);
 }
 
@@ -6206,8 +6202,8 @@ tr.row-checked:hover {
   margin: 6px 0 10px;
   padding: 6px 10px;
   background: var(--row-hover);
-  border-left: 3px solid var(--accent);
-  border-radius: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-1);
   font-size: var(--fs-sm);
   color: var(--text-muted);
 }

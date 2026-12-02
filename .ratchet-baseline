@@ -8,7 +8,7 @@ eslint_no_console 16
 eslint_problems 79
 hardcoded_hex 0
 hardcoded_px_font 0
-raw_radius 253
+raw_radius 250
 raw_shadow 5
 bare_focus 0
 outline_none 0
@@ -18,3 +18,4 @@ transition_all 0
 raw_z_index 0
 offscale_breakpoints 0
 a11y_markup 0
+offscale_spacing 806

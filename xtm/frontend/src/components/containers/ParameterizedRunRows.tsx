@@ -103,7 +103,7 @@ export function ParameterizedRunRows({ profileId, execKey, testKey, expanded, ca
   }, [runID]);
 
   if (!expanded) return null;
-  if (query.isFetching && !run) return <p className="parameterized-run-message">Loading dataset iterations...</p>;
+  if (query.isFetching && !run) return <p className="parameterized-run-message">Loading dataset iterations…</p>;
   if (query.error) return <p className="parameterized-run-error">{errMsg(query.error)}</p>;
   if (!run) return <p className="parameterized-run-message">Iteration details are unavailable.</p>;
 

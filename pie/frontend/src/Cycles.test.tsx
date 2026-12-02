@@ -142,7 +142,7 @@ it("disables Take again and says so while it runs", async () => {
   vi.mocked(api.RetakeCycle).mockReturnValue(new Promise((r) => (finish = r)) as never);
   await user.click(await screen.findByRole("button", { name: "Take again" }));
   await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Take again" }));
-  expect(await screen.findByRole("button", { name: "Taking again..." })).toBeDisabled();
+  expect(await screen.findByRole("button", { name: "Taking again…" })).toBeDisabled();
   finish(detail);
   expect(await screen.findByRole("button", { name: "Take again" })).toBeEnabled();
 });
@@ -152,7 +152,7 @@ it("disables Publish and says so while it runs, so one click sends one call", as
   let finish: (o: unknown) => void = () => {};
   vi.mocked(api.PublishCycle).mockReturnValue(new Promise((r) => (finish = r)) as never);
   await user.click(await screen.findByRole("button", { name: "Publish" }));
-  const busy = await screen.findByRole("button", { name: "Publishing..." });
+  const busy = await screen.findByRole("button", { name: "Publishing…" });
   expect(busy).toBeDisabled();
   await user.click(busy);
   expect(api.PublishCycle).toHaveBeenCalledTimes(1);
@@ -214,5 +214,5 @@ it("says why a publish failed", async () => {
 it("says it is reading the cycles until they arrive", async () => {
   vi.mocked(api.Cycles).mockReturnValue(new Promise(() => {}));
   show();
-  expect(await screen.findByText("Reading the cycles...")).toBeVisible();
+  expect(await screen.findByText("Reading the cycles…")).toBeVisible();
 });
