@@ -1,0 +1,37 @@
+/* About dialog (AboutModal), moved out of App.css (#644). */
+
+.about-close:hover {
+  background: color-mix(in srgb, var(--on-accent) 22%, transparent);
+  color: var(--on-accent);
+}
+
+/* Header "scan panel": dark instrument band with a faint grid + accent glow. */
+.about-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 26px 24px;
+  background:
+    radial-gradient(
+      130% 120% at 88% -20%,
+      color-mix(in srgb, var(--accent) 38%, transparent),
+      transparent 60%
+    ),
+    linear-gradient(135deg, var(--chrome-banner-from) 0%, var(--chrome-banner-to) 100%);
+  color: var(--on-accent);
+  overflow: hidden;
+}
+
+.about-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 20px 24px 22px;
+}
+.about-tagline {
+  margin: 0 0 18px;
+  font-size: var(--fs-md);
+  line-height: 1.55;
+  color: var(--text-muted);
+}
