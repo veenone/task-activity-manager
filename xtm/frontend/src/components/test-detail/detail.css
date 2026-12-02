@@ -166,9 +166,6 @@
 .detail-head .collapse-caret {
   color: var(--chrome-text-muted);
 }
-.reqs-with-detail .detail {
-  position: relative;
-}
 /* Requirement detail pane: metadata grid (priority, components, fix-versions,
    sprint) rendered as a compact definition list. */
 /* Requirement detail pane: collapsible description section. */
@@ -304,9 +301,6 @@
   right: 0;
   margin-left: 0;
   margin-right: -3px;
-}
-.req-sources .rs-form-col .detail-input {
-  margin-bottom: 2px;
 }
 .backend-chip {
   flex: 0 0 auto;
