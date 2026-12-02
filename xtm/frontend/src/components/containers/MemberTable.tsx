@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { Pager } from "@agile-suite/core";
+import { Pager, Icon } from "@agile-suite/core";
 import { PAGE_SIZE_OPTIONS } from "./constants";
 import { ExecRunCells, DefectsCell, RemarksCell } from "./RunCells";
 import { ParameterizedRunIndicator, ParameterizedRunRows } from "./ParameterizedRunRows";
@@ -266,7 +266,7 @@ export function MemberTable({ s, a, p }: { s: ContainerState; a: ContainerAction
                                 })
                               }
                             >
-                              🐞
+                              <Icon name="bug" />
                             </button>
                           )}
                           <button className="btn btn-ghost board-remove" onClick={() => removeTest(r.testKey)} title={`Remove from this ${kindLabel}`} aria-label={`Remove from this ${kindLabel}`}>

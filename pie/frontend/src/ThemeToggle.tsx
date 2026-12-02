@@ -1,4 +1,4 @@
-import { applyTheme } from "@agile-suite/core";
+import { applyTheme, Icon } from "@agile-suite/core";
 import { SetTheme } from "../wailsjs/go/main/App";
 
 // ThemeToggle flips between light and dark from whatever is showing, which may
@@ -17,7 +17,7 @@ export function ThemeToggle({ shown, onChange }: { shown: string; onChange: (the
         void SetTheme(next);
       }}
     >
-      <span aria-hidden="true">{next === "dark" ? "☾" : "☀"}</span>
+      <Icon name={next === "dark" ? "moon" : "sun"} />
     </button>
   );
 }

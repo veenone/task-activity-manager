@@ -2,6 +2,7 @@ import { VersionBar } from "../VersionBar";
 import { CoveragePublishPanel } from "../CoveragePublishPanel";
 import type { CoverageState } from "./useCoverageState";
 import type { CoverageActions } from "./useCoverageActions";
+import { Icon } from "@agile-suite/core";
 
 // DetailHead is the selected requirement's name and headline, its template,
 // report and members actions, the version bar, and the publish panel.
@@ -43,7 +44,7 @@ export function DetailHead({ s, a }: { s: CoverageState; a: CoverageActions }) {
 
       {stale.length > 0 && (
         <div className="cov-stale">
-          ⚠ {stale.length} mapping{stale.length === 1 ? "" : "s"} reference tests no longer in the local cache (kept, not counted).
+          <Icon name="warning" /> {stale.length} mapping{stale.length === 1 ? "" : "s"} reference tests no longer in the local cache (kept, not counted).
         </div>
       )}
 

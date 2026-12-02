@@ -9,6 +9,7 @@ import {
 import type { ImportMapping, ImportResult } from "../api";
 import { useNotice } from "./useNotice";
 import { Modal } from "./Modal";
+import { Icon } from "@agile-suite/core";
 
 interface Props {
   onComplete: () => void;
@@ -223,7 +224,7 @@ export function ImportTestsModal({ onComplete, onCancel }: Props) {
                   {(validation.unknownComponents ?? []).length > 0 && (
                     <div className="import-unknown-components">
                       <p className="warn-text">
-                        ⚠ This project has no component named{" "}
+                        <Icon name="warning" /> This project has no component named{" "}
                         {validation.unknownComponents.length === 1
                           ? ""
                           : "any of these:"}

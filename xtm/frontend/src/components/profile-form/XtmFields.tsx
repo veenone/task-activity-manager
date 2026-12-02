@@ -1,4 +1,5 @@
 import type { XtmProfileExtras } from "./useXtmProfileExtras";
+import { Icon } from "@agile-suite/core";
 
 // BackendFields are a connection's role and the backend select. Changing the
 // backend clears the "start from" choice, since that list only offers
@@ -125,7 +126,7 @@ export function KiwiCredentialFields({ x, isEdit }: { x: XtmProfileExtras; isEdi
             title={x.showPassword ? "Hide password" : "Show password"}
             aria-label={x.showPassword ? "Hide password" : "Show password"}
           >
-            {x.showPassword ? "🙈" : "👁"}
+            <Icon name={x.showPassword ? "eyeOff" : "eye"} />
           </button>
         </div>
         {x.kiwiCredInvalid && (

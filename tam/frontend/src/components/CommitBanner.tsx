@@ -1,6 +1,7 @@
 import { isMoveEntity } from "../api";
 import type { CommitFailure, CommitHeld, CommitMove, CommitResult } from "../api";
 import { plural } from "../lib/format";
+import { Icon } from "@agile-suite/core";
 
 // movedPhrase names one board write the way a created issue names its new
 // key: a transition and a sprint move by where the card went, a rank by the
@@ -118,7 +119,7 @@ export function CommitBanner({ result, heldKeys, pendingRowIds, busy, onUndo }: 
           nothing did. The mark and its colour are what say which, before
           the sentence is read at all. */}
       <p className={`b commit-line${warn ? " commit-line-warn" : " commit-line-ok"}`}>
-        <span className="commit-mark" aria-hidden="true">{warn ? "⚠" : "✓"}</span>
+        <span className="commit-mark" aria-hidden="true"><Icon name={warn ? "warning" : "check"} /></span>
         {bannerLine(result)}
       </p>
       {result.conflicts.filter((c) => heldKeys.has(c.key)).map((c) => (

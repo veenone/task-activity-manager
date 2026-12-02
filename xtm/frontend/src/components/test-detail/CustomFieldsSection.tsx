@@ -38,7 +38,7 @@ export function CustomFieldsSection({ s, p }: { s: TestDetailState; p: TestDetai
                 }}
                 aria-hidden="true"
               >
-                ▶
+                ▸
               </span>
               Custom Fields
               <span className="detail-collapse-count">

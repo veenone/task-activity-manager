@@ -119,9 +119,9 @@ it("centres on a project chosen by key or name, on Centre here, and walks back a
     "A · 2 issues Alpha",
     "D · 1 issue Delta",
   ]);
-  await user.click(screen.getByRole("button", { name: "‹ Back" }));
+  await user.click(screen.getByRole("button", { name: "Back" }));
   expect(screen.getByText("Centred on A")).toBeVisible();
-  await user.click(screen.getByRole("button", { name: "Forward ›" }));
+  await user.click(screen.getByRole("button", { name: "Forward" }));
   expect(screen.getByText("Centred on C")).toBeVisible();
   const box = screen.getByLabelText("Centre on a project");
   expect(box).toHaveValue("C");

@@ -60,6 +60,34 @@
   --modal-shadow: var(--e-3);
   --ghost-hover: rgba(0, 0, 0, 0.08);
   --on-accent: #fff;
+  /* XTM's run select, table rows and quiet warnings (#641). In the light theme
+     each is the chip or status token the rule always used; the dark block gives
+     them quieter values, since a chip's dark fill is too strong for a row tint
+     or a select (#214). */
+  --run-pass-bg: var(--chip-green-bg);
+  --run-pass-fg: var(--ok-text);
+  --run-pass-border: var(--ok-border);
+  --run-todo-bg: var(--chip-blue-bg);
+  --run-exec-bg: var(--warn-bg);
+  --run-exec-fg: var(--warn-fg);
+  --run-exec-border: var(--warn-border);
+  --run-aborted-bg: var(--chip-purple-bg);
+  --run-aborted-fg: var(--violet-fg-strong);
+  --run-aborted-border: var(--violet-border);
+  --run-blocked-bg: var(--row-hover);
+  --run-blocked-fg: var(--text-strong);
+  --run-blocked-border: var(--border-strong);
+  --row-selected-bg: var(--chip-blue-bg);
+  --row-sort-hover-bg: var(--row-hover);
+  --row-checked-bg: var(--warn-bg);
+  --row-checked-selected-bg: color-mix(in srgb, var(--warn-solid) 30%, var(--surface));
+  --row-checked-hover-bg: var(--warn-bg);
+  --warn-quiet-bg: var(--warn-bg);
+  --warn-quiet-fg: var(--warn-text);
+  --warn-quiet-border: var(--warn-border);
+  --warn-quiet-edge: var(--warn-solid);
+  --warn-badge-bg: var(--warn-bg);
+  --warn-badge-fg: var(--warn-text);
   /* A solid accent behind --on-accent text: a primary button, an active tab
      or row. It is --accent here; the dark theme darkens it (#640). */
   --accent-fill: var(--accent);
@@ -278,6 +306,32 @@
   --overlay-scrim: rgba(0, 0, 0, 0.6);
   --ghost-hover: rgba(255, 255, 255, 0.10);
   --on-accent: #fff;
+  /* XTM's quieter dark values for the run select, rows and warnings (#641),
+     moved here from literals in its App.css. */
+  --run-pass-bg: #064e3b;
+  --run-pass-fg: #6ee7b7;
+  --run-pass-border: #065f46;
+  --run-todo-bg: #1e1b4b;
+  --run-exec-bg: #451a03;
+  --run-exec-fg: #fcd34d;
+  --run-exec-border: #78350f;
+  --run-aborted-bg: #3b0764;
+  --run-aborted-fg: #d8b4fe;
+  --run-aborted-border: #6b21a8;
+  --run-blocked-bg: #1f2937;
+  --run-blocked-fg: #d1d5db;
+  --run-blocked-border: #374151;
+  --row-selected-bg: #233356;
+  --row-sort-hover-bg: #2a3850;
+  --row-checked-bg: #3a3320;
+  --row-checked-selected-bg: #4a3f24;
+  --row-checked-hover-bg: #45381f;
+  --warn-quiet-bg: #2c2a1a;
+  --warn-quiet-fg: #e8d9a0;
+  --warn-quiet-border: #5c5326;
+  --warn-quiet-edge: #b08328;
+  --warn-badge-bg: #3a2a00;
+  --warn-badge-fg: #fcd34d;
   /* The dark --accent is light enough to read as text on the dark surface,
      which leaves white text on it at 3.9:1. A fill takes a darker blue so
      its text stays above 4.5:1 at rest (5.5:1) and on hover (4.9:1) (#640). */

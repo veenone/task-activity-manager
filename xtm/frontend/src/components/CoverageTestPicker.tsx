@@ -137,7 +137,7 @@ export function BrowseTestsPicker({ excludeKeys, onClose, onAdd }: Props) {
                 disabled={page === 0 || loading}
                 onClick={() => setPage((p) => Math.max(0, p - 1))}
               >
-                ‹ Prev
+                Previous
               </button>
               <span className="muted">
                 {(page * PAGE_SIZE + 1).toLocaleString()}–
@@ -149,7 +149,7 @@ export function BrowseTestsPicker({ excludeKeys, onClose, onAdd }: Props) {
                 disabled={(page + 1) * PAGE_SIZE >= total || loading}
                 onClick={() => setPage((p) => p + 1)}
               >
-                Next ›
+                Next
               </button>
             </div>
           )}

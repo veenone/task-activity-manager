@@ -461,11 +461,10 @@
 .demo-chip {
   background: var(--chrome-pending);
   color: var(--chrome-bg);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   font-weight: 700;
   padding: 2px 6px;
   border-radius: 3px;
-  letter-spacing: 0.5px;
 }
 
 /* Bottom status bar — sync progress / state lives here so the header isn't
@@ -676,7 +675,7 @@
   color: var(--warn-text);
 }
 .mono {
-  font-family: "Consolas", "SF Mono", "Menlo", monospace;
+  font-family: var(--font-mono);
   font-size: var(--fs-sm);
 }
 
@@ -750,8 +749,6 @@
 }
 .profiles-list-label {
   font-size: var(--fs-xs);
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
   color: var(--text-muted);
   font-weight: 650;
   padding: 4px 4px 6px;
@@ -799,10 +796,8 @@
 }
 .profiles-badge-active {
   flex: 0 0 auto;
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
   color: var(--ok-text);
   border: 1px solid var(--ok-text);
   background: color-mix(in srgb, var(--ok-text) 12%, transparent);
@@ -818,8 +813,6 @@
 }
 .profiles-mode-kicker {
   font-size: var(--fs-xs);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   font-weight: 700;
 }
 .profiles-mode-kicker-new {
@@ -1143,8 +1136,6 @@
   margin: 4px 0 0;
   font-size: var(--fs-xs);
   font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
   color: color-mix(in srgb, var(--accent) 55%, var(--chrome-chip-text));
 }
 
@@ -1171,10 +1162,8 @@
 .about-plate-label {
   display: block;
   margin: 8px 0 2px;
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
   color: var(--text-muted);
 }
 .about-info {
@@ -1631,6 +1620,8 @@
 
 /* Editor toolbar: grouped icon buttons, a tooltip on each, and the link
    popover. Disabled buttons stay drawn so a locked toolbar keeps its place. */
+/* An icon from the shared set (#641) sits on the text baseline beside a label. */
+.icon { flex: none; vertical-align: -0.2em; }
 .editor-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 4px 8px; border-bottom: 1px solid var(--border); background: var(--surface-2); }
 .editor-toolbar-group { display: inline-flex; align-items: center; gap: 2px; padding-right: 4px; border-right: 1px solid var(--border-subtle); }
 .editor-toolbar-group:last-child { border-right: 0; }
@@ -1761,10 +1752,8 @@
   gap: 4px;
   padding: 2px 6px;
   border-radius: 3px;
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   font-weight: 600;
-  letter-spacing: .04em;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 .status-badge-glyph { font-size: 0.9em; line-height: 1; }
@@ -1874,7 +1863,7 @@
 .diag-path { font-size: 0.92em; word-break: break-all; }
 .diag-log-head { margin: 8px 0 6px; font-size: 1em; color: var(--text-strong); }
 .diag-log { margin: 0; max-height: 320px; overflow: auto; padding: 10px 12px; border-radius: 6px;
-  background: var(--chrome-bg); color: var(--chrome-text); font-family: "Consolas", "SF Mono", "Menlo", monospace;
+  background: var(--chrome-bg); color: var(--chrome-text); font-family: var(--font-mono);
   font-size: 0.85em; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
 .pending-footer-buttons { margin-left: auto; display: flex; gap: 8px; }
 
@@ -2162,8 +2151,6 @@
 }
 .components-detail-fields dt {
   font-size: var(--fs-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--text-muted);
   margin-bottom: 2px;
 }
