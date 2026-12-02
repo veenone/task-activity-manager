@@ -88,6 +88,10 @@
   --warn-quiet-edge: var(--warn-solid);
   --warn-badge-bg: var(--warn-bg);
   --warn-badge-fg: var(--warn-text);
+  /* A solid accent behind --on-accent text: a primary button, an active tab
+     or row. It is --accent here; the dark theme darkens it (#640). */
+  --accent-fill: var(--accent);
+  --accent-fill-hover: var(--accent-hover);
   --font-mono: ui-monospace, "Consolas", "SF Mono", "Menlo", monospace;
   /* The body stack, for the rare rule that has to put it back: a label
      inside something the design already set to --font-mono. */
@@ -328,6 +332,11 @@
   --warn-quiet-edge: #b08328;
   --warn-badge-bg: #3a2a00;
   --warn-badge-fg: #fcd34d;
+  /* The dark --accent is light enough to read as text on the dark surface,
+     which leaves white text on it at 3.9:1. A fill takes a darker blue so
+     its text stays above 4.5:1 at rest (5.5:1) and on hover (4.9:1) (#640). */
+  --accent-fill: #3d5ce0;
+  --accent-fill-hover: #4a66e3;
   /* The chrome band keeps its colour: it is the app's instrument panel, and
      it is dark in both themes. Repeated here so a reader of the dark block
      sees the whole palette the window draws with. */

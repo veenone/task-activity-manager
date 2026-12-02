@@ -51,7 +51,7 @@ input, button, select { font-family: inherit; font-size: inherit; }
 .nav-item:hover:not(:disabled) { background: var(--row-hover); }
 /* Active-item fill matches XTM's .view-tab-active token treatment (solid
    accent, white text) so the rail's selection state reads like XTM's tabs. */
-.nav-item-active { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.nav-item-active { background: var(--accent-fill); color: var(--on-accent); font-weight: 600; }
 .nav-section { padding: 0 14px 4px; font-size: var(--fs-xs); color: var(--text-muted); }
 
 /* The window never scrolls as a whole: the shell is one flex chain from .app
@@ -84,15 +84,16 @@ input, button, select { font-family: inherit; font-size: inherit; }
    @agile-suite/core's primitives.css now, so TAM adds nothing to it. */
 .check-row { display: flex; align-items: center; gap: 8px; margin: 4px 0 12px; }
 .sprints-show-closed { margin: 0; }
-.topbar-btn-primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
-.topbar-btn-primary:hover { background: var(--accent-hover); }
+.topbar-btn-primary { background: var(--accent-fill); color: var(--on-accent); border-color: var(--accent-fill); }
+.topbar-btn-primary:hover { background: var(--accent-fill-hover); }
 /* Sync progress bar, mirrored from XTM's App.css. The track's dark fill is
    literal there because XTM's status bar is dark; TAM's is the surface, so
    the two tokens keep it legible in both themes. */
 .syncbar { display: flex; align-items: center; gap: 8px; }
 .syncbar-track { width: 160px; height: 8px; background: var(--surface-sunken); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
-.syncbar-fill { height: 100%; background: var(--accent); transition: width var(--dur-2) ease; }
-@media (prefers-reduced-motion: reduce) { .syncbar-fill { transition: none; } }
+/* No width transition: animating width reflows the status bar on every
+   frame, and progress arrives in steps anyway (#640). */
+.syncbar-fill { height: 100%; background: var(--accent); }
 
 /* Backlog: filter bar, grid, pager */
 /* The bar is one control strip, so its controls share a centre line, a

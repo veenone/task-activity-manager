@@ -89,7 +89,7 @@
   color: var(--chrome-text-strong);
 }
 .menu-item:disabled {
-  opacity: 0.4;
+  color: var(--chrome-text-muted);
   cursor: default;
 }
 .menu-item-danger {
@@ -130,16 +130,18 @@
 }
 .btn:disabled,
 .btn[aria-disabled="true"] {
-  opacity: 0.5;
-  cursor: default;
+  background: var(--surface-sunken);
+  border-color: var(--border);
+  color: var(--text-muted);
+  cursor: not-allowed;
 }
 .btn-primary {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--accent-fill);
+  border-color: var(--accent-fill);
   color: var(--on-accent);
 }
 .btn-primary:hover:not(:disabled):not([aria-disabled="true"]) {
-  background: var(--accent-hover);
+  background: var(--accent-fill-hover);
 }
 .btn-ghost {
   background: transparent;
@@ -453,7 +455,7 @@
 /* Disabled while a sync is running: switching profiles mid-sync would race the
    in-flight pull, so the dropdown is locked (with a tooltip) until it finishes. */
 .profile-select:disabled {
-  opacity: 0.55;
+  color: var(--chrome-text-muted);
   cursor: not-allowed;
 }
 .demo-chip {
@@ -1628,7 +1630,7 @@
 .editor-toolbar-button:hover:not(:disabled):not([aria-disabled="true"]) { background: var(--ghost-hover); }
 .editor-toolbar-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .editor-toolbar-button[aria-pressed="true"], .editor-toolbar-button[data-active="true"] { background: var(--accent-soft); color: var(--accent); }
-.editor-toolbar-button:disabled, .editor-toolbar-button[aria-disabled="true"] { opacity: 0.45; cursor: default; }
+.editor-toolbar-button:disabled, .editor-toolbar-button[aria-disabled="true"] { background: transparent; color: var(--text-muted); cursor: not-allowed; }
 .editor-toolbar-tooltip { position: absolute; top: calc(100% + 4px); left: 50%; transform: translateX(-50%); z-index: var(--z-popover); padding: 2px 6px; border-radius: 4px; background: var(--text-strong); color: var(--surface); font-size: var(--fs-xs); white-space: nowrap; pointer-events: none; }
 .editor-link-popover { position: absolute; top: calc(100% + 4px); left: 0; z-index: calc(var(--z-popover) + 1); display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 280px; padding: 8px; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--surface); box-shadow: var(--modal-shadow); }
 .editor-link-popover input { flex: 1; min-width: 180px; }
@@ -1675,7 +1677,7 @@
 .richfield-syntax button:first-child { border-radius: 4px 0 0 4px; }
 .richfield-syntax button:last-child { border-radius: 0 4px 4px 0; margin-left: -1px; }
 .richfield-syntax button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
-.richfield-syntax button:disabled { opacity: 0.45; cursor: default; }
+.richfield-syntax button:disabled { background: var(--surface-sunken); border-color: var(--border); color: var(--text-muted); cursor: not-allowed; }
 .richfield-hint { margin: 4px 0; }
 .richfield-panel { border: 1px solid var(--border); border-radius: 0 4px 4px 4px; }
 .richfield-panel .rich-text { padding: 8px; }
@@ -1898,7 +1900,7 @@
   white-space: nowrap;
 }
 .view-tab:hover { color: var(--chrome-text); }
-.view-tab-active { background: var(--accent); color: var(--on-accent); }
+.view-tab-active { background: var(--accent-fill); color: var(--on-accent); }
 .view-tab:focus-visible { outline: var(--focus-ring); outline-offset: 1px; }
 
 /* MultiSelect: the checkbox dropdown both apps pick several values with.
