@@ -1,0 +1,96 @@
+/* The New Test panel (#644). */
+
+/* New Test panel: step action row holds add + clone side by side. */
+.ntp-step-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+/* New Test panel (FR-1) — reuses .detail; these add the form-only bits. */
+.new-test-panel .ntp-badge {
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 10px;
+  font-size: var(--fs-xs);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent, var(--indigo-fg));
+}
+.new-test-panel .ntp-row {
+  display: flex;
+  gap: 10px;
+}
+.new-test-panel .ntp-col {
+  flex: 1;
+  min-width: 0;
+}
+.new-test-panel .ntp-section {
+  margin-top: 14px;
+  border: 1px solid var(--border, var(--border));
+  border-radius: 8px;
+}
+.new-test-panel .ntp-section-head {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 10px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  color: inherit;
+}
+.new-test-panel .ntp-section-body {
+  padding: 8px 10px;
+  border-top: 1px solid var(--border, var(--border));
+}
+.new-test-panel .ntp-step {
+  border: 1px solid var(--border, var(--border));
+  border-radius: 6px;
+  padding: 7px;
+  margin-bottom: 8px;
+}
+.new-test-panel .ntp-step-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+.new-test-panel .ntp-step-del {
+  padding: 0 6px;
+  line-height: 1.4;
+}
+.new-test-panel .ntp-pc {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+}
+.new-test-panel .ntp-pc-key {
+  font-family: var(--font-mono);
+  color: var(--accent, var(--indigo-fg));
+}
+.new-test-panel .ntp-pc-sum {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.new-test-panel .ntp-add {
+  width: 100%;
+}
+.new-test-panel .ntp-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 12px 14px;
+  border-top: 1px solid var(--border, var(--border));
+}
+
+/* Left-dock overrides: border on the right instead of left. */
+.new-req-panel {
+  border-left: none;
+  border-right: 1px solid var(--border);
+}

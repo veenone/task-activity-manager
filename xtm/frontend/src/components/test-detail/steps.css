@@ -1,0 +1,246 @@
+/* Test steps in the detail panel and the clone-steps modal (#644). */
+
+
+/* Test Steps list in the detail panel (FR-2.5). Each <li> stacks the
+   action and, optionally, Data and Expected rows. */
+.steps-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.steps-refresh {
+  font-size: var(--fs-xs);
+  margin-left: auto;
+}
+.steps-clone {
+  font-size: var(--fs-xs);
+}
+
+/* Clone-steps modal: source picker + per-step selection. */
+.clone-src-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: var(--fs-md);
+}
+.clone-step-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+  font-size: var(--fs-sm);
+}
+.clone-step-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 46vh;
+  overflow-y: auto;
+}
+.clone-step-list > li {
+  border-bottom: 1px solid var(--border-subtle);
+}
+.clone-step-list label {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 2px;
+  cursor: pointer;
+}
+.clone-step-num {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.clone-step-text {
+  font-size: var(--fs-md);
+}
+.steps-list {
+  margin: 6px 0 12px;
+  padding-left: 20px;
+  font-size: var(--fs-sm);
+}
+.steps-list li {
+  margin-bottom: 8px;
+}
+.step-row {
+  display: flex;
+  gap: 6px;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+.step-label {
+  font-weight: 600;
+  color: var(--text-muted);
+  min-width: 64px;
+}
+.step-edit {
+  width: 100%;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  padding: 4px 6px;
+  font: inherit;
+  font-size: var(--fs-sm);
+  color: var(--text);
+  background: var(--surface);
+  resize: vertical;
+}
+.step-edit-action {
+  margin-bottom: 4px;
+}
+.step-save-error {
+  font-size: var(--fs-xs);
+  margin-top: 2px;
+}
+.steps-warning {
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  padding: 7px 10px;
+  margin: 4px 0;
+  border-radius: 4px;
+  color: var(--text);
+  background: color-mix(in srgb, var(--warn-solid) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--warn-solid) 45%, transparent);
+}
+.step-suffix {
+  font-size: var(--fs-xs);
+  margin-left: 4px;
+}
+.step-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+.step-head .step-edit-action {
+  flex: 1;
+}
+.step-delete {
+  font-size: var(--fs-sm);
+  padding: 2px 6px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+.step-delete:hover {
+  color: var(--danger-text);
+}
+.step-new-badge {
+  flex-shrink: 0;
+  align-self: center;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--ok-text);
+  background: var(--chip-green-bg);
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+.steps-add {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: var(--fs-sm);
+}
+.steps-reordered {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--warn-fg);
+  background: var(--warn-bg);
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+.step-move {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 1px;
+}
+.step-move-btn {
+  font-size: var(--fs-2xs);
+  line-height: 1;
+  padding: 1px 4px;
+  color: var(--text-muted);
+}
+.step-move-btn:disabled {
+  color: var(--border-strong);
+  cursor: not-allowed;
+}
+.step-move-btn:not(:disabled):hover {
+  color: var(--info-fg);
+}
+
+/* Bulk step find and replace (#311). A row per matching step field, laid out
+   like the rename preview: where the match is, the text now, the text after. */
+.step-replace-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: var(--fs-md);
+  color: var(--text);
+}
+/* Without this the box sits against its word: "Action" rather than "Action". */
+.step-replace-opts label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.step-replace-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 34vh;
+  overflow: auto;
+  font-size: var(--fs-sm);
+}
+.step-replace-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 4px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.step-replace-row:last-child {
+  border-bottom: 0;
+}
+.step-replace-row label {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+.step-replace-where {
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+/* Both text columns share the row's free space. min-width: 0 lets a long
+   unbroken step line shrink instead of forcing the list to scroll sideways. */
+.step-replace-before,
+.step-replace-after {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.step-replace-before,
+.step-replace-arrow {
+  color: var(--text-muted);
+}
+.step-replace-arrow {
+  flex: 0 0 auto;
+}
+
+/* "Call test" steps (#2). */
+.steps-add-row {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.step-call-head {
+  align-items: center;
+}
+.step-call-label {
+  flex: 1;
+  font-size: var(--fs-md);
+  color: var(--text);
+}
+.step-call-label .mono {
+  font-weight: 600;
+  color: var(--accent);
+}
