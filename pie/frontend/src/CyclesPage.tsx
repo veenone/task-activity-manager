@@ -81,7 +81,7 @@ export function CyclesPage({ profileId, result }: { profileId: string; result: q
             {error}
           </p>
         )}
-        {list === null && !error && <p className="muted">Reading the cycles...</p>}
+        {list === null && !error && <p className="muted">Reading the cycles…</p>}
         {list?.length === 0 && <p className="muted">No cycles yet. A new cycle keeps a copy of every case and its verdicts.</p>}
         <ul className="pie-set-list" aria-label="Cycles">
           {(list ?? []).map((c) => (
@@ -191,7 +191,7 @@ function CycleDetail({
       {error}
     </p>
   );
-  if (!d) return alert || <p className="muted">Reading the cycle...</p>;
+  if (!d) return alert || <p className="muted">Reading the cycle…</p>;
   const ch = d.changes;
   return (
     <section className="pie-trace-detail" aria-labelledby="pie-cycle-heading">
@@ -199,12 +199,12 @@ function CycleDetail({
         <h2 id="pie-cycle-heading">{d.name}</h2>
         <ExportButton name={`pie-cycle-${d.name}`} sheets={() => cycleSheets(d, (p) => projectLabel(p, names.get(p)))} />
         <button type="button" className="btn btn-primary" disabled={busy !== ""} onClick={() => void publish()}>
-          {busy === "publish" ? "Publishing..." : d.publishedAt ? "Publish again" : "Publish"}
+          {busy === "publish" ? "Publishing…" : d.publishedAt ? "Publish again" : "Publish"}
         </button>
         {!d.publishedAt && (
           <>
             <button type="button" className="btn" disabled={busy !== ""} onClick={() => void retake()}>
-              {busy === "retake" ? "Taking again..." : "Take again"}
+              {busy === "retake" ? "Taking again…" : "Take again"}
             </button>
             <button type="button" className="btn btn-danger" onClick={() => onDelete(d)}>
               Delete

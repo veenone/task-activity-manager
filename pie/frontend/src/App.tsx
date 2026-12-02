@@ -300,7 +300,7 @@ export default function App() {
                 disabled={running || jql.trim() === ""}
                 onClick={() => void saveQuery()}
               >
-                Save as...
+                Save as…
               </button>
               {queryId !== 0 && (
                 <>
@@ -382,7 +382,7 @@ export default function App() {
       )}
       <StatusBar
         profile={profiles?.find((p) => p.id === profileId)?.name}
-        summary={running ? "Running..." : result ? countText(result, matched.length) : undefined}
+        summary={running ? "Running…" : result ? countText(result, matched.length) : undefined}
         runAt={queryId !== 0 && runAt ? runAtText(runAt) : undefined}
         progress={progress}
         notice={notice}

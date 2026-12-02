@@ -62,12 +62,12 @@ describe("SettingsModal", () => {
     render(<SettingsModal onClose={vi.fn()} />);
     const field = await screen.findByLabelText(/Report export folder/);
 
-    await userEvent.click(screen.getByRole("button", { name: "Browse..." }));
+    await userEvent.click(screen.getByRole("button", { name: "Browse…" }));
     await waitFor(() => expect(bindings.ChooseReportExportDirectory).toHaveBeenCalled());
     expect(field).toHaveValue("C:\\old");
 
     bindings.ChooseReportExportDirectory.mockResolvedValue("D:\\picked");
-    await userEvent.click(screen.getByRole("button", { name: "Browse..." }));
+    await userEvent.click(screen.getByRole("button", { name: "Browse…" }));
     await waitFor(() => expect(field).toHaveValue("D:\\picked"));
   });
 

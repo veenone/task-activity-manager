@@ -333,7 +333,7 @@ export function IssueGraphView({
           </button>
           <span className="muted" role="status">
             {busy
-              ? "Fetching links..."
+              ? "Fetching links…"
               : `${graph.nodes.size} issues, ${graph.edges.size} links`}
           </span>
         </div>
@@ -343,7 +343,7 @@ export function IssueGraphView({
           </p>
         )}
         {message && <p className="muted">{message}</p>}
-        <Suspense fallback={<p className="muted">Loading the graph...</p>}>
+        <Suspense fallback={<p className="muted">Loading the graph…</p>}>
           <G6Canvas
             nodes={nodes}
             edges={edges}

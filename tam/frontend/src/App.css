@@ -897,7 +897,7 @@ input, button, select { font-family: inherit; font-size: inherit; }
 .people-time { min-width: 170px; }
 /* A section's notes, in a box of their own so the caveats read apart from
    the figures they qualify. */
-.report-notes { margin-top: 12px; padding: 8px 12px; background: var(--accent-soft); border-left: 3px solid var(--info-border); color: var(--text); font-size: var(--fs-sm); }
+.report-notes { margin-top: 12px; padding: 8px 12px; background: var(--accent-soft); border: 1px solid var(--info-border); border-radius: var(--r-1); color: var(--text); font-size: var(--fs-sm); }
 .report-notes p { margin: 2px 0; }
 .report-tabs { flex: none; margin-top: 12px; }
 

@@ -39,7 +39,7 @@ export function CaseGrid({
       </p>
     );
   }
-  if (rows === null) return <p className="muted">Reading the cases...</p>;
+  if (rows === null) return <p className="muted">Reading the cases…</p>;
   return <VerdictGrid rows={rows} names={names} onOpen={onOpen} />;
 }
 

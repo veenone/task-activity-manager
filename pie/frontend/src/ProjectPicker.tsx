@@ -110,7 +110,7 @@ export function ProjectPicker({
           Search projects
           <input value={search} placeholder="Key or name" onChange={(e) => setSearch(e.target.value)} />
         </label>
-        {projects === null && !error && <p className="muted">Reading Jira's project list...</p>}
+        {projects === null && !error && <p className="muted">Reading Jira's project list…</p>}
         <ul className="pie-filter-list" aria-label="Projects">
           {matches.slice(0, SHOWN).map((p) => (
             <li key={p.key}>
@@ -131,7 +131,7 @@ export function ProjectPicker({
         {error && <p className="error-text">{error}</p>}
         <div className="form-actions form-actions-end">
           <button type="button" className="btn btn-ghost" disabled={keys.length === 0} onClick={() => void saveGroup()}>
-            Save as group...
+            Save as group…
           </button>
           <button type="button" className="btn" onClick={onClose}>
             Cancel

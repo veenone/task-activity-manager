@@ -77,7 +77,7 @@ export function ConfluenceFieldset({ x, profile, projectKey, demo }: Props) {
             title={isEdit ? "Create or take the page reports hang under" : "Save the profile first, then choose the page"}
             onClick={() => setPickingReportsRoot(true)}
           >
-            Choose page...
+            Choose page…
           </button>
           {x.reportsRootPageID && (
             <button type="button" className="btn" onClick={() => x.setReportsRootPageID("")}>Clear</button>

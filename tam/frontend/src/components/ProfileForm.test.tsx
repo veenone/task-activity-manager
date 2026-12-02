@@ -104,7 +104,7 @@ describe("ProfileForm's Confluence reports destination", () => {
     // The root field is filled by the dialog, never typed into.
     expect(screen.getByLabelText(/Reports root page/)).toHaveAttribute("readonly");
 
-    await userEvent.click(screen.getByRole("button", { name: "Choose page..." }));
+    await userEvent.click(screen.getByRole("button", { name: "Choose page…" }));
     await userEvent.click(await screen.findByRole("button", { name: "Create page" }));
     await waitFor(() => expect(api.CreateReportRoot).toHaveBeenCalledWith("p1", "REPORTS", "PLAT Reports", false));
     await waitFor(() => expect(screen.getByLabelText(/Reports root page/)).toHaveValue("9100"));

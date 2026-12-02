@@ -103,7 +103,7 @@ describe("ReportOutputs", () => {
     draw();
     await userEvent.click(screen.getByRole("button", { name: "Export a spreadsheet" }));
     await waitFor(() => expect(bindings.ExportSprintReportXLSX).toHaveBeenCalled());
-    await waitFor(() => expect(screen.queryByText("Working on it...")).toBeNull());
+    await waitFor(() => expect(screen.queryByText("Working on it…")).toBeNull());
     expect(screen.queryByText(/Saved to/)).toBeNull();
     expect(screen.queryByRole("alert")).toBeNull();
   });
