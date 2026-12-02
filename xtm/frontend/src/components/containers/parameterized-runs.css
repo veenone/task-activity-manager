@@ -179,10 +179,10 @@
 /* The run result the uncommitted iterations roll up to, beside the one Xray
    last reported (#301). */
 .parameterized-run-pending {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 4px;
-  margin-left: 8px;
+  margin-top: 4px;
   color: var(--text-muted);
   font-size: var(--fs-xs);
   white-space: nowrap;
