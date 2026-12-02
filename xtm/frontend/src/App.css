@@ -64,7 +64,7 @@
 /* The selected row reads like the selected tab, which is the same treatment
    under a different shape. */
 .nav-item-active {
-  background: var(--accent);
+  background: var(--accent-fill);
   color: var(--on-accent);
   font-weight: 600;
 }
@@ -122,16 +122,18 @@
   background: var(--row-hover);
 }
 .btn:disabled {
-  opacity: 0.5;
-  cursor: default;
+  background: var(--surface-sunken);
+  border-color: var(--border);
+  color: var(--text-muted);
+  cursor: not-allowed;
 }
 .btn-primary {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--accent-fill);
+  border-color: var(--accent-fill);
   color: var(--on-accent);
 }
 .btn-primary:hover:not(:disabled) {
-  background: var(--accent-hover);
+  background: var(--accent-fill-hover);
 }
 .btn-ghost {
   background: transparent;
@@ -161,7 +163,6 @@
 .syncbar-fill {
   height: 100%;
   background: var(--chrome-progress);
-  transition: width var(--dur-2) ease;
 }
 
 /* Layout primitives */
@@ -378,7 +379,8 @@
   color: var(--text-muted);
 }
 .step-move-btn:disabled {
-  opacity: 0.3;
+  color: var(--border-strong);
+  cursor: not-allowed;
 }
 .step-move-btn:not(:disabled):hover {
   color: var(--info-fg);
@@ -2046,7 +2048,9 @@ button.defect-chip-key:hover {
   color: var(--text);
 }
 .columns-reorder .btn:disabled {
-  opacity: 0.3;
+  background: transparent;
+  color: var(--border-strong);
+  cursor: not-allowed;
 }
 .count {
   margin-left: auto;
@@ -5058,8 +5062,9 @@ tr.row-checked:hover {
   width: 100%;
 }
 .link-bug-option:disabled {
-  cursor: default;
-  opacity: 0.55;
+  background: var(--surface-sunken);
+  color: var(--text-muted);
+  cursor: not-allowed;
 }
 .link-bug-summary {
   flex: 1;
@@ -5981,7 +5986,7 @@ tr.row-checked:hover {
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: .04em;
-  background: var(--accent);
+  background: var(--accent-fill);
   color: var(--on-accent);
   vertical-align: middle;
 }
@@ -6054,7 +6059,6 @@ tr.row-checked:hover {
   background: var(--accent);
   border-radius: 6px;
   min-width: 4px;
-  transition: width var(--dur-3) ease;
 }
 .cov-dist-count { font-size: var(--fs-sm); color: var(--text-muted); min-width: 24px; text-align: right; }
 
