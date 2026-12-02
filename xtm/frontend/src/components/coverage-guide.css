@@ -1,0 +1,144 @@
+/* The coverage guide (CoverageGuide). Moved from App.css (#644). */
+
+
+/* ── Coverage Guide tab ─────────────────────────────────────────────────── */
+.cov-guide {
+  max-width: 700px;
+  padding: 4px 0 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.cov-guide-heading {
+  margin: 20px 0 6px;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  color: var(--text-strong);
+}
+.cov-guide-heading:first-child { margin-top: 4px; }
+.cov-guide-body {
+  margin: 0 0 8px;
+  font-size: var(--fs-md);
+  line-height: 1.6;
+  color: var(--text);
+}
+.cov-guide-code {
+  background: var(--surface-sunken);
+  border: 1px solid var(--border-subtle);
+  border-radius: 3px;
+  padding: 1px 5px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+.cov-guide-list {
+  margin: 4px 0 8px;
+  padding-left: 22px;
+  font-size: var(--fs-md);
+  line-height: 1.7;
+  color: var(--text);
+}
+.cov-guide-tip {
+  margin-top: 12px;
+  padding: 8px 12px;
+  background: var(--surface-sunken);
+  border: 1px solid var(--border);
+  border-radius: var(--r-1);
+  color: var(--text);
+}
+
+/* Hierarchy diagram */
+.cov-guide-diagram {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  margin: 10px 0 16px;
+}
+.cov-guide-node {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  min-width: 360px;
+  max-width: 540px;
+}
+.cov-guide-node-fn  { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+.cov-guide-node-ver { border-color: var(--border-strong); }
+.cov-guide-node-grp { border-color: var(--border-strong); }
+.cov-guide-node-par { border-color: var(--border-strong); }
+.cov-guide-node-val { border-color: var(--border-strong); }
+.cov-guide-node-tst { border-color: var(--ok-fg); background: color-mix(in srgb, var(--ok-fg) 8%, var(--surface)); }
+.cov-guide-label {
+  font-weight: 600;
+  font-size: var(--fs-md);
+  color: var(--text-strong);
+}
+.cov-guide-desc {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+.cov-guide-arrow {
+  font-size: var(--fs-lg);
+  color: var(--text-muted);
+  padding: 3px 0 3px 22px;
+  user-select: none;
+}
+
+/* Jira structure diagram */
+.cov-guide-jira {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  margin: 10px 0 16px;
+  max-width: 560px;
+}
+.cov-guide-jira-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+.cov-guide-jira-box {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.cov-guide-jira-source  { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+.cov-guide-jira-customer { border-color: var(--border-strong); }
+.cov-guide-jira-req     { border-color: var(--border-strong); }
+.cov-guide-jira-tst     { border-color: var(--ok-fg); background: color-mix(in srgb, var(--ok-fg) 8%, var(--surface)); }
+.cov-guide-jira-kind {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--text-muted);
+}
+.cov-guide-jira-name {
+  font-size: var(--fs-sm);
+  color: var(--text);
+  line-height: 1.4;
+}
+.cov-guide-jira-sep {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-xl);
+  font-weight: 300;
+  color: var(--text-muted);
+  padding: 0 4px;
+  user-select: none;
+}
+.cov-guide-jira-arrow {
+  font-size: var(--fs-lg);
+  color: var(--text-muted);
+  padding: 4px 0 4px 24px;
+  user-select: none;
+}
