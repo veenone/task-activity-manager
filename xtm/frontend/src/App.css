@@ -4,6 +4,9 @@
    not share a selector and property with a rule below it. */
 @import "./components/misspellings.css";
 @import "./components/duplicates.css";
+@import "./components/dashboard.css";
+@import "./components/sankey.css";
+@import "./components/test-calls.css";
 
 /* The navigation rail, optional and off by default, toggled from the View
    menu and with Ctrl+B. Its rules mirror TAM's so the two apps' rails look
@@ -527,112 +530,6 @@
   overflow-y: auto;
   background: var(--surface-2);
 }
-.dashboard {
-  width: 100%;
-  max-width: none;
-}
-.dashboard-note {
-  margin-top: 18px;
-  font-size: var(--fs-sm);
-}
-.stat-tiles {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-  margin-bottom: 18px;
-}
-.stat-tile {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 14px 16px;
-}
-.stat-tile-accent {
-  border-color: var(--chrome-pending);
-  background: var(--warn-bg);
-}
-.stat-tile-value {
-  font-size: var(--fs-2xl);
-  font-weight: 700;
-  color: var(--text);
-}
-.stat-tile-label {
-  font-size: var(--fs-sm);
-  color: var(--text-muted);
-  margin-top: 2px;
-}
-.stat-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 14px;
-}
-/* Let a grid item span the full width of the stat-grid (used for the monthly
-   trend, which reads better wide) and prevent its content from overflowing. */
-.dashboard-trend-span {
-  grid-column: 1 / -1;
-  min-width: 0;
-  display: flex;
-}
-.dashboard-trend-span > * {
-  flex: 1;
-  min-width: 0;
-}
-.stat-panel {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 14px 16px;
-}
-.stat-panel h4 {
-  margin: 0 0 10px;
-  font-size: var(--fs-md);
-  color: var(--text-strong);
-}
-.stat-bars {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.stat-bar-row {
-  display: grid;
-  grid-template-columns: 110px 1fr 44px;
-  align-items: center;
-  gap: 8px;
-  font-size: var(--fs-sm);
-}
-.stat-bar-label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--text-strong);
-}
-.stat-bar-track {
-  background: var(--row-hover);
-  border-radius: 3px;
-  height: 14px;
-  overflow: hidden;
-}
-.stat-bar-fill {
-  display: block;
-  height: 100%;
-  background: var(--accent);
-  border-radius: 3px;
-  min-width: 2px;
-}
-.stat-bar-count {
-  text-align: right;
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-}
-.stat-panel-sub {
-  margin-left: 8px;
-  font-size: var(--fs-xs);
-  font-weight: 400;
-  color: var(--text-muted);
-}
 .container-stat-list {
   list-style: none;
   margin: 0;
@@ -653,55 +550,6 @@
 }
 .container-stat-list li span:last-child {
   color: var(--text-muted);
-}
-.stat-bar-fill.run-pass {
-  background: var(--ok-solid);
-}
-.stat-bar-fill.run-fail {
-  background: var(--danger-solid);
-}
-.stat-bar-fill.run-todo {
-  background: var(--indigo-solid);
-}
-.stat-bar-fill.run-executing {
-  background: var(--warn-solid);
-}
-.stat-bar-fill.run-aborted {
-  background: var(--violet-solid);
-}
-.stat-trend-panel {
-  margin-top: 14px;
-}
-.stat-trend {
-  display: flex;
-  align-items: flex-end;
-  gap: 6px;
-  height: 120px;
-}
-.stat-trend-col {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  height: 100%;
-}
-.stat-trend-bar-wrap {
-  flex: 1;
-  width: 100%;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-}
-.stat-trend-bar {
-  width: 70%;
-  background: var(--info-fg);
-  border-radius: 3px 3px 0 0;
-  min-height: 2px;
-}
-.stat-trend-x {
-  font-size: var(--fs-2xs);
-  color: var(--text-muted);
-  margin-top: 4px;
 }
 
 /* Test Plan board (FR-13.7) */
@@ -962,39 +810,6 @@
   gap: 6px;
   flex-wrap: wrap;
 }
-/* Traceability Sankey (FR-9) */
-/* ===== Traceability Sankey ===== */
-.sankey-panel {
-  overflow: hidden;
-}
-.sankey-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.sankey-filters {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  flex-shrink: 0;
-  flex-wrap: wrap;
-}
-.sankey-crossproject {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: var(--fs-sm);
-  white-space: nowrap;
-  cursor: pointer;
-}
-.sankey-hint {
-  margin: 2px 0 8px;
-  font-size: var(--fs-sm);
-  line-height: 1.45;
-  max-width: 640px;
-}
 
 /* MultiSelect's own rules live in frontend/core/styles/primitives.css
    since #323, when TAM's type filter became its second caller. This is
@@ -1102,133 +917,6 @@
 .searchable-option.is-selected {
   background: var(--surface-2);
   font-weight: 600;
-}
-.sankey-filters select {
-  max-width: 220px;
-  padding: 4px 7px;
-  font-size: var(--fs-sm);
-  border: 1px solid var(--border-strong);
-  border-radius: 5px;
-  background: var(--surface);
-  color: var(--text);
-}
-.sankey-clear {
-  font-size: var(--fs-sm);
-  color: var(--text-muted);
-}
-
-/* Container the chart measures for its responsive width. */
-.sankey-wrap {
-  position: relative;
-  margin-top: 10px;
-  padding-top: 22px; /* room for the sticky column headers */
-}
-.sankey-cols {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 18px;
-  pointer-events: none;
-}
-.sankey-col-head {
-  position: absolute;
-  top: 0;
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  color: var(--text-muted);
-  white-space: nowrap;
-}
-.sankey-scroll {
-  max-height: 460px;
-  overflow-y: auto;
-  overflow-x: hidden;
-  /* hairline frame + faint column-band backdrop for depth */
-  border: 1px solid var(--border-subtle);
-  border-radius: 8px;
-  background: var(--surface-sunken);
-}
-.sankey {
-  display: block;
-}
-.sankey-loading,
-.sankey-empty {
-  padding: 28px 0;
-  text-align: center;
-}
-
-/* Legend — run-status chips (swatch colour set inline to match ribbons). */
-.sankey-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 16px;
-  margin: 10px 2px 0;
-  font-size: var(--fs-sm);
-  color: var(--text-muted);
-}
-.sankey-legend span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.sankey-legend-n {
-  color: var(--text-strong);
-  font-variant-numeric: tabular-nums;
-}
-.sankey-swatch {
-  width: 11px;
-  height: 11px;
-  border-radius: 3px;
-  display: inline-block;
-}
-
-/* Nodes */
-.sankey-node {
-  stroke: var(--border-strong);
-  stroke-width: 0.5;
-}
-.sankey-node-l0,
-i.sankey-node-l0 {
-  fill: var(--violet-fg-strong);
-  background: var(--violet-fg);
-}
-.sankey-node-l1,
-i.sankey-node-l1 {
-  fill: var(--warn-fg);
-  background: var(--warn-fg);
-}
-.sankey-node-l2,
-i.sankey-node-l2 {
-  fill: var(--slate-solid);
-  background: var(--slate-solid);
-}
-.node-hover .sankey-node {
-  stroke: var(--accent);
-  stroke-width: 1.5;
-}
-.sankey-label {
-  font-size: var(--fs-xs);
-  fill: var(--text-strong);
-}
-.sankey-label-exec {
-  fill: var(--text-muted);
-}
-.sankey-label-status {
-  font-weight: 600;
-}
-
-/* Links: translucent ribbons, coloured by destination; hovering a node lights
-   its flows and dims the rest. */
-.sankey-link {
-  fill-opacity: 0.3;
-  transition: fill-opacity var(--dur-1) ease;
-}
-.sankey-link:hover,
-.sankey-links.has-hover .sankey-link.lit {
-  fill-opacity: 0.62;
-}
-.sankey-links.has-hover .sankey-link.dim {
-  fill-opacity: 0.07;
 }
 .link-plan {
   fill: var(--chrome-text-muted);
@@ -3979,51 +3667,6 @@ tr.row-checked:hover {
 .req-kind-bug { background: color-mix(in srgb, var(--danger-solid) 16%, transparent); color: var(--danger-fg); }
 .req-kind-task { background: color-mix(in srgb, var(--cyan-fg) 16%, transparent); color: var(--cyan-fg); }
 
-/* Requirement Sankey filter dropdown (#3). */
-.sankey-filter { display: flex; align-items: center; gap: 6px; font-size: var(--fs-sm); }
-.sankey-filter select {
-  max-width: 340px;
-  padding: 3px 6px;
-  border: 1px solid var(--border-strong);
-  border-radius: 4px;
-  background: var(--surface);
-  color: var(--text);
-}
-
-/* Dashboard per-view refresh (#7). */
-.dashboard-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-/* Group the dashboard action buttons together on the right, mirroring the
-   board / duplicate toolbars (RND_P_4TFINT_05). */
-.dashboard-head-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-/* Dashboard folder / component / status filters (RND_P_4TFINT_05-228). */
-.dashboard-filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-.dashboard-filter {
-  border: 1px solid var(--border-strong);
-  border-radius: 4px;
-  padding: 5px 8px;
-  background: var(--surface);
-  color: var(--text);
-  font-size: var(--fs-md);
-  max-width: 220px;
-}
-
 /* "Call test" steps (#2). */
 .steps-add-row {
   display: flex;
@@ -4043,228 +3686,12 @@ tr.row-checked:hover {
   color: var(--accent);
 }
 
-/* Test Calls view (#2 follow-up) — caller -> called relationships. */
-.testcalls {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-height: 0;
-}
-/* Row wrapper so the list and the inline TestDetail dock side by side (like the
-   Browse test-case view) instead of the detail opening as a full-screen
-   overlay. The list takes the remaining width; the .detail panel docks right. */
-.testcalls-main {
-  display: flex;
-  flex: 1;
-  min-height: 0;
-}
-.testcalls-main > .testcalls-body {
-  min-width: 0;
-}
-/* Scrollable content region below the flush toolbar + tiles. Flex column so the
-   list scrolls between the controls header and the pinned pager footer. */
-.testcalls-body {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  padding: 16px 20px;
-}
-.testcalls-empty {
-  margin-top: 24px;
-  max-width: 560px;
-}
-.testcalls-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  flex: 1;
-  overflow-y: auto;
-  min-height: 0;
-}
-.testcalls-card {
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--surface);
-  padding: 10px 14px;
-}
-.testcalls-card-cycle {
-  border-color: var(--danger-border);
-  box-shadow: inset 3px 0 0 var(--danger-fg);
-}
-.testcalls-caller {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: var(--fs-lg);
-}
-.testcalls-key {
-  font-weight: 600;
-  color: var(--accent);
-}
-.testcalls-key-broken {
-  color: var(--warn-fg);
-  text-decoration: line-through;
-}
-.testcalls-summary {
-  color: var(--text-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-/* A missing call has no cached summary; the placeholder reads as a hint. */
-.testcalls-summary-missing {
-  font-style: italic;
-  color: var(--warn-fg);
-}
-/* A cross-project call is expected, not broken: neutral-blue, no strike. */
-.testcalls-summary-xproject {
-  font-style: italic;
-  color: var(--info-fg-strong);
-}
-.testcalls-key-xproject {
-  color: var(--info-fg-strong);
-}
-
-/* Legend: explains the "missing" and "cycle" badges without a hover tooltip. */
-.testcalls-legend {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin: 0 14px 4px;
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface-2);
-  font-size: var(--fs-sm);
-  color: var(--text-muted);
-}
-.testcalls-legend-item {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  line-height: 1.5;
-}
-.testcalls-legend-item .testcalls-badge {
-  flex: none;
-  align-self: center;
-}
-.testcalls-callees {
-  list-style: none;
-  margin: 6px 0 0;
-  padding: 0 0 0 6px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.testcalls-callee {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-size: var(--fs-md);
-}
-.testcalls-arrow {
-  color: var(--accent);
-  font-weight: 700;
-}
-.testcalls-badge {
-  font-size: var(--fs-xs);
-  border-radius: 4px;
-  padding: 1px 6px;
-  font-weight: 600;
-}
-.testcalls-badge-broken {
-  background: var(--warn-bg);
-  color: var(--warn-text);
-}
-.testcalls-badge-xproject {
-  background: var(--chip-blue-bg);
-  color: var(--chip-blue-text);
-}
-.testcalls-badge-cycle {
-  background: var(--chip-red-bg);
-  color: var(--danger-fg-strong);
-}
-
-/* Cross-project explanation pinned at the bottom of the list. */
-.testcalls-footnote {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin: 8px 14px 14px;
-  padding: 10px 12px;
-  border: 1px solid color-mix(in srgb, var(--info-fg-strong) 30%, transparent);
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--info-fg-strong) 6%, transparent);
-}
-.testcalls-footnote .testcalls-badge {
-  flex: none;
-  align-self: center;
-}
-.testcalls-footnote p {
-  margin: 0;
-  font-size: var(--fs-sm);
-  line-height: 1.55;
-  color: var(--text-muted);
-}
-
 /* Grid cue: a test that calls another test in its steps (#2). */
 .row-calls-badge {
   margin-left: 6px;
   color: var(--accent);
   font-weight: 700;
   font-size: var(--fs-sm);
-}
-
-/* Test Calls: controls row (Expand/Collapse all), pinned above the scrollable list. */
-.testcalls-controls {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  flex-shrink: 0;
-  margin-bottom: 10px;
-}
-/* Pager footer pinned at the bottom of the view, below the scrollable caller list.
-   Mirrors the .dup-pager / .bugs-md-pager pattern used in other views. */
-.testcalls-pager {
-  flex-shrink: 0;
-  border-top: 1px solid var(--border);
-  padding-top: 8px;
-  margin-top: 8px;
-}
-.testcalls-bulk {
-  display: flex;
-  gap: 6px;
-  flex-shrink: 0;
-}
-.testcalls-toggle {
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: var(--text-muted);
-  font-size: var(--fs-sm);
-  padding: 0 2px;
-  line-height: 1;
-}
-.testcalls-toggle:hover {
-  color: var(--text);
-}
-.testcalls-count {
-  flex-shrink: 0;
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  color: var(--text-muted);
-  background: var(--surface-2);
-  border-radius: 999px;
-  min-width: 20px;
-  text-align: center;
-  padding: 1px 7px;
 }
 
 /* Three-way conflict resolution (FR-1.4, conflict management). */
@@ -4926,9 +4353,6 @@ tr.row-checked:hover {
 }
 .searchable-option.is-subtask.is-selected {
   background: color-mix(in srgb, var(--accent) 22%, transparent);
-}
-.trace-tabs {
-  margin-bottom: 14px;
 }
 
 /* Gap Analysis — centered, anchored, side-by-side */
@@ -5840,7 +5264,6 @@ tr.row-checked:hover {
    sheet, listed so a new one is added here too. */
 @media (prefers-reduced-motion: reduce) {
   .syncbar-fill,
-  .sankey-link,
   .fix-version-chip,
   .sidebar-resizer,
   .detail-collapse-chevron,
