@@ -55,7 +55,7 @@ it("asks for a profile first when there are none, and creates one", async () => 
   vi.mocked(api.ListProfiles).mockResolvedValue([]);
   vi.mocked(api.CreateProfile).mockResolvedValue(quality as never);
   const user = show();
-  expect(await screen.findByText("Add a profile to run a query.")).toBeVisible();
+  expect(await screen.findByRole("region", { name: "Get started" })).toBeVisible();
   const dialog = await openManager(user);
   await user.click(within(dialog).getAllByRole("button", { name: /Create new profile/ })[0]);
   await user.type(within(dialog).getByLabelText("Name"), "Quality");
@@ -137,5 +137,5 @@ it("deletes a profile only after confirming", async () => {
   vi.mocked(api.ListProfiles).mockResolvedValue([]);
   await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Delete profile" }));
   expect(api.DeleteProfile).toHaveBeenCalledWith("p1");
-  expect(await screen.findByText("Add a profile to run a query.")).toBeInTheDocument();
+  expect(await screen.findByRole("region", { name: "Get started" })).toBeInTheDocument();
 });

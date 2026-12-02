@@ -40,6 +40,7 @@ export { formatDate, formatDateTime, formatWhen, parseJiraDate } from "./lib/dat
 export type { BadgeTone } from "./components/StatusBadge";
 export { ProgressBar } from "./components/ProgressBar";
 export { EmptyState, LoadError, filteredEmpty } from "./components/EmptyState";
+export { FirstRun } from "./components/FirstRun";
 export { SyncRibbon } from "./components/SyncRibbon";
 export type { BarTone } from "./components/ProgressBar";
 export { useNotice } from "./components/useNotice";

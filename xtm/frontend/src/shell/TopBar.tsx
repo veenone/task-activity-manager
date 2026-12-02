@@ -7,6 +7,9 @@ import type { AppActions } from "./useAppActions";
 export function TopBar({ s, a }: { s: AppState; a: AppActions }) {
   const { profiles, activeId, setActiveId, theme, showCoverage, chooseTheme, openModal, pulling, view, groupBy, selectedFolder, setSelectedKey, startTour, pendingChanges, isDemo, syncActive } = s;
   const { runSync, runFullSync, toggleCoverage, openNewTest } = a;
+  // With no profile the bar still shows, around the first-run screen (#643);
+  // everything that reads through a profile waits for one.
+  const noProfile = profiles.length === 0;
   return (
     <header className="topbar">
       <div className="topbar-zone topbar-left">
@@ -16,7 +19,7 @@ export function TopBar({ s, a }: { s: AppState; a: AppActions }) {
           data-tour="profile"
           className="profile-select"
           value={activeId}
-          disabled={syncActive}
+          disabled={syncActive || noProfile}
           title={
             syncActive
               ? "You can't switch profiles while a sync is running"
@@ -33,6 +36,7 @@ export function TopBar({ s, a }: { s: AppState; a: AppActions }) {
             setSelectedKey(null);
           }}
         >
+          {noProfile && <option value="">No profile</option>}
           {profiles.map((p) => (
             <option key={p.id} value={p.id}>
               {p.name} ({p.projectKey})
@@ -54,6 +58,7 @@ export function TopBar({ s, a }: { s: AppState; a: AppActions }) {
               key: "connections",
               label: "Connections…",
               onClick: () => openModal("connections"),
+              disabled: noProfile,
               title:
                 "Manage this workspace's connections. Add a target " +
                 "(e.g. Kiwi) alongside its primary connection.",
@@ -62,6 +67,7 @@ export function TopBar({ s, a }: { s: AppState; a: AppActions }) {
               key: "bridge",
               label: "Bridge…",
               onClick: () => openModal("bridge"),
+              disabled: noProfile,
               title:
                 "Publish or migrate this workspace's tests from one connection to another",
             },
@@ -81,7 +87,7 @@ export function TopBar({ s, a }: { s: AppState; a: AppActions }) {
           </button>
         )}
 
-        {view === "browse" && (
+        {view === "browse" && !noProfile && (
           <button
             className="btn btn-primary"
             onClick={() =>
@@ -105,18 +111,21 @@ export function TopBar({ s, a }: { s: AppState; a: AppActions }) {
                 key: "importtests",
                 label: "Import tests…",
                 onClick: () => openModal("import"),
+                disabled: noProfile,
                 title: "Import tests from a CSV or XLSX file",
               },
               {
                 key: "labels",
                 label: "Labels…",
                 onClick: () => openModal("labels"),
+                disabled: noProfile,
                 title: "Rename, merge or delete a label across synced tests",
               },
               {
                 key: "fullsync",
                 label: "Full resync (re-pull folders)",
                 onClick: runFullSync,
+                disabled: noProfile,
                 title:
                   "Force a full re-sync, ignoring the incremental watermark. " +
                   "This re-maps Test Repository folder membership.",
@@ -125,6 +134,7 @@ export function TopBar({ s, a }: { s: AppState; a: AppActions }) {
                 key: "history",
                 label: "Sync history",
                 onClick: () => openModal("syncHistory"),
+                disabled: noProfile,
               },
               // Help group. The tour sat between the sync actions and
               // Diagnostics with nothing separating it, which made it easy
@@ -178,7 +188,7 @@ export function TopBar({ s, a }: { s: AppState; a: AppActions }) {
           data-tour="sync"
           className="btn btn-primary"
           onClick={runSync}
-          disabled={pulling}
+          disabled={pulling || noProfile}
         >
           {pulling ? "Syncing…" : "Sync"}
         </button>

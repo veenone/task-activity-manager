@@ -78,6 +78,15 @@ describe("first run", () => {
     expect(await screen.findByRole("dialog", { name: "Manage Profiles" })).toBeInTheDocument();
   });
 
+  // Refresh and Sync read through the active profile, so with none they did
+  // nothing when clicked (#643).
+  it("keeps Refresh and Sync off until a profile exists", async () => {
+    renderApp();
+    await screen.findByRole("region", { name: "Get started" });
+    expect(screen.getByRole("button", { name: "Refresh" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Sync" })).toBeDisabled();
+  });
+
   it("draws the views, not the first-run screen, once a profile exists", async () => {
     vi.mocked(api.ListProfiles).mockResolvedValue([
       { id: "p1", name: "Demo team", jiraUrl: "demo", projectKey: "DEMO", backend: "jira", createdAt: "" },

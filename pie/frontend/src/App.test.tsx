@@ -127,6 +127,18 @@ describe("running a query", () => {
   });
 });
 
+// PIE's empty state was one grey line with no button; the way forward was
+// across the top bar (#643). It shows the shared first-run screen now.
+it("offers to create a profile when there is none", async () => {
+  vi.mocked(api.ListProfiles).mockResolvedValue([] as never);
+  const user = userEvent.setup();
+  show();
+  const firstRun = await screen.findByRole("region", { name: "Get started" });
+  expect(firstRun).toHaveTextContent("Project Issue Explorer");
+  await user.click(within(firstRun).getByRole("button", { name: "Create a profile" }));
+  expect(await screen.findByRole("dialog", { name: /profiles/i })).toBeInTheDocument();
+});
+
 it("shows a startup failure instead of a form that cannot work", async () => {
   vi.mocked(api.StartupError).mockResolvedValue("open the database: disk full");
   show();

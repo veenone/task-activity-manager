@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ViewTabs, applyTheme, useConfirm, usePrompt } from "@agile-suite/core";
+import { ViewTabs, applyTheme, useConfirm, usePrompt, FirstRun } from "@agile-suite/core";
 import {
   DefaultProfile,
   DeleteQuery,
@@ -267,7 +267,7 @@ export default function App() {
       />
 
       <main className="pie-main">
-        {profiles !== null && !hasProfile && <p className="muted">Add a profile to run a query.</p>}
+        {profiles !== null && !hasProfile && <FirstRun appName="Project Issue Explorer" onCreate={() => setManaging(true)} />}
         {hasProfile && (
           <form
             className="pie-query"
