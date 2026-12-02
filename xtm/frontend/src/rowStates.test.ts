@@ -1,15 +1,10 @@
 // jsdom applies no stylesheet, so the row states are pinned on the rules.
 // Hovering a row used to paint it exactly like the selected row (#539).
-// The file is read from disk: with css: false in the test config a ?raw
-// import of a stylesheet comes back empty, and every assertion would pass.
-/// <reference types="node" />
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+// The sheet is read from disk with its imports inlined (test/appCss.ts).
 import { describe, expect, it } from "vitest";
+import { readCss } from "./test/appCss";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const css = fs.readFileSync(path.join(here, "App.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, " ");
+const css = readCss();
 
 function background(selector: string): string | undefined {
   const start = css.indexOf(`\n${selector} {`);

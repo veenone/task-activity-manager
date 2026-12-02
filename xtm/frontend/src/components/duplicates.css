@@ -1,0 +1,166 @@
+/* The Duplicates views (DuplicatesView, PreconditionDuplicatesView) and the
+   dashboard card. The Test Calls view borrows .dup-toolbar and .dup-tiles.
+   Moved from App.css (#644). */
+
+
+.dup-view { display: flex; flex-direction: column; height: 100%; min-height: 0; position: relative; }
+.dup-toolbar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+.dup-error { margin: 8px 14px 0; }
+.dup-seg { display: flex; border: 1px solid var(--border-strong); border-radius: 6px; overflow: hidden; }
+.dup-seg-btn { background: var(--surface); border: none; padding: 4px 10px; font-size: var(--fs-sm); cursor: pointer; color: var(--text); }
+.dup-seg-btn.on { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); font-weight: 600; }
+/* Tests / Preconditions mode switch at the top of the Duplicates tab (#323). */
+.dup-mode-toggle { align-self: flex-start; width: fit-content; margin-bottom: 12px; }
+
+.dup-tiles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; padding: 12px 14px; }
+.dup-tile { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: var(--surface-2); }
+.dup-tile b { font-size: var(--fs-2xl); font-weight: 700; display: block; line-height: 1; }
+.dup-tile span { font-size: var(--fs-xs); color: var(--text-muted); }
+.dup-tile.t-grp  { border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+.dup-tile.t-grp  b { color: var(--accent); }
+.dup-tile.t-dup  { border-color: color-mix(in srgb, var(--danger-fg) 45%, transparent); background: color-mix(in srgb, var(--danger-solid) 8%, transparent); }
+.dup-tile.t-dup  b { color: var(--danger-fg); }
+.dup-tile.t-diff { border-color: color-mix(in srgb, var(--warn-fg) 45%, transparent); background: color-mix(in srgb, var(--warn-fg) 8%, transparent); }
+.dup-tile.t-diff b { color: var(--warn-fg); }
+.dup-tile.t-info { border-color: color-mix(in srgb, var(--info-fg-strong) 45%, transparent); background: color-mix(in srgb, var(--info-fg-strong) 8%, transparent); }
+.dup-tile.t-info b { color: var(--info-fg-strong); }
+.dup-tile.t-muted b { color: var(--text-muted); }
+
+.dup-list { flex: 1; min-height: 0; overflow: auto; }
+.dup-group { border-bottom: 1px solid var(--border); }
+.dup-ghead { display: flex; align-items: center; gap: 8px; padding: 10px 14px; }
+.dup-ghead:hover { background: var(--row-hover); }
+.dup-ghead-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: var(--hit-min);
+  flex: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.dup-ghead-toggle:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset-inset);
+}
+.dup-caret { color: var(--text-muted); }
+.dup-gtitle { font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dup-cmp { font-size: var(--fs-xs); padding: 3px 8px; }
+.dup-pill { font-size: var(--fs-2xs); padding: 1px 8px; border-radius: 10px; white-space: nowrap; }
+.dup-pill.p-n { background: var(--surface-3); color: var(--text-muted); }
+.dup-pill.p-sum { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }
+.dup-pill.p-identical { background: color-mix(in srgb, var(--danger-solid) 16%, transparent); color: var(--danger-fg); }
+.dup-pill.p-differ { background: color-mix(in srgb, var(--warn-fg) 16%, transparent); color: var(--warn-fg); }
+.dup-pill.p-unscanned { background: var(--surface-3); color: var(--text-muted); }
+.dup-members { background: var(--surface-2); }
+.dup-mrow { display: flex; align-items: center; gap: 10px; padding: 7px 14px 7px 32px; border-top: 1px solid var(--border); }
+.dup-mkey { font-family: var(--font-mono); color: var(--accent); width: 130px; }
+.dup-dot { color: var(--warn-solid); }
+.dup-mstatus { font-size: var(--fs-2xs); background: var(--surface-3); color: var(--text-muted); border-radius: 8px; padding: 1px 7px; }
+.dup-mfolder { flex: 1; min-width: 0; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dup-edit { flex: 1; min-width: 0; }
+.dup-acts { display: flex; gap: 6px; }
+.dup-act { font-size: var(--fs-2xs); border: 1px solid var(--border-strong); border-radius: 5px; padding: 2px 8px; background: var(--surface); color: var(--text); cursor: pointer; }
+.dup-act.act-ex { border-color: color-mix(in srgb, var(--danger-fg) 50%, transparent); color: var(--danger-fg); }
+.dup-act.act-edit { border-color: color-mix(in srgb, var(--accent) 50%, transparent); color: var(--accent); }
+.dup-empty { padding: 24px; text-align: center; }
+
+/* Dashboard Duplicates card (FR — duplicate management). */
+.dup-card { border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; background: var(--surface); }
+.dup-card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.dup-card-title { font-size: var(--fs-lg); font-weight: 700; color: var(--text); }
+.dup-card-open { font-size: var(--fs-sm); }
+.dup-card .dup-tiles { padding: 0; }
+
+/* Duplicates: body = group list (left) + a wider, right-anchored detail panel. */
+.dup-body { display: flex; flex: 1; min-height: 0; }
+.dup-list-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.dup-body .detail { min-width: min(48vw, 800px); }
+
+/* Duplicates: side-by-side step comparison modal (#4). */
+.dup-compare-modal {
+  width: min(96vw, 1200px);
+  max-width: 96vw;
+  display: flex;
+  flex-direction: column;
+  max-height: 88vh;
+}
+.dup-compare-wrap { overflow: auto; flex: 1; padding: 4px 14px; }
+.dup-compare-table {
+  /* Grow with the number of members (max-content) but always fill the modal
+     when there are only a few; > ~5 members overflow into a horizontal scroll
+     rather than cramming every column into the modal width. */
+  width: max-content;
+  min-width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+}
+.dup-compare-table th,
+.dup-compare-table td {
+  border: 1px solid var(--border);
+  padding: 6px 8px;
+  text-align: left;
+  vertical-align: top;
+  word-break: break-word;
+}
+/* Member columns are a fixed width so roughly five fit across the modal; the
+   modal is min(96vw, 1200px), so 34px (#) + 5×220px stays within view and
+   further members scroll horizontally. */
+.dup-compare-table th:not(.dup-compare-idx),
+.dup-compare-table td:not(.dup-compare-idx) {
+  width: 220px;
+  min-width: 220px;
+}
+.dup-compare-table th {
+  position: sticky;
+  top: 0;
+  background: var(--surface-2);
+  color: var(--accent);
+  z-index: var(--z-sticky);
+}
+.dup-compare-idx {
+  width: 34px;
+  min-width: 34px;
+  text-align: center !important;
+  color: var(--text-muted);
+  /* Keep the step number pinned on the left while scrolling member columns. */
+  position: sticky;
+  left: 0;
+  background: var(--surface);
+  z-index: var(--z-sticky);
+}
+.dup-compare-table th.dup-compare-idx {
+  /* Header # cell is pinned both top and left, so it must sit above both. */
+  background: var(--surface-2);
+  z-index: calc(var(--z-sticky) + 1);
+}
+.dup-compare-diff > td.dup-compare-idx {
+  /* Match the highlighted-row tint on the pinned column so it doesn't show
+     a plain background gap. */
+  background: color-mix(in srgb, var(--warn-fg) 13%, var(--surface));
+}
+.dup-compare-diff > td {
+  background: color-mix(in srgb, var(--warn-fg) 13%, transparent);
+}
+.dup-compare-action { font-weight: 500; }
+.dup-compare-sub { font-size: var(--fs-xs); color: var(--text-muted); margin-top: 3px; }
+.dup-compare-lbl {
+  display: inline-block;
+  font-size: var(--fs-xs);
+  color: var(--accent);
+  margin-right: 5px;
+}
+.dup-compare-legend { flex: 1; text-align: left; }
+.dup-compare-ref { margin: 0 0 8px; font-size: var(--fs-sm); }
