@@ -1,0 +1,191 @@
+/* The Statistics dashboard: tiles, stat grid and its filters (#644). */
+
+.dashboard {
+  width: 100%;
+  max-width: none;
+}
+.dashboard-note {
+  margin-top: 18px;
+  font-size: var(--fs-sm);
+}
+.stat-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.stat-tile {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+.stat-tile-accent {
+  border-color: var(--chrome-pending);
+  background: var(--warn-bg);
+}
+.stat-tile-value {
+  font-size: var(--fs-2xl);
+  font-weight: 700;
+  color: var(--text);
+}
+.stat-tile-label {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+/* Let a grid item span the full width of the stat-grid (used for the monthly
+   trend, which reads better wide) and prevent its content from overflowing. */
+.dashboard-trend-span {
+  grid-column: 1 / -1;
+  min-width: 0;
+  display: flex;
+}
+.dashboard-trend-span > * {
+  flex: 1;
+  min-width: 0;
+}
+.stat-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+.stat-panel h4 {
+  margin: 0 0 10px;
+  font-size: var(--fs-md);
+  color: var(--text-strong);
+}
+.stat-bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.stat-bar-row {
+  display: grid;
+  grid-template-columns: 110px 1fr 44px;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-sm);
+}
+.stat-bar-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-strong);
+}
+.stat-bar-track {
+  background: var(--row-hover);
+  border-radius: 3px;
+  height: 14px;
+  overflow: hidden;
+}
+.stat-bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 3px;
+  min-width: 2px;
+}
+.stat-bar-count {
+  text-align: right;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.stat-panel-sub {
+  margin-left: 8px;
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  color: var(--text-muted);
+}
+.stat-bar-fill.run-pass {
+  background: var(--ok-solid);
+}
+.stat-bar-fill.run-fail {
+  background: var(--danger-solid);
+}
+.stat-bar-fill.run-todo {
+  background: var(--indigo-solid);
+}
+.stat-bar-fill.run-executing {
+  background: var(--warn-solid);
+}
+.stat-bar-fill.run-aborted {
+  background: var(--violet-solid);
+}
+.stat-trend-panel {
+  margin-top: 14px;
+}
+.stat-trend {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 120px;
+}
+.stat-trend-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+}
+.stat-trend-bar-wrap {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.stat-trend-bar {
+  width: 70%;
+  background: var(--info-fg);
+  border-radius: 3px 3px 0 0;
+  min-height: 2px;
+}
+.stat-trend-x {
+  font-size: var(--fs-2xs);
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* Dashboard per-view refresh (#7). */
+.dashboard-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+/* Group the dashboard action buttons together on the right, mirroring the
+   board / duplicate toolbars (RND_P_4TFINT_05). */
+.dashboard-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Dashboard folder / component / status filters (RND_P_4TFINT_05-228). */
+.dashboard-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.dashboard-filter {
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  padding: 5px 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-md);
+  max-width: 220px;
+}
