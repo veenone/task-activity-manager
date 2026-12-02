@@ -1,0 +1,221 @@
+/* The add and link pickers the link modals share: the add-tests list, the
+   cross-project toggle and the project sidebar. Moved from App.css (#644). */
+
+/* Add-tests modal: folder tree (filter) on the left, search + list on the right. */
+.add-tests-body {
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  min-height: 0;
+  overflow: hidden;
+}
+.add-tests-folders {
+  width: 210px;
+  flex-shrink: 0;
+  overflow: auto;
+  max-height: 52vh;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-3);
+  padding: 4px 2px;
+}
+.add-tests-folders .folder-tree {
+  width: auto;
+  min-width: 100%;
+}
+.add-tests-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* Project filter sidebar for the cross-project link pickers (#322): a list of
+   the configured source project keys on the left of the modal body. */
+.xproj-sidebar {
+  width: 170px;
+  flex-shrink: 0;
+  overflow: auto;
+  max-height: 52vh;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-3);
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.xproj-sidebar-head {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--text-muted);
+  padding: 4px 8px;
+}
+.xproj-sidebar-item {
+  text-align: left;
+  background: none;
+  border: none;
+  border-radius: 5px;
+  padding: 5px 8px;
+  font-size: var(--fs-md);
+  color: var(--text);
+  cursor: pointer;
+}
+.xproj-sidebar-item:hover {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.xproj-sidebar-item.on {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--accent);
+  font-weight: 600;
+}
+/* Cross-project picker toggle + owning-project badge (RND_P_4TFINT_05-322). */
+.pick-crossproj {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.pick-proj-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 8px;
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent);
+  vertical-align: middle;
+}
+/* Cross-project picker item table (#322): key and summary in neat columns,
+   instead of a run-on line. */
+.pick-table-wrap {
+  margin-top: 10px;
+  max-height: 46vh;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.pick-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.pick-table td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border-subtle, var(--border));
+  vertical-align: top;
+  text-align: left;
+}
+.pick-table tr:last-child td {
+  border-bottom: none;
+}
+.pick-check {
+  width: 1%;
+  padding-right: 0;
+}
+.pick-key {
+  width: 1%;
+  white-space: nowrap;
+  font-size: var(--fs-sm);
+  color: var(--text-strong);
+}
+.pick-summary {
+  font-size: var(--fs-md);
+  color: var(--text);
+}
+.pick-row {
+  cursor: pointer;
+}
+.pick-row:hover {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+.pick-row-disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.pick-row-disabled:hover {
+  background: none;
+}
+.pick-empty {
+  padding: 12px 10px;
+  color: var(--text-muted);
+}
+.add-test-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  max-height: 46vh;
+  overflow: auto;
+}
+/* Page-level select-all header above the add-tests list (-324). */
+.add-test-selectall {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--border);
+  font-size: var(--fs-md);
+}
+.add-test-selectall label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+/* The header supplies the gap above the list, so the list drops its own. */
+.add-test-selectall + .add-test-list {
+  margin-top: 0;
+}
+.add-test-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 10px;
+  font-size: var(--fs-sm);
+}
+.add-test-list li {
+  padding: 5px 4px;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: var(--fs-md);
+}
+.add-test-list li label {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  cursor: pointer;
+}
+.add-test-already label {
+  cursor: default;
+  opacity: 0.65;
+}
+.crossproject-bugs {
+  margin-top: 12px;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+.crossproject-bugs h5 {
+  margin: 0 0 6px;
+}
+.crossproject-bug-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.crossproject-bug-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.crossproject-bug-summary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
