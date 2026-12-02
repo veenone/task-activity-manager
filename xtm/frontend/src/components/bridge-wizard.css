@@ -1,0 +1,82 @@
+/* Bridge wizard (BridgeWizard), moved out of App.css (#644). */
+
+/* Edit-profile cache-clear warning (FR-5). */
+.form-warning {
+  background: color-mix(in srgb, var(--warn-fg) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--warn-fg) 40%, transparent);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: var(--fs-sm);
+  margin: 4px 0;
+}
+
+/* ── Bridge wizard (P6.3 B6b) ──────────────────────────────────────────── */
+.modal.bridge-modal {
+  width: min(720px, 92vw);
+}
+.bridge-steps {
+  display: flex;
+  gap: 14px;
+  padding: 0 16px 10px;
+  border-bottom: 1px solid var(--border);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+.bridge-step {
+  white-space: nowrap;
+}
+.bridge-step-active {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+.bridge-body {
+  max-height: 55vh;
+  overflow-y: auto;
+}
+.bridge-gap-group {
+  margin-bottom: 10px;
+}
+.bridge-gap-title {
+  margin: 0 0 4px;
+  font-weight: 600;
+}
+.bridge-gap-blocking .commit-fail-list {
+  color: var(--danger-text);
+}
+.bridge-ack-row span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 400;
+}
+.bridge-status-map {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.bridge-status-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bridge-status-row .mono {
+  min-width: 120px;
+}
+.bridge-radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: var(--fs-md);
+  color: var(--text);
+}
+.bridge-radio-group label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.bridge-result {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}

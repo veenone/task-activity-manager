@@ -1,0 +1,184 @@
+/* The board header and body every view sits in, moved out of App.css (#644). */
+
+/* Test Plan board (FR-13.7) */
+.board {
+  width: 100%;
+  max-width: none;
+  /* Bounded flex column so the member table scrolls and the pager pins below,
+     matching the Preconditions view. The wrapping main is content-containers
+     (display:flex; overflow:hidden), which gives this a bounded height. */
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+/* The board content lives in a wrapper (so a right-side read-only detail can sit
+   beside it). The wrapper must be a bounded flex column always — not only when
+   the exec detail is open — so the bug list and the member table scroll and the
+   pager pins below them, matching the Preconditions view. Without this it is a
+   plain block and the list grows unbounded (no scrollbar, the pager follows the
+   list). */
+.board-exec-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+/* Only the member table scrolls; the pager stays pinned beneath it. */
+.board-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+/* core's .board-head draws the row. The Containers head stays one line,
+   always (#456): the item picker gives way first, so New and Actions keep
+   their place instead of wrapping onto a second row. */
+.board-exec-body > .board-head {
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+/* Picker-row importance ramp. The three container pickers carry a deliberate
+   visual hierarchy built only from existing tokens — no new colours or radii:
+   the item picker (primary) is the selection you make, Type (secondary) sets
+   context, and the Status filter (tertiary) recedes until it is applied. The
+   ramp is expressed through label weight and frame weight; the accent is
+   reserved for the one meaningful moment — an active status filter. */
+.board-picker--primary > span {
+  color: var(--text);
+  font-weight: 650;
+}
+.board-picker--secondary > span {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+.board-picker--tertiary > span {
+  color: var(--accent);
+  font-weight: 600;
+}
+.board-counts {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+/* Highlight the Fix Version cell of a row whose fix version matches the active
+   filter, so it is easy to confirm which row qualified. */
+.board-run-fv--match {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+.board-remove-cell {
+  width: 1%;
+  text-align: right;
+}
+.board-remove {
+  font-size: var(--fs-xs);
+  padding: 1px 7px;
+  color: var(--text-muted);
+}
+.board-remove:hover {
+  color: var(--danger-text);
+}
+/* Defects cell (Test Execution member table): removable chips for each
+   linked bug plus a "+" control that opens LinkBugPicker. */
+.board-defects-cell {
+  min-width: 140px;
+}
+/* Remarks cell (Test Execution member table): a low-key inline text input
+   that only shows a border/background once focused, so an empty column of
+   remarks doesn't visually clutter the table. */
+.board-remarks-cell {
+  min-width: 140px;
+}
+
+.board-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  font-size: var(--fs-md);
+}
+.board-table th,
+.board-table td {
+  text-align: left;
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.board-table th {
+  background: var(--surface-2);
+  font-weight: 600;
+  color: var(--text-strong);
+}
+.board-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Bulk execution-result selection in the board (FR-3). */
+.board-bulk {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  margin: 8px 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+.board-bulk .bulk-count {
+  font-weight: 600;
+  color: var(--accent);
+}
+.board-check-col {
+  width: 28px;
+  text-align: center;
+}
+.board-row-sel {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.board-bug {
+  padding: 0 4px;
+}
+/* In bugs mode the Containers root becomes a height-bounded flex column so the
+   bug list can own its own scroll (Pager pinned below), like the Requirements /
+   Preconditions views. Containers mode is unaffected. */
+.board--bugs {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* When the in-view read-only test detail is open for a Test Execution member,
+   switch the board to a row so the detail panel sits to the right of the
+   board content column, mirroring the bugs-md-with-detail pattern. */
+.board--with-exec-detail {
+  flex-direction: row;
+  align-items: stretch;
+}
+.board--with-exec-detail .board-exec-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.board-sort-th {
+  cursor: pointer;
+  user-select: none;
+}
+.board-sort-th:hover {
+  text-decoration: underline;
+}
+
+/* The compact containers layout (#456). The item picker shrinks first; the
+   head's buttons keep their size and place. */
+.board-picker--primary {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.board-head-actions {
+  flex: none;
+  margin-left: auto;
+}

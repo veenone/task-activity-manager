@@ -1,0 +1,34 @@
+/* JUnit import and new-execution dialogs, moved out of App.css (#644). */
+
+/* New-execution-from-JUnit params section */
+.junit-new-exec-params {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.junit-new-exec-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.junit-new-exec-input {
+  padding: 5px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-md);
+  width: 100%;
+  box-sizing: border-box;
+}
+.junit-new-exec-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-md);
+  color: var(--text);
+  cursor: pointer;
+}
