@@ -320,9 +320,6 @@
 .board--with-exec-detail .detail {
   position: relative;
 }
-.bugs-md-with-detail .detail {
-  position: relative;
-}
 .bridge-status-row .detail-input-inline {
   flex: 1;
   margin: 0;
