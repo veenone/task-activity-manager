@@ -4,6 +4,14 @@
    not share a selector and property with a rule below it. */
 @import "./components/misspellings.css";
 @import "./components/duplicates.css";
+@import "./components/test-table/test-table.css";
+@import "./components/folder-tree.css";
+@import "./components/test-detail/detail.css";
+@import "./components/test-detail/steps.css";
+@import "./components/new-test-panel.css";
+@import "./components/markdown.css";
+@import "./components/preconditions/preconditions.css";
+@import "./components/select-pickers.css";
 
 /* The navigation rail, optional and off by default, toggled from the View
    menu and with Ctrl+B. Its rules mirror TAM's so the two apps' rails look
@@ -214,178 +222,6 @@
   padding: 0;
   cursor: pointer;
   text-decoration: underline;
-}
-
-/* Test Steps list in the detail panel (FR-2.5). Each <li> stacks the
-   action and, optionally, Data and Expected rows. */
-.steps-head {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-}
-.steps-refresh {
-  font-size: var(--fs-xs);
-  margin-left: auto;
-}
-.steps-clone {
-  font-size: var(--fs-xs);
-}
-
-/* Clone-steps modal: source picker + per-step selection. */
-.clone-src-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 8px;
-  font-size: var(--fs-md);
-}
-.clone-step-tools {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 6px;
-  font-size: var(--fs-sm);
-}
-.clone-step-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  max-height: 46vh;
-  overflow-y: auto;
-}
-.clone-step-list > li {
-  border-bottom: 1px solid var(--border-subtle);
-}
-.clone-step-list label {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  padding: 6px 2px;
-  cursor: pointer;
-}
-.clone-step-num {
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-}
-.clone-step-text {
-  font-size: var(--fs-md);
-}
-/* New Test panel: step action row holds add + clone side by side. */
-.ntp-step-actions {
-  display: flex;
-  gap: 8px;
-  margin-top: 6px;
-}
-.steps-list {
-  margin: 6px 0 12px;
-  padding-left: 20px;
-  font-size: var(--fs-sm);
-}
-.steps-list li {
-  margin-bottom: 8px;
-}
-.step-row {
-  display: flex;
-  gap: 6px;
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
-.step-label {
-  font-weight: 600;
-  color: var(--text-muted);
-  min-width: 64px;
-}
-.step-edit {
-  width: 100%;
-  border: 1px solid var(--border-strong);
-  border-radius: 3px;
-  padding: 4px 6px;
-  font: inherit;
-  font-size: var(--fs-sm);
-  color: var(--text);
-  background: var(--surface);
-  resize: vertical;
-}
-.step-edit-action {
-  margin-bottom: 4px;
-}
-.step-save-error {
-  font-size: var(--fs-xs);
-  margin-top: 2px;
-}
-.steps-warning {
-  font-size: var(--fs-sm);
-  line-height: 1.4;
-  padding: 7px 10px;
-  margin: 4px 0;
-  border-radius: 4px;
-  color: var(--text);
-  background: color-mix(in srgb, var(--warn-solid) 16%, transparent);
-  border: 1px solid color-mix(in srgb, var(--warn-solid) 45%, transparent);
-}
-.step-suffix {
-  font-size: var(--fs-xs);
-  margin-left: 4px;
-}
-.step-head {
-  display: flex;
-  align-items: flex-start;
-  gap: 4px;
-}
-.step-head .step-edit-action {
-  flex: 1;
-}
-.step-delete {
-  font-size: var(--fs-sm);
-  padding: 2px 6px;
-  color: var(--text-muted);
-  flex-shrink: 0;
-}
-.step-delete:hover {
-  color: var(--danger-text);
-}
-.step-new-badge {
-  flex-shrink: 0;
-  align-self: center;
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  color: var(--ok-text);
-  background: var(--chip-green-bg);
-  border-radius: 4px;
-  padding: 1px 6px;
-}
-.steps-add {
-  display: inline-block;
-  margin-top: 8px;
-  font-size: var(--fs-sm);
-}
-.steps-reordered {
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  color: var(--warn-fg);
-  background: var(--warn-bg);
-  border-radius: 4px;
-  padding: 1px 6px;
-}
-.step-move {
-  display: flex;
-  flex-direction: column;
-  flex-shrink: 0;
-  gap: 1px;
-}
-.step-move-btn {
-  font-size: var(--fs-2xs);
-  line-height: 1;
-  padding: 1px 4px;
-  color: var(--text-muted);
-}
-.step-move-btn:disabled {
-  color: var(--border-strong);
-  cursor: not-allowed;
-}
-.step-move-btn:not(:disabled):hover {
-  color: var(--info-fg);
 }
 
 /* Test Run status badges (FR-1.3 — execution memberships) */
@@ -995,114 +831,6 @@
   line-height: 1.45;
   max-width: 640px;
 }
-
-/* MultiSelect's own rules live in frontend/core/styles/primitives.css
-   since #323, when TAM's type filter became its second caller. This is
-   XTM's own override of them. */
-/* Detail-panel pickers open within the 440px detail (it has overflow:hidden);
-   anchor left so the panel is not clipped at the detail's left border. */
-.pre-add .multiselect-panel {
-  left: 0;
-  right: auto;
-  max-width: 100%;
-}
-/* Single-select option rows (SearchableSelect) reuse the multiselect panel. */
-/* TokenPicker: chips plus a combobox input, used for labels. */
-.token-picker {
-  position: relative;
-  flex: 1;
-}
-.token-picker-field {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  align-items: center;
-  padding: 3px 4px;
-  border: 1px solid var(--border);
-  border-radius: 5px;
-  background: var(--surface);
-  cursor: text;
-}
-.token-picker-field:focus-within {
-  border-color: var(--accent);
-}
-.token-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 0 6px;
-  border-radius: 4px;
-  background: var(--surface-2);
-  font-size: 0.9em;
-}
-.token-chip-remove {
-  border: 0;
-  background: none;
-  color: var(--text-muted);
-  cursor: pointer;
-  padding: 0;
-}
-.token-picker .token-picker-input {
-  flex: 1;
-  min-width: 8ch;
-  width: auto;
-  border: 0;
-  padding: 2px;
-  background: transparent;
-  color: inherit;
-  outline: 2px solid transparent;
-}
-.token-picker-list {
-  position: absolute;
-  z-index: var(--z-float);
-  left: 0;
-  right: 0;
-  margin: 2px 0 0;
-  padding: 4px 0;
-  list-style: none;
-  max-height: 14rem;
-  overflow-y: auto;
-  border: 1px solid var(--border);
-  border-radius: 5px;
-  background: var(--surface);
-}
-.token-option {
-  padding: 4px 8px;
-  cursor: pointer;
-}
-.token-option-active {
-  background: var(--row-hover);
-}
-.token-picker-error {
-  margin: 4px 0 0;
-  color: var(--danger-text);
-  font-size: 0.9em;
-}
-
-.searchable-select .multiselect-btn {
-  width: 100%;
-  max-width: none;
-  justify-content: space-between;
-}
-.searchable-option {
-  display: block;
-  width: 100%;
-  text-align: left;
-  padding: 5px 6px;
-  font-size: var(--fs-sm);
-  border: none;
-  border-radius: 5px;
-  background: none;
-  color: var(--text);
-  cursor: pointer;
-}
-.searchable-option:hover {
-  background: var(--surface-2);
-}
-.searchable-option.is-selected {
-  background: var(--surface-2);
-  font-weight: 600;
-}
 .sankey-filters select {
   max-width: 220px;
   padding: 4px 7px;
@@ -1563,10 +1291,6 @@ button.defect-chip-key:hover {
   background: var(--surface-3);
   padding: 4px 2px;
 }
-.add-tests-folders .folder-tree {
-  width: auto;
-  min-width: 100%;
-}
 .add-tests-main {
   flex: 1;
   min-width: 0;
@@ -1883,25 +1607,9 @@ button.defect-chip-key:hover {
 .onboard p {
   margin-bottom: 16px;
 }
-
-/* Test table */
-.testtable {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-width: 0;
-}
 .search {
   flex: 1;
   max-width: 420px;
-}
-.review-filter {
-  border: 1px solid var(--border-strong);
-  border-radius: 4px;
-  padding: 5px 8px;
-  background: var(--surface);
-  color: var(--text);
-  font-size: var(--fs-md);
 }
 .search,
 .status-filter,
@@ -1918,11 +1626,6 @@ button.defect-chip-key:hover {
 .status-filter option {
   background: var(--surface);
   color: var(--text);
-}
-.saved-views {
-  display: flex;
-  align-items: center;
-  gap: 4px;
 }
 .view-select {
   border: 1px solid var(--border-strong);
@@ -1971,55 +1674,6 @@ button.defect-chip-key:hover {
 .view-save {
   font-size: var(--fs-sm);
 }
-.columns-menu {
-  position: relative;
-}
-.columns-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 5px 7px;
-  border-radius: 5px;
-  font-size: var(--fs-md);
-}
-.columns-row:hover {
-  background: var(--row-hover);
-}
-.columns-label {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  cursor: pointer;
-  color: var(--text);
-}
-.columns-label input {
-  accent-color: var(--accent);
-}
-.columns-reorder {
-  display: flex;
-  gap: 1px;
-}
-.columns-reorder .btn {
-  background: transparent;
-  border-color: transparent;
-  color: var(--text-muted);
-  font-size: var(--fs-2xs);
-  padding: 1px 5px;
-  line-height: 1;
-}
-.columns-reorder .btn:not(:disabled):hover {
-  background: var(--ghost-hover);
-  color: var(--text);
-}
-.columns-reorder .btn:disabled {
-  background: transparent;
-  color: var(--border-strong);
-  cursor: not-allowed;
-}
-.count {
-  margin-left: auto;
-}
 /* Bottom-left pager bar under the test list, always visible (even with the
    detail drawer open). */
 .table-footer {
@@ -2052,13 +1706,6 @@ thead th {
   font-weight: 600;
   white-space: nowrap;
 }
-th.sortable {
-  cursor: pointer;
-  user-select: none;
-}
-th.sortable:hover {
-  background: var(--row-sort-hover-bg);
-}
 .sort-caret {
   color: var(--accent);
 }
@@ -2080,59 +1727,6 @@ th.sortable:hover {
   outline-offset: 2px;
   border-radius: 3px;
 }
-
-/* Virtualized grid layout (P2). The row body renders only the visible slice, so
-   rows are positioned by transform and every cell is a fixed-width flex item.
-   Scoped to .grid-table so the app's other tables keep native table layout. */
-.grid-table {
-  display: block;
-  width: 100%;
-}
-.grid-table thead {
-  display: block;
-  position: sticky;
-  top: 0;
-  z-index: var(--z-sticky);
-}
-.grid-table tbody {
-  display: block;
-}
-.grid-table thead tr,
-.grid-table tbody tr {
-  display: flex;
-  width: 100%;
-  box-sizing: border-box;
-}
-.grid-table tbody tr {
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 34px;
-}
-.grid-table thead th,
-.grid-table tbody td {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  overflow: hidden;
-  white-space: nowrap;
-  box-sizing: border-box;
-}
-/* The whole thead is the sticky element now, so individual header cells must not
-   also stick (the default rule for the app's other tables). */
-.grid-table thead th {
-  position: static;
-}
-/* summary renders as a plain block so its text truncates with an ellipsis. */
-.grid-table td.summary-cell {
-  display: block;
-  text-overflow: ellipsis;
-  line-height: 24px;
-}
-.grid-empty {
-  padding: 16px;
-  text-align: center;
-}
 tbody td {
   padding: 5px 10px;
   border-bottom: 1px solid var(--border-subtle);
@@ -2150,18 +1744,6 @@ tbody tr:focus-visible {
    pointer moves (#539); TAM's rows use the same token. */
 tbody tr:hover {
   background: var(--row-hover);
-}
-tr.row-selected {
-  background: var(--row-selected-bg);
-}
-/* Hovering the open row keeps its selection fill. */
-tbody tr.row-selected:not(.row-checked):hover {
-  background: var(--row-selected-bg);
-}
-/* Non-colour cue for the open row so selection isn't signalled by background
-   alone (X6 / WCAG 1.4.1). */
-tr.row-selected td:first-child {
-  box-shadow: inset 3px 0 0 var(--accent);
 }
 .mono {
   font-family: var(--font-mono);
@@ -2198,296 +1780,11 @@ tr.row-selected td:first-child {
 .table-error {
   padding: 8px 14px;
 }
-
-/* Folder tree */
-/* Browse sidebar wrapper — holds the group-by selector and the folder tree
-   or container list (FR-11.6). */
-.browse-sidebar {
-  /* width is set inline (resizeable, persisted); these bound the drag range. */
-  width: 240px;
-  min-width: 160px;
-  max-width: 640px;
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  background: var(--surface-3);
-  overflow: hidden;
-}
-/* Draggable divider between the sidebar and the grid. */
-.sidebar-resizer {
-  flex: 0 0 5px;
-  cursor: col-resize;
-  background: var(--border);
-  transition: background var(--dur-1);
-}
-.sidebar-resizer:hover,
-.sidebar-resizer:active {
-  background: var(--accent);
-}
-.groupby-select {
-  margin: 8px;
-  padding: 5px 8px;
-  font-size: var(--fs-sm);
-  border: 1px solid var(--border-strong);
-  border-radius: 4px;
-  background: var(--surface);
-  color: var(--text);
-}
-.groupby-select option {
-  background: var(--surface);
-  color: var(--text);
-}
-.browse-sidebar-empty {
-  padding: 4px 12px;
-  font-size: var(--fs-sm);
-}
-.browse-sidebar .folder-tree {
-  width: auto;
-  flex: 1;
-  border-right: none;
-  background: transparent;
-}
-
-.folder-item > .folder-action {
-  display: none;
-  margin-left: auto;
-}
-.folder-item:hover > .folder-action {
-  display: inline-block;
-}
-.folder-filter-button {
-  border: 0;
-  background: transparent;
-  color: inherit;
-  text-align: left;
-}
-.folder-selected {
-  background: var(--row-selected-bg) !important;
-  color: var(--accent-hover);
-  font-weight: 500;
-}
-/* Flat folder glyph in the tree, tinted like Xray's Test Repository (muted
-   normally, accent for the selected/open folder). */
-.folder-icon {
-  flex-shrink: 0;
-  fill: var(--text-muted);
-  opacity: 0.85;
-}
-.folder-selected .folder-icon {
-  fill: var(--accent);
-  opacity: 1;
-}
-
-/* Detail drawer */
-.detail {
-  /* width is set inline (resizeable, persisted); these bound the drag range. */
-  width: 440px;
-  min-width: 320px;
-  max-width: 900px;
-  flex-shrink: 0;
-  background: var(--surface);
-  border-left: 1px solid var(--border);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  position: relative;
-}
-/* Draggable divider on the detail panel's left edge — drag to widen / narrow. */
-.detail-resizer {
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 6px;
-  margin-left: -3px;
-  cursor: col-resize;
-  z-index: var(--z-float);
-}
-.detail-resizer:hover {
-  background: var(--accent);
-  opacity: 0.35;
-}
-/* .detail-head, .detail-head-id, .detail-head-actions and .detail-key are
-   core's, shared with TAM (#541). */
-.detail-key-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-.detail-key-link:hover {
-  color: var(--on-accent);
-}
-.detail-key-ext {
-  font-size: var(--fs-xs);
-  opacity: 0.8;
-}
-.detail-head-status {
-  font-size: var(--fs-xs);
-  background: var(--chrome-raised);
-  color: var(--chrome-chip-text);
-  border: 1px solid var(--chrome-chip-border);
-  border-radius: 4px;
-  padding: 2px 7px;
-}
-.detail-clone {
-  font-size: var(--fs-sm);
-  color: var(--chrome-chip-text);
-}
-.detail-clone:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--on-accent) 10%, transparent);
-  color: var(--on-accent);
-}
-.detail-close {
-  color: var(--chrome-text-muted);
-  flex-shrink: 0;
-}
-.detail-close:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--on-accent) 10%, transparent);
-  color: var(--on-accent);
-}
-.detail-body {
-  padding: 14px 16px 18px;
-  overflow: auto;
-}
-.detail-body h3 {
-  margin-bottom: 12px;
-  font-size: var(--fs-lg);
-}
-/* Section headers double as dividers, giving the dense panel a clear rhythm. */
-.detail-body h4 {
-  margin: 20px 0 9px;
-  padding-top: 15px;
-  border-top: 1px solid var(--border-subtle);
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  color: var(--text-muted);
-}
-/* Collapsible section header inside the detail panel (RND_P_4TFINT_05-321):
-   keeps the .detail-body h4 look (border-top, uppercase) but the whole heading
-   is a triangle toggle. */
-.detail-collapse-h4 {
-  margin-bottom: 0;
-}
-.detail-collapse-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  font: inherit;
-  color: inherit;
-  text-transform: inherit;
-  letter-spacing: inherit;
-}
-.detail-collapse-toggle:hover {
-  color: var(--text);
-}
-.detail-collapse-chevron {
-  font-size: var(--fs-2xs);
-  display: inline-block;
-  transition: transform var(--dur-2) ease;
-}
-.detail-collapse-count {
-  font-weight: 600;
-  color: var(--text-muted);
-  background: var(--surface-2, var(--row-hover));
-  border-radius: 8px;
-  padding: 0 6px;
-  letter-spacing: 0;
-}
-.detail-note {
-  margin-top: 14px;
-  font-size: var(--fs-sm);
-}
-.backend-error {
-  background: var(--chip-red-bg);
-  border: 1px solid var(--danger-border);
-  border-radius: 4px;
-  padding: 10px;
-  white-space: pre-wrap;
-  word-break: break-word;
-  color: var(--danger-fg-strong);
-  text-align: left;
-  font-family: var(--font-mono);
-  font-size: var(--fs-sm);
-  max-height: 220px;
-  overflow: auto;
-  margin-bottom: 12px;
-}
-
-.pre-list {
-  list-style: none;
-  margin: 0 0 12px;
-  padding: 0;
-}
-.pre-list li {
-  padding: 4px 0;
-  border-bottom: 1px dashed var(--border-subtle);
-  font-size: var(--fs-sm);
-}
-.pre-list li:last-child {
-  border-bottom: none;
-}
-.pre-list li {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.pre-remove {
-  margin-left: auto;
-  font-size: var(--fs-xs);
-  padding: 1px 6px;
-  color: var(--text-muted);
-  flex-shrink: 0;
-}
-.pre-remove:hover {
-  color: var(--danger-text);
-}
-.pre-add {
-  margin-bottom: 12px;
-}
-/* Precondition picker row: multi-pick add + a separate "New" create button. */
-.pre-add-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.pre-add-new {
-  flex-shrink: 0;
-  font-size: var(--fs-sm);
-  padding: 4px 8px;
-}
 /* "Add N" confirm button at the foot of the multi-pick panel. */
 .multiadd-confirm {
   width: 100%;
   margin-top: 6px;
   font-size: var(--fs-sm);
-}
-.pre-summary-edit {
-  flex: 1;
-  min-width: 0;
-  font-size: var(--fs-sm);
-  padding: 2px 6px;
-  border: 1px solid transparent;
-  border-radius: 4px;
-  background: transparent;
-  color: var(--text);
-}
-.pre-summary-edit:hover {
-  border-color: var(--border);
-}
-.pre-summary-edit:focus-visible {
-  border-color: var(--accent);
-  background: var(--surface);
-  outline: 2px solid transparent;
 }
 
 /* Dedicated Preconditions management view (FR-13.4) — master list + detail.
@@ -2640,18 +1937,6 @@ tr.row-selected td:first-child {
   overflow: auto;
   min-height: 0;
 }
-/* The requirement and precondition cards open with core's detail bar, the
-   one the test detail panel uses (#541). The negative margin takes it to the
-   card's edges, past the card's own padding. */
-.reqs-detail > .detail-head,
-.precond-detail > .detail-head {
-  margin: -16px -18px 14px;
-  border-radius: var(--r-3) var(--r-3) 0 0;
-}
-.detail-head .muted,
-.detail-head .collapse-caret {
-  color: var(--chrome-text-muted);
-}
 .reqs-detail-summary {
   font-size: var(--fs-xl);
   font-weight: 600;
@@ -2681,15 +1966,6 @@ tr.row-selected td:first-child {
    the requirement detail instead of overlaying it. Mirrors .bugs-md-with-detail. */
 .reqs-with-detail {
   grid-template-columns: minmax(240px, 320px) minmax(0, 1fr) auto;
-}
-.reqs-with-detail .detail {
-  position: relative;
-}
-/* Requirement detail pane: metadata grid (priority, components, fix-versions,
-   sprint) rendered as a compact definition list. */
-/* Requirement detail pane: collapsible description section. */
-.detail-description {
-  margin-bottom: 14px;
 }
 /* Requirements list panel header — flex-col container whose rows match the
    Preconditions panel structure (.precond-list-head / .precond-list). */
@@ -2802,187 +2078,6 @@ tr.row-selected td:first-child {
   background: var(--row-hover);
   color: var(--text-strong);
 }
-.precond-view {
-  flex: 1;
-  display: grid;
-  /* Match the requirements list column so the compact pager wraps identically. */
-  grid-template-columns: minmax(280px, 360px) 1fr;
-  gap: 18px;
-  width: 100%;
-  max-width: none;
-  min-height: 0; /* let the columns own their own scroll */
-}
-/* When a test from the "Used by" list is open, add a third auto-width column so
-   the test detail docks beside the precondition detail instead of overlaying it
-   (mirrors .reqs-with-detail). */
-.precond-with-detail {
-  grid-template-columns: minmax(240px, 320px) minmax(0, 1fr) auto;
-}
-.precond-with-detail .detail {
-  position: relative;
-}
-.precond-test-row-active > td {
-  background: var(--row-hover);
-}
-/* Card layout mirroring the Requirements list: no wrapping panel — each item
-   is a standalone rounded card floating on the content background. */
-.precond-list {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-/* Two rows, the shape .reqs-list-head has: the search and Sync share the
-   first, sort and the actions the second. Four full-width labels on one row
-   wrapped this panel into three at its normal width (#325). */
-.precond-list-head {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-  margin-bottom: 8px;
-}
-.precond-search {
-  flex: 1;
-  min-width: 0;
-  font-size: var(--fs-sm);
-  padding: 5px 8px;
-  border: 1px solid var(--border-strong);
-  border-radius: 5px;
-  background: var(--surface-2);
-  color: var(--text);
-}
-/* The head stacks its two rows; each row lays its own controls out. */
-.precond-list-head { flex-direction: column; align-items: stretch; gap: 6px; }
-/* Wraps rather than overflows. With the panel at its 240px floor (a test
-   detail is open) these three do not fit, and a row that will not wrap
-   clips its last control instead, which is worse than a second line. */
-.precond-head-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; row-gap: 6px; }
-/* Basis 0, so the box takes what is left after Sync and Sort are placed
-   rather than claiming a width up front and pushing Sort onto its own line.
-   The floor is what stops it collapsing to a few characters when all three
-   almost fit: below 120px the row wraps instead, which reads better than a
-   search box showing three letters. Both panels share the class. */
-.precond-head-row .precond-search,
-.reqs-head-row .precond-search { flex: 1 1 0; min-width: 120px; }
-/* The actions sit right, so the primary reads as the one thing on the row
-   to act on rather than the first of several. */
-.precond-list-toolbar { display: flex; align-items: center; gap: 8px; justify-content: flex-end; flex-wrap: wrap; row-gap: 6px; }
-.precond-search:focus-visible {
-  border-color: var(--accent);
-  outline: 2px solid transparent;
-}
-.precond-new {
-  flex-shrink: 0;
-}
-.precond-empty {
-  padding: 16px;
-}
-.precond-items {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  flex: 1;
-  overflow-y: auto;
-}
-.precond-item {
-  display: block;
-  width: 100%;
-  box-sizing: border-box;
-  text-align: left;
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  margin-bottom: 6px;
-  background: var(--surface);
-  cursor: pointer;
-  color: var(--text);
-}
-.precond-item:hover {
-  border-color: var(--accent);
-}
-.precond-item-active {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent) inset;
-}
-.precond-item-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.precond-item-key {
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  color: var(--text);
-}
-.precond-item-summary {
-  font-size: var(--fs-md);
-  margin: 3px 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.precond-item-meta {
-  font-size: var(--fs-xs);
-}
-.pre-type-badge {
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  padding: 1px 7px;
-  border-radius: 999px;
-  background: var(--surface-3, var(--surface-2));
-  border: 1px solid var(--border);
-  color: var(--text-muted);
-  flex-shrink: 0;
-}
-.pre-type-manual {
-  color: var(--info-fg);
-  border-color: var(--info-border);
-  background: var(--chip-sky-bg);
-}
-.pre-type-generic {
-  color: var(--violet-fg);
-  border-color: var(--violet-border);
-  background: var(--chip-purple-bg);
-}
-.pre-type-cucumber {
-  color: var(--ok-fg);
-  border-color: var(--ok-border);
-  background: var(--chip-green-bg);
-}
-:root[data-theme="dark"] .pre-type-manual,
-:root[data-theme="dark"] .pre-type-generic,
-:root[data-theme="dark"] .pre-type-cucumber {
-  background: var(--surface-2);
-  border-color: var(--border);
-}
-
-.precond-detail {
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--surface);
-  padding: 16px 18px;
-  min-width: 0;
-  min-height: 0;
-  overflow-y: auto;
-}
-.precond-detail-empty {
-  padding: 24px 4px;
-}
-/* What a preconditions-only sync says when it worked. Mirrors .reqs-notice. */
-.precond-notice {
-  margin: 0 0 4px;
-  font-size: var(--fs-sm);
-  word-break: break-all;
-}
-/* Read-only value display for Summary / Type / Condition / Description
-   when the detail pane is not in edit mode. */
-.precond-ro-val {
-  font-size: var(--fs-lg);
-  color: var(--text);
-  min-height: 24px;
-  padding: 4px 0;
-}
 .pending-badge {
   font-size: var(--fs-xs);
   font-weight: 600;
@@ -2990,43 +2085,6 @@ tr.row-selected td:first-child {
   border-radius: 999px;
   background: var(--warn-bg);
   color: var(--warn-text);
-}
-.precond-field {
-  display: block;
-  margin-bottom: 12px;
-}
-.precond-field > span {
-  display: block;
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  color: var(--text-muted);
-  margin-bottom: 4px;
-}
-.precond-desc {
-  resize: vertical;
-  font-family: inherit;
-}
-.precond-tests-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 18px 0 8px;
-  border-top: 1px solid var(--border-subtle);
-  padding-top: 14px;
-}
-.precond-tests-head h4 {
-  margin: 0;
-  font-size: var(--fs-md);
-}
-.precond-tests {
-  width: 100%;
-}
-
-@media (max-width: 900px) {
-  .precond-view {
-    grid-template-columns: 1fr;
-  }
 }
 
 /* .detail-input is defined once, in frontend/core/styles/primitives.css.
@@ -3039,110 +2097,6 @@ tr.row-selected td:first-child {
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-}
-.transition-select {
-  font-size: var(--fs-xs);
-  padding: 2px 6px;
-  border: 1px solid var(--border-strong);
-  border-radius: 4px;
-  background: var(--surface);
-  color: var(--text);
-  cursor: pointer;
-}
-.transition-select:hover {
-  border-color: var(--text-muted);
-}
-.detail-desc-edit {
-  width: 100%;
-  border: 1px solid var(--border-strong);
-  border-radius: 4px;
-  padding: 8px;
-  font-family: inherit;
-  font-size: var(--fs-sm);
-  color: var(--text);
-  background: var(--surface-sunken);
-  resize: vertical;
-  min-height: 140px;
-}
-.detail-save-error {
-  margin-bottom: 8px;
-  font-size: var(--fs-sm);
-}
-
-/* Test review */
-.review-box {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  margin-bottom: 4px;
-}
-.review-state {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.review-verdict {
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  padding: 3px 9px;
-  border-radius: 5px;
-}
-.review-none {
-  background: var(--row-hover);
-  color: var(--text-muted);
-}
-.review-approved {
-  background: var(--chip-green-bg);
-  color: var(--chip-green-text);
-}
-.review-rejected {
-  background: var(--chip-red-bg);
-  color: var(--chip-red-text);
-}
-.review-pending {
-  background: var(--warn-bg);
-  color: var(--warn-text);
-}
-.review-meta {
-  font-size: var(--fs-sm);
-}
-.review-actions {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.review-actions .btn {
-  font-size: var(--fs-sm);
-  padding: 4px 12px;
-}
-.review-approve {
-  border-color: var(--ok-solid);
-  color: var(--chip-green-text);
-}
-.review-approve:hover:not(:disabled) {
-  background: var(--chip-green-bg);
-}
-.review-reject {
-  border-color: var(--danger-solid);
-  color: var(--chip-red-text);
-}
-.review-reject:hover:not(:disabled) {
-  background: var(--chip-red-bg);
-}
-.review-clear {
-  margin-left: auto;
-}
-
-/* Dirty markers */
-.dirty-dot {
-  color: var(--warn-solid);
-  font-size: var(--fs-2xs);
-  margin-left: 4px;
-}
-.row-dirty-dot {
-  color: var(--warn-solid);
-  font-size: var(--fs-2xs);
-  margin-right: 6px;
 }
 
 /* Pending changes button + modal */
@@ -3274,15 +2228,6 @@ tr.row-selected td:first-child {
 .select-col input[type="checkbox"] {
   cursor: pointer;
 }
-tr.row-checked {
-  background: var(--row-checked-bg);
-}
-tr.row-checked.row-selected {
-  background: var(--row-checked-selected-bg);
-}
-tr.row-checked:hover {
-  background: var(--row-checked-hover-bg);
-}
 
 /* Bulk-edit modal */
 .bulk-modal {
@@ -3320,65 +2265,6 @@ tr.row-checked:hover {
 }
 .bulk-swap-list li {
   padding: 2px;
-}
-
-/* Bulk step find and replace (#311). A row per matching step field, laid out
-   like the rename preview: where the match is, the text now, the text after. */
-.step-replace-opts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  font-size: var(--fs-md);
-  color: var(--text);
-}
-/* Without this the box sits against its word: "Action" rather than "Action". */
-.step-replace-opts label {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-.step-replace-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  max-height: 34vh;
-  overflow: auto;
-  font-size: var(--fs-sm);
-}
-.step-replace-row {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  padding: 4px;
-  border-bottom: 1px solid var(--border-subtle);
-}
-.step-replace-row:last-child {
-  border-bottom: 0;
-}
-.step-replace-row label {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: baseline;
-  gap: 4px;
-}
-.step-replace-where {
-  color: var(--text-muted);
-  white-space: nowrap;
-}
-/* Both text columns share the row's free space. min-width: 0 lets a long
-   unbroken step line shrink instead of forcing the list to scroll sideways. */
-.step-replace-before,
-.step-replace-after {
-  flex: 1 1 0;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.step-replace-before,
-.step-replace-arrow {
-  color: var(--text-muted);
-}
-.step-replace-arrow {
-  flex: 0 0 auto;
 }
 .bulk-swap-list label {
   display: flex;
@@ -3438,229 +2324,9 @@ tr.row-checked:hover {
 .link-btn:hover {
   text-decoration: underline;
 }
-
-/* Rows have their own tokens now (--row-*-bg, #641), with quieter dark
-   values than the chip fills they used to borrow (#214). */
-:root[data-theme="dark"] .detail-desc-edit,
-:root[data-theme="dark"] .backend-error {
-  background: var(--surface-sunken);
-}
 /* Pastel status/run badges read fine on dark; just lift their text a touch. */
 :root[data-theme="dark"] .run-badge {
   filter: brightness(1.04);
-}
-/* Folder / list selection — its light highlight is baked with !important, so
-   re-point it for dark to keep the selected row readable. */
-:root[data-theme="dark"] .folder-selected {
-  color: var(--text);
-}
-
-/* --- Markdown fields (description + step text) --- */
-
-/* The idle, rendered view of a MarkdownField. It also carries the field's own
-   class (.detail-desc-edit / .step-edit) so its box matches the editor; here we
-   just make it read as click-to-edit. */
-.md-view {
-  cursor: text;
-  white-space: normal;
-}
-.md-view:hover {
-  border-color: var(--accent);
-}
-.md-view:focus-visible {
-  outline: 2px solid transparent;
-  border-color: var(--accent);
-}
-.md-placeholder {
-  font-style: italic;
-}
-
-/* Rendered markdown body — kept compact to fit the detail panel. Colours come
-   from theme variables so light/dark both work. */
-.md-body > *:first-child {
-  margin-top: 0;
-}
-.md-body > *:last-child {
-  margin-bottom: 0;
-}
-.md-body p {
-  margin: 0 0 8px;
-  white-space: pre-wrap;
-}
-.md-body h1,
-.md-body h2,
-.md-body h3,
-.md-body h4 {
-  margin: 10px 0 6px;
-  line-height: 1.25;
-  color: var(--text-strong);
-}
-.md-body h1 {
-  font-size: var(--fs-xl);
-}
-.md-body h2 {
-  font-size: var(--fs-lg);
-}
-.md-body h3 {
-  font-size: var(--fs-md);
-}
-.md-body h4 {
-  font-size: var(--fs-sm);
-}
-.md-body ul,
-.md-body ol {
-  margin: 0 0 8px;
-  padding-left: 20px;
-}
-.md-body li {
-  margin: 2px 0;
-}
-.md-body code {
-  font-family: var(--font-mono);
-  font-size: 0.9em;
-  background: var(--surface-2);
-  border: 1px solid var(--border-subtle);
-  border-radius: 3px;
-  padding: 0 4px;
-}
-.md-body pre {
-  background: var(--surface-2);
-  border: 1px solid var(--border-subtle);
-  border-radius: 4px;
-  padding: 8px;
-  overflow-x: auto;
-}
-.md-body pre code {
-  background: none;
-  border: none;
-  padding: 0;
-}
-.md-body blockquote {
-  margin: 0 0 8px;
-  padding-left: 10px;
-  border-left: 3px solid var(--border-strong);
-  color: var(--text-muted);
-}
-.md-body a {
-  color: var(--accent);
-  cursor: pointer;
-}
-.md-body table {
-  border-collapse: collapse;
-  margin: 0 0 8px;
-}
-.md-body th,
-.md-body td {
-  border: 1px solid var(--border);
-  padding: 3px 8px;
-  text-align: left;
-}
-.md-body th {
-  background: var(--surface-2);
-}
-.md-body img {
-  max-width: 100%;
-}
-.md-body hr {
-  border: none;
-  border-top: 1px solid var(--border);
-  margin: 10px 0;
-}
-
-/* Uncommitted (NEW-*) test banner in the detail panel (FR-1). */
-.detail-uncommitted-banner {
-  margin: 0 12px 8px;
-  padding: 7px 10px;
-  border-radius: 6px;
-  font-size: var(--fs-sm);
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
-  color: var(--text);
-  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
-}
-
-/* New Test panel (FR-1) — reuses .detail; these add the form-only bits. */
-.new-test-panel .ntp-badge {
-  margin-left: 8px;
-  padding: 1px 7px;
-  border-radius: 10px;
-  font-size: var(--fs-xs);
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
-  color: var(--accent, var(--indigo-fg));
-}
-.new-test-panel .ntp-row {
-  display: flex;
-  gap: 10px;
-}
-.new-test-panel .ntp-col {
-  flex: 1;
-  min-width: 0;
-}
-.new-test-panel .ntp-section {
-  margin-top: 14px;
-  border: 1px solid var(--border, var(--border));
-  border-radius: 8px;
-}
-.new-test-panel .ntp-section-head {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 8px 10px;
-  background: none;
-  border: none;
-  cursor: pointer;
-  font-weight: 600;
-  color: inherit;
-}
-.new-test-panel .ntp-section-body {
-  padding: 8px 10px;
-  border-top: 1px solid var(--border, var(--border));
-}
-.new-test-panel .ntp-step {
-  border: 1px solid var(--border, var(--border));
-  border-radius: 6px;
-  padding: 7px;
-  margin-bottom: 8px;
-}
-.new-test-panel .ntp-step-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 4px;
-}
-.new-test-panel .ntp-step .detail-input {
-  margin-bottom: 5px;
-}
-.new-test-panel .ntp-step-del {
-  padding: 0 6px;
-  line-height: 1.4;
-}
-.new-test-panel .ntp-pc {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 0;
-}
-.new-test-panel .ntp-pc-key {
-  font-family: var(--font-mono);
-  color: var(--accent, var(--indigo-fg));
-}
-.new-test-panel .ntp-pc-sum {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.new-test-panel .ntp-add {
-  width: 100%;
-}
-.new-test-panel .ntp-foot {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  padding: 12px 14px;
-  border-top: 1px solid var(--border, var(--border));
 }
 
 /* New Requirement Panel (FR-13) — left-docked creation form.
@@ -3676,19 +2342,6 @@ tr.row-checked:hover {
 }
 .reqs-root .reqs {
   flex: 1;
-}
-
-/* Left-dock overrides: border on the right instead of left. */
-.new-req-panel {
-  border-left: none;
-  border-right: 1px solid var(--border);
-}
-/* Resizer on the right edge: drag right = wider, drag left = narrower. */
-.new-req-panel .detail-resizer {
-  left: auto;
-  right: 0;
-  margin-left: 0;
-  margin-right: -3px;
 }
 
 /* Tag-select-with-add used for Components and Fix Versions fields. */
@@ -3960,9 +2613,6 @@ tr.row-checked:hover {
 .req-sources .rs-form-col .src-field {
   gap: 4px;
 }
-.req-sources .rs-form-col .detail-input {
-  margin-bottom: 2px;
-}
 
 @media (max-width: 720px) {
   .rs-grid {
@@ -4022,25 +2672,6 @@ tr.row-checked:hover {
   color: var(--text);
   font-size: var(--fs-md);
   max-width: 220px;
-}
-
-/* "Call test" steps (#2). */
-.steps-add-row {
-  display: flex;
-  gap: 14px;
-  align-items: center;
-}
-.step-call-head {
-  align-items: center;
-}
-.step-call-label {
-  flex: 1;
-  font-size: var(--fs-md);
-  color: var(--text);
-}
-.step-call-label .mono {
-  font-weight: 600;
-  color: var(--accent);
 }
 
 /* Test Calls view (#2 follow-up) — caller -> called relationships. */
@@ -4212,14 +2843,6 @@ tr.row-checked:hover {
   color: var(--text-muted);
 }
 
-/* Grid cue: a test that calls another test in its steps (#2). */
-.row-calls-badge {
-  margin-left: 6px;
-  color: var(--accent);
-  font-weight: 700;
-  font-size: var(--fs-sm);
-}
-
 /* Test Calls: controls row (Expand/Collapse all), pinned above the scrollable list. */
 .testcalls-controls {
   display: flex;
@@ -4381,21 +3004,6 @@ tr.row-checked:hover {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.backend-chip {
-  flex: 0 0 auto;
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  padding: 2px 6px;
-  border-radius: 3px;
-}
-.backend-chip-xray {
-  background: var(--info-solid);
-  color: var(--on-accent);
-}
-.backend-chip-kiwi {
-  background: var(--kiwi-bg);
-  color: var(--kiwi-text);
-}
 .pat-field {
   display: flex;
   align-items: center;
@@ -4529,9 +3137,6 @@ tr.row-checked:hover {
   min-height: 0;
   overflow: hidden;
 }
-.board--with-exec-detail .detail {
-  position: relative;
-}
 
 /* Bugs master-detail: filterable/paginated list + selected-bug detail pane.
    The list items scroll; the filter and Pager stay fixed above / below. */
@@ -4549,9 +3154,6 @@ tr.row-checked:hover {
    the center bug detail instead of wrapping below it. */
 .bugs-md-with-detail {
   grid-template-columns: minmax(280px, 360px) minmax(0, 1fr) auto;
-}
-.bugs-md-with-detail .detail {
-  position: relative;
 }
 .bugs-md-list {
   display: flex;
@@ -4831,15 +3433,6 @@ tr.row-checked:hover {
 .sort-control .sort-field {
   padding: 2px 6px;
 }
-/* -279: sort-by select inside preconditions toolbar matches precond-search input */
-.precond-list-head .sort-field {
-  padding: 5px 8px;
-  border: 1px solid var(--border-strong);
-  border-radius: 5px;
-  background: var(--surface-2);
-  color: var(--text);
-  font-size: var(--fs-sm);
-}
 .sort-control .sort-dir {
   padding: 2px 8px;
   line-height: 1;
@@ -4918,14 +3511,6 @@ tr.row-checked:hover {
 .container-parent-type {
   color: var(--text-strong);
   font-weight: 600;
-}
-/* Sub-task Test Executions in the picker get a subtle accent tint so they
-   stand out from standalone executions at a glance. */
-.searchable-option.is-subtask {
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-}
-.searchable-option.is-subtask.is-selected {
-  background: color-mix(in srgb, var(--accent) 22%, transparent);
 }
 .trace-tabs {
   margin-bottom: 14px;
@@ -5519,10 +4104,6 @@ tr.row-checked:hover {
 .bridge-status-row .mono {
   min-width: 120px;
 }
-.bridge-status-row .detail-input-inline {
-  flex: 1;
-  margin: 0;
-}
 .bridge-radio-group {
   display: flex;
   flex-direction: column;
@@ -5842,8 +4423,6 @@ tr.row-checked:hover {
   .syncbar-fill,
   .sankey-link,
   .fix-version-chip,
-  .sidebar-resizer,
-  .detail-collapse-chevron,
   .about-close,
   .cov-cr-item,
   .cov-dist-bar {

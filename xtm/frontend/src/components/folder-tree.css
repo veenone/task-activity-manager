@@ -1,0 +1,97 @@
+/* The browse sidebar: group-by selector, folder tree and its resizer (#644). */
+
+.add-tests-folders .folder-tree {
+  width: auto;
+  min-width: 100%;
+}
+
+/* Folder tree */
+/* Browse sidebar wrapper — holds the group-by selector and the folder tree
+   or container list (FR-11.6). */
+.browse-sidebar {
+  /* width is set inline (resizeable, persisted); these bound the drag range. */
+  width: 240px;
+  min-width: 160px;
+  max-width: 640px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+/* Draggable divider between the sidebar and the grid. */
+.sidebar-resizer {
+  flex: 0 0 5px;
+  cursor: col-resize;
+  background: var(--border);
+  transition: background var(--dur-1);
+}
+.sidebar-resizer:hover,
+.sidebar-resizer:active {
+  background: var(--accent);
+}
+.groupby-select {
+  margin: 8px;
+  padding: 5px 8px;
+  font-size: var(--fs-sm);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text);
+}
+.groupby-select option {
+  background: var(--surface);
+  color: var(--text);
+}
+.browse-sidebar-empty {
+  padding: 4px 12px;
+  font-size: var(--fs-sm);
+}
+.browse-sidebar .folder-tree {
+  width: auto;
+  flex: 1;
+  border-right: none;
+  background: transparent;
+}
+
+.folder-item > .folder-action {
+  display: none;
+  margin-left: auto;
+}
+.folder-item:hover > .folder-action {
+  display: inline-block;
+}
+.folder-filter-button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+.folder-selected {
+  background: var(--row-selected-bg) !important;
+  color: var(--accent-hover);
+  font-weight: 500;
+}
+/* Flat folder glyph in the tree, tinted like Xray's Test Repository (muted
+   normally, accent for the selected/open folder). */
+.folder-icon {
+  flex-shrink: 0;
+  fill: var(--text-muted);
+  opacity: 0.85;
+}
+.folder-selected .folder-icon {
+  fill: var(--accent);
+  opacity: 1;
+}
+/* Folder / list selection — its light highlight is baked with !important, so
+   re-point it for dark to keep the selected row readable. */
+:root[data-theme="dark"] .folder-selected {
+  color: var(--text);
+}
+
+/* Motion off for readers who ask for it (#221). */
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-resizer {
+    transition: none;
+  }
+}
