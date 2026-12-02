@@ -40,7 +40,7 @@ export function TopBar({ s, a }: { s: AppState; a: AppActions }) {
           ))}
         </select>
         <Menu
-          label="⚙ Manage"
+          label="Manage"
           title="Manage profiles and connections"
           items={[
             {
@@ -132,7 +132,7 @@ export function TopBar({ s, a }: { s: AppState; a: AppActions }) {
               { key: "help-div", divider: true },
               {
                 key: "tour",
-                label: "🧭 Take the tour",
+                label: "Take the tour",
                 onClick: () => startTour(view),
                 title: "Replay this view's walkthrough",
               },

@@ -17,7 +17,7 @@ export function GapsTable({ s }: { s: CoverageState }) {
         <tbody>
           {gaps.length === 0 && (
             <tr>
-              <td colSpan={4} className="cov-empty">No gaps. Every required value has a test. 🎉</td>
+              <td colSpan={4} className="cov-empty">No gaps. Every required value has a test.</td>
             </tr>
           )}
           {gaps.map((g) => (

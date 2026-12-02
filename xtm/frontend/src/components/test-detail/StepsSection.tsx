@@ -2,6 +2,7 @@ import { StepRow, InlineStepsEditor } from "./StepRow";
 import type { TestDetailState } from "./useTestDetailState";
 import type { TestDetailActions } from "./useTestDetailActions";
 import type { TestDetailProps } from "./types";
+import { Icon } from "@agile-suite/core";
 
 // StepsSection lists and edits the steps: a step list for Xray, one text
 // field for Kiwi.
@@ -58,7 +59,7 @@ export function StepsSection({ s, a, p }: { s: TestDetailState; a: TestDetailAct
             steps.length === 0 &&
             (jiraStepInfo && jiraStepInfo.count > 0 ? (
               <div className="steps-warning">
-                ⚠ Jira reports {jiraStepInfo.count} step
+                <Icon name="warning" /> Jira reports {jiraStepInfo.count} step
                 {jiraStepInfo.count === 1 ? "" : "s"} for this test that didn't
                 load here. Don't add new steps yet, since that would create
                 duplicates.{" "}
@@ -74,7 +75,7 @@ export function StepsSection({ s, a, p }: { s: TestDetailState; a: TestDetailAct
             steps.length > 0 &&
             steps.every((s) => !s.action && !s.data && !s.expected) && (
               <div className="steps-warning">
-                ⚠ These steps loaded without content. This Xray instance may use
+                <Icon name="warning" /> These steps loaded without content. This Xray instance may use
                 a step format the tool doesn't recognise yet, so avoid editing
                 them to prevent overwriting the real steps in Jira.
               </div>

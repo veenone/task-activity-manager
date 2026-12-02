@@ -26,7 +26,7 @@ describe("NewTestPanel", () => {
     render(<NewTestPanel folders={[]} onCreated={onCreated} onCancel={vi.fn()} />);
 
     await userEvent.type(screen.getByPlaceholderText("What does this test verify?"), "Login works");
-    const create = screen.getByRole("button", { name: "Create →" });
+    const create = screen.getByRole("button", { name: "Create" });
     const team = await screen.findByLabelText("Team *");
     expect(create).toBeDisabled();
 

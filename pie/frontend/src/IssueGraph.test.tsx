@@ -113,9 +113,9 @@ it("expands into issues outside the run through Jira, and walks back and forward
 
   await user.click(screen.getByRole("button", { name: "Z-9 outside" }));
   expect(screen.getByRole("complementary", { name: "Issue Z-9" })).toHaveTextContent("In the runNo");
-  await user.click(screen.getByRole("button", { name: "‹ Back" }));
+  await user.click(screen.getByRole("button", { name: "Back" }));
   expect(screen.getByRole("complementary", { name: "Issue A-1" })).toBeVisible();
-  await user.click(screen.getByRole("button", { name: "Forward ›" }));
+  await user.click(screen.getByRole("button", { name: "Forward" }));
   expect(screen.getByRole("complementary", { name: "Issue Z-9" })).toBeVisible();
 });
 

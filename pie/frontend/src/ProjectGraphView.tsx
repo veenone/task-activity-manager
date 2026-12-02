@@ -178,7 +178,7 @@ export function ProjectGraphView({
             disabled={history.at <= 0}
             onClick={() => (setHistory(back), setSelected(null))}
           >
-            ‹ Back
+            Back
           </button>
           <button
             type="button"
@@ -186,7 +186,7 @@ export function ProjectGraphView({
             disabled={history.at >= history.keys.length - 1}
             onClick={() => (setHistory(forward), setSelected(null))}
           >
-            Forward ›
+            Forward
           </button>
           <nav aria-label="Projects centred" className="pie-graph-crumbs">
             <span className="mono">

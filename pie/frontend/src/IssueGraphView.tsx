@@ -292,7 +292,7 @@ export function IssueGraphView({
             disabled={history.at <= 0}
             onClick={() => setHistory(back)}
           >
-            ‹ Back
+            Back
           </button>
           <button
             type="button"
@@ -300,7 +300,7 @@ export function IssueGraphView({
             disabled={history.at >= history.keys.length - 1}
             onClick={() => setHistory(forward)}
           >
-            Forward ›
+            Forward
           </button>
           <nav aria-label="Issues visited" className="pie-graph-crumbs">
             {history.keys
