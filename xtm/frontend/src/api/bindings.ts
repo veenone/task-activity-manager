@@ -94,6 +94,7 @@ export {
   GetContainerBoard,
   ContainerTestsMatching,
   ExportPytest,
+  ExportContainerTests,
   MoveTestToFolder,
   BulkMoveToFolder,
   ListTests,

@@ -1,4 +1,4 @@
-import { SeedSampleContainers, CleanSampleData, CreateContainerAndAllocate, EditContainer, DeleteContainer, SetContainerEnvironments, DeallocateTests, SetTestRunStatus, BulkSetTestRunStatus, UnlinkBugFromRun, SetTestRunComment, BulkEditContainers, ExportPytest, BrowserOpenURL, GetRunRollupBreakdown, errMsg } from "../../api";
+import { SeedSampleContainers, CleanSampleData, CreateContainerAndAllocate, EditContainer, DeleteContainer, SetContainerEnvironments, DeallocateTests, SetTestRunStatus, BulkSetTestRunStatus, UnlinkBugFromRun, SetTestRunComment, BulkEditContainers, ExportPytest, ExportContainerTests, BrowserOpenURL, GetRunRollupBreakdown, errMsg } from "../../api";
 import { usePrompt } from "../usePrompt";
 import { useConfirm } from "../useConfirm";
 import { useNotice } from "../useNotice";
@@ -325,6 +325,19 @@ export function useContainerActions(s: ContainerState, p: ContainerViewProps) {
     }
   }
 
+  // exportToExcel writes the selected plan's or set's tests, with their steps,
+  // to a workbook the test import can read back (#656, #657).
+  async function exportToExcel() {
+    if (!selected) return;
+    setError("");
+    try {
+      const path = await ExportContainerTests(profileId, selected);
+      if (path) await notice({ title: "Export saved", message: path });
+    } catch (e) {
+      setError(errMsg(e));
+    }
+  }
+
   async function deleteContainer() {
     if (!selected) return;
     if (
@@ -364,7 +377,7 @@ export function useContainerActions(s: ContainerState, p: ContainerViewProps) {
     }
   }
 
-  return { removeTest, setRunStatus, unlinkBug, setRunComment, commitInlineRename, addEnvironment, removeEnvironment, applyBatchEnv, seed, cleanSample, toggleRun, toggleRowSort, rowSortIndicator, applyBulkRunStatus, openParent, openBug, newContainer, renameContainer, generatePytest, deleteContainer, openBreakdown };
+  return { removeTest, setRunStatus, unlinkBug, setRunComment, commitInlineRename, addEnvironment, removeEnvironment, applyBatchEnv, seed, cleanSample, toggleRun, toggleRowSort, rowSortIndicator, applyBulkRunStatus, openParent, openBug, newContainer, renameContainer, generatePytest, exportToExcel, deleteContainer, openBreakdown };
 }
 
 export type ContainerActions = ReturnType<typeof useContainerActions>;

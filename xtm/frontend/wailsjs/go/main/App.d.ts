@@ -185,6 +185,8 @@ export function ExcludePreconditionFromDuplicates(arg1:string,arg2:string):Promi
 
 export function ExportBugsWithRunHistory(arg1:string,arg2:Array<string>):Promise<string>;
 
+export function ExportContainerTests(arg1:string,arg2:string):Promise<string>;
+
 export function ExportCoverageReport(arg1:string,arg2:string):Promise<string>;
 
 export function ExportDashboard(arg1:string,arg2:string,arg3:string,arg4:string):Promise<string>;

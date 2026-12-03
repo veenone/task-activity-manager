@@ -81,6 +81,7 @@ vi.mock("../api", () => ({
   SetTestRunComment: vi.fn(),
   BulkEditContainers: vi.fn(),
   ExportPytest: vi.fn(),
+  ExportContainerTests: vi.fn(async () => ""),
   SyncContainers: vi.fn(),
   BrowserOpenURL: vi.fn(),
   GetRunRollupBreakdown: vi.fn(async () => []),

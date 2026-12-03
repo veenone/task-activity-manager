@@ -342,6 +342,10 @@ export function ExportBugsWithRunHistory(arg1, arg2) {
   return window['go']['main']['App']['ExportBugsWithRunHistory'](arg1, arg2);
 }
 
+export function ExportContainerTests(arg1, arg2) {
+  return window['go']['main']['App']['ExportContainerTests'](arg1, arg2);
+}
+
 export function ExportCoverageReport(arg1, arg2) {
   return window['go']['main']['App']['ExportCoverageReport'](arg1, arg2);
 }
