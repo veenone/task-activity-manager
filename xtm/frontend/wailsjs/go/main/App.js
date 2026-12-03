@@ -370,6 +370,10 @@ export function ExportImportTemplate() {
   return window['go']['main']['App']['ExportImportTemplate']();
 }
 
+export function ExportImportTemplateFromTests(arg1, arg2, arg3) {
+  return window['go']['main']['App']['ExportImportTemplateFromTests'](arg1, arg2, arg3);
+}
+
 export function ExportPreconditionImportTemplate() {
   return window['go']['main']['App']['ExportPreconditionImportTemplate']();
 }

@@ -127,6 +127,7 @@ export {
   CloneTest,
   ExportTests,
   ExportImportTemplate,
+  ExportImportTemplateFromTests,
   ExportSummaryTemplate,
   ExportSummaryFolderTemplate,
   ExportRequirementAudit,

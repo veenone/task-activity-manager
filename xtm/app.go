@@ -3814,7 +3814,7 @@ func (a *App) ImportTests(profileID, contentB64 string, isXlsx bool, mapping tes
 	if err != nil {
 		return empty, err
 	}
-	return a.repo.ImportTests(profileID, p.ProjectKey, records, mapping, dryRun, dropUnknownComponents)
+	return a.repo.ImportTests(profileID, p.ProjectKey, records, mapping, dryRun, dropUnknownComponents, a.cachedOrFetchedSteps)
 }
 
 // CreateRequirement queues a brand-new Requirement locally (temp NEW-REQ-N key)

@@ -199,6 +199,8 @@ export function ExportGapReport(arg1:testrepo.GapResult,arg2:string):Promise<str
 
 export function ExportImportTemplate():Promise<string>;
 
+export function ExportImportTemplateFromTests(arg1:string,arg2:testrepo.Query,arg3:Array<string>):Promise<string>;
+
 export function ExportPreconditionImportTemplate():Promise<string>;
 
 export function ExportProfile(arg1:string):Promise<string>;

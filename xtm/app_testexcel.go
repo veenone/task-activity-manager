@@ -9,9 +9,9 @@ import (
 	"agile-suite/xtm/internal/testrepo"
 )
 
-// Bindings for the test workbooks, starting with the container export (#656,
-// #657). The workbooks are built in testrepo; these only ask where to save and
-// write the file.
+// Bindings for the test workbooks: the container export (#656, #657) and the
+// import template built from the current tests (#658). The workbooks are built
+// in testrepo; these only ask where to save and write the file.
 
 // cachedOrFetchedSteps is the step source the workbooks read through: the
 // cache, or Xray when a Test's steps were never opened, as the detail panel
@@ -43,3 +43,25 @@ func (a *App) ExportContainerTests(profileID, containerKey string) (string, erro
 	return path, nil
 }
 
+// ExportImportTemplateFromTests writes the grid's tests (the checked keys, or
+// every test matching q when none are checked) with their keys and steps, in
+// the import layout, to a user-chosen XLSX file. Returns the saved path, or ""
+// when the user cancels.
+func (a *App) ExportImportTemplateFromTests(profileID string, q testrepo.Query, keys []string) (string, error) {
+	if err := a.requireStore(); err != nil {
+		return "", err
+	}
+	path, err := a.askSavePath("Save import template", exportFilename("tests-import-template.xlsx"),
+		runtime.FileFilter{DisplayName: "Excel", Pattern: "*.xlsx"})
+	if err != nil || path == "" {
+		return "", err
+	}
+	data, err := a.repo.BuildImportTemplate(profileID, q, keys, a.cachedOrFetchedSteps)
+	if err != nil {
+		return "", err
+	}
+	if err := os.WriteFile(path, data, 0o644); err != nil {
+		return "", fmt.Errorf("write template: %w", err)
+	}
+	return path, nil
+}

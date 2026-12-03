@@ -8,7 +8,7 @@ import type { TestTableActions } from "./useTestTableActions";
 // views, Sync, Export and the Columns dialog.
 export function FilterBar({ s, a, p }: { s: TestTableState; a: TestTableActions; p: TestTableProps }) {
   const { selectedKey, search, setSearch, status, setStatus, execType, setExecType, review, setReview, savedViews, activeView, statusOptions, columns, showColumns, setShowColumns, caps, page, toggleColumn, moveColumn } = s;
-  const { saveView, applyView, deleteActiveView, exportTests } = a;
+  const { saveView, applyView, deleteActiveView, exportTests, exportImportTemplate } = a;
   const { onSync, syncing } = p;
   return (
     <>
@@ -106,6 +106,14 @@ export function FilterBar({ s, a, p }: { s: TestTableState; a: TestTableActions;
           disabled={page.total === 0}
         >
           Export
+        </button>
+        <button
+          className="btn"
+          onClick={exportImportTemplate}
+          title="Write the checked tests, or all filtered tests, with their steps to a workbook you can edit and import back to update them"
+          disabled={page.total === 0}
+        >
+          Import template
         </button>
         {!selectedKey && (
         <div className="columns-menu">
