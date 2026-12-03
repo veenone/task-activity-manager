@@ -1,6 +1,6 @@
 # Xray Test Manager — User Guide
 
-**Version:** 1.11.0 · **Platform:** Windows 10/11 (64-bit) · **Audience:** QA engineers,
+**Version:** 1.12.0 · **Platform:** Windows 10/11 (64-bit) · **Audience:** QA engineers,
 test leads, and anyone managing Xray test cases in Jira Data Center.
 
 Xray Test Manager is a lightweight Windows desktop app for managing **Xray test

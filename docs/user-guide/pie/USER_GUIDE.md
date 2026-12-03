@@ -1,6 +1,6 @@
 # Project Issue Explorer: User Guide
 
-**Version:** 0.1.0 · **Platform:** Windows 10/11 (64-bit) and macOS ·
+**Version:** 0.2.0 · **Platform:** Windows 10/11 (64-bit) and macOS ·
 **Audience:** analysts who follow an issue across many Jira Data Center
 projects.
 
