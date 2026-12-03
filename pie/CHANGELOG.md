@@ -8,6 +8,84 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-03
+
+### Added
+
+**The window**
+- A menu bar like TAM's (File, View, Help) and a light or dark theme, from the
+  View menu or the button in the top bar. PIE remembers the choice (#433).
+- A status bar that shows how far a running query has got, and the result of
+  an export (#452).
+- The suite's About box, with the version, the database and the runtime to
+  paste into a bug report (#450).
+- Manage profiles as a dialog, a profile picker, sorting on the lists, and
+  charts over a run (#453, #454, #455).
+- The same first-run screen TAM and XTM show when there is no profile. Its
+  button opens Manage profiles (#643).
+- Each view keeps its filters, page, selection and sub-view when you switch
+  tabs, until you switch profile (#546).
+
+**Excel**
+- Every view exports to Excel, Results included (#441, #450).
+
+**Link map**
+- An Issues level on the Network: issues and their links as a graph you can
+  expand, walk back and forward through, filter and search. It works
+  offline (#464).
+- The project network, the flow and the grid. The network is drawn the same
+  way as the issue graph and can be centred on any project; the flow is a
+  layered diagram, From project › Link type › To project, coloured by link
+  type (#437, #473).
+- A chooser that narrows the map to the projects you pick, and links you can
+  refresh on demand instead of on every run (#435, #444).
+
+**Project map**
+- A Baseline view: one baseline at the centre, what links into it, the blocker
+  chains and impact through it, and its health for one Fix Version against
+  another (#465).
+- The Flow is a layered diagram, Baseline › Project › Fix state. Clicking a box
+  lists its fix states and the issues missing a fix, each opening in
+  Trace (#473).
+- The Table becomes a Coverage matrix of baselines against projects (#473).
+- Filters by baseline, project and key, with project filters you can type
+  into (#439, #444).
+
+**Cases**
+- A case opened by mistake can be deleted, with its projects, verdicts and
+  evidence (#549).
+
+### Changed
+
+- The Link map is fast on a run of a couple of thousand issues, to reach and to
+  use (#431).
+- The window cannot be made smaller than 1024 by 640, and the panes beside the
+  graph shrink with the window so the canvas keeps its room (#552).
+- Results, Cycles, Evidence and Cases say when they are empty or still
+  loading, where they used to stay blank (#550).
+- Labels are in sentence case, loading text uses a real ellipsis, and panels
+  no longer carry a stripe down the left edge, as in TAM and XTM (#641, #642).
+- Small fixes from the 2026-11-20 UI audit, among them Escape in a dialog no
+  longer closing the issue panel behind it as well (#553).
+
+### Fixed
+
+- The graphs lay out when they first appear and again on every option change,
+  instead of piling every node in one place (#469).
+- The graphs redraw in the new colours when the theme switches (#551).
+- Opening one saved query and then another quickly no longer leaves the first
+  one's rows on screen under the second.
+- Case notes and the evidence panel's typed text survive a switch to another
+  case or tab.
+- Choosing a saved query or a Jira filter asks before it replaces JQL you
+  typed.
+- Publish and Take again on a cycle can no longer be clicked twice while the
+  first call is out, and Take again asks before it replaces the cycle's cases
+  and verdicts (#548).
+- The menu shortcuts check what their buttons check: Ctrl+R needs JQL, Manage
+  profiles waits for a run, and nothing fires while a dialog is open (#547).
+- Removing evidence you added by hand asks first (#549).
+
 ## [0.1.0] - 2026-11-09
 
 The first release. PIE reads Jira and never writes to it. The only thing it
