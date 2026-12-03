@@ -24,6 +24,32 @@ in one app is already set up in the other.
 
 ---
 
+## What's new in 1.2.0
+
+- **Releases and Components views.** Fix versions with dates and progress,
+  released and archived through Commit, and components with their issues.
+  The issue panel and the Backlog selection bar set both on issues. See
+  [Releases](#12-releases) and [Components](#13-components).
+- **A Dependencies view.** Linked issues as a graph you can add links to,
+  retype and remove. See [Dependencies](#17-dependencies).
+- **Your time.** Log work against when it started, and see a week of your own
+  time in the [Worklog](#8-worklog) view.
+- **Attachments** in the issue panel, and linked or parent issues that open
+  in the same panel.
+- **Commit shows its progress**, and a create that timed out is looked up in
+  Jira before it is sent again.
+- **One-click Sync.** Full sync, the tours, Diagnostics, About and the theme
+  are under **More**, in the order XTM uses.
+- **Disabled where the token cannot act.** Actions your Jira token has no
+  permission for are disabled, and the view says which permissions are
+  missing.
+- **Views keep their state** when you switch tabs: filters, page, sort, open
+  issue and board.
+
+See [`CHANGELOG.md`](../../../tam/CHANGELOG.md) for the full history.
+
+---
+
 ## What's new in 1.1.0
 
 - **Filters on every issue view.** Backlog, Assigned to me, Epics, Boards and

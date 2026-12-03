@@ -8,7 +8,70 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-03
+
+A release about the parts of Jira a team plans around beyond the backlog:
+releases, components, the links between issues, attachments and time logged.
+Commit shows its progress and no longer creates an issue twice when Jira's
+answer to the first try never arrived. TAM and XTM now share their dialogs,
+pager, status chips, dates and top bar, so the two apps work the same way.
+
 ### Added
+
+**Releases and components (#605)**
+- Sync caches the project's fix versions and components, and each issue's.
+- The issue panel, New issue and the Backlog selection bar set an issue's
+  components and fix versions as pending edits that Commit sends to Jira.
+- A **Releases** view lists the fix versions with dates, status and done out
+  of total, and shows the issues in the selected release. Versions are
+  created, edited, released, archived and deleted through Commit. Releasing
+  one asks what happens to each unfinished issue: carry it to another
+  unreleased version, or clear its fix version.
+- A **Components** view lists the components with their issues, and creates,
+  edits and deletes them through Commit.
+
+**A Dependencies view (#612)**
+- The project's linked issues as a graph read left to right, so a chain and
+  what it waits on can be followed at a glance. Selecting an issue lights its
+  chain and opens it in the panel. Drag between two issues to add a link, or
+  remove and retype one from the link itself; each change waits for Commit.
+  A "blocks" link that would close a loop asks first.
+
+**Your time (#510, #512)**
+- The Log work form has a **Started** field, so work done earlier is logged
+  against when it happened. It opens on the current date and time, as Jira's
+  own dialog does.
+- A **Worklog** view shows a week of your own logged time as a grid, with the
+  Log work form beside it.
+
+**Attachments in the issue panel (#514)**
+- An **Attachments** section lists the files Jira holds for the issue, saves
+  one to disk, and queues new files for Commit to upload.
+
+**Actions the token may not take are disabled (#516, #533)**
+- Sync reads what the token may do in the project, and TAM disables the
+  actions it has no permission for. Each view with such actions says in one
+  line at the top which permissions are missing and in which project, since a
+  disabled button's tooltip never reaches the keyboard.
+
+**Linked and parent issues open in the panel (#530)**
+- A linked key and the parent's key open that issue in the same panel. A key
+  TAM has not cached offers to open it in Jira instead.
+
+**Commit shows how far it has got (#601)**
+- The pending changes dialog shows a bar while Commit runs, counting journal
+  rows, with the issue going out at the moment.
+
+**A first-run screen (#526, #643)**
+- With no profile, TAM shows one screen with a button that creates a profile,
+  where every view used to draw its own unhelpful empty state. XTM and PIE now
+  show the same screen.
+
+**Each view keeps its state (#524)**
+- Switching tabs keeps each view's search, filters, page, sort, open issue and
+  board. Boards, Sprints and Reports share one board choice, so **Open Boards**
+  from a report opens the board the report was about. A profile switch clears
+  it.
 
 **A dashboard from a filter id, and a pointer to Jira's own dashboards (#349)**
 - **Filter id** takes the number out of a saved filter's Jira URL and pins that
@@ -22,6 +85,39 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
   that enumerates a dashboard's gadgets, so there is nothing it could count
   without guessing. The row appears only when Jira answers with at least one
   dashboard.
+
+### Changed
+
+**The top bar in XTM's order, with one-click Sync (#540)**
+- **Sync** is a plain button and syncs changes on one click. Full sync, the
+  tours, Diagnostics, About and the theme moved into **More**, after the
+  pending count and **Refresh**.
+
+**TAM and XTM share their parts and their look (#538, #539, #541, #542, #640, #641, #642)**
+- Every dialog has the same header, padded body and footer, with the buttons
+  grouped at the right. Settings and the report and ritual root dialogs used
+  to have no title bar and no padding.
+- One status chip, one pager and one selection bar for both apps. Dates read
+  day first everywhere. The page margin is 16px, down from 20.
+- Labels are in sentence case, disabled controls change colour instead of only
+  fading, icons replace the emoji on the token toggle, loading text uses a
+  real ellipsis, and the report notes no longer carry a stripe down the left
+  edge.
+- The rail's Suite section, with its disabled "Tests (XTM)" button, is gone.
+
+**Keyboard (#528, #529)**
+- The navigation rail toggles with Ctrl+\ instead of Ctrl+B, which in the
+  ritual editor also made the text bold. View shortcuts do nothing while a
+  dialog is open.
+- Escape closes the issue panel and puts focus back on the row that opened it.
+  Menus work from the keyboard: arrow keys, Home and End, and Escape back to
+  the button.
+
+**Narrow windows (#531)**
+- The view tabs scroll instead of losing the first few off the left edge, and
+  the window cannot be made narrower than 960 pixels.
+
+**Built with Wails 2.17.1** (#638).
 
 ### Fixed
 
@@ -39,6 +135,39 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 - The search box still selects whole families, and the sprint filter still
   reads a subtask as belonging to its parent's sprint, which is where Jira
   keeps it.
+
+**Commit and Jira (#606, #608)**
+- A request Jira refuses with 429, or a 503 that says when to come back, is
+  sent again after the wait Jira asks for, at most three times and 30 seconds
+  per call.
+- A create that got no answer, from a timeout or a dropped connection, is
+  looked up in Jira before the next Commit posts it again, so the project does
+  not end up with two issues.
+
+**Full sync (#534)**
+- Full sync asks first, from the menu and from Ctrl+Shift+R.
+- A full sync that fails partway keeps the previous cache, where it used to
+  leave a few pages of issues that looked complete.
+
+**Edits that could be lost (#521, #523, #535)**
+- Moving away from the issue panel with an edit not yet saved asks first,
+  whether by another row, the close button, a view tab or the profile select.
+- Discarding a draft issue, sprint or board asks first and quotes what will be
+  lost.
+- Deleting a profile says how many uncommitted changes go with it.
+
+**Screens that said the wrong thing (#525, #527, #537)**
+- A failed dashboards read shows the error and a Retry button instead of "No
+  dashboards yet".
+- The Backlog's issue panel stays open when a sort or a page step moves the
+  issue off the page.
+- A board or the Worklog emptied by a filter says no item matches the filter.
+- The conflict card marks a remote value that changed since Base with
+  "(changed)" as well as red.
+
+**Ritual pages are cleaned with an allowlist**
+- The read-only ritual view rebuilds a Confluence page body from an allowlist
+  of tags and attributes. The denylist before it let some markup through.
 
 ## [1.1.0] - 2026-10-23
 
