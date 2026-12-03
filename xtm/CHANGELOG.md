@@ -8,6 +8,114 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-03
+
+### Added
+
+**Commit shows how far it has got**
+- While a commit runs, the pending changes dialog shows a bar with the rows
+  done out of the rows being committed, and the key going out at the moment.
+  A selective commit counts only the rows you picked (#602).
+
+**A Zephyr test takes new steps**
+- A Zephyr profile can add a step to a test, so publishing an Xray test to a
+  Zephyr target is no longer blocked and the published test carries its steps.
+  The other gaps listed for that pair are unchanged (#378).
+
+**One first-run screen for the suite**
+- With no profile, XTM keeps its top bar and status bar and shows the same
+  first-run screen TAM and PIE now use. Its button opens the profile form in a
+  dialog, so Save is no longer below the fold. Sync, Connections, Bridge,
+  Import tests, Labels, Full resync and Sync history wait for a profile, and
+  New Test is hidden until there is one (#643).
+
+### Changed
+
+**XTM and TAM share their parts and their look**
+- A Jira status is a chip coloured by its status category, the way TAM draws
+  it, where every status used to be the same sky-blue pill. Dates read day
+  first everywhere, so the status bar no longer shows 11/20 beside a field
+  reading 20/11. A hovered row uses the same colour as TAM's (#539).
+- The requirement and precondition cards open with the same dark bar as the
+  test detail panel, the field grid wraps, the test table's filter bar is no
+  longer a band of its own, and every view has the same 16px margin (#541).
+- One pager everywhere, with first, previous, next and last, the page size,
+  and a page box that jumps as soon as it holds a valid number. The bulk
+  selection bar and the danger button come from the shared library (#542).
+- Labels, badges and table heads are in sentence case instead of tracked
+  capitals. Icons replace the emoji on the token toggle, the bug button and
+  the warning lines. Arrows are no longer stuck to button text (#641).
+- Disabled controls change colour and show a not-allowed cursor instead of
+  only fading. Primary buttons in the dark theme get a fill that white text
+  reads on. The sync bar and the coverage bar no longer animate their
+  width (#640).
+- Panels no longer mark themselves with a stripe down the left edge, loading
+  text uses a real ellipsis, and headings wrap in balanced lines (#642).
+- The dark theme's run, row and warning colours are tokens now, so a hovered
+  selected row keeps its quiet selection colour (#641).
+
+**Keyboard**
+- The navigation rail toggles with Ctrl+\ instead of Ctrl+B. Ctrl+1 to Ctrl+9
+  open the first nine tabs the profile actually shows, so on a Kiwi profile the
+  numbers no longer point at hidden views. Shortcuts and the View menu do
+  nothing while a dialog is open (#528).
+- Escape closes the test panel, from inside it or from the row that opened it,
+  and focus goes back to that row. Menus open on their first item, wrap with
+  the arrow keys, and give focus back to their button when they close (#529).
+
+**Narrow windows**
+- The view tabs scroll instead of losing the first few off the left edge, and
+  the window cannot be made narrower than 960 pixels (#531).
+
+**Built with Wails 2.17.1**, with the CLI at the same version (#638).
+
+### Fixed
+
+**Work held for Commit survives a sync**
+- A sync no longer undoes pending requirement changes on screen: new and
+  deleted requirements, edited fields, and coverage links (#490).
+- Pending links between requirements are kept across a sync, where each sync
+  used to clear them while their rows stayed queued (#492).
+- Pending precondition and container changes are kept across a sync in the
+  same way (#496, #497).
+
+**A new item keeps everything once Jira gives it a key**
+- A requirement still on its `NEW-REQ-N` key can be deleted, linked and edited.
+  Commit creates requirements before the steps that refer to them (#482).
+- A test created in XTM carries its requirement links, custom fields, review
+  and bugs over to its real key (#484).
+- Cloning a step that calls another test keeps the called test, where the
+  clone used to be an empty manual step (#487).
+
+**Commit and Jira**
+- A request Jira refuses with 429, or a 503 that says when to come back, is
+  sent again after the wait Jira asks for, at most three times and 30 seconds
+  per call (#606).
+- A create that got no answer, from a timeout or a dropped connection, is
+  looked up in Jira before the next commit sends it again, so the project does
+  not end up with two copies. Xray profiles only; Kiwi and Zephyr keep the old
+  behaviour (#607).
+
+**Conflicts, discards and deletes**
+- Resolving a conflict commits only the test you resolved. It used to push the
+  whole journal, half-done edits on other tests included (#519).
+- A failed Discard, Discard all, Keep remote or Recreate as new shows its error
+  in the dialog. It used to fail silently, so the edits looked gone (#520).
+- Discarding a row that creates something (a new test, bug, precondition,
+  container or folder) asks first and names what will be lost. Each row's
+  Commit and Discard buttons say which change they act on (#535).
+- Deleting a profile says how many uncommitted changes go with it (#523).
+- Deleting a coverage group asks first and counts the parameters and values
+  that go with it (#522).
+
+**Screens that said nothing**
+- A list emptied by a filter says no item matches the filter, and a failed
+  load shows the error with a Retry button.
+- Commit results are announced to screen readers, failures and conflicts as an
+  alert. The pending markers have names instead of reading as "black
+  circle" (#537).
+- The More actions menu in Requirements opens fully inside the panel (#591).
+
 ## [1.11.0] - 2026-11-13
 
 ### Added
