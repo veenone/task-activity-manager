@@ -49,7 +49,7 @@ The **Issue** list in the form changes which issue the entry goes on and keeps w
 
 ## Days to fill
 
-When a workday in the last 14 days is under the target, a strip above the grid lists it, newest first. The strip scrolls sideways when the days do not fit. Picking a day moves the grid to that week and opens the panel on it, keeping the issue you were logging on.
+When a workday in the last 14 days is under the target, a strip above the grid lists it, newest first. The days that do not fit the window are under a button at the end of the strip, such as **+6 more**. When the day you have open is one of those, the button names it. Picking a day moves the grid to that week and opens the panel on it, keeping the issue you were logging on.
 
 **Log and go to next gap** logs the entry and moves the panel to the next day in the strip, so several days can be filled in a row.
 

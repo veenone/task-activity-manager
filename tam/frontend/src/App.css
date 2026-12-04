@@ -1175,10 +1175,19 @@ input, button, select { font-family: inherit; font-size: inherit; }
 .worklog-target .detail-input { width: 64px; }
 .worklog-meter { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
 .worklog-meter .progress-bar { width: 140px; }
-/* One row at any width: the newest short days come first, and the rest are a
-   sideways scroll away rather than a second row taken from the grid. */
-.worklog-gaps { flex: none; display: flex; align-items: center; gap: 8px; margin-bottom: 12px; padding: 4px 12px; border: 1px solid var(--warn-border); border-radius: var(--r-1); background: var(--warn-soft); overflow-x: auto; scrollbar-width: thin; }
-.worklog-gaps > * { flex: none; }
+/* One row at any width: the newest short days come first, and the ones that
+   do not fit are in the menu at the end. WorklogGaps measures them, and its
+   two widths are the 8px gap and the 160px here. */
+.worklog-gaps { flex: none; display: flex; align-items: center; gap: 8px; margin-bottom: 12px; padding: 4px 12px; border: 1px solid var(--warn-border); border-radius: var(--r-1); background: var(--warn-soft); }
+.worklog-gaps > span { flex: none; }
+.worklog-gaps-fit { flex: 1; min-width: 0; display: flex; justify-content: space-between; }
+.worklog-gap-days { flex: 1; min-width: 0; display: flex; gap: 8px; overflow: hidden; padding: 4px; margin: -4px; }
+.worklog-gap-days > * { flex: none; }
+.worklog-gaps-more { flex: none; width: 160px; display: flex; justify-content: flex-end; }
+.worklog-gaps-more .worklog-gap { font-weight: 600; }
+.worklog-gaps-more-open .worklog-gap { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.worklog-gap-item { display: flex; justify-content: space-between; gap: 16px; white-space: nowrap; }
+.worklog-gaps-more .menu-label { flex: 1; }
 .worklog-gaps-title { font-weight: 600; color: var(--warn-text); }
 .worklog-gap { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 4px 8px; font-size: var(--fs-sm); }
 .worklog-gap[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }

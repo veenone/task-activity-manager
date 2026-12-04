@@ -356,7 +356,8 @@ day** puts the missing time into the form. The entry is journalled and reaches
 Jira on Commit.
 
 A strip above the grid lists the workdays in the last 14 days that are under
-the target. Picking one opens it, and **Log and go to next gap** logs the
+the target. Days that do not fit are under a button at its end, such as
+**+6 more**. Picking a day opens it, and **Log and go to next gap** logs the
 entry and moves on to the next.
 
 The view does not edit or delete entries Jira already holds, and it does not

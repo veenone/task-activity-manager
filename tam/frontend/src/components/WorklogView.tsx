@@ -3,9 +3,10 @@ import { ProgressBar, useProfile } from "@agile-suite/core";
 import { DEFAULT_DAY_HOURS, MAX_DAY_HOURS, MIN_DAY_HOURS } from "../api";
 import type { Profile, Settings } from "../api";
 import { useDayHours, useSetDayHours, useWorklogWeek } from "../queries/worklogWeek";
-import { plural, workDuration } from "../lib/format";
-import { addDays, dayLabel, dayOf, gaps, periodLabel, seconds, weekOf } from "../lib/worklogWeek";
+import { workDuration } from "../lib/format";
+import { addDays, dayOf, gaps, periodLabel, seconds, weekOf } from "../lib/worklogWeek";
 import { WorklogDayPanel } from "./WorklogDayPanel";
+import { WorklogGaps } from "./WorklogGaps";
 import { WorklogGrid } from "./WorklogGrid";
 import type { WorklogCell } from "./WorklogGrid";
 
@@ -136,24 +137,15 @@ export function WorklogView() {
       </div>
 
       {toFill.length > 0 && (
-        <div className="worklog-gaps" role="group" aria-label="Days to fill">
-          <span className="worklog-gaps-title">{`${plural(toFill.length, "workday", "workdays")} to fill`}</span>
-          <span className="muted small">{`last ${LOOKBACK_DAYS} days`}</span>
-          {toFill.map((g) => (
-            <button
-              key={g.day}
-              type="button"
-              className="btn worklog-gap"
-              aria-pressed={cell?.day === g.day}
-              // The issue the panel was on is kept, so several days can be
-              // filled against it without choosing it again each time.
-              onClick={() => openCell({ key: cell?.key ?? "", day: g.day, add: true })}
-            >
-              <strong>{dayLabel(g.day)}</strong>
-              {g.logged > 0 ? `${workDuration(target - g.logged)} short` : "nothing logged"}
-            </button>
-          ))}
-        </div>
+        <WorklogGaps
+          gaps={toFill}
+          target={target}
+          lookbackDays={LOOKBACK_DAYS}
+          openDay={cell?.day ?? ""}
+          // The issue the panel was on is kept, so several days can be filled
+          // against it without choosing it again each time.
+          onPick={(day) => openCell({ key: cell?.key ?? "", day, add: true })}
+        />
       )}
 
       {week.isPending ? (
