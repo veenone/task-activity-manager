@@ -16,6 +16,6 @@ raw_duration 0
 unguarded_motion 0
 transition_all 0
 raw_z_index 0
-offscale_breakpoints 0
+offscale_breakpoints 1
 a11y_markup 0
-offscale_spacing 806
+offscale_spacing 796

@@ -1,4 +1,4 @@
-import type { LoggedWork } from "../api";
+import type { LoggedWork, WorklogRow } from "../api";
 
 // The Worklog view counts in calendar days, written "2026-11-17". A day here
 // is never an instant: an entry belongs to the day its own started stamp
@@ -107,6 +107,80 @@ export function dayState(logged: number, target: number, day: string, today: str
   if (logged >= target) return { text: `${duration(logged)}, complete`, tone: "complete" };
   if (day >= today) return { text: `${duration(logged)} of ${duration(target)}`, tone: "open" };
   return { text: logged > 0 ? `${duration(target - logged)} short` : "nothing logged", tone: "short" };
+}
+
+// RowGroup is a run of issue rows under one heading of the grid.
+export interface RowGroup {
+  id: string;
+  title: string;
+  rows: WorklogRow[];
+}
+
+// rowGroups puts the issues with time in the days shown first, then the rest
+// under their sprint, then those in none. Sprints go in name order, read as
+// numbers where they hold one, so Sprint 9 comes before Sprint 10. Within a
+// group the rows keep the order they came in.
+export function rowGroups(rows: WorklogRow[], entries: LoggedWork[]): RowGroup[] {
+  const withTime = new Set(entries.map((e) => e.key));
+  const timed: RowGroup = { id: "logged", title: "Logged in these days", rows: [] };
+  const none: RowGroup = { id: "none", title: "No sprint", rows: [] };
+  const sprints = new Map<string, RowGroup>();
+  for (const r of rows) {
+    const { sprintId, sprintName } = r.issue;
+    if (withTime.has(r.issue.key)) timed.rows.push(r);
+    else if (!sprintName) none.rows.push(r);
+    else {
+      const id = `sprint-${sprintId || sprintName}`;
+      const group = sprints.get(id) ?? { id, title: sprintName, rows: [] };
+      group.rows.push(r);
+      sprints.set(id, group);
+    }
+  }
+  const bySprint = [...sprints.values()].sort((a, b) => a.title.localeCompare(b.title, undefined, { numeric: true }));
+  return [timed, ...bySprint, none].filter((g) => g.rows.length > 0);
+}
+
+// clock is a minute of the day as a reader writes it: 630 is "10:30".
+function clock(minute: number): string {
+  return `${two(Math.floor(minute / 60) % 24)}:${two(minute % 60)}`;
+}
+
+// TimelineItem is one line of a day: an entry with the clock it ran over, and
+// the unlogged stretch before it when there was one.
+export interface TimelineItem {
+  entry: LoggedWork;
+  // span is "09:00 to 10:30", or "" when the stamp carries no clock.
+  span: string;
+  // gap is the unlogged stretch since the entries before it, or "".
+  gap: string;
+  // overlaps is the issue whose entry was still running when this one
+  // started, or "".
+  overlaps: string;
+}
+
+// timeline puts a day's entries in the order they started and says where two
+// of them cover the same time and where nothing was logged between two.
+export function timeline(dayEntries: LoggedWork[]): TimelineItem[] {
+  const sorted = [...dayEntries].sort((a, b) => a.log.started.slice(0, 16).localeCompare(b.log.started.slice(0, 16)));
+  let end = -1;
+  let last = "";
+  return sorted.map((entry) => {
+    const at = /T(\d{2}):(\d{2})/.exec(entry.log.started);
+    if (!at) return { entry, span: "", gap: "", overlaps: "" };
+    const from = Number(at[1]) * 60 + Number(at[2]);
+    const to = from + Math.round((entry.log.seconds || 0) / 60);
+    const item = {
+      entry,
+      span: `${clock(from)} to ${clock(to)}`,
+      gap: end >= 0 && from > end ? `${clock(end)} to ${clock(from)}` : "",
+      overlaps: from < end ? last : "",
+    };
+    if (to > end) {
+      end = to;
+      last = entry.key;
+    }
+    return item;
+  });
 }
 
 // DAY_STARTS is the hour a day's first entry is offered at.

@@ -27,6 +27,9 @@ export function WorklogView() {
   const today = dayOf(new Date());
   const [anchor, setAnchor] = useState(today);
   const [cell, setCell] = useState<WorklogCell | null>(null);
+  // Counts the cells opened. The panel is keyed on it, so each one starts an
+  // empty form.
+  const [opened, setOpened] = useState(0);
   const [text, setText] = useState("");
   // What is being typed into Day target, until the field is left. The stored
   // value is written once then, not on every keystroke.
@@ -59,20 +62,27 @@ export function WorklogView() {
   const logged = seconds(entries);
   const weekTarget = target * WORKDAYS;
 
-  // Picking a day keeps the issue the panel was on, so several days can be
-  // filled against one issue without choosing it again each time.
-  function pickDay(day: string) {
+  function openCell(next: WorklogCell) {
+    if (next.key === cell?.key && next.day === cell.day) return;
+    setAnchor(next.day);
+    setCell(next);
+    setOpened((n) => n + 1);
+  }
+
+  // The panel reads the entries of the week on screen, so it cannot stay on a
+  // day of another one.
+  function showWeek(day: string) {
     setAnchor(day);
-    setCell({ key: cell?.key ?? "", day });
+    setCell(null);
   }
 
   return (
     <section className="backlog worklog-view" aria-label="Worklog" data-tour="worklog-body">
       <div className="filter-bar">
-        <button type="button" className="btn" aria-label="Previous week" onClick={() => setAnchor(addDays(days[0], -7))}>‹</button>
+        <button type="button" className="btn" aria-label="Previous week" onClick={() => showWeek(addDays(days[0], -7))}>‹</button>
         <span className="worklog-period">{periodLabel(days)}</span>
-        <button type="button" className="btn" aria-label="Next week" onClick={() => setAnchor(addDays(days[0], 7))}>›</button>
-        <button type="button" className="btn" disabled={days.includes(today)} onClick={() => setAnchor(today)}>This week</button>
+        <button type="button" className="btn" aria-label="Next week" onClick={() => showWeek(addDays(days[0], 7))}>›</button>
+        <button type="button" className="btn" disabled={days.includes(today)} onClick={() => showWeek(today)}>This week</button>
         <input
           className="detail-input worklog-filter"
           type="search"
@@ -135,7 +145,9 @@ export function WorklogView() {
               type="button"
               className="btn worklog-gap"
               aria-pressed={cell?.day === g.day}
-              onClick={() => pickDay(g.day)}
+              // The issue the panel was on is kept, so several days can be
+              // filled against it without choosing it again each time.
+              onClick={() => openCell({ key: cell?.key ?? "", day: g.day, add: true })}
             >
               <strong>{dayLabel(g.day)}</strong>
               {g.logged > 0 ? `${workDuration(target - g.logged)} short` : "nothing logged"}
@@ -158,21 +170,24 @@ export function WorklogView() {
             today={today}
             rows={shown}
             filtered={rows.length > 0}
+            searching={needle !== ""}
             entries={entries}
             target={target}
             selected={cell}
-            onSelect={setCell}
+            onSelect={openCell}
           />
           {cell && (
             <WorklogDayPanel
+              key={opened}
               profileId={activeId}
-              rows={rows.filter((r) => r.cached)}
+              rows={rows}
               cell={cell}
               entries={entries}
               target={target}
               today={today}
               nextGap={toFill.find((g) => g.day !== cell.day)?.day ?? ""}
-              onSelect={(next) => { setAnchor(next.day); setCell(next); }}
+              onIssue={(key) => setCell({ ...cell, key })}
+              onOpen={openCell}
               onClose={() => setCell(null)}
             />
           )}
