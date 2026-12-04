@@ -1,13 +1,13 @@
-import { ListMatchingKeys, ExportTests, CreateSavedView, DeleteSavedView, errMsg } from "../../api";
+import { ListMatchingKeys, ExportTests, ExportImportTemplateFromTests, CreateSavedView, DeleteSavedView, errMsg } from "../../api";
 import type { TestQuery } from "../../api";
 import type { SortCol } from "./columns";
 import type { TestTableProps, TestTableState } from "./useTestTableState";
 
 // useTestTableActions is what the grid does beyond its own state: save, apply
-// and delete a saved view, export the filtered tests, and select every test
-// matching the filter.
+// and delete a saved view, export the filtered tests, write them as an import
+// template, and select every test matching the filter.
 export function useTestTableActions(s: TestTableState, p: TestTableProps) {
-  const { profileId, onSelectAllMatching, prompt, notice, search, setSearch, debouncedSearch, status, setStatus, execType, setExecType, review, setReview, sortBy, setSortBy, desc, setDesc, setError, selectingAll, setSelectingAll, setSelectAllError, savedViews, setSavedViews, activeView, setActiveView } = s;
+  const { profileId, selectedSet, onSelectAllMatching, prompt, notice, search, setSearch, debouncedSearch, status, setStatus, execType, setExecType, review, setReview, sortBy, setSortBy, desc, setDesc, setError, selectingAll, setSelectingAll, setSelectAllError, savedViews, setSavedViews, activeView, setActiveView } = s;
   const { folderId, containerKey, component } = p;
 
   async function saveView() {
@@ -65,25 +65,40 @@ export function useTestTableActions(s: TestTableState, p: TestTableProps) {
     }
   }
 
+  // filterQuery is the grid's filter with no paging: every matching test.
+  function filterQuery(): TestQuery {
+    return {
+      search: debouncedSearch,
+      status: status.trim(),
+      folderId,
+      containerKey,
+      component,
+      execType,
+      review,
+      sortBy,
+      desc,
+      limit: 0,
+      offset: 0,
+    };
+  }
+
   async function exportTests() {
     try {
-      const q: TestQuery = {
-        search: debouncedSearch,
-        status: status.trim(),
-        folderId,
-        containerKey,
-        component,
-        execType,
-        review,
-        sortBy,
-        desc,
-        limit: 0,
-        offset: 0,
-      };
-      const path = await ExportTests(profileId, q);
+      const path = await ExportTests(profileId, filterQuery());
       if (path) await notice({ title: "Tests exported", message: path });
     } catch (e) {
       await notice({ title: "Export failed", message: errMsg(e), tone: "error" });
+    }
+  }
+
+  // exportImportTemplate writes the checked tests, or every filtered test when
+  // none are checked, with keys and steps in the import layout (#658).
+  async function exportImportTemplate() {
+    try {
+      const path = await ExportImportTemplateFromTests(profileId, filterQuery(), [...selectedSet]);
+      if (path) await notice({ title: "Import template saved", message: path });
+    } catch (e) {
+      await notice({ title: "Template export failed", message: errMsg(e), tone: "error" });
     }
   }
 
@@ -92,20 +107,7 @@ export function useTestTableActions(s: TestTableState, p: TestTableProps) {
     setSelectingAll(true);
     setSelectAllError("");
     try {
-      const q: TestQuery = {
-        search: debouncedSearch,
-        status: status.trim(),
-        folderId,
-        containerKey,
-        component,
-        execType,
-        review,
-        sortBy,
-        desc,
-        limit: 0,
-        offset: 0,
-      };
-      const keys = await ListMatchingKeys(profileId, q);
+      const keys = await ListMatchingKeys(profileId, filterQuery());
       onSelectAllMatching(keys);
     } catch (e) {
       setSelectAllError(errMsg(e));
@@ -114,7 +116,7 @@ export function useTestTableActions(s: TestTableState, p: TestTableProps) {
     }
   }
 
-  return { saveView, applyView, deleteActiveView, exportTests, selectAllMatching };
+  return { saveView, applyView, deleteActiveView, exportTests, exportImportTemplate, selectAllMatching };
 }
 
 export type TestTableActions = ReturnType<typeof useTestTableActions>;

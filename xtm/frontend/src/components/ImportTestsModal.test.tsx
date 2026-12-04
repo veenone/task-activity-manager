@@ -17,7 +17,7 @@ vi.mock("../contexts/ProfileContext", () => ({
 }));
 vi.mock("./useNotice", () => ({ useNotice: () => ({ notice: vi.fn() }) }));
 
-const imported = { created: 2, skipped: 0, errors: [], unknownComponents: [] };
+const imported = { created: 2, updated: 0, unchanged: 0, skipped: 0, errors: [], rows: [], unknownComponents: [] };
 
 beforeEach(() => {
   Object.values(api).forEach((f) => f.mockReset());
@@ -52,5 +52,59 @@ describe("ImportTestsModal", () => {
     await userEvent.click(screen.getByRole("button", { name: "Close" }));
     expect(onCancel).toHaveBeenCalledTimes(1);
     expect(onComplete).not.toHaveBeenCalled();
+  });
+
+  // A container export or an import template uses the Jira and Xray column
+  // names; the dialog maps them without the user picking each one (#656, #658).
+  it("maps the Jira and Xray column names of an exported workbook", async () => {
+    api.PreviewImport.mockResolvedValue({
+      headers: ["Issue key", "Summary", "Component/s", "Test Repository Path", "Expected Result"],
+      rowCount: 1,
+      sample: [],
+    });
+    const { container } = render(<ImportTestsModal onComplete={vi.fn()} onCancel={vi.fn()} />);
+    await userEvent.upload(container.querySelector<HTMLInputElement>('input[type="file"]')!, new File(["x"], "plan.xlsx"));
+    await screen.findByText(/plan\.xlsx/);
+
+    await userEvent.click(screen.getByRole("button", { name: "Validate" }));
+
+    expect(api.ImportTests.mock.calls[0][3]).toMatchObject({
+      key: "Issue key",
+      components: "Component/s",
+      folder: "Test Repository Path",
+      expected: "Expected Result",
+    });
+  });
+
+  it("lists which rows create and which update, with their step changes", async () => {
+    api.ImportTests.mockResolvedValue({
+      ...imported,
+      created: 1,
+      updated: 1,
+      rows: [
+        { row: 2, key: "QA-1", summary: "Login", action: "update", fields: ["Priority"], stepsAdded: 1, stepsChanged: 0, stepsRemoved: 2 },
+        { row: 5, key: "", summary: "Logout", action: "create", fields: [], stepsAdded: 0, stepsChanged: 0, stepsRemoved: 0 },
+      ],
+    });
+    const { container } = render(<ImportTestsModal onComplete={vi.fn()} onCancel={vi.fn()} />);
+    await userEvent.upload(container.querySelector<HTMLInputElement>('input[type="file"]')!, new File(["Summary\nA\n"], "tests.csv"));
+    await screen.findByText(/tests\.csv/);
+
+    await userEvent.click(screen.getByRole("button", { name: "Validate" }));
+
+    expect(await screen.findByText("1 to create, 1 to update.")).toBeInTheDocument();
+    expect(screen.getByText("row 2: update QA-1 (Priority; steps: 1 added, 2 removed)")).toBeInTheDocument();
+    expect(screen.getByText("row 5: create Logout")).toBeInTheDocument();
+  });
+
+  it("reports the updated tests once imported", async () => {
+    api.ImportTests.mockResolvedValue({ ...imported, created: 0, updated: 3 });
+    const { container } = render(<ImportTestsModal onComplete={vi.fn()} onCancel={vi.fn()} />);
+    await userEvent.upload(container.querySelector<HTMLInputElement>('input[type="file"]')!, new File(["Summary\nA\n"], "tests.csv"));
+    await screen.findByText(/tests\.csv/);
+
+    await userEvent.click(screen.getByRole("button", { name: "Import" }));
+
+    expect(await screen.findByText(/Updated 3 existing tests as pending edits/)).toBeInTheDocument();
   });
 });

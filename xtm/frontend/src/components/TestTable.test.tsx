@@ -3,7 +3,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { TestTable } from "./TestTable";
 import { clearViewState } from "@agile-suite/core";
-import { CreateSavedView, ExportTests, ListMatchingKeys } from "../api";
+import { CreateSavedView, ExportImportTemplateFromTests, ExportTests, ListMatchingKeys } from "../api";
 
 // What the mocked queries and selection return; each test sets its own.
 const h = vi.hoisted(() => ({
@@ -21,6 +21,7 @@ vi.mock("../api", () => ({
   ListMatchingKeys: vi.fn(async () => ["QA-1", "QA-2", "QA-3"]),
   ListStatuses: vi.fn(async () => []),
   ExportTests: vi.fn(async () => ""),
+  ExportImportTemplateFromTests: vi.fn(async () => ""),
   CreateSavedView: vi.fn(async () => ({ id: "v1", name: "Mine", query: "" })),
   ListSavedViews: vi.fn(async () => []),
   DeleteSavedView: vi.fn(),
@@ -192,6 +193,25 @@ describe("TestTable grid", () => {
     renderTable();
     await user.click(screen.getByRole("button", { name: "Export" }));
     expect(ExportTests).toHaveBeenCalledWith("p1", expect.objectContaining({ limit: 0, offset: 0, folderId: "F1" }));
+  });
+
+  // The import template carries the tests the grid shows, so editing it and
+  // importing it back updates exactly those tests (#658).
+  it("writes the filtered tests as an import template when none are checked", async () => {
+    const user = userEvent.setup();
+    h.page = { tests: tests(1), total: 1 };
+    renderTable();
+    await user.click(screen.getByRole("button", { name: "Import template" }));
+    expect(ExportImportTemplateFromTests).toHaveBeenCalledWith("p1", expect.objectContaining({ limit: 0, folderId: "F1" }), []);
+  });
+
+  it("writes only the checked tests as an import template", async () => {
+    const user = userEvent.setup();
+    h.page = { tests: tests(2), total: 2 };
+    h.selectedSet.add("QA-2");
+    renderTable();
+    await user.click(screen.getByRole("button", { name: "Import template" }));
+    expect(ExportImportTemplateFromTests).toHaveBeenCalledWith("p1", expect.anything(), ["QA-2"]);
   });
 
   it("hides a column from the Columns dialog", async () => {
