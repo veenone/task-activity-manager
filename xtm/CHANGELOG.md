@@ -12,6 +12,17 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 
 ### Added
 
+**Tests out to Excel and back**
+- With a Test Plan or Test Set selected, Actions has Export to Excel. It writes
+  every test with its fields, its combined run status and one row per step, and
+  a second sheet that names the plan or set (#656, #657).
+- The test import has a Key column. A row with the key of a synced test updates
+  that test instead of creating a duplicate, steps included, and the edits wait
+  for Commit. An empty cell leaves its field alone. Validate lists each row as a
+  create, an update or unchanged, and says why a row is skipped (#658).
+- Import template in the test list writes the checked or filtered tests in the
+  layout the import reads, ready to edit and import back (#658).
+
 **Commit shows how far it has got**
 - While a commit runs, the pending changes dialog shows a bar with the rows
   done out of the rows being committed, and the key going out at the moment.
@@ -53,6 +64,14 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
   text uses a real ellipsis, and headings wrap in balanced lines (#642).
 - The dark theme's run, row and warning colours are tokens now, so a hovered
   selected row keeps its quiet selection colour (#641).
+
+**Results of a data-driven test add up**
+- A step result sets its iteration's result the way Xray does: one failed step
+  fails the iteration, and it passes only when every step passed. The iteration
+  result goes to Xray on Commit.
+- While iteration results wait for Commit, the Execution column shows what they
+  add up to beside the result Xray last reported, such as "PASS after
+  Commit" (#301).
 
 **Keyboard**
 - The navigation rail toggles with Ctrl+\ instead of Ctrl+B. Ctrl+1 to Ctrl+9

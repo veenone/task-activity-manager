@@ -24,7 +24,20 @@ you commit.
 Version 1.12.0 is mostly about edits held for Commit staying put. A sync no
 longer undoes pending requirement, precondition and container work, a new
 item keeps its links when Jira gives it a key, and Commit shows how far it
-has got. XTM also takes on the look TAM uses, so the two apps match.
+has got. Tests can go out to Excel and come back as updates. XTM also takes on
+the look TAM uses, so the two apps match.
+
+**Excel**
+- **Export a Test Plan or Test Set** with every test, its steps and its run
+  status. See [Export a plan or set to Excel](#export-a-plan-or-set-to-excel).
+- **Import updates existing tests.** A row with a test's key edits that test,
+  steps included, and the edits wait for Commit. **Import template** writes the
+  tests you are looking at in the right layout. See
+  [Updating existing tests from a spreadsheet](#updating-existing-tests-from-a-spreadsheet).
+
+**Test runs**
+- **Data-driven results add up.** A step result sets its iteration's result,
+  and the Execution column shows what your uncommitted results come to.
 
 **Commit**
 - **A progress bar.** While a commit runs, the pending changes dialog counts
