@@ -17,7 +17,31 @@ type ParameterizedRun struct {
 	DatasetSourceKind DatasetSourceKind `json:"datasetSourceKind"`
 	DatasetSourceKey  string            `json:"datasetSourceKey"`
 	Status            string            `json:"status"`
-	Iterations        []RunIteration    `json:"iterations"`
+	// PendingStatus is what the uncommitted iteration results roll up to, set
+	// only while it differs from Status (#301). XTM never writes a run's result:
+	// Xray derives it from the iterations once they are committed, so this is a
+	// preview the store computes, and a backend never sets it.
+	PendingStatus string         `json:"pendingStatus,omitempty"`
+	Iterations    []RunIteration `json:"iterations"`
+}
+
+// RollUpStatus is the result Xray gives a whole from its parts: a run from its
+// iterations, an iteration from its steps. Any failure fails it, anything else
+// that is not a pass leaves it at that status, and only all passes pass it.
+// shortcut: a mix of passes and not-run reads as not run where Xray may say
+// executing; revisit when a captured Xray response shows the difference.
+func RollUpStatus(statuses []string) string {
+	status := "PASS"
+	for _, s := range statuses {
+		switch s {
+		case "FAIL":
+			return "FAIL"
+		case "PASS":
+		default:
+			status = s
+		}
+	}
+	return status
 }
 
 type RunIteration struct {

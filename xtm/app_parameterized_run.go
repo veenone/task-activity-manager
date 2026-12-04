@@ -46,14 +46,7 @@ func (a *App) GetParameterizedRun(profileID, execKey, testKey string, forceRefre
 		log.Printf("xtm: read the parameterized run of %s in %s but could not store it: %v", testKey, execKey, err)
 		return backend.ParameterizedRun{}, err
 	}
-	stored, found, err := a.repo.ParameterizedRun(profileID, execKey, testKey)
-	if err != nil {
-		return backend.ParameterizedRun{}, err
-	}
-	if !found {
-		return backend.ParameterizedRun{}, fmt.Errorf("parameterized run was not cached")
-	}
-	return stored, nil
+	return a.storedParameterizedRun(profileID, execKey, testKey)
 }
 
 // SetIterationStatus records an iteration's result locally and journals it for
@@ -71,30 +64,50 @@ func (a *App) GetParameterizedRun(profileID, execKey, testKey string, forceRefre
 // per-step status.
 //
 // The run's own status is therefore no longer refreshed on every pick. Xray
-// derives it from the iterations by a rule XTM does not own, so the Execution
-// column keeps showing the value last read from Xray until the results are
-// committed, rather than a value XTM invented.
-func (a *App) SetIterationStatus(profileID, execKey, testKey, iterationID, status string) error {
+// derives it from the iterations, so `status` keeps the value last read from
+// Xray, and the store reports what the uncommitted results roll up to as
+// `pendingStatus` beside it (#301).
+//
+// Both writes answer with the run as the store now holds it, so the view gets
+// the roll-ups without a second call or a copy of the rule.
+func (a *App) SetIterationStatus(profileID, execKey, testKey, iterationID, status string) (backend.ParameterizedRun, error) {
 	if err := validateParameterizedRunWrite(profileID, execKey, testKey, iterationID, status); err != nil {
-		return err
+		return backend.ParameterizedRun{}, err
 	}
 	if err := a.requireParameterizedRunWrites(profileID); err != nil {
-		return err
+		return backend.ParameterizedRun{}, err
 	}
-	return a.repo.SetIterationStatus(profileID, execKey, testKey, iterationID, status)
+	if err := a.repo.SetIterationStatus(profileID, execKey, testKey, iterationID, status); err != nil {
+		return backend.ParameterizedRun{}, err
+	}
+	return a.storedParameterizedRun(profileID, execKey, testKey)
 }
 
-func (a *App) SetIterationStepStatus(profileID, execKey, testKey, iterationID, stepResultID, status string) error {
+func (a *App) SetIterationStepStatus(profileID, execKey, testKey, iterationID, stepResultID, status string) (backend.ParameterizedRun, error) {
 	if err := validateParameterizedRunWrite(profileID, execKey, testKey, iterationID, status); err != nil {
-		return err
+		return backend.ParameterizedRun{}, err
 	}
 	if strings.TrimSpace(stepResultID) == "" {
-		return fmt.Errorf("step result id is required")
+		return backend.ParameterizedRun{}, fmt.Errorf("step result id is required")
 	}
 	if err := a.requireParameterizedRunWrites(profileID); err != nil {
-		return err
+		return backend.ParameterizedRun{}, err
 	}
-	return a.repo.SetIterationStepStatus(profileID, execKey, testKey, iterationID, stepResultID, status)
+	if err := a.repo.SetIterationStepStatus(profileID, execKey, testKey, iterationID, stepResultID, status); err != nil {
+		return backend.ParameterizedRun{}, err
+	}
+	return a.storedParameterizedRun(profileID, execKey, testKey)
+}
+
+func (a *App) storedParameterizedRun(profileID, execKey, testKey string) (backend.ParameterizedRun, error) {
+	run, found, err := a.repo.ParameterizedRun(profileID, execKey, testKey)
+	if err != nil {
+		return backend.ParameterizedRun{}, err
+	}
+	if !found {
+		return backend.ParameterizedRun{}, fmt.Errorf("parameterized run was not cached")
+	}
+	return run, nil
 }
 
 func (a *App) requireParameterizedRunWrites(profileID string) error {

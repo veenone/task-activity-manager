@@ -130,7 +130,11 @@ func TestSetIterationStepStatusUsesStableResultMembership(t *testing.T) {
 		t.Fatalf("edit: %v", err)
 	}
 	changes, _ := repo.ListPendingChanges("p1")
-	if len(changes) != 1 || changes[0].EntityType != "test_run_iteration_step" || changes[0].BeforeVal != "PASS" || changes[0].AfterVal != "FAIL" {
+	var stepChange bool
+	for _, c := range changes {
+		stepChange = stepChange || (c.EntityType == "test_run_iteration_step" && c.EntityKey == "QA-EXEC-1:QA-1:iteration-1:result-1" && c.BeforeVal == "PASS" && c.AfterVal == "FAIL")
+	}
+	if !stepChange {
 		t.Fatalf("step change = %+v", changes)
 	}
 	if err := repo.SetIterationStepStatus("p1", "QA-EXEC-1", "QA-1", "iteration-2", "result-1", "PASS"); err == nil {

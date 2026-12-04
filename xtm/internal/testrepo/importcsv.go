@@ -18,6 +18,9 @@ type ImportPreview = importfile.Preview
 // columns support a Test that spans several rows (FR-10.7): a row with a
 // Summary starts a Test; following rows with an empty Summary add steps to it.
 type ImportMapping struct {
+	// Key names the column holding an existing Test's key. A row with a key
+	// updates that Test instead of creating one (#658).
+	Key         string `json:"key"`
 	Summary     string `json:"summary"`
 	Description string `json:"description"`
 	Priority    string `json:"priority"`
@@ -60,10 +63,16 @@ type UnknownComponent struct {
 }
 
 // ImportResult reports an import (or dry-run) outcome (FR-10.5 / 10.6).
+// Created counts new Tests, Updated existing Tests with at least one change,
+// and Unchanged existing Tests the sheet already matches (#658). Rows is the
+// per-Test plan the dialog lists.
 type ImportResult struct {
-	Created int           `json:"created"`
-	Skipped int           `json:"skipped"`
-	Errors  []ImportError `json:"errors"`
+	Created   int             `json:"created"`
+	Updated   int             `json:"updated"`
+	Unchanged int             `json:"unchanged"`
+	Skipped   int             `json:"skipped"`
+	Errors    []ImportError   `json:"errors"`
+	Rows      []ImportRowPlan `json:"rows"`
 	// UnknownComponents lists component names the project does not have. These
 	// do not skip a row: the row is otherwise valid, and the caller decides
 	// whether to drop the component or fix the file.
@@ -90,88 +99,6 @@ type testCreatePayload struct {
 // ParseImportPreview reads the header row and counts data rows (FR-10.2 / 10.5).
 func ParseImportPreview(records [][]string) (ImportPreview, error) {
 	return importfile.ParsePreview(records)
-}
-
-// groupImportRows maps spreadsheet rows to Test payloads using a column mapping
-// (FR-10.4 / 10.7): a row with a Summary starts a Test; following rows with an
-// empty Summary but step content extend the previous Test's steps. Returns the
-// grouped Tests plus any per-row errors and the skipped count. Shared by
-// ImportTests and gap analysis so both group identically.
-func groupImportRows(records [][]string, mapping ImportMapping) (tests []testCreatePayload, errs []ImportError, skipped int, err error) {
-	if len(records) < 2 {
-		return nil, nil, 0, fmt.Errorf("the file has no data rows")
-	}
-	header := records[0]
-	col := func(name string) int { return headerColumn(header, name) }
-	summaryIdx := col(mapping.Summary)
-	if summaryIdx < 0 {
-		return nil, nil, 0, fmt.Errorf("the Summary field must be mapped to a column")
-	}
-	descIdx := col(mapping.Description)
-	prioIdx := col(mapping.Priority)
-	labelsIdx := col(mapping.Labels)
-	componentsIdx := col(mapping.Components)
-	folderIdx := col(mapping.Folder)
-	actionIdx := col(mapping.Action)
-	dataIdx := col(mapping.Data)
-	expectedIdx := col(mapping.Expected)
-	testTypeIdx := col(mapping.TestType)
-	cucumberScenarioIdx := col(mapping.CucumberScenario)
-	cucumberTypeIdx := col(mapping.CucumberType)
-	genericDefinitionIdx := col(mapping.GenericDefinition)
-
-	get := func(row []string, idx int) string {
-		if idx < 0 || idx >= len(row) {
-			return ""
-		}
-		return strings.TrimSpace(row[idx])
-	}
-
-	tests = []testCreatePayload{}
-	errs = []ImportError{}
-	curIdx := -1
-	for i := 1; i < len(records); i++ {
-		rowNum := i + 1
-		summary := get(records[i], summaryIdx)
-		step := importStep{
-			Action:   get(records[i], actionIdx),
-			Data:     get(records[i], dataIdx),
-			Expected: get(records[i], expectedIdx),
-		}
-		hasStep := step.Action != "" || step.Data != "" || step.Expected != ""
-
-		if summary != "" {
-			tests = append(tests, testCreatePayload{
-				Summary:           summary,
-				Description:       get(records[i], descIdx),
-				Priority:          get(records[i], prioIdx),
-				Labels:            get(records[i], labelsIdx),
-				Components:        get(records[i], componentsIdx),
-				Folder:            get(records[i], folderIdx),
-				ExecType:          get(records[i], testTypeIdx),
-				CucumberScenario:  get(records[i], cucumberScenarioIdx),
-				CucumberType:      get(records[i], cucumberTypeIdx),
-				GenericDefinition: get(records[i], genericDefinitionIdx),
-			})
-			curIdx = len(tests) - 1
-			if hasStep {
-				tests[curIdx].Steps = append(tests[curIdx].Steps, step)
-			}
-			continue
-		}
-		if hasStep {
-			if curIdx < 0 {
-				errs = append(errs, ImportError{Row: rowNum, Message: "step row before any test summary"})
-				skipped++
-				continue
-			}
-			tests[curIdx].Steps = append(tests[curIdx].Steps, step)
-			continue
-		}
-		errs = append(errs, ImportError{Row: rowNum, Message: "row has neither a summary nor step content"})
-		skipped++
-	}
-	return tests, errs, skipped, nil
 }
 
 // findUnknownComponents reports the component names used by the imported Tests
@@ -231,30 +158,57 @@ func stripComponents(tests []testCreatePayload, remove []UnknownComponent) {
 // 10.5 / 10.6). Each created Test gets a temporary "NEW-N" key until commit
 // assigns the real one. Invalid rows are reported and skipped, not fatal.
 //
+// A row whose mapped Key names a synced Test updates that Test instead (#658):
+// see planImportUpdates for what is checked and applyImportUpdate for the
+// edits queued. steps supplies the current steps an update is compared with;
+// nil reads the local cache, which is only right when the caller has loaded
+// every keyed Test's steps already.
+//
 // Component names are checked against the project's cached components
 // (RND_P_4TFINT_05-340). An unknown name does not skip the row, because the row
 // is otherwise fine and Jira is the only thing that objects; it is reported so
 // the caller can offer a choice. dropUnknownComponents removes them from the
 // queued Tests, which is what makes the import committable without editing the
 // file. They are reported either way.
-func (r *Repository) ImportTests(profileID, projectKey string, records [][]string, mapping ImportMapping, dryRun, dropUnknownComponents bool) (ImportResult, error) {
-	result := ImportResult{Errors: []ImportError{}, UnknownComponents: []UnknownComponent{}}
-	tests, errs, skipped, err := groupImportRows(records, mapping)
+func (r *Repository) ImportTests(profileID, projectKey string, records [][]string, mapping ImportMapping, dryRun, dropUnknownComponents bool, steps StepSource) (ImportResult, error) {
+	result := ImportResult{Errors: []ImportError{}, UnknownComponents: []UnknownComponent{}, Rows: []ImportRowPlan{}}
+	rows, errs, skipped, err := groupImportSheet(records, mapping)
 	if err != nil {
 		return result, err
 	}
-	result.Errors = errs
-	result.Skipped = skipped
-	result.Created = len(tests)
 
 	if mapping.Components != "" {
 		known, err := r.ListProjectFieldOptions(profileID, projectKey, "component")
 		if err != nil {
 			return result, err
 		}
-		result.UnknownComponents = findUnknownComponents(known, tests)
+		all := payloadsOf(rows)
+		result.UnknownComponents = findUnknownComponents(known, all)
 		if dropUnknownComponents && len(result.UnknownComponents) > 0 {
-			stripComponents(tests, result.UnknownComponents)
+			stripComponents(all, result.UnknownComponents)
+			for i := range rows {
+				rows[i].testCreatePayload = all[i]
+			}
+		}
+	}
+
+	createRows, updateRows := splitImportRows(rows)
+	if steps == nil {
+		steps = r.ListTestSteps
+	}
+	updates, updateErrs, err := r.planImportUpdates(profileID, updateRows, steps)
+	if err != nil {
+		return result, err
+	}
+	result.Errors = append(errs, updateErrs...)
+	result.Skipped = skipped + len(updateErrs)
+	result.Created = len(createRows)
+	result.Rows = planImportRows(createRows, updates)
+	for _, u := range updates {
+		if u.plan.Action == importActionUpdate {
+			result.Updated++
+		} else {
+			result.Unchanged++
 		}
 	}
 
@@ -262,6 +216,7 @@ func (r *Repository) ImportTests(profileID, projectKey string, records [][]strin
 		return result, nil
 	}
 
+	tests := payloadsOf(createRows)
 	tx, err := r.db.Begin()
 	if err != nil {
 		return result, fmt.Errorf("begin transaction: %w", err)
@@ -271,7 +226,8 @@ func (r *Repository) ImportTests(profileID, projectKey string, records [][]strin
 	// create the missing parts (parent-first, deduped) before placing any Test
 	// into it, so the per-test "folder" placement below always resolves to a
 	// folder that exists locally and has a queued folder_create for commit.
-	folderErrs, err := ensureImportFolders(tx, profileID, tests)
+	// Updated Tests moving to a new folder need it too.
+	folderErrs, err := ensureImportFolders(tx, profileID, append(tests, folderMovesOf(updates)...))
 	if err != nil {
 		return result, err
 	}
@@ -283,6 +239,14 @@ func (r *Repository) ImportTests(profileID, projectKey string, records [][]strin
 	}
 	if err := tx.Commit(); err != nil {
 		return result, fmt.Errorf("commit import: %w", err)
+	}
+	for _, u := range updates {
+		if u.plan.Action != importActionUpdate {
+			continue
+		}
+		if err := r.applyImportUpdate(profileID, u); err != nil {
+			return result, err
+		}
 	}
 	return result, nil
 }

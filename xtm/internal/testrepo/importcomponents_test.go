@@ -57,7 +57,7 @@ func TestImportReportsUnknownComponents(t *testing.T) {
 	repo := newRepo(t)
 	seedComponents(t, repo, "Auth", "Billing")
 
-	res, err := repo.ImportTests("p1", "PROJ", recordsOf(t, componentCSV), componentMapping, true, false)
+	res, err := repo.ImportTests("p1", "PROJ", recordsOf(t, componentCSV), componentMapping, true, false, nil)
 	if err != nil {
 		t.Fatalf("import: %v", err)
 	}
@@ -94,7 +94,7 @@ func TestImportUnknownComponentsDoNotSkipRows(t *testing.T) {
 	repo := newRepo(t)
 	seedComponents(t, repo, "Auth")
 
-	res, err := repo.ImportTests("p1", "PROJ", recordsOf(t, componentCSV), componentMapping, true, false)
+	res, err := repo.ImportTests("p1", "PROJ", recordsOf(t, componentCSV), componentMapping, true, false, nil)
 	if err != nil {
 		t.Fatalf("import: %v", err)
 	}
@@ -115,7 +115,7 @@ func TestImportDropsUnknownComponents(t *testing.T) {
 	repo := newRepo(t)
 	seedComponents(t, repo, "Auth", "Billing")
 
-	if _, err := repo.ImportTests("p1", "PROJ", recordsOf(t, componentCSV), componentMapping, false, true); err != nil {
+	if _, err := repo.ImportTests("p1", "PROJ", recordsOf(t, componentCSV), componentMapping, false, true, nil); err != nil {
 		t.Fatalf("import: %v", err)
 	}
 	// "Auth" survives on both rows that had it, "Telco Feature" and the
@@ -133,7 +133,7 @@ func TestImportKeepsUnknownComponentsWhenNotDropping(t *testing.T) {
 	repo := newRepo(t)
 	seedComponents(t, repo, "Auth")
 
-	if _, err := repo.ImportTests("p1", "PROJ", recordsOf(t, componentCSV), componentMapping, false, false); err != nil {
+	if _, err := repo.ImportTests("p1", "PROJ", recordsOf(t, componentCSV), componentMapping, false, false, nil); err != nil {
 		t.Fatalf("import: %v", err)
 	}
 	got := importedComponents(t, repo)
@@ -150,7 +150,7 @@ func TestImportSkipsComponentCheckWhenNoneCached(t *testing.T) {
 	repo := newRepo(t)
 	// Deliberately no seedComponents call.
 
-	res, err := repo.ImportTests("p1", "PROJ", recordsOf(t, componentCSV), componentMapping, true, false)
+	res, err := repo.ImportTests("p1", "PROJ", recordsOf(t, componentCSV), componentMapping, true, false, nil)
 	if err != nil {
 		t.Fatalf("import: %v", err)
 	}
@@ -166,7 +166,7 @@ func TestImportSkipsComponentCheckWhenColumnUnmapped(t *testing.T) {
 	seedComponents(t, repo, "Auth")
 
 	res, err := repo.ImportTests("p1", "PROJ", recordsOf(t, componentCSV),
-		testrepo.ImportMapping{Summary: "Summary"}, true, false)
+		testrepo.ImportMapping{Summary: "Summary"}, true, false, nil)
 	if err != nil {
 		t.Fatalf("import: %v", err)
 	}
@@ -182,7 +182,7 @@ func TestImportUnknownComponentsDeduplicated(t *testing.T) {
 	seedComponents(t, repo, "Auth")
 
 	csv := "Summary,Components\nA,Nope\nB,Nope\nC,Nope\n"
-	res, err := repo.ImportTests("p1", "PROJ", recordsOf(t, csv), componentMapping, true, false)
+	res, err := repo.ImportTests("p1", "PROJ", recordsOf(t, csv), componentMapping, true, false, nil)
 	if err != nil {
 		t.Fatalf("import: %v", err)
 	}

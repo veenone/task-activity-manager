@@ -138,7 +138,11 @@ export interface ParameterizedRun {
   testKey: string;
   datasetSourceKind: "test" | "plan" | "execution";
   datasetSourceKey: string;
+  // The value last read from the backend. Xray sets it from the iterations.
   status: string;
+  // What the uncommitted iteration results roll up to, while it differs from
+  // status (#301). A preview: the run only takes it once Commit pushes them.
+  pendingStatus?: string;
   iterations: RunIteration[];
 }
 

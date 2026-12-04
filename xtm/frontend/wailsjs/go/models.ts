@@ -211,6 +211,7 @@ export namespace backend {
 	    datasetSourceKind: string;
 	    datasetSourceKey: string;
 	    status: string;
+	    pendingStatus?: string;
 	    iterations: RunIteration[];
 	
 	    static createFrom(source: any = {}) {
@@ -225,6 +226,7 @@ export namespace backend {
 	        this.datasetSourceKind = source["datasetSourceKind"];
 	        this.datasetSourceKey = source["datasetSourceKey"];
 	        this.status = source["status"];
+	        this.pendingStatus = source["pendingStatus"];
 	        this.iterations = this.convertValues(source["iterations"], RunIteration);
 	    }
 	
@@ -2748,6 +2750,7 @@ export namespace testrepo {
 	    }
 	}
 	export class ImportMapping {
+	    key: string;
 	    summary: string;
 	    description: string;
 	    priority: string;
@@ -2768,6 +2771,7 @@ export namespace testrepo {
 	
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.key = source["key"];
 	        this.summary = source["summary"];
 	        this.description = source["description"];
 	        this.priority = source["priority"];
@@ -2797,10 +2801,39 @@ export namespace testrepo {
 	        this.suggestion = source["suggestion"];
 	    }
 	}
+	export class ImportRowPlan {
+	    row: number;
+	    key: string;
+	    summary: string;
+	    action: string;
+	    fields: string[];
+	    stepsAdded: number;
+	    stepsChanged: number;
+	    stepsRemoved: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new ImportRowPlan(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.row = source["row"];
+	        this.key = source["key"];
+	        this.summary = source["summary"];
+	        this.action = source["action"];
+	        this.fields = source["fields"];
+	        this.stepsAdded = source["stepsAdded"];
+	        this.stepsChanged = source["stepsChanged"];
+	        this.stepsRemoved = source["stepsRemoved"];
+	    }
+	}
 	export class ImportResult {
 	    created: number;
+	    updated: number;
+	    unchanged: number;
 	    skipped: number;
 	    errors: ImportError[];
+	    rows: ImportRowPlan[];
 	    unknownComponents: UnknownComponent[];
 	
 	    static createFrom(source: any = {}) {
@@ -2810,8 +2843,11 @@ export namespace testrepo {
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.created = source["created"];
+	        this.updated = source["updated"];
+	        this.unchanged = source["unchanged"];
 	        this.skipped = source["skipped"];
 	        this.errors = this.convertValues(source["errors"], ImportError);
+	        this.rows = this.convertValues(source["rows"], ImportRowPlan);
 	        this.unknownComponents = this.convertValues(source["unknownComponents"], UnknownComponent);
 	    }
 	
@@ -2833,6 +2869,7 @@ export namespace testrepo {
 		    return a;
 		}
 	}
+	
 	export class JUnitIterationCandidate {
 	    iterationId: string;
 	    parameters: backend.IterationParameter[];

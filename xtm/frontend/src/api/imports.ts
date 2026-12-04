@@ -27,6 +27,9 @@ export interface PreconditionImportResult {
 }
 
 export interface ImportMapping {
+  // key maps the column holding an existing test's key; a row with one
+  // updates that test instead of creating a new one (#658).
+  key: string;
   summary: string;
   description: string;
   priority: string;
@@ -55,10 +58,27 @@ export interface UnknownComponent {
   suggestion: string;
 }
 
+// ImportRowPlan mirrors testrepo.ImportRowPlan: what one imported test does.
+// action is "create", "update" or "unchanged"; fields are the labels of the
+// fields an update changes.
+export interface ImportRowPlan {
+  row: number;
+  key: string;
+  summary: string;
+  action: string;
+  fields: string[];
+  stepsAdded: number;
+  stepsChanged: number;
+  stepsRemoved: number;
+}
+
 export interface ImportResult {
   created: number;
+  updated: number;
+  unchanged: number;
   skipped: number;
   errors: ImportError[];
+  rows: ImportRowPlan[];
   unknownComponents: UnknownComponent[];
 }
 

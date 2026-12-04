@@ -14,7 +14,7 @@ export function ContainerPickerBar({ s, a, p }: { s: ContainerState; a: Containe
     seeding, syncing, setSyncing, setShowJUnitNewExec, setDetailKey, profileId, loading, kindLabel,
     statusOptions, statusCounts, viewContainers, labelOptions,
   } = s;
-  const { seed, cleanSample, newContainer, renameContainer, generatePytest, deleteContainer } = a;
+  const { seed, cleanSample, newContainer, renameContainer, generatePytest, exportToExcel, deleteContainer } = a;
   const { onChanged, isDemo } = p;
   const sync = async () => {
     setSyncing(true);
@@ -148,6 +148,17 @@ export function ContainerPickerBar({ s, a, p }: { s: ContainerState; a: Containe
                 onClick: renameContainer,
                 disabled: !selected,
               },
+              ...(kind === "testplan" || kind === "testset"
+                ? [
+                    {
+                      key: "excel",
+                      label: "Export to Excel…",
+                      onClick: exportToExcel,
+                      disabled: !selected,
+                      title: `Write every test in this ${kindLabel} with its steps to an Excel workbook`,
+                    },
+                  ]
+                : []),
               {
                 key: "pytest",
                 label: "Generate pytest…",

@@ -669,6 +669,10 @@ The grid lists tests with sortable columns. Above it sits the toolbar:
 - **Saved views** — apply a saved filter; **Save view** stores the current
   filter + status combination for reuse.
 - **Export** — write the *currently filtered* tests to CSV or XLSX.
+- **Import template** — write the checked tests, or every filtered test when
+  none are checked, to an XLSX workbook with their keys, fields and steps. Edit
+  it and import it back to update those tests; see
+  [Updating existing tests from a spreadsheet](#updating-existing-tests-from-a-spreadsheet).
 - **Columns** — show, hide, and reorder columns (the layout is remembered).
 
 Pagination controls sit at the bottom: rows-per-page, first/prev/next/last, and
@@ -865,6 +869,49 @@ columns to test fields and import; the rows are queued as new tests for commit.
 
 ![Figure 13: Import tests modal](images/13-import-tests.png)
 *Figure 13 — Importing tests from CSV or XLSX with column mapping.*
+
+The dialog maps a column by its header when it recognises the name, including
+the Jira and Xray names an XTM export writes: **Issue key**, **Component/s**,
+**Test Repository Path** and **Expected Result**. A test spans several rows
+when it has more than one step: its fields go on the first row, and each row
+below it with an empty Summary and Key adds the next step.
+
+### Updating existing tests from a spreadsheet
+
+Map the **Key** column and a row that carries an existing test's key updates
+that test instead of creating a new one. Rows without a key still create
+tests, so one file can do both.
+
+The quickest way to get a file in the right shape is **Import template** in the
+test list toolbar. It writes the tests you are looking at, with their keys and
+steps, in the layout the import reads. Edit it in Excel (add steps, reword
+them, change fields), then import it here. An export from a Test Plan or Test
+Set (see [Export a plan or set to Excel](#export-a-plan-or-set-to-excel)) works
+the same way.
+
+What an update does:
+
+- **Fields.** A mapped column with a value replaces the field. An empty cell
+  leaves the field as it is, so a blank column cannot wipe anything. Status, Fix
+  Version/s, Pre-Conditions and Run Status are written by the exports for
+  reading and are not imported.
+- **Steps.** The step rows under a test are its new step list, compared with
+  the current steps by position: a step whose text differs is edited, extra
+  rows add steps, and steps past the last row are deleted. A test with no step
+  rows in the file keeps its steps.
+- **Skipped rows.** A key XTM has not synced, a test still waiting to be
+  created (a `NEW-` key), a key listed twice, and a test whose steps call
+  another test are reported and left alone. Edit those in the detail panel.
+
+**Validate** lists every row as a create, an update (with the fields that
+change and how many steps are added, changed and removed) or unchanged.
+**Import** queues the same edits the detail panel makes, so they appear in the
+Pending list and reach Jira when you commit. Importing a template you did not
+change queues nothing.
+
+If a test's steps were never opened in XTM, the import fetches them from Xray
+first, so the comparison is against what Jira has. That needs a connection for
+those tests.
 
 ---
 
@@ -1205,13 +1252,18 @@ still apply, and the message above the table names the ones that did not.
   iteration to a third result in between. A commit refused with a 403 that
   names a permission usually means the Test Execution is closed, where the
   cause is the execution's state rather than the account.
-- Xray derives the test's own run result from its iterations, by a rule XTM
-  does not own. The **Execution** column therefore shows what Xray last
-  reported, and does not move until your results are committed.
+- Xray sets the test's own run result from its iterations when you commit.
+  Until then the **Execution** column keeps what Xray last reported and, beside
+  it, shows what your uncommitted results add up to, such as **PASS after
+  Commit**.
+- A step result sets its iteration's result the way Xray does: one failed step
+  fails the iteration, and it passes only when every step passed. That
+  iteration result is journalled with the step.
 - A step's result is recorded locally on any profile, but only a demo profile
   can send one. Xray gives a step inside an iteration no id of its own, so
   there is nothing for a step write to address, and committing one on a live
-  profile reports it as skipped and leaves it pending.
+  profile reports it as skipped and leaves it pending. The iteration result it
+  set is sent as usual.
 - A dataset of one row produces no iterations, because Xray keeps that run's
   parameters on the run itself. Record its result in the test's own
   **Execution** column.
@@ -1251,6 +1303,29 @@ applied before you commit. See [Committing changes](#committing-changes-to-jira)
 ![Figure 50: Create a Test Execution from a JUnit report](images/50-junit-new-exec.png)
 *Figure 50 — The "New execution from JUnit XML" dialog: an execution summary, the
 **Create missing tests** option, and the file picker.*
+
+### Export a plan or set to Excel
+
+With a Test Plan or Test Set selected, **Actions → Export to Excel…** writes
+every test in it to an XLSX workbook. The first sheet, **Tests**, has one row
+per step: the test's key, summary, description, status, run status, priority,
+labels, components, fix versions, folder, test type and preconditions on its
+first row, and the step's action, data and expected result on each row. Run
+Status is the test's combined result across the executions that ran it, the
+same value the member table shows. A test with no steps gets one row. A member
+from another Jira project gets a row with the key, summary and status XTM has
+cached, and no steps.
+
+The second sheet names the plan or set and counts its tests.
+
+Column names follow Jira's own export where Jira has one (**Issue key**,
+**Component/s**, **Fix Version/s**) and Xray's for the rest. The Tests sheet
+is also the layout the test import reads, so you can edit the file and import
+it to update the tests (see
+[Updating existing tests from a spreadsheet](#updating-existing-tests-from-a-spreadsheet)).
+
+Steps load lazily in XTM, so tests whose steps were never opened are fetched
+from Xray during the export, which takes longer on a large plan.
 
 ### Generate a pytest scaffold
 

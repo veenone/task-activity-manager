@@ -185,6 +185,8 @@ export function ExcludePreconditionFromDuplicates(arg1:string,arg2:string):Promi
 
 export function ExportBugsWithRunHistory(arg1:string,arg2:Array<string>):Promise<string>;
 
+export function ExportContainerTests(arg1:string,arg2:string):Promise<string>;
+
 export function ExportCoverageReport(arg1:string,arg2:string):Promise<string>;
 
 export function ExportDashboard(arg1:string,arg2:string,arg3:string,arg4:string):Promise<string>;
@@ -196,6 +198,8 @@ export function ExportDiagnostics():Promise<string>;
 export function ExportGapReport(arg1:testrepo.GapResult,arg2:string):Promise<string>;
 
 export function ExportImportTemplate():Promise<string>;
+
+export function ExportImportTemplateFromTests(arg1:string,arg2:testrepo.Query,arg3:Array<string>):Promise<string>;
 
 export function ExportPreconditionImportTemplate():Promise<string>;
 
@@ -495,9 +499,9 @@ export function SetCoverageProjects(arg1:string,arg2:Array<coverage.ProjectConfi
 
 export function SetDefaultProfile(arg1:string):Promise<void>;
 
-export function SetIterationStatus(arg1:string,arg2:string,arg3:string,arg4:string,arg5:string):Promise<void>;
+export function SetIterationStatus(arg1:string,arg2:string,arg3:string,arg4:string,arg5:string):Promise<backend.ParameterizedRun>;
 
-export function SetIterationStepStatus(arg1:string,arg2:string,arg3:string,arg4:string,arg5:string,arg6:string):Promise<void>;
+export function SetIterationStepStatus(arg1:string,arg2:string,arg3:string,arg4:string,arg5:string,arg6:string):Promise<backend.ParameterizedRun>;
 
 export function SetMemberVersion(arg1:string,arg2:string,arg3:string,arg4:string):Promise<void>;
 

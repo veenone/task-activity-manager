@@ -77,6 +77,19 @@ export function ParameterizedRunIndicator({ profileId, execKey, testKey, expande
   );
 }
 
+// What the uncommitted iteration results roll the run up to (#301). Xray sets
+// the run's own result once Commit pushes them, so this sits beside the result
+// it last reported rather than replacing it.
+export function ParameterizedRunPendingStatus({ profileId, execKey, testKey }: { profileId: string; execKey: string; testKey: string }) {
+  const pending = useParameterizedRun(profileId, execKey, testKey, true).data?.pendingStatus;
+  if (!pending) return null;
+  return (
+    <span className="parameterized-run-pending" title="Worked out from the iteration results you have not committed yet">
+      <span className={`run-badge run-${pending.toLowerCase()}`}>{pending}</span> after Commit
+    </span>
+  );
+}
+
 export function ParameterizedRunRows({ profileId, execKey, testKey, expanded, canWrite, onLoaded }: Props) {
   const query = useParameterizedRun(profileId, execKey, testKey, expanded);
   const client = useQueryClient();
@@ -114,18 +127,11 @@ export function ParameterizedRunRows({ profileId, execKey, testKey, expanded, ca
 
   // Each applier reports rather than throws, so a bulk apply can keep going
   // and name what did not take instead of stopping at the first refusal
-  // (#365). The patch marks the result uncommitted because that is what it now
-  // is: it is journalled and waits for Commit (#366), and nothing refetches
-  // the run after a pick to discover that for us.
+  // (#365). A write answers with the run as the store now holds it, marks and
+  // roll-ups included (#301), so the cache takes that rather than a guess.
   async function applyIterationResult(iterationId: string, status: string): Promise<string> {
     try {
-      await SetIterationStatus(profileId, execKey, testKey, iterationId, status);
-      patchRun(client, profileId, execKey, testKey, (current) => ({
-        ...current,
-        iterations: current.iterations.map((item) =>
-          item.id === iterationId ? { ...item, status, uncommitted: true } : item,
-        ),
-      }));
+      storeRun(client, profileId, execKey, testKey, (await SetIterationStatus(profileId, execKey, testKey, iterationId, status)) as ParameterizedRun);
       return "";
     } catch (error) {
       return errMsg(error);
@@ -134,20 +140,7 @@ export function ParameterizedRunRows({ profileId, execKey, testKey, expanded, ca
 
   async function applyStepResult(iterationId: string, stepId: string, status: string): Promise<string> {
     try {
-      await SetIterationStepStatus(profileId, execKey, testKey, iterationId, stepId, status);
-      patchRun(client, profileId, execKey, testKey, (current) => ({
-        ...current,
-        iterations: current.iterations.map((item) =>
-          item.id === iterationId
-            ? {
-                ...item,
-                steps: item.steps.map((step) =>
-                  step.id === stepId ? { ...step, status, uncommitted: true } : step,
-                ),
-              }
-            : item,
-        ),
-      }));
+      storeRun(client, profileId, execKey, testKey, (await SetIterationStepStatus(profileId, execKey, testKey, iterationId, stepId, status)) as ParameterizedRun);
       return "";
     } catch (error) {
       return errMsg(error);
@@ -301,6 +294,6 @@ function toggleSet(current: Set<string>, value: string): Set<string> {
   return next;
 }
 
-function patchRun(client: QueryClient, profileId: string, execKey: string, testKey: string, update: (run: ParameterizedRun) => ParameterizedRun) {
-  client.setQueryData<ParameterizedRun>(keys.parameterizedRun(profileId, execKey, testKey), (current) => (current ? update(current) : current));
+function storeRun(client: QueryClient, profileId: string, execKey: string, testKey: string, stored: ParameterizedRun) {
+  client.setQueryData<ParameterizedRun>(keys.parameterizedRun(profileId, execKey, testKey), stored);
 }
