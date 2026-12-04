@@ -1,6 +1,6 @@
 # Task Activity Manager User Guide
 
-**Version:** 1.1.0 · **Platform:** Windows 10/11 (64-bit) · **Audience:** scrum
+**Version:** 1.2.0 · **Platform:** Windows 10/11 (64-bit) · **Audience:** scrum
 masters, product owners, and anyone planning work in Jira Data Center.
 
 Task Activity Manager (TAM) is a Windows desktop app for planning and tracking
@@ -21,6 +21,33 @@ in one app is already set up in the other.
 > **Reading this on screen.** The same material is split one page per view in
 > [this folder](README.md), which is easier to navigate and is where edits are
 > made.
+
+---
+
+## What's new in 1.2.0
+
+- **Releases and Components views.** Fix versions with dates and progress,
+  released and archived through Commit, and components with their issues.
+  The issue panel and the Backlog selection bar set both on issues. See
+  [Releases](#12-releases) and [Components](#13-components).
+- **A Dependencies view.** Linked issues as a graph you can add links to,
+  retype and remove. See [Dependencies](#17-dependencies).
+- **Your time.** Log work against when it started. The
+  [Worklog](#8-worklog) view shows a week of your own time, opens a day on its
+  entries, and lists the workdays still to fill.
+- **Attachments** in the issue panel, and linked or parent issues that open
+  in the same panel.
+- **Commit shows its progress**, and a create that timed out is looked up in
+  Jira before it is sent again.
+- **One-click Sync.** Full sync, the tours, Diagnostics, About and the theme
+  are under **More**, in the order XTM uses.
+- **Disabled where the token cannot act.** Actions your Jira token has no
+  permission for are disabled, and the view says which permissions are
+  missing.
+- **Views keep their state** when you switch tabs: filters, page, sort, open
+  issue and board.
+
+See [`CHANGELOG.md`](../../../tam/CHANGELOG.md) for the full history.
 
 ---
 

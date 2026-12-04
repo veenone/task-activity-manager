@@ -1,6 +1,6 @@
 # Project Issue Explorer: User Guide
 
-**Version:** 0.1.0 · **Platform:** Windows 10/11 (64-bit) and macOS ·
+**Version:** 0.2.0 · **Platform:** Windows 10/11 (64-bit) and macOS ·
 **Audience:** analysts who follow an issue across many Jira Data Center
 projects.
 
@@ -8,6 +8,23 @@ Project Issue Explorer (PIE) is a desktop app for people whose work spans
 several Jira projects. You give it a JQL filter and it lists what matches,
 whichever projects those issues are in. PIE reads from Jira and never writes
 to it. The one place it writes is Confluence, when you publish a cycle.
+
+## What's new in 0.2.0
+
+- **A menu bar, a light or dark theme, and a status bar** that shows how far a
+  query has got.
+- **Excel export** from every view, Results included.
+- **New graphs on the Link map:** an issue graph you can walk through, a
+  project network, and a layered flow by link type. The map can be narrowed
+  to the projects you pick.
+- **More on the Project map:** a Baseline view, a layered flow down to fix
+  state, a Coverage matrix, and filters by baseline, project and key.
+- **Views keep their state** when you switch tabs, and a case opened by
+  mistake can be deleted.
+- **Fewer surprises:** PIE asks before a saved query or filter replaces typed
+  JQL, and keeps case notes when you move to another case.
+
+See [`CHANGELOG.md`](../../../pie/CHANGELOG.md) for the full history.
 
 ## Menu bar and theme
 

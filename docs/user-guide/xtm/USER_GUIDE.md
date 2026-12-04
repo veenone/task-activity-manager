@@ -1,6 +1,6 @@
 # Xray Test Manager — User Guide
 
-**Version:** 1.11.0 · **Platform:** Windows 10/11 (64-bit) · **Audience:** QA engineers,
+**Version:** 1.12.0 · **Platform:** Windows 10/11 (64-bit) · **Audience:** QA engineers,
 test leads, and anyone managing Xray test cases in Jira Data Center.
 
 Xray Test Manager is a lightweight Windows desktop app for managing **Xray test
@@ -16,6 +16,57 @@ you commit.
 > view and state to capture for each one. The fastest way to produce every
 > screenshot is to run the app against a **demo profile** (no Jira required —
 > see [Demo mode](#demo-mode-try-it-without-jira)).
+
+---
+
+## What's new in 1.12.0
+
+Version 1.12.0 is mostly about edits held for Commit staying put. A sync no
+longer undoes pending requirement, precondition and container work, a new
+item keeps its links when Jira gives it a key, and Commit shows how far it
+has got. Tests can go out to Excel and come back as updates. XTM also takes on
+the look TAM uses, so the two apps match.
+
+**Excel**
+- **Export a Test Plan or Test Set** with every test, its steps and its run
+  status. See [Export a plan or set to Excel](#export-a-plan-or-set-to-excel).
+- **Import updates existing tests.** A row with a test's key edits that test,
+  steps included, and the edits wait for Commit. **Import template** writes the
+  tests you are looking at in the right layout. See
+  [Updating existing tests from a spreadsheet](#updating-existing-tests-from-a-spreadsheet).
+
+**Test runs**
+- **Data-driven results add up.** A step result sets its iteration's result,
+  and the Execution column shows what your uncommitted results come to.
+
+**Commit**
+- **A progress bar.** While a commit runs, the pending changes dialog counts
+  the rows done and names the key going out. See
+  [Committing changes to Jira](#19-committing-changes-to-jira).
+- **Sync keeps your pending work.** Requirement edits, coverage links, links
+  between requirements, preconditions and containers you changed stay as you
+  left them after a sync.
+- **Resolving a conflict commits only that test.** Half-done edits on other
+  tests stay pending.
+- **No duplicate after a timeout.** If a create got no answer, XTM looks for
+  it in Jira before sending it again. A 429 from Jira is retried after the
+  wait it asks for.
+- **Discarding a new item asks first**, and deleting a profile says how many
+  uncommitted changes go with it.
+
+**The window**
+- **One first-run screen.** With no profile, XTM keeps its top bar and opens
+  the profile form in a dialog.
+- **The same look as TAM.** Status chips are coloured by category, dates read
+  day first, labels are in sentence case, and there is one pager with a page
+  box.
+- **Keyboard.** The rail toggles with Ctrl+\ . Ctrl+1 to Ctrl+9 open the tabs
+  the profile shows. Escape closes the test panel and returns focus to its
+  row.
+- **Zephyr tests take new steps**, so an Xray test published to Zephyr keeps
+  its steps.
+
+See [`CHANGELOG.md`](../../../xtm/CHANGELOG.md) for the full history.
 
 ---
 
