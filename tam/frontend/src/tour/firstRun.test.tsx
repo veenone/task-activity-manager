@@ -72,7 +72,7 @@ beforeEach(() => {
 // library unmounts, so one test's tour would still be on screen during the
 // next one's queries.
 afterEach(() => {
-  document.querySelectorAll(".driver-popover").forEach((n) => n.remove());
+  document.querySelector<HTMLElement>(".driver-popover-close-btn")?.click();
 });
 
 describe("the first-run tour", () => {
