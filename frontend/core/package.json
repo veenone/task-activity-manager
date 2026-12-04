@@ -17,7 +17,7 @@
   "dependencies": {
     "@antv/g6": "5.1.1",
     "driver.js": "^1.14.0",
-    "marked": "18.3.0"
+    "marked": "18.4.0"
   },
   "peerDependencies": {
     "@tanstack/react-query": "^5.108.4",
