@@ -157,6 +157,46 @@ describe("WorklogView", () => {
     expect(await screen.findByRole("complementary", { name: `Log work on ${dayLabel("2026-11-13")}` })).toBeInTheDocument();
   });
 
+  // The panel stayed on Tuesday while the entries became next week's, so a
+  // day with time on it read as empty and offered eight hours to fill (#662).
+  it("closes the panel when the week changes", async () => {
+    const user = userEvent.setup();
+    renderView();
+    await user.click(await screen.findByRole("button", { name: cellName("PLAT-412", "2026-11-17", "3h logged") }));
+    expect(screen.getByText("5h 30m logged of 8h")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Next week" }));
+    await screen.findByRole("columnheader", { name: new RegExp(dayLabel("2026-11-24")) });
+    expect(screen.queryByText("0m logged of 8h")).toBeNull();
+    expect(screen.queryByRole("complementary")).toBeNull();
+  });
+
+  it("starts an empty form on another cell, and keeps what was typed when the form's own issue changes", async () => {
+    const user = userEvent.setup();
+    renderView();
+    await user.click(await screen.findByRole("button", { name: cellName("PLAT-412", "2026-11-17", "3h logged") }));
+    await user.type(screen.getByLabelText("Time spent"), "3h");
+    await user.type(screen.getByLabelText("Comment"), "Pairing");
+    await user.selectOptions(screen.getByLabelText("Issue"), "PLAT-431");
+    expect(screen.getByLabelText("Time spent")).toHaveValue("3h");
+    expect(screen.getByLabelText("Comment")).toHaveValue("Pairing");
+
+    await user.click(screen.getByRole("button", { name: cellName("PLAT-398", "2026-11-16", "4h logged") }));
+    expect(screen.getByLabelText("Issue")).toHaveValue("PLAT-398");
+    expect(screen.getByLabelText("Time spent")).toHaveValue("");
+    expect(screen.getByLabelText("Comment")).toHaveValue("");
+  });
+
+  it("opens on Time spent, and Escape closes it and returns to the cell", async () => {
+    const user = userEvent.setup();
+    renderView();
+    const cell = await screen.findByRole("button", { name: cellName("PLAT-431", "2026-11-17", "nothing logged") });
+    cell.focus();
+    await user.keyboard("{Enter}");
+    expect(screen.getByLabelText("Time spent")).toHaveFocus();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("complementary")).toBeNull();
+    expect(cell).toHaveFocus();
+  });
   it("moves between cells with the arrow keys", async () => {
     const user = userEvent.setup();
     renderView();

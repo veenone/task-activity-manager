@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { ProgressBar, call, errMsg, useNotice } from "@agile-suite/core";
+import { ProgressBar, call, errMsg, useNotice, usePanelFocus } from "@agile-suite/core";
 import { CheckWorkDuration } from "../api";
 import type { LoggedWork, WorklogRow } from "../api";
 import { useDiscardById, useLogWork } from "../queries/pending";
@@ -21,7 +21,10 @@ interface Props {
   // nextGap is the nearest other workday still under the target, or "" when
   // there is none.
   nextGap: string;
-  onSelect: (cell: WorklogCell) => void;
+  // onIssue moves the form to another issue and keeps what is typed in it.
+  onIssue: (key: string) => void;
+  // onOpen starts over on another cell.
+  onOpen: (cell: WorklogCell) => void;
   onClose: () => void;
 }
 
@@ -33,7 +36,7 @@ const PRESETS = ["30m", "1h", "2h", "4h"];
 // target and what else the reader logged on it. It is the same form the
 // issue panel carries, so an entry made here is journalled the same way and
 // reaches Jira on Commit.
-export function WorklogDayPanel({ profileId, rows, cell, entries, target, today, nextGap, onSelect, onClose }: Props) {
+export function WorklogDayPanel({ profileId, rows, cell, entries, target, today, nextGap, onIssue, onOpen, onClose }: Props) {
   const logWork = useLogWork(profileId);
   const denial = useDenial(profileId);
   const discard = useDiscardById(profileId);
@@ -45,6 +48,12 @@ export function WorklogDayPanel({ profileId, rows, cell, entries, target, today,
   // Another day, or another entry on this one, makes a new offer, and the
   // field goes back to following it.
   const [typedStart, setTypedStart] = useState<{ offer: string; value: string } | null>(null);
+
+  // Escape closes the way ✕ does, and focus returns to the cell. The form
+  // takes focus when it opens, after usePanelFocus has noted that cell.
+  const panelRef = usePanelFocus<HTMLElement>(onClose, cell.day);
+  const timeRef = useRef<HTMLInputElement>(null);
+  useEffect(() => timeRef.current?.focus(), []);
 
   const row = rows.find((r) => r.issue.key === cell.key) ?? rows[0];
   const dayEntries = entries.filter((e) => entryDay(e) === cell.day);
@@ -73,7 +82,7 @@ export function WorklogDayPanel({ profileId, rows, cell, entries, target, today,
       setTimeSpent("");
       setComment("");
       setTypedStart(null);
-      if (thenNext && nextGap) onSelect({ key: row.issue.key, day: nextGap });
+      if (thenNext && nextGap) onOpen({ key: row.issue.key, day: nextGap });
     } catch (e) {
       setError(errMsg(e));
     }
@@ -85,7 +94,7 @@ export function WorklogDayPanel({ profileId, rows, cell, entries, target, today,
   }
 
   return (
-    <aside className="detail-panel" aria-label={`Log work on ${dayLabel(cell.day)}`}>
+    <aside ref={panelRef} className="detail-panel" aria-label={`Log work on ${dayLabel(cell.day)}`}>
       <div className="detail-head">
         <div className="detail-head-id">
           <h2 className="detail-key">{row ? row.issue.key : dayLabel(cell.day)}</h2>
@@ -120,7 +129,7 @@ export function WorklogDayPanel({ profileId, rows, cell, entries, target, today,
                 id="worklog-panel-issue"
                 className="detail-input"
                 value={row.issue.key}
-                onChange={(e) => onSelect({ key: e.target.value, day: cell.day })}
+                onChange={(e) => onIssue(e.target.value)}
               >
                 {rows.map((r) => (
                   <option key={r.issue.key} value={r.issue.key}>{`${r.issue.key} ${r.issue.summary}`}</option>
@@ -130,6 +139,7 @@ export function WorklogDayPanel({ profileId, rows, cell, entries, target, today,
             <label className="edit-row" htmlFor="worklog-panel-time">
               <span className="muted small">Time spent</span>
               <input
+                ref={timeRef}
                 id="worklog-panel-time"
                 className="detail-input"
                 type="text"
