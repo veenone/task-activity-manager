@@ -228,8 +228,14 @@ func TestCommitSkipsAStepResultRatherThanConflictingOnTheIterationStatus(t *test
 	if err != nil {
 		t.Fatalf("commit: %v", err)
 	}
-	if len(result.Conflicted) != 0 {
-		t.Errorf("step result raised a conflict no resolution can clear: %+v", result.Conflicted)
+	// The step's roll-up onto its iteration (#301) may conflict, and should:
+	// that is a real field Xray moved. The step row itself must not.
+	for _, c := range result.Conflicted {
+		for _, f := range c.Fields {
+			if f.EntityType == "test_run_iteration_step" {
+				t.Errorf("step result raised a conflict no resolution can clear: %+v", f)
+			}
+		}
 	}
 	if len(result.Skipped) != 1 {
 		t.Fatalf("skipped = %+v, want the one step result", result.Skipped)

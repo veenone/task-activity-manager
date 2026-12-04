@@ -1214,13 +1214,18 @@ still apply, and the message above the table names the ones that did not.
   iteration to a third result in between. A commit refused with a 403 that
   names a permission usually means the Test Execution is closed, where the
   cause is the execution's state rather than the account.
-- Xray derives the test's own run result from its iterations, by a rule XTM
-  does not own. The **Execution** column therefore shows what Xray last
-  reported, and does not move until your results are committed.
+- Xray sets the test's own run result from its iterations when you commit.
+  Until then the **Execution** column keeps what Xray last reported and, beside
+  it, shows what your uncommitted results add up to, such as **PASS after
+  Commit**.
+- A step result sets its iteration's result the way Xray does: one failed step
+  fails the iteration, and it passes only when every step passed. That
+  iteration result is journalled with the step.
 - A step's result is recorded locally on any profile, but only a demo profile
   can send one. Xray gives a step inside an iteration no id of its own, so
   there is nothing for a step write to address, and committing one on a live
-  profile reports it as skipped and leaves it pending.
+  profile reports it as skipped and leaves it pending. The iteration result it
+  set is sent as usual.
 - A dataset of one row produces no iterations, because Xray keeps that run's
   parameters on the run itself. Record its result in the test's own
   **Execution** column.

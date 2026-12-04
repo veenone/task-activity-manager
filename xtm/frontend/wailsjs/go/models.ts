@@ -211,6 +211,7 @@ export namespace backend {
 	    datasetSourceKind: string;
 	    datasetSourceKey: string;
 	    status: string;
+	    pendingStatus?: string;
 	    iterations: RunIteration[];
 	
 	    static createFrom(source: any = {}) {
@@ -225,6 +226,7 @@ export namespace backend {
 	        this.datasetSourceKind = source["datasetSourceKind"];
 	        this.datasetSourceKey = source["datasetSourceKey"];
 	        this.status = source["status"];
+	        this.pendingStatus = source["pendingStatus"];
 	        this.iterations = this.convertValues(source["iterations"], RunIteration);
 	    }
 	
