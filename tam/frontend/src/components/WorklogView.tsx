@@ -147,7 +147,7 @@ export function WorklogView() {
               aria-pressed={cell?.day === g.day}
               // The issue the panel was on is kept, so several days can be
               // filled against it without choosing it again each time.
-              onClick={() => openCell({ key: cell?.key ?? "", day: g.day })}
+              onClick={() => openCell({ key: cell?.key ?? "", day: g.day, add: true })}
             >
               <strong>{dayLabel(g.day)}</strong>
               {g.logged > 0 ? `${workDuration(target - g.logged)} short` : "nothing logged"}
@@ -170,6 +170,7 @@ export function WorklogView() {
             today={today}
             rows={shown}
             filtered={rows.length > 0}
+            searching={needle !== ""}
             entries={entries}
             target={target}
             selected={cell}
@@ -179,13 +180,13 @@ export function WorklogView() {
             <WorklogDayPanel
               key={opened}
               profileId={activeId}
-              rows={rows.filter((r) => r.cached)}
+              rows={rows}
               cell={cell}
               entries={entries}
               target={target}
               today={today}
               nextGap={toFill.find((g) => g.day !== cell.day)?.day ?? ""}
-              onIssue={(key) => setCell({ key, day: cell.day })}
+              onIssue={(key) => setCell({ ...cell, key })}
               onOpen={openCell}
               onClose={() => setCell(null)}
             />

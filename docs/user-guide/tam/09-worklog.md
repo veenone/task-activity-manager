@@ -6,9 +6,9 @@ Only your own time is shown. Entries other people logged on the same issues are 
 
 ## The grid
 
-**Rows.** The first group, **Assigned to me**, is every issue assigned to you that is not done. Under it, **Also logged in these days** lists any other issue you logged time on in the week shown: one that is finished, or one that belongs to someone else. The filter box narrows the rows by key or summary. If the filter hides every row, the grid says **No issues match the current filter.**
+**Rows.** The first group, **Logged in these days**, is every issue you logged time on in the week shown, also one that is finished or belongs to someone else. Under it are the other issues assigned to you that are not done, grouped by sprint, with **No sprint** last. Press a group's name to fold it. An issue moves to the first group once it has time in the week. The filter box narrows the rows by key or summary. If the filter hides every row, the grid says **No issues match the current filter.**
 
-**Cells.** A cell shows the time you logged, adding Jira's entries to the ones still pending. A dot marks a cell with a pending entry. An empty cell shows `+`.
+**Cells.** A cell shows the time you logged, adding Jira's entries to the ones still pending. A dot marks a cell with a pending entry, and `×2` a cell that holds two. An empty cell shows `+` when you point at it or reach it with the keyboard.
 
 **Day headers.** Each workday has a bar and a line of text measuring the day against the day target:
 
@@ -19,19 +19,25 @@ Only your own time is shown. Entries other people logged on the same issues are 
 | `nothing logged` | The day is over and has no entries. |
 | `2h of 8h` | Today or a day ahead. It is not counted as short yet. |
 
-Saturday and Sunday have no target. They show a total only when something was logged.
+Saturday and Sunday have no target. They are narrow, and widen to show a total when something was logged.
 
 **Day target.** The number of hours you mean to log on a workday, 8 by default. It is kept per profile. It takes 0.5 to 24 hours; a value outside that is refused with a line saying so, and the target stays what it was. The week total in the filter bar is measured against five times this.
 
-**Moving around.** The arrows either side of the dates step a week at a time, and **This week** comes back to today. With a cell focused, the arrow keys move between cells and Enter opens the form on **Time spent**. Escape closes the form and returns to the cell. Changing the week closes it too.
+**Moving around.** The arrows either side of the dates step a week at a time, and **This week** comes back to today. With a cell focused, the arrow keys move between cells and Enter opens the day. Tab reaches the grid once, on the cell you were last on. Escape closes the day and returns to the cell. Changing the week closes it too.
 
 ## Logging work
 
-Press a cell. The panel on the right opens for that issue and day and shows:
+Press a cell. The panel on the right opens on that day and shows:
 
 - How the day stands against the target.
-- The **Log work** form: issue, time spent, started, comment.
-- Every entry you logged that day, on any issue. A pending entry can be discarded here.
+- Every entry you logged that day, on any issue, in the order they started. The entries of the issue you pressed are outlined. A pending entry can be discarded here.
+- The form that adds an entry: issue, time spent, started, comment.
+
+An empty cell opens with the form ready. A cell that has time on it opens on the entries, and **Add entry** brings up the form.
+
+A stretch between two entries with nothing logged is written between them. An entry that started while another was still running says **Overlaps** and the other issue's key. Overlapping entries are allowed, and both count towards the day.
+
+In a window 1100 pixels wide or less the panel takes the grid's place. Close it to go back to the week.
 
 **Started** is filled in for you. It is the time the day's last entry ended, or 09:00 on a day with no entries, and it can be changed.
 
@@ -43,7 +49,7 @@ The **Issue** list in the form changes which issue the entry goes on and keeps w
 
 ## Days to fill
 
-When a workday in the last 14 days is under the target, a strip above the grid lists it. Picking a day moves the grid to that week and opens the panel on it, keeping the issue you were logging on.
+When a workday in the last 14 days is under the target, a strip above the grid lists it, newest first. The strip scrolls sideways when the days do not fit. Picking a day moves the grid to that week and opens the panel on it, keeping the issue you were logging on.
 
 **Log and go to next gap** logs the entry and moves the panel to the next day in the strip, so several days can be filled in a row.
 
