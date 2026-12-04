@@ -1165,58 +1165,94 @@ input, button, select { font-family: inherit; font-size: inherit; }
 .dashboard-ranking td:last-child, .dashboard-ranking th:last-child { text-align: end; font-variant-numeric: tabular-nums; }
 
 /* Worklog view: a week of the reader's own time. The grid takes the Backlog
-   grid's box and the form the detail panel's, so the two sit flush the way
-   they do in every other view. */
+   grid's box and the day panel the detail panel's, so the two sit flush the
+   way they do in every other view. */
 .worklog-view .filter-bar .detail-input { width: auto; }
 .worklog-view .filter-bar .worklog-filter { width: 220px; }
+.worklog-view .small { font-size: var(--fs-sm); }
 .worklog-period { min-width: 170px; text-align: center; font-size: var(--fs-lg); font-weight: 600; }
-.worklog-target { display: inline-flex; align-items: center; gap: 6px; }
+.worklog-target { display: inline-flex; align-items: center; gap: 8px; }
 .worklog-target .detail-input { width: 64px; }
 .worklog-meter { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
 .worklog-meter .progress-bar { width: 140px; }
-.worklog-gaps { flex: none; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; padding: 8px 12px; border: 1px solid var(--warn-border); border-radius: var(--r-1); background: var(--warn-soft); }
+/* One row at any width: the newest short days come first, and the rest are a
+   sideways scroll away rather than a second row taken from the grid. */
+.worklog-gaps { flex: none; display: flex; align-items: center; gap: 8px; margin-bottom: 12px; padding: 4px 12px; border: 1px solid var(--warn-border); border-radius: var(--r-1); background: var(--warn-soft); overflow-x: auto; scrollbar-width: thin; }
+.worklog-gaps > * { flex: none; }
 .worklog-gaps-title { font-weight: 600; color: var(--warn-text); }
-.worklog-gap { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; font-size: var(--fs-sm); }
+.worklog-gap { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 4px 8px; font-size: var(--fs-sm); }
 .worklog-gap[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .worklog-scroll { flex: 1; min-height: 0; overflow: auto; }
-.worklog-table { width: 100%; min-width: 760px; border-collapse: collapse; table-layout: fixed; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.worklog-table { width: 100%; min-width: 820px; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
 .worklog-table th,
-.worklog-table td { padding: 6px 8px; border-bottom: 1px solid var(--border-subtle); text-align: left; font-weight: 400; vertical-align: middle; }
-.worklog-table thead th { position: sticky; top: 0; z-index: var(--z-sticky); background: var(--surface-2); border-bottom: 1px solid var(--border); color: var(--text-strong); vertical-align: bottom; }
-.worklog-table .worklog-issue-head { font-weight: 600; }
-.worklog-table .worklog-day { width: 92px; text-align: center; }
-.worklog-table .worklog-day.worklog-weekend { width: 68px; }
+.worklog-table td { padding: 4px 8px; border-bottom: 1px solid var(--border-subtle); text-align: left; font-weight: 400; vertical-align: middle; }
+.worklog-table thead th { position: sticky; top: 0; z-index: calc(var(--z-sticky) + 1); background: var(--surface-2); border-bottom: 1px solid var(--border); color: var(--text-strong); vertical-align: bottom; }
+/* The issue stays in view when the days scroll sideways under it. */
+.worklog-table .worklog-issue { position: sticky; left: 0; z-index: var(--z-sticky); background: var(--surface); }
+.worklog-table thead .worklog-issue-head { left: 0; z-index: calc(var(--z-sticky) + 2); font-weight: 600; }
+.worklog-table .worklog-day { width: 92px; padding: 4px; text-align: center; }
+.worklog-table .worklog-day.worklog-idle { width: 48px; color: var(--text-muted); }
 .worklog-table .worklog-sum { width: 72px; text-align: center; font-weight: 600; border-left: 1px solid var(--border-subtle); }
 .worklog-day-name { display: block; font-weight: 600; }
-.worklog-day .progress-bar { margin: 5px 0 3px; }
-.worklog-day-state { display: block; font-size: var(--fs-2xs); font-weight: 600; white-space: nowrap; }
+.worklog-day .progress-bar { margin: 4px 0; }
+.worklog-day-state { display: block; white-space: nowrap; }
 .worklog-state-complete { color: var(--ok-text); }
 .worklog-state-short { color: var(--warn-text); }
 .worklog-state-open { color: var(--text-muted); }
 .worklog-table .worklog-weekend { background: var(--surface-sunken); }
 .worklog-table .worklog-today { background: var(--accent-soft); }
 .worklog-table thead .worklog-today { box-shadow: inset 0 2px 0 var(--accent); }
-.worklog-group th { padding-top: 10px; font-size: var(--fs-xs); font-weight: 700;color: var(--text-muted); }
-.worklog-group .detail-section-count { margin-left: 4px; }
-.worklog-issue-line { display: flex; align-items: center; gap: 6px; }
+.worklog-group th { background: var(--surface-2); color: var(--text-muted); }
+.worklog-group .detail-section-toggle { position: sticky; left: 8px; min-height: 32px; font-weight: 600; }
+/* The line is measured against its own column, not the window: the panel can
+   take a third of the width without the window changing. */
+.worklog-issue-box { container-type: inline-size; }
+.worklog-issue-line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.worklog-issue-line > * { flex: none; }
+.worklog-issue-line > .worklog-summary { flex: 1 1 0; min-width: 0; color: var(--text-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .worklog-key { color: var(--accent); font-weight: 600; }
-.worklog-summary { display: block; margin-top: 2px; color: var(--text-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@container (max-width: 560px) {
+  .worklog-issue-line > .chip-type,
+  .worklog-issue-line > .chip-status { display: none; }
+}
 .worklog-row-selected .worklog-issue { box-shadow: inset 3px 0 0 var(--accent); }
 .worklog-table .worklog-cell { padding: 0; text-align: center; font-weight: 600; }
-.worklog-cell-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; width: 100%; min-height: var(--hit-desktop); padding: 0 4px; background: transparent; border: none; color: inherit; font: inherit; cursor: pointer; }
+.worklog-cell-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; width: 100%; min-height: 36px; padding: 0 4px; background: transparent; border: none; color: inherit; font: inherit; cursor: pointer; }
 .worklog-cell-btn:hover { background: var(--row-hover); }
 .worklog-cell-btn:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset-inset); }
 .worklog-cell-btn[aria-pressed="true"] { outline: var(--focus-ring); outline-offset: var(--focus-offset-inset); background: var(--accent-soft); color: var(--accent); }
-.worklog-add { color: var(--text-muted); font-weight: 400; }
+.worklog-count { color: var(--text-muted); font-weight: 400; }
+/* A plus in every empty cell hid the few that hold time. It is there for the
+   cell being pointed at or focused, and always on a screen with no pointer. */
+.worklog-add { color: var(--text-muted); font-weight: 400; opacity: 0; }
+.worklog-cell-btn:hover .worklog-add,
+.worklog-cell-btn:focus-visible .worklog-add,
+.worklog-cell-btn[aria-pressed="true"] .worklog-add { opacity: 1; }
+@media (hover: none) { .worklog-add { opacity: 1; } }
 .worklog-table .worklog-empty { padding: 32px; text-align: center; }
 .worklog-foot { flex: none; margin: 0; padding: 8px 12px; border-top: 1px solid var(--border); background: var(--surface-2); }
-.worklog-panel-day { margin-top: 12px; padding-top: 0; border-top: none; }
-.worklog-panel-total { margin: 6px 0 0; }
+.worklog-panel-total { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; margin: 4px 0 8px; }
+.worklog-panel-total .btn { min-height: 32px; }
+.worklog-entries { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: var(--fs-sm); }
+.worklog-entry { padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--r-1); background: var(--surface-2); }
+.worklog-entry-current { border-color: var(--accent); }
+.worklog-entry-line { display: flex; align-items: center; gap: 8px; min-height: 32px; font-variant-numeric: tabular-nums; }
+.worklog-entry-line .btn-discard-row { margin-left: auto; min-height: 32px; font-size: var(--fs-sm); }
+.worklog-entry-span { color: var(--text-muted); }
+.worklog-entry-issue { margin: 0; overflow-wrap: anywhere; }
+.worklog-entry-comment { margin: 4px 0 0; color: var(--text-muted); overflow-wrap: anywhere; }
+.worklog-entry-overlap { margin: 4px 0 0; color: var(--warn-text); font-weight: 600; }
+.worklog-entry-gap { margin: 0 0 8px; padding-left: 12px; color: var(--text-muted); }
 .worklog-presets { display: flex; flex-wrap: wrap; gap: 4px; margin-left: 104px; }
-.worklog-preset { padding: 2px 8px; font-size: var(--fs-sm); }
+.worklog-preset { min-height: 32px; padding: 4px 8px; font-size: var(--fs-sm); }
 .worklog-preset-fill { border-color: var(--accent); color: var(--accent); font-weight: 600; }
-.worklog-entry-comment { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
+/* Under this the two do not fit side by side, so the day takes the grid's
+   place and Close brings the week back. It is off the shared 560/720/900
+   scale because the window stops at 960, where none of those applies. */
+@media (max-width: 1100px) {
+  .worklog-view .backlog-body:has(.detail-panel) .backlog-grid { display: none; }
+  .worklog-view .detail-panel { width: 100%; max-width: none; border-radius: var(--r-2); }
+}
 /* Attachments section of the detail panel. The row is a .linked-row; the
    name takes the slack and is cut with an ellipsis, so a long file name
    cannot push Save or Discard out of the panel. */

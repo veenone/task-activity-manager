@@ -336,9 +336,10 @@ to you until somebody assigns it. Both live in the Backlog.
 A week of your own logged time: your issues down the side, the days across the
 top, and what you logged in each cell. Only your own entries are counted.
 
-The first group of rows is every open issue assigned to you. Under it are the
-other issues you logged time on in the week shown. A cell adds Jira's entries
-to the pending ones, and a dot marks a cell with a pending entry.
+The first group of rows is the issues you logged time on in the week shown.
+Under it are your other open issues, grouped by sprint. A group folds when you
+press its name. A cell adds Jira's entries to the pending ones. A dot marks a
+cell with a pending entry, and `×2` one that holds two.
 
 Each workday header measures the day against the **Day target**, 8 hours by
 default and kept per profile. It takes 0.5 to 24 hours and says so when
@@ -346,8 +347,10 @@ you leave a value outside that. A day that reached it reads `8h, complete`. A
 past day that did not reads `2h 30m short` or `nothing logged`. Today and the
 days ahead read as a running total, `2h of 8h`. Weekends have no target.
 
-Press a cell to open the panel for that issue and day. It holds the **Log
-work** form, how the day stands, and every entry you logged that day. Started
+Press a cell to open its day: how it stands, and every entry you logged on it
+in the order they started, with overlaps and unlogged stretches pointed out.
+An empty cell opens with the form ready, and **Add entry** brings it up on a
+cell that has time. In a narrow window the day takes the grid's place. Started
 is filled in with the time the day's last entry ended, or 09:00. **Fill the
 day** puts the missing time into the form. The entry is journalled and reaches
 Jira on Commit.

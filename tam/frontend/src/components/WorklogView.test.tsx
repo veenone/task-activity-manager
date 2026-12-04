@@ -173,14 +173,14 @@ describe("WorklogView", () => {
   it("starts an empty form on another cell, and keeps what was typed when the form's own issue changes", async () => {
     const user = userEvent.setup();
     renderView();
-    await user.click(await screen.findByRole("button", { name: cellName("PLAT-412", "2026-11-17", "3h logged") }));
+    await user.click(await screen.findByRole("button", { name: cellName("PLAT-431", "2026-11-17", "nothing logged") }));
     await user.type(screen.getByLabelText("Time spent"), "3h");
     await user.type(screen.getByLabelText("Comment"), "Pairing");
-    await user.selectOptions(screen.getByLabelText("Issue"), "PLAT-431");
+    await user.selectOptions(screen.getByLabelText("Issue"), "PLAT-412");
     expect(screen.getByLabelText("Time spent")).toHaveValue("3h");
     expect(screen.getByLabelText("Comment")).toHaveValue("Pairing");
 
-    await user.click(screen.getByRole("button", { name: cellName("PLAT-398", "2026-11-16", "4h logged") }));
+    await user.click(screen.getByRole("button", { name: cellName("PLAT-398", "2026-11-18", "nothing logged") }));
     expect(screen.getByLabelText("Issue")).toHaveValue("PLAT-398");
     expect(screen.getByLabelText("Time spent")).toHaveValue("");
     expect(screen.getByLabelText("Comment")).toHaveValue("");
@@ -197,6 +197,69 @@ describe("WorklogView", () => {
     expect(screen.queryByRole("complementary")).toBeNull();
     expect(cell).toHaveFocus();
   });
+  it("opens a cell that has time on the day's entries, in time order, with the form behind Add entry", async () => {
+    const user = userEvent.setup();
+    renderView();
+    await user.click(await screen.findByRole("button", { name: cellName("PLAT-398", "2026-11-17", "2h logged") }));
+    const items = within(screen.getByRole("list", { name: "Your entries that day" })).getAllByRole("listitem");
+    expect(items.map((i) => i.textContent)).toEqual([
+      expect.stringContaining("09:00 to 12:00"),
+      expect.stringContaining("12:00 to 14:00"),
+      expect.stringContaining("14:00 to 14:30"),
+    ]);
+    expect(screen.queryByLabelText("Time spent")).toBeNull();
+    const add = screen.getByRole("button", { name: "Add entry" });
+    expect(add).toHaveFocus();
+    await user.click(add);
+    expect(screen.getByLabelText("Time spent")).toHaveFocus();
+    expect(screen.getByLabelText("Issue")).toHaveValue("PLAT-398");
+  });
+
+  it("says where two entries overlap, and how many a cell holds", async () => {
+    vi.mocked(api.WorklogWeek).mockResolvedValue({
+      rows,
+      entries: [
+        logged("PLAT-412", "2026-11-17T09:00", "2h", 7200),
+        logged("PLAT-398", "2026-11-17T10:00", "1h", 3600),
+        logged("PLAT-412", "2026-11-17T13:00", "1h", 3600),
+      ],
+    });
+    const user = userEvent.setup();
+    renderView();
+    await user.click(await screen.findByRole("button", { name: cellName("PLAT-412", "2026-11-17", "3h logged in 2 entries") }));
+    expect(screen.getByText("Overlaps PLAT-412")).toBeInTheDocument();
+    expect(screen.getByText("11:00 to 13:00, nothing logged")).toBeInTheDocument();
+  });
+
+  it("puts issues with time first and the rest under their sprint, and folds a group away", async () => {
+    const other = row("PLAT-500", "Planned next");
+    other.issue.sprintId = "12";
+    other.issue.sprintName = "Sprint 12";
+    vi.mocked(api.WorklogWeek).mockResolvedValue({ rows: [other, ...rows], entries: all });
+    const user = userEvent.setup();
+    renderView();
+    const logged3 = await screen.findByRole("button", { name: "Logged in these days 3" });
+    const toggles = [logged3, screen.getByRole("button", { name: "Sprint 12 1" }), screen.getByRole("button", { name: "No sprint 1" })];
+    expect(screen.getAllByRole("button", { expanded: true })).toEqual(toggles);
+
+    await user.click(toggles[1]);
+    expect(screen.queryByText("Planned next")).toBeNull();
+    // A filter looks inside a folded group, or it would say nothing matches.
+    await user.type(screen.getByRole("searchbox", { name: "Filter issues" }), "planned");
+    expect(screen.getByText("Planned next")).toBeInTheDocument();
+  });
+
+  it("keeps one cell in the tab order, and it follows the arrow keys", async () => {
+    const user = userEvent.setup();
+    renderView();
+    const start = await screen.findByRole("button", { name: cellName("PLAT-412", "2026-11-18", "2h logged") });
+    const stops = () => [...document.querySelectorAll<HTMLElement>("[data-row][data-col]")].filter((c) => c.tabIndex === 0);
+    expect(stops()).toEqual([start]);
+    start.focus();
+    await user.keyboard("{ArrowLeft}");
+    expect(stops()).toEqual([screen.getByRole("button", { name: cellName("PLAT-412", "2026-11-17", "3h logged") })]);
+  });
+
   it("moves between cells with the arrow keys", async () => {
     const user = userEvent.setup();
     renderView();

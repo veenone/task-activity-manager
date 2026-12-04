@@ -1,14 +1,17 @@
+import { Fragment, useState } from "react";
 import type { KeyboardEvent } from "react";
-import { ProgressBar, filteredEmpty } from "@agile-suite/core";
+import { JiraStatus, ProgressBar, filteredEmpty } from "@agile-suite/core";
 import type { LoggedWork, WorklogRow } from "../api";
 import { workDuration } from "../lib/format";
-import { JiraStatus } from "@agile-suite/core";
-import { cellEntries, dayLabel, dayState, dayTotals, isWeekend, seconds } from "../lib/worklogWeek";
+import { cellEntries, dayLabel, dayState, dayTotals, isWeekend, rowGroups, seconds } from "../lib/worklogWeek";
 import { TypeChip } from "./TypeChip";
 
 export interface WorklogCell {
   key: string;
   day: string;
+  // add opens the panel on the form even when the cell has time on it, for
+  // the paths that are there to fill a day.
+  add?: boolean;
 }
 
 interface Props {
@@ -17,6 +20,8 @@ interface Props {
   rows: WorklogRow[];
   // filtered says the text filter hid every row the week has.
   filtered: boolean;
+  // searching opens every group, so a match is never inside a folded one.
+  searching: boolean;
   // entries is everything the reader logged in the days shown, on every
   // issue. The column totals count all of it, whatever the filter hides.
   entries: LoggedWork[];
@@ -36,10 +41,25 @@ const STEP: Record<string, [number, number]> = {
 // WorklogGrid is the week: issues down the side, days across the top, and
 // the reader's own time where they meet. Each cell of an issue TAM holds is
 // a button that opens the form for that issue and day.
-export function WorklogGrid({ days, today, rows, filtered, entries, target, selected, onSelect }: Props) {
+export function WorklogGrid({ days, today, rows, filtered, searching, entries, target, selected, onSelect }: Props) {
   const totals = dayTotals(entries);
-  const mine = rows.filter((r) => r.assigned);
-  const others = rows.filter((r) => !r.assigned);
+  const [folded, setFolded] = useState<ReadonlySet<string>>(new Set());
+  // The cell Tab lands on. Every other one is reached with the arrow keys, so
+  // the grid is one stop on the way to the panel and not a hundred.
+  const [stop, setStop] = useState<WorklogCell | null>(null);
+  const groups = rowGroups(rows, entries).map((g) => ({ ...g, open: searching || !folded.has(g.id) }));
+  const drawn = groups.flatMap((g) => (g.open ? g.rows : []));
+  const reachable = (c: WorklogCell | null) => !!c && days.includes(c.day) && drawn.some((r) => r.cached && r.issue.key === c.key);
+  const firstKey = drawn.find((r) => r.cached)?.issue.key ?? "";
+  const tabCell = [stop, selected].find(reachable) ?? { key: firstKey, day: days.includes(today) ? today : days[0] };
+
+  function toggle(id: string) {
+    setFolded((cur) => {
+      const next = new Set(cur);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  }
 
   // The arrow keys walk the cells the way they walk a spreadsheet. A row
   // with no buttons (an issue the cache does not hold) is stepped over
@@ -53,7 +73,7 @@ export function WorklogGrid({ days, today, rows, filtered, entries, target, sele
     const col = Number(from.dataset.col) + step[1];
     for (;;) {
       row += step[0];
-      if (row < 0 || row >= rows.length || col < 0 || col >= days.length) return;
+      if (row < 0 || row >= drawn.length || col < 0 || col >= days.length) return;
       const next = table.querySelector<HTMLElement>(`[data-row="${row}"][data-col="${col}"]`);
       if (next) {
         e.preventDefault();
@@ -71,21 +91,22 @@ export function WorklogGrid({ days, today, rows, filtered, entries, target, sele
     return (
       <tr key={issue.key} className={isSelected ? "worklog-row-selected" : undefined}>
         <th scope="row" className="worklog-issue">
-          <span className="worklog-issue-line">
-            <span className="mono worklog-key">{issue.key}</span>
-            {issue.type && <TypeChip type={issue.type} />}
-            {issue.status && (
-              <JiraStatus status={issue.status} category={issue.statusCategory} />
-            )}
-          </span>
-          <span className="worklog-summary" title={issue.summary}>{issue.summary}</span>
-          {!r.cached && <span className="muted small">TAM does not hold this issue, so it is read only here</span>}
+          <div className="worklog-issue-box">
+            <div className="worklog-issue-line">
+              <span className="mono worklog-key">{issue.key}</span>
+              {issue.type && <TypeChip type={issue.type} />}
+              <span className="worklog-summary" title={issue.summary}>{issue.summary}</span>
+              {issue.status && <JiraStatus status={issue.status} category={issue.statusCategory} />}
+              {!r.cached && <span className="muted small" title="TAM does not hold this issue, so it is read only here">read only</span>}
+            </div>
+          </div>
         </th>
         {days.map((day, col) => {
           const cell = cellEntries(rowEntries, issue.key, day);
           const logged = seconds(cell);
           const pending = cell.some((e) => e.log.pending);
           const cls = `worklog-cell${day === today ? " worklog-today" : ""}${isWeekend(day) ? " worklog-weekend" : ""}`;
+          const spoken = logged > 0 ? `${workDuration(logged)} logged${cell.length > 1 ? ` in ${cell.length} entries` : ""}` : "nothing logged";
           if (!r.cached) {
             return <td key={day} className={cls}>{logged > 0 ? workDuration(logged) : ""}</td>;
           }
@@ -96,18 +117,21 @@ export function WorklogGrid({ days, today, rows, filtered, entries, target, sele
                 className="worklog-cell-btn"
                 data-row={index}
                 data-col={col}
+                tabIndex={tabCell.key === issue.key && tabCell.day === day ? 0 : -1}
+                onFocus={() => setStop({ key: issue.key, day })}
                 aria-pressed={isSelected && selected?.day === day}
-                aria-label={`${issue.key}, ${dayLabel(day)}, ${logged > 0 ? `${workDuration(logged)} logged` : "nothing logged"}`}
+                aria-label={`${issue.key}, ${dayLabel(day)}, ${spoken}`}
                 onKeyDown={onKeyDown}
                 onClick={() => onSelect({ key: issue.key, day })}
               >
                 {logged > 0 ? workDuration(logged) : <span className="worklog-add" aria-hidden="true">+</span>}
+                {cell.length > 1 && <span className="worklog-count" aria-hidden="true">{`×${cell.length}`}</span>}
                 {pending && <span className="pending-dot" role="img" aria-label="Pending changes" />}
               </button>
             </td>
           );
         })}
-        <td className="worklog-sum">{workDuration(seconds(rowEntries))}</td>
+        <td className="worklog-sum">{rowEntries.length > 0 && workDuration(seconds(rowEntries))}</td>
       </tr>
     );
   }
@@ -127,7 +151,7 @@ export function WorklogGrid({ days, today, rows, filtered, entries, target, sele
                   <th
                     key={day}
                     scope="col"
-                    className={`worklog-day${day === today ? " worklog-today" : ""}${weekend ? " worklog-weekend" : ""}`}
+                    className={`worklog-day${day === today ? " worklog-today" : ""}${weekend ? " worklog-weekend" : ""}${weekend && logged === 0 ? " worklog-idle" : ""}`}
                   >
                     <span className="worklog-day-name">{dayLabel(day)}</span>
                     {day === today && <span className="muted small">today</span>}
@@ -161,27 +185,24 @@ export function WorklogGrid({ days, today, rows, filtered, entries, target, sele
                 </td>
               </tr>
             )}
-            {mine.length > 0 && (
-              <tr className="worklog-group">
-                <th colSpan={days.length + 2} scope="colgroup">
-                  Assigned to me <span className="detail-section-count">{mine.length}</span>
-                </th>
-              </tr>
-            )}
-            {mine.map((r, i) => renderRow(r, i))}
-            {others.length > 0 && (
-              <tr className="worklog-group">
-                <th colSpan={days.length + 2} scope="colgroup">
-                  Also logged in these days <span className="detail-section-count">{others.length}</span>
-                </th>
-              </tr>
-            )}
-            {others.map((r, i) => renderRow(r, mine.length + i))}
+            {groups.map((g) => (
+              <Fragment key={g.id}>
+                <tr className="worklog-group">
+                  <th colSpan={days.length + 2} scope="colgroup">
+                    <button type="button" className="detail-section-toggle" aria-expanded={g.open} onClick={() => toggle(g.id)}>
+                      <span className="detail-section-chevron" aria-hidden="true">{g.open ? "▾" : "▸"}</span>
+                      {g.title} <span className="detail-section-count">{g.rows.length}</span>
+                    </button>
+                  </th>
+                </tr>
+                {g.open && g.rows.map((r) => renderRow(r, drawn.indexOf(r)))}
+              </Fragment>
+            ))}
           </tbody>
         </table>
       </div>
       <p className="worklog-foot muted small">
-        Arrow keys move between cells and Enter opens the form. The hours are yours only.
+        Arrow keys move between cells and Enter opens the day. The hours are yours only.
       </p>
     </div>
   );
