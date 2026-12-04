@@ -37,12 +37,16 @@ pager, status chips, dates and top bar, so the two apps work the same way.
   remove and retype one from the link itself; each change waits for Commit.
   A "blocks" link that would close a loop asks first.
 
-**Your time (#510, #512)**
+**Your time (#510, #512, #662, #663, #667)**
 - The Log work form has a **Started** field, so work done earlier is logged
   against when it happened. It opens on the current date and time, as Jira's
   own dialog does.
-- A **Worklog** view shows a week of your own logged time as a grid, with the
-  Log work form beside it.
+- A **Worklog** view shows a week of your own logged time as a grid. Issues
+  with time come first and your other open issues are grouped by sprint.
+- Pressing a cell opens the day: every entry in the order it started, with
+  overlaps and unlogged stretches pointed out, and a form that adds another.
+- Workdays in the last 14 days under your day target are listed above the
+  grid. The ones that do not fit the window are in a menu at the end.
 
 **Attachments in the issue panel (#514)**
 - An **Attachments** section lists the files Jira holds for the issue, saves

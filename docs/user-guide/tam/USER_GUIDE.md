@@ -32,8 +32,9 @@ in one app is already set up in the other.
   [Releases](#12-releases) and [Components](#13-components).
 - **A Dependencies view.** Linked issues as a graph you can add links to,
   retype and remove. See [Dependencies](#17-dependencies).
-- **Your time.** Log work against when it started, and see a week of your own
-  time in the [Worklog](#8-worklog) view.
+- **Your time.** Log work against when it started. The
+  [Worklog](#8-worklog) view shows a week of your own time, opens a day on its
+  entries, and lists the workdays still to fill.
 - **Attachments** in the issue panel, and linked or parent issues that open
   in the same panel.
 - **Commit shows its progress**, and a create that timed out is looked up in
