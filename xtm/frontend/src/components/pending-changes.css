@@ -1,0 +1,111 @@
+/* Push conflicts in Pending Changes and the bridge wizard, moved out of App.css (#644). */
+
+.conflict-text {
+  color: var(--warn-quiet-fg);
+  background: var(--warn-quiet-bg);
+  border: 1px solid var(--warn-quiet-edge);
+  padding: 6px 8px;
+  margin: 6px 0;
+  border-radius: var(--r-1);
+  font-size: var(--fs-sm);
+}
+.conflict-text p {
+  margin: 0 0 4px;
+}
+.conflict-ts {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  background: var(--ghost-hover);
+  padding: 0 4px;
+  border-radius: 2px;
+}
+.conflict-list {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+}
+.conflict-row-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.conflict-row-actions .btn {
+  font-size: var(--fs-sm);
+  padding: 3px 10px;
+}
+
+/* Three-way conflict resolution (FR-1.4, conflict management). */
+.conflict-card {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  background: var(--surface);
+}
+.conflict-card-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.conflict-card-head .muted {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.conflict-deleted {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: var(--fs-md);
+}
+.conflict-merge-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 4px;
+}
+.conflict-merge-quick {
+  display: flex;
+  gap: 10px;
+  font-size: var(--fs-sm);
+}
+.conflict-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+  table-layout: fixed;
+}
+.conflict-table th {
+  text-align: left;
+  color: var(--text-muted);
+  font-weight: 600;
+  padding: 3px 6px;
+  border-bottom: 1px solid var(--border);
+}
+.conflict-table td {
+  padding: 4px 6px;
+  vertical-align: top;
+  border-bottom: 1px solid var(--surface-2);
+}
+.conflict-field-label {
+  font-weight: 600;
+  width: 18%;
+  white-space: nowrap;
+}
+.conflict-pick label {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  cursor: pointer;
+}
+.conflict-pick-on {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-radius: 4px;
+}
+.conflict-val {
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 5.5em;
+  overflow-y: auto;
+}

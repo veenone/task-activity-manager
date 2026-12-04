@@ -207,6 +207,7 @@ func (r *Repository) ParameterizedRun(profileID, execKey, testKey string) (backe
 	if err := rows.Err(); err != nil {
 		return backend.ParameterizedRun{}, false, err
 	}
+	run.PendingStatus = pendingRunStatus(run)
 	return run, len(run.Iterations) > 0, nil
 }
 
@@ -290,6 +291,11 @@ func (r *Repository) setParameterizedStatus(profileID, execKey, testKey, iterati
 	}
 	if err := writeAudit(tx, profileID, entityType, entityKey, "edit-status-local", "status", current, status, ""); err != nil {
 		return err
+	}
+	if stepResultID != "" {
+		if err := rollUpIteration(tx, profileID, execKey, testKey, iterationID); err != nil {
+			return err
+		}
 	}
 	return tx.Commit()
 }

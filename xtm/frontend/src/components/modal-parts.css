@@ -1,0 +1,157 @@
+/* Parts the dialogs share: bulk rows, commit progress, pending lists, import and create fields, moved out of App.css (#644). */
+
+/* Unknown-component warning in the import modal (RND_P_4TFINT_05-340). */
+.import-unknown-components {
+  margin-top: 10px;
+  padding: 8px 10px;
+  background: var(--warn-soft);
+  border: 1px solid var(--warn-border);
+  border-radius: 4px;
+}
+.import-unknown-components p {
+  margin: 0 0 4px;
+}
+.import-unknown-choice {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 4px;
+  cursor: pointer;
+}
+/* "Add N" confirm button at the foot of the multi-pick panel. */
+.multiadd-confirm {
+  width: 100%;
+  margin-top: 6px;
+  font-size: var(--fs-sm);
+}
+.pending-badge {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--warn-bg);
+  color: var(--warn-text);
+}
+.pending-empty {
+  padding: 32px;
+  text-align: center;
+}
+
+/* ===== About dialog ===== */
+/* field-hint is the explanatory line under a form control. It was used in three
+   places (ProfileForm twice, CreateBugModal once) with no rule anywhere, so it
+   rendered at the parent's size with no separation from its input. */
+.field-hint {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.commit-result {
+  padding: 10px 16px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--surface-3);
+}
+.commit-result p {
+  margin: 2px 0;
+}
+/* The bar a running commit shows above the result area (#602). */
+.commit-progress {
+  padding: 10px 16px;
+  border-top: 1px solid var(--border-subtle);
+}
+.commit-progress-text {
+  margin: 4px 0 0;
+}
+
+/* Bulk-edit modal */
+.bulk-modal {
+  width: min(560px, 92vw);
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: visible;
+}
+/* Restore rounded corners on the footer now that overflow:visible no longer clips them. */
+.bulk-modal .pending-actions {
+  border-radius: 0 0 8px 8px;
+}
+.bulk-row select {
+  padding: 5px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--surface);
+}
+.bulk-preview {
+  margin: 0;
+  font-size: var(--fs-xs);
+}
+
+/* Swap (Replace) mode: two scrollable checkbox lists of candidate items. */
+.bulk-swap-list {
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+  max-height: 160px;
+  overflow-y: auto;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--surface);
+}
+.bulk-swap-list li {
+  padding: 2px;
+}
+.bulk-swap-list label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 400;
+  font-size: var(--fs-sm);
+  color: var(--text);
+  cursor: pointer;
+}
+.bulk-swap-list input[type="checkbox"] {
+  margin: 0;
+}
+
+/* Inline form field validation error (FR-5). */
+.field-error {
+  display: block;
+  color: var(--danger-fg);
+  font-size: var(--fs-xs);
+  margin-top: 3px;
+}
+
+/* Coverage modal size modifiers (use standard pending-head / cov-body / pending-actions structure). */
+.map-tests-modal { width: min(92vw, 760px); display: flex; flex-direction: column; max-height: 85vh; }
+.members-modal { width: min(92vw, 560px); display: flex; flex-direction: column; max-height: 85vh; }
+.cr-form-modal { width: min(92vw, 560px); display: flex; flex-direction: column; max-height: 85vh; }
+.cuke-type-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: var(--fs-md);
+}
+/* Pre-fill informational notice */
+.prefill-notice {
+  margin: 6px 0 10px;
+  padding: 6px 10px;
+  background: var(--row-hover);
+  border: 1px solid var(--border);
+  border-radius: var(--r-1);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+/* Bulk Components mode switch: a fieldset laid out as a bulk row. */
+.bulk-row-radios {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  gap: 16px;
+}

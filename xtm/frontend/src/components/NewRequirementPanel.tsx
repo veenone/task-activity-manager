@@ -560,7 +560,7 @@ export function NewRequirementPanel({ onCreated, onCancel }: Props) {
             !createFieldsValid(extraFields, extraValues)
           }
         >
-          {saving ? "Creating…" : "Create →"}
+          {saving ? "Creating…" : "Create"}
         </button>
       </div>
     </aside>

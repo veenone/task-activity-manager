@@ -9,6 +9,7 @@ import type { ContainerState } from "./useContainerState";
 import type { ContainerActions, ContainerViewProps } from "./useContainerActions";
 
 vi.mock("./ParameterizedRunRows", () => ({
+  ParameterizedRunPendingStatus: () => null,
   ParameterizedRunIndicator: ({ onLoaded, onToggle }: { onLoaded?: (count: number) => void; onToggle?: () => void }) => {
     useEffect(() => {
       onLoaded?.(3);

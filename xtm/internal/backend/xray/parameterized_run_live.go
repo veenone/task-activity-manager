@@ -105,18 +105,10 @@ func iterationID(id int) string {
 }
 
 // runStatus is what Xray derives the run's own status from: its iterations.
-// Anything not yet run leaves the run unfinished, and any failure fails it,
-// which is the order Xray reports on the run resource itself.
 func runStatus(iterations []backend.RunIteration) string {
-	status := "PASS"
-	for _, it := range iterations {
-		switch it.Status {
-		case "FAIL":
-			return "FAIL"
-		case "PASS":
-		default:
-			status = it.Status
-		}
+	statuses := make([]string, len(iterations))
+	for i, it := range iterations {
+		statuses[i] = it.Status
 	}
-	return status
+	return backend.RollUpStatus(statuses)
 }

@@ -9,6 +9,8 @@ import {
 import type { ImportMapping, ImportResult } from "../api";
 import { useNotice } from "./useNotice";
 import { Modal } from "./Modal";
+import { ImportPlan } from "./ImportPlan";
+import { Icon } from "@agile-suite/core";
 
 interface Props {
   onComplete: () => void;
@@ -16,6 +18,7 @@ interface Props {
 }
 
 const FIELDS: Array<{ key: keyof ImportMapping; label: string; required?: boolean }> = [
+  { key: "key", label: "Key (updates that test)" },
   { key: "summary", label: "Summary", required: true },
   { key: "description", label: "Description" },
   { key: "priority", label: "Priority" },
@@ -32,6 +35,7 @@ const FIELDS: Array<{ key: keyof ImportMapping; label: string; required?: boolea
 ];
 
 const EMPTY_MAPPING: ImportMapping = {
+  key: "",
   summary: "",
   description: "",
   priority: "",
@@ -49,7 +53,8 @@ const EMPTY_MAPPING: ImportMapping = {
 
 // ImportTestsModal imports Tests from a CSV file (FR-10): pick a file, map
 // columns to Test fields, validate (dry run), then import as local pending
-// creates committed on the next sync.
+// changes committed on the next sync. A row whose Key column names an existing
+// test updates it instead of creating one (#658).
 export function ImportTestsModal({ onComplete, onCancel }: Props) {
   const { activeId: profileId } = useProfile();
   const [content, setContent] = useState(""); // base64 of the file
@@ -172,6 +177,10 @@ export function ImportTestsModal({ onComplete, onCancel }: Props) {
                   Download template
                 </button>
               </div>
+              <p className="muted">
+                To change existing tests, use Import template in the test list,
+                edit the workbook, and import it here.
+              </p>
               {fileName && (
                 <p className="muted">
                   {fileName} ({rowCount} row{rowCount === 1 ? "" : "s"})
@@ -206,13 +215,7 @@ export function ImportTestsModal({ onComplete, onCancel }: Props) {
 
               {validation && (
                 <div className="import-validation">
-                  <p className={validation.errors.length ? "warn-text" : "ok-text"}>
-                    {validation.created} valid row
-                    {validation.created === 1 ? "" : "s"}
-                    {validation.errors.length > 0 &&
-                      `, ${validation.errors.length} skipped`}
-                    .
-                  </p>
+                  <ImportPlan result={validation} />
                   {validation.errors.length > 0 && (
                     <ul className="commit-fail-list">
                       {validation.errors.slice(0, 20).map((er, i) => (
@@ -223,7 +226,7 @@ export function ImportTestsModal({ onComplete, onCancel }: Props) {
                   {(validation.unknownComponents ?? []).length > 0 && (
                     <div className="import-unknown-components">
                       <p className="warn-text">
-                        ⚠ This project has no component named{" "}
+                        <Icon name="warning" /> This project has no component named{" "}
                         {validation.unknownComponents.length === 1
                           ? ""
                           : "any of these:"}
@@ -264,8 +267,10 @@ export function ImportTestsModal({ onComplete, onCancel }: Props) {
             <p className="ok-text">
               ✓ Imported {result.created} test{result.created === 1 ? "" : "s"} as
               pending creates
-              {result.skipped > 0 ? ` (${result.skipped} skipped)` : ""}. Commit
-              them from the Pending list.
+              {result.skipped > 0 ? ` (${result.skipped} skipped)` : ""}.
+              {(result.updated ?? 0) > 0 &&
+                ` Updated ${result.updated} existing test${result.updated === 1 ? "" : "s"} as pending edits.`}{" "}
+              Commit them from the Pending list.
             </p>
           )}
         </div>
@@ -314,20 +319,23 @@ function arrayBufferToBase64(buf: ArrayBuffer): string {
   return btoa(binary);
 }
 
-// guessMapping pre-selects columns whose header matches a field name.
+// guessMapping pre-selects columns whose header matches a field name. The
+// Jira and Xray names a container export or import template writes (Issue
+// key, Component/s, Test Repository Path, Expected Result) map too.
 function guessMapping(headers: string[]): ImportMapping {
   const find = (...names: string[]) =>
     headers.find((h) => names.includes(h.trim().toLowerCase())) ?? "";
   return {
+    key: find("key", "issue key", "test key"),
     summary: find("summary"),
     description: find("description"),
     priority: find("priority"),
     labels: find("labels"),
-    components: find("components"),
-    folder: find("folder"),
+    components: find("components", "component/s"),
+    folder: find("folder", "test repository path"),
     action: find("action"),
     data: find("data"),
-    expected: find("expected"),
+    expected: find("expected", "expected result"),
     testType: find("test type"),
     cucumberScenario: find("cucumber scenario"),
     cucumberType: find("cucumber test type", "scenario type"),

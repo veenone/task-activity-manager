@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ViewTabs, applyTheme, useConfirm, usePrompt } from "@agile-suite/core";
+import { ViewTabs, applyTheme, useConfirm, usePrompt, FirstRun } from "@agile-suite/core";
 import {
   DefaultProfile,
   DeleteQuery,
@@ -267,7 +267,7 @@ export default function App() {
       />
 
       <main className="pie-main">
-        {profiles !== null && !hasProfile && <p className="muted">Add a profile to run a query.</p>}
+        {profiles !== null && !hasProfile && <FirstRun appName="Project Issue Explorer" onCreate={() => setManaging(true)} />}
         {hasProfile && (
           <form
             className="pie-query"
@@ -300,7 +300,7 @@ export default function App() {
                 disabled={running || jql.trim() === ""}
                 onClick={() => void saveQuery()}
               >
-                Save as...
+                Save as…
               </button>
               {queryId !== 0 && (
                 <>
@@ -382,7 +382,7 @@ export default function App() {
       )}
       <StatusBar
         profile={profiles?.find((p) => p.id === profileId)?.name}
-        summary={running ? "Running..." : result ? countText(result, matched.length) : undefined}
+        summary={running ? "Running…" : result ? countText(result, matched.length) : undefined}
         runAt={queryId !== 0 && runAt ? runAtText(runAt) : undefined}
         progress={progress}
         notice={notice}

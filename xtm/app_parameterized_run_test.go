@@ -56,7 +56,7 @@ func TestParameterizedRunCacheAndForceRefresh(t *testing.T) {
 		t.Fatalf("prime: %v", err)
 	}
 	iterationID := run.Iterations[0].ID
-	if err := a.SetIterationStatus(profileID, "DEMO2-STE-1", "DEMO2-1", iterationID, "BLOCKED"); err != nil {
+	if _, err := a.SetIterationStatus(profileID, "DEMO2-STE-1", "DEMO2-1", iterationID, "BLOCKED"); err != nil {
 		t.Fatalf("edit: %v", err)
 	}
 	cached, err := a.GetParameterizedRun(profileID, "DEMO2-STE-1", "DEMO2-1", false)
@@ -93,7 +93,7 @@ func TestSetIterationStatusJournalsForCommit(t *testing.T) {
 		t.Fatalf("prime: %v", err)
 	}
 	iterationID := run.Iterations[0].ID
-	if err := a.SetIterationStatus(profileID, "DEMO2-STE-1", "DEMO2-1", iterationID, "BLOCKED"); err != nil {
+	if _, err := a.SetIterationStatus(profileID, "DEMO2-STE-1", "DEMO2-1", iterationID, "BLOCKED"); err != nil {
 		t.Fatalf("edit: %v", err)
 	}
 
@@ -124,7 +124,51 @@ func TestParameterizedRunBindingsRejectIncompleteIdentity(t *testing.T) {
 			t.Errorf("GetParameterizedRun(%q, %q, %q) succeeded", tc.profile, tc.exec, tc.test)
 		}
 	}
-	if err := a.SetIterationStepStatus(profileID, "DEMO2-STE-1", "DEMO2-1", "", "step-1", "PASS"); err == nil {
+	if _, err := a.SetIterationStepStatus(profileID, "DEMO2-STE-1", "DEMO2-1", "", "step-1", "PASS"); err == nil {
 		t.Fatal("SetIterationStepStatus accepted a blank iteration id")
+	}
+}
+
+// #301: a pick answers with the run as the store now holds it, so the view gets
+// the step's roll-up onto its iteration and the run's pending result without
+// working out either rule itself.
+func TestResultPicksReturnTheRolledUpRun(t *testing.T) {
+	a, profileID := newTestAppWithDemo2Profile(t)
+	run, err := a.GetParameterizedRun(profileID, "DEMO2-STE-1", "DEMO2-1", false)
+	if err != nil {
+		t.Fatalf("prime: %v", err)
+	}
+	if run.Status != "FAIL" {
+		t.Fatalf("demo run status = %q; this test expects the seeded FAIL", run.Status)
+	}
+	var passing string
+	for _, it := range run.Iterations {
+		if it.Status == "PASS" && len(it.Steps) > 0 {
+			passing = it.ID
+			break
+		}
+	}
+	got, err := a.SetIterationStepStatus(profileID, "DEMO2-STE-1", "DEMO2-1", passing, run.Iterations[0].Steps[0].ID, "FAIL")
+	if err != nil {
+		t.Fatalf("step pick: %v", err)
+	}
+	for _, it := range got.Iterations {
+		if it.ID == passing && (it.Status != "FAIL" || !it.Uncommitted) {
+			t.Fatalf("iteration after a failed step = %q (uncommitted %v), want FAIL, uncommitted", it.Status, it.Uncommitted)
+		}
+	}
+
+	for _, it := range run.Iterations {
+		for _, step := range it.Steps {
+			if got, err = a.SetIterationStepStatus(profileID, "DEMO2-STE-1", "DEMO2-1", it.ID, step.ID, "PASS"); err != nil {
+				t.Fatalf("pass %s/%s: %v", it.ID, step.ID, err)
+			}
+		}
+		if got, err = a.SetIterationStatus(profileID, "DEMO2-STE-1", "DEMO2-1", it.ID, "PASS"); err != nil {
+			t.Fatalf("pass %s: %v", it.ID, err)
+		}
+	}
+	if got.Status != "FAIL" || got.PendingStatus != "PASS" {
+		t.Fatalf("run = status %q, pending %q; want FAIL until Commit and PASS pending", got.Status, got.PendingStatus)
 	}
 }

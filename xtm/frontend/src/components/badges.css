@@ -1,0 +1,329 @@
+/* Run, kind, link and label badges and chips shared by tables and cards, moved out of App.css (#644). */
+
+.link-btn {
+  background: none;
+  border: none;
+  color: var(--accent-hover);
+  font: inherit;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+/* Test Run status badges (FR-1.3 — execution memberships) */
+.run-badge {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 3px;
+  vertical-align: middle;
+  background: var(--row-hover);
+  color: var(--text-strong);
+}
+.run-pass {
+  background: var(--chip-green-bg);
+  color: var(--ok-text);
+}
+.run-fail {
+  background: var(--chip-red-bg);
+  color: var(--danger-fg-strong);
+}
+/* A partial sync finished but left a stage incomplete (RND_P_4TFINT_05-336):
+   warning tone, not the failure tone, because its data is still usable. */
+.run-partial {
+  background: var(--warn-soft);
+  color: var(--warn-text);
+}
+.run-todo {
+  background: var(--chip-blue-bg);
+  color: var(--indigo-fg);
+}
+.run-executing {
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+}
+.run-aborted {
+  background: var(--chip-purple-bg);
+  color: var(--violet-fg-strong);
+}
+.run-blocked {
+  background: var(--row-hover);
+  color: var(--text-strong);
+}
+
+/* Run history plan-group sub-header row (Bugs panel nested breakdown). */
+.run-plan-group-header td {
+  background: var(--surface-2, var(--surface-sunken));
+  font-size: 0.82em;
+  font-weight: 600;
+  padding: 3px 6px;
+  border-top: 1px solid var(--border-subtle);
+}
+:root[data-theme="dark"] .run-plan-group-header td {
+  background: var(--surface-2);
+}
+
+/* Sub-task execution badge (Bugs panel run-history breakdown). */
+.exec-subtask-badge {
+  display: inline-block;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: 3px;
+  vertical-align: middle;
+  background: color-mix(in srgb, var(--text-muted) 15%, transparent);
+  color: var(--text-muted);
+  border: 1px solid color-mix(in srgb, var(--text-muted) 30%, transparent);
+  white-space: nowrap;
+}
+
+/* Parent-issue line for sub-task executions (Bugs panel run-history breakdown). */
+.exec-parent-line {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.88em;
+  color: var(--text-muted);
+}
+.exec-parent-label {
+  font-variant-numeric: tabular-nums;
+}
+.exec-parent-summary {
+  font-style: italic;
+}
+
+/* Editable run-result select (Test Execution board) — full-colour highlight
+   matching the run-badge palette so statuses are easy to scan at a glance. */
+.run-select {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 2px 6px;
+  cursor: pointer;
+  background: var(--surface);
+  color: var(--text);
+}
+.run-select.run-pass {
+  background: var(--run-pass-bg);
+  color: var(--run-pass-fg);
+  border-color: var(--run-pass-border);
+}
+.run-select.run-fail {
+  background: var(--chip-red-bg);
+  color: var(--danger-fg-strong);
+  border-color: var(--danger-border);
+}
+.run-select.run-todo {
+  background: var(--run-todo-bg);
+  color: var(--indigo-fg);
+  border-color: var(--indigo-border);
+}
+.run-select.run-executing {
+  background: var(--run-exec-bg);
+  color: var(--run-exec-fg);
+  border-color: var(--run-exec-border);
+}
+.run-select.run-aborted {
+  background: var(--run-aborted-bg);
+  color: var(--run-aborted-fg);
+  border-color: var(--run-aborted-border);
+}
+.run-select.run-blocked {
+  background: var(--run-blocked-bg);
+  color: var(--run-blocked-fg);
+  border-color: var(--run-blocked-border);
+}
+.link-plan {
+  fill: var(--chrome-text-muted);
+}
+.link-status.link-pass,
+.link-status.link-passed {
+  fill: var(--ok-solid);
+}
+.link-status.link-fail,
+.link-status.link-failed {
+  fill: var(--danger-solid);
+}
+.link-status.link-todo {
+  fill: var(--indigo-solid);
+}
+.link-status.link-executing {
+  fill: var(--warn-solid);
+}
+.link-status.link-aborted {
+  fill: var(--text-muted);
+}
+.link-status.link-blocked {
+  fill: var(--violet-solid);
+}
+.link-status {
+  fill: var(--text-muted);
+}
+.kind-badge {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 4px;
+  color: var(--on-accent);
+}
+.kind-testset {
+  background: var(--cyan-solid);
+}
+.kind-testplan {
+  background: var(--violet-fg);
+}
+.kind-testexec {
+  background: var(--warn-fg);
+}
+/* "ext" tag on a board member Test that lives in a different Jira project. */
+.ext-badge {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 3px;
+  color: var(--on-accent);
+  background: var(--slate-muted);
+  vertical-align: middle;
+}
+.run-bar {
+  display: flex;
+  flex: 1 1 200px;
+  min-width: 160px;
+  height: 8px;
+  border-radius: 5px;
+  overflow: hidden;
+  background: var(--row-hover);
+}
+.run-seg {
+  height: 100%;
+  background: var(--border-strong);
+}
+.run-bar .run-pass,
+.run-bar .run-passed {
+  background: var(--ok-solid);
+}
+.run-bar .run-fail,
+.run-bar .run-failed {
+  background: var(--danger-solid);
+}
+.run-bar .run-todo {
+  background: var(--indigo-solid);
+}
+.run-bar .run-executing {
+  background: var(--warn-solid);
+}
+.run-bar .run-aborted {
+  background: var(--text-muted);
+}
+/* While a result filter is on, the bar's other segments dim so the filtered
+   slice reads at a glance. Opacity (not an outline) keeps the active state
+   inside the bar's overflow:hidden clip. */
+.run-bar--filtering .run-seg {
+  opacity: 0.3;
+}
+.run-bar--filtering .run-seg--active {
+  opacity: 1;
+}
+/* Count badges are filter toggles too; the active one gets a ring. */
+.run-badge--click {
+  cursor: pointer;
+}
+.run-badge--active {
+  outline: 2px solid var(--text-strong);
+  outline-offset: 1px;
+}
+.summary-cell {
+  max-width: 480px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.label-chip {
+  display: inline-block;
+  background: var(--row-hover);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 0 5px;
+  margin-right: 3px;
+  font-size: var(--fs-xs);
+}
+.component-chip {
+  display: inline-block;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  color: var(--accent);
+  border-radius: 3px;
+  padding: 0 5px;
+  margin-right: 3px;
+  font-size: var(--fs-xs);
+}
+
+.link-btn {
+  background: none;
+  border: none;
+  color: var(--accent);
+  cursor: pointer;
+  padding: 0;
+  text-align: left;
+  font-size: var(--fs-sm);
+}
+.link-btn:hover {
+  text-decoration: underline;
+}
+/* Pastel status/run badges read fine on dark; just lift their text a touch. */
+:root[data-theme="dark"] .run-badge {
+  filter: brightness(1.04);
+}
+/* LinkBugPicker: cached-bug search list + free-text key entry, inside the
+   shared .bug-form / .modal layout. */
+.link-bug-list {
+  max-height: 220px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px;
+}
+.link-bug-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+.link-bug-option:disabled {
+  background: var(--surface-sunken);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+.link-bug-summary {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-strong);
+}
+.link-bug-status {
+  font-size: var(--fs-2xs);
+  flex-shrink: 0;
+}
+.link-bug-freetext {
+  display: flex;
+  gap: 6px;
+}
+.link-bug-freetext input {
+  flex: 1;
+}
+.run-bar button.run-seg {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+}
+/* The bar clips anything outside it, so the focus ring is drawn inside. */
+.run-bar button.run-seg:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: -2px;
+  opacity: 1;
+}

@@ -107,7 +107,7 @@ it("saves the JQL under a name and selects it", async () => {
   vi.mocked(api.SaveQuery).mockResolvedValue({ ...weekly, runAt: "" } as never);
   const user = show();
   await user.type(await screen.findByLabelText("JQL"), "category = X");
-  await user.click(screen.getByRole("button", { name: "Save as..." }));
+  await user.click(screen.getByRole("button", { name: "Save as…" }));
   const dialog = await screen.findByRole("dialog");
   await user.type(within(dialog).getByRole("textbox"), "Weekly");
   await user.click(within(dialog).getByRole("button", { name: "Save" }));

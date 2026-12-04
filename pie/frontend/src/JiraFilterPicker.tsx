@@ -65,7 +65,7 @@ function FilterDialog({ profileId, onClose, onPick }: { profileId: string; onClo
     <Modal onClose={onClose} labelledBy="pie-jira-filter">
       <div className="profile-form">
         <h2 id="pie-jira-filter">Start from a Jira filter</h2>
-        {starred === null && !error && <p className="muted">Reading your starred filters...</p>}
+        {starred === null && !error && <p className="muted">Reading your starred filters…</p>}
         {starred?.length === 0 && <p className="muted">You have starred no filters in Jira. Enter a filter's id below.</p>}
         {starred && starred.length > 0 && (
           <ul className="pie-filter-list" aria-label="Starred filters">

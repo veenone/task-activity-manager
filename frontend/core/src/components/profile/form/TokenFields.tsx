@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { ProfileFormApi, ReuseCandidate } from "./useProfileForm";
+import { Icon } from "../../EditorToolbar/icons";
 
 // How the apps word the "start from another profile" choice. TAM reuses only
 // the token ("Reuse token from"); XTM copies the settings too ("Copy of").
@@ -69,7 +70,7 @@ export function TokenFields<C extends ReuseCandidate>({ f, reuse, onReuse, crede
               title={f.showToken ? "Hide token" : "Show token"}
               aria-label={f.showToken ? "Hide token" : "Show token"}
             >
-              {f.showToken ? "🙈" : "👁"}
+              <Icon name={f.showToken ? "eyeOff" : "eye"} />
             </button>
           </div>
         </label>

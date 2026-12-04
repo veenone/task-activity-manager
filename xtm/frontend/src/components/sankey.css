@@ -1,0 +1,183 @@
+/* The traceability Sankey chart and its legend (#644). */
+
+/* Traceability Sankey (FR-9) */
+/* ===== Traceability Sankey ===== */
+.sankey-panel {
+  overflow: hidden;
+}
+.sankey-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.sankey-filters {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+.sankey-crossproject {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.sankey-hint {
+  margin: 2px 0 8px;
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  max-width: 640px;
+}
+.sankey-filters select {
+  max-width: 220px;
+  padding: 4px 7px;
+  font-size: var(--fs-sm);
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--text);
+}
+.sankey-clear {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+/* Container the chart measures for its responsive width. */
+.sankey-wrap {
+  position: relative;
+  margin-top: 10px;
+  padding-top: 22px; /* room for the sticky column headers */
+}
+.sankey-cols {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 18px;
+  pointer-events: none;
+}
+.sankey-col-head {
+  position: absolute;
+  top: 0;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.sankey-scroll {
+  max-height: 460px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  /* hairline frame + faint column-band backdrop for depth */
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--surface-sunken);
+}
+.sankey {
+  display: block;
+}
+.sankey-loading,
+.sankey-empty {
+  padding: 28px 0;
+  text-align: center;
+}
+
+/* Legend — run-status chips (swatch colour set inline to match ribbons). */
+.sankey-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 10px 2px 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+.sankey-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.sankey-legend-n {
+  color: var(--text-strong);
+  font-variant-numeric: tabular-nums;
+}
+.sankey-swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+/* Nodes */
+.sankey-node {
+  stroke: var(--border-strong);
+  stroke-width: 0.5;
+}
+.sankey-node-l0,
+i.sankey-node-l0 {
+  fill: var(--violet-fg-strong);
+  background: var(--violet-fg);
+}
+.sankey-node-l1,
+i.sankey-node-l1 {
+  fill: var(--warn-fg);
+  background: var(--warn-fg);
+}
+.sankey-node-l2,
+i.sankey-node-l2 {
+  fill: var(--slate-solid);
+  background: var(--slate-solid);
+}
+.node-hover .sankey-node {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+.sankey-label {
+  font-size: var(--fs-xs);
+  fill: var(--text-strong);
+}
+.sankey-label-exec {
+  fill: var(--text-muted);
+}
+.sankey-label-status {
+  font-weight: 600;
+}
+
+/* Links: translucent ribbons, coloured by destination; hovering a node lights
+   its flows and dims the rest. */
+.sankey-link {
+  fill-opacity: 0.3;
+  transition: fill-opacity var(--dur-1) ease;
+}
+.sankey-link:hover,
+.sankey-links.has-hover .sankey-link.lit {
+  fill-opacity: 0.62;
+}
+.sankey-links.has-hover .sankey-link.dim {
+  fill-opacity: 0.07;
+}
+
+/* Requirement Sankey filter dropdown (#3). */
+.sankey-filter { display: flex; align-items: center; gap: 6px; font-size: var(--fs-sm); }
+.sankey-filter select {
+  max-width: 340px;
+  padding: 3px 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text);
+}
+.trace-tabs {
+  margin-bottom: 14px;
+}
+
+/* Motion off for readers who ask for it (#221). */
+@media (prefers-reduced-motion: reduce) {
+  .sankey-link {
+    transition: none;
+  }
+}

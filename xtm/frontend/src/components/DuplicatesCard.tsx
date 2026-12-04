@@ -20,7 +20,7 @@ export function DuplicatesCard({ onOpen }: Props) {
       <div className="dup-card-head">
         <span className="dup-card-title">Duplicates</span>
         <button className="btn dup-card-open" onClick={onOpen}>
-          Open Duplicates →
+          Open Duplicates
         </button>
       </div>
       {dupQuery.error && (

@@ -71,7 +71,7 @@ jobs:
           cache: npm
       - run: npm ci
       - name: install wails
-        run: go install github.com/wailsapp/wails/v2/cmd/wails@v2.15.0
+        run: go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.1
       - name: regenerate and compare
         run: |
           cd tam && wails generate module && cd ..

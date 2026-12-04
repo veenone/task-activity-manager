@@ -346,7 +346,7 @@ export function BaselineView({
             </button>
           )}
         </div>
-        <Suspense fallback={<p className="muted">Loading the graph...</p>}>
+        <Suspense fallback={<p className="muted">Loading the graph…</p>}>
           <G6Canvas
             nodes={view.nodes}
             edges={view.canvasEdges}

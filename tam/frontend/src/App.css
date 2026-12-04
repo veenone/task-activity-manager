@@ -51,7 +51,7 @@ input, button, select { font-family: inherit; font-size: inherit; }
 .nav-item:hover:not(:disabled) { background: var(--row-hover); }
 /* Active-item fill matches XTM's .view-tab-active token treatment (solid
    accent, white text) so the rail's selection state reads like XTM's tabs. */
-.nav-item-active { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.nav-item-active { background: var(--accent-fill); color: var(--on-accent); font-weight: 600; }
 .nav-section { padding: 0 14px 4px; font-size: var(--fs-xs); color: var(--text-muted); }
 
 /* The window never scrolls as a whole: the shell is one flex chain from .app
@@ -84,15 +84,16 @@ input, button, select { font-family: inherit; font-size: inherit; }
    @agile-suite/core's primitives.css now, so TAM adds nothing to it. */
 .check-row { display: flex; align-items: center; gap: 8px; margin: 4px 0 12px; }
 .sprints-show-closed { margin: 0; }
-.topbar-btn-primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
-.topbar-btn-primary:hover { background: var(--accent-hover); }
+.topbar-btn-primary { background: var(--accent-fill); color: var(--on-accent); border-color: var(--accent-fill); }
+.topbar-btn-primary:hover { background: var(--accent-fill-hover); }
 /* Sync progress bar, mirrored from XTM's App.css. The track's dark fill is
    literal there because XTM's status bar is dark; TAM's is the surface, so
    the two tokens keep it legible in both themes. */
 .syncbar { display: flex; align-items: center; gap: 8px; }
 .syncbar-track { width: 160px; height: 8px; background: var(--surface-sunken); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
-.syncbar-fill { height: 100%; background: var(--accent); transition: width var(--dur-2) ease; }
-@media (prefers-reduced-motion: reduce) { .syncbar-fill { transition: none; } }
+/* No width transition: animating width reflows the status bar on every
+   frame, and progress arrives in steps anyway (#640). */
+.syncbar-fill { height: 100%; background: var(--accent); }
 
 /* Backlog: filter bar, grid, pager */
 /* The bar is one control strip, so its controls share a centre line, a
@@ -216,7 +217,7 @@ input, button, select { font-family: inherit; font-size: inherit; }
 .issue-body { flex: 1; min-height: 0; overflow: auto; }
 /* Header cells are buttons now: the row already looked sortable, so it had
    to either become sortable or stop advertising it. */
-.issue-sort { display: inline-flex; align-items: center; gap: 4px; width: 100%; min-width: 0; background: none; border: none; padding: 0; cursor: pointer; color: inherit; font: inherit; letter-spacing: inherit; text-transform: uppercase; }
+.issue-sort { display: inline-flex; align-items: center; gap: 4px; width: 100%; min-width: 0; background: none; border: none; padding: 0; cursor: pointer; color: inherit; font: inherit; letter-spacing: inherit;}
 .issue-sort > :first-child, .issue-sort { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .issue-sort:hover { color: var(--text); }
 .issue-sort:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
@@ -319,8 +320,6 @@ input, button, select { font-family: inherit; font-size: inherit; }
   border-top: 1px solid var(--border-subtle);
   font-size: var(--fs-xs);
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--text-muted);
 }
 .detail-section-toggle {
@@ -398,7 +397,7 @@ input, button, select { font-family: inherit; font-size: inherit; }
 .chip-draft { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
 .chip-held { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
 .pending-held { margin: 4px 0 0; color: var(--warn-text); }
-.chip-conflict { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); text-transform: uppercase; font-size: var(--fs-2xs); }
+.chip-conflict { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border);font-size: var(--fs-xs); }
 .pending-banner { border: 1px solid var(--border); border-radius: 4px; padding: 8px 12px; margin: 12px 0 4px; }
 .pending-banner p { margin: 2px 0; }
 /* --warn-soft is the token; the --warn-bg this used to name is defined
@@ -759,7 +758,7 @@ input, button, select { font-family: inherit; font-size: inherit; }
 /* The one line a review is read off, so it carries the weight the muted
    qualifications under it deliberately do not. */
 .report-sentence { margin: 0 0 8px; font-size: var(--fs-lg); line-height: 1.5; }
-.report-mode { margin: 0 0 6px; font-size: var(--fs-xs); font-weight: 600; letter-spacing: .02em; text-transform: uppercase; }
+.report-mode { margin: 0 0 6px; font-size: var(--fs-xs); font-weight: 600;}
 .report-mode-live { color: var(--accent); }
 .report-mode-closed { color: var(--text-muted); }
 /* One line, not a callout. Both of its raw figures are already tiles and
@@ -825,7 +824,7 @@ input, button, select { font-family: inherit; font-size: inherit; }
 .report-ribbon-item { min-width: 0; padding-left: 8px; border-left: 2px solid var(--border); }
 /* Relative, not a pixel literal: the ratchet counts those and this block
    was just rewritten to lower that count. */
-.report-ribbon-label { display: block; color: var(--text-muted); font-size: .85em; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.report-ribbon-label { display: block; color: var(--text-muted); font-size: .85em; font-weight: 600;}
 .report-ribbon-state { font-weight: 600; }
 .report-ribbon-note { display: block; max-width: 48ch; }
 /* Idle keeps the neutral rule: a control nobody has used has not failed, and
@@ -898,7 +897,7 @@ input, button, select { font-family: inherit; font-size: inherit; }
 .people-time { min-width: 170px; }
 /* A section's notes, in a box of their own so the caveats read apart from
    the figures they qualify. */
-.report-notes { margin-top: 12px; padding: 8px 12px; background: var(--accent-soft); border-left: 3px solid var(--info-border); color: var(--text); font-size: var(--fs-sm); }
+.report-notes { margin-top: 12px; padding: 8px 12px; background: var(--accent-soft); border: 1px solid var(--info-border); border-radius: var(--r-1); color: var(--text); font-size: var(--fs-sm); }
 .report-notes p { margin: 2px 0; }
 .report-tabs { flex: none; margin-top: 12px; }
 
@@ -983,7 +982,7 @@ input, button, select { font-family: inherit; font-size: inherit; }
    the five figures read as three facts and not as five equal columns. */
 .report-metrics { display: grid; grid-template-columns: 1fr 2fr 2fr; gap: 14px; margin: 10px 0 12px; }
 .report-metric-group { min-width: 0; }
-.report-metric-group-label { display: block; margin-bottom: 4px; color: var(--text-muted); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.report-metric-group-label { display: block; margin-bottom: 4px; color: var(--text-muted); font-weight: 600;}
 .report-metric-group dl { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; margin: 0; }
 /* Height, not width: at 1280x800 the view fits, and the same content in a
    shorter window does not. No other rule in this stylesheet asks about
@@ -1197,7 +1196,7 @@ input, button, select { font-family: inherit; font-size: inherit; }
 .worklog-table .worklog-weekend { background: var(--surface-sunken); }
 .worklog-table .worklog-today { background: var(--accent-soft); }
 .worklog-table thead .worklog-today { box-shadow: inset 0 2px 0 var(--accent); }
-.worklog-group th { padding-top: 10px; font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+.worklog-group th { padding-top: 10px; font-size: var(--fs-xs); font-weight: 700;color: var(--text-muted); }
 .worklog-group .detail-section-count { margin-left: 4px; }
 .worklog-issue-line { display: flex; align-items: center; gap: 6px; }
 .worklog-key { color: var(--accent); font-weight: 600; }

@@ -35,7 +35,7 @@ export function AboutModal({ onClose, onTakeTour }: { onClose: () => void; onTak
             }}
             title="Replay the onboarding walkthrough"
           >
-            🧭 Take the tour
+            Take the tour
           </button>
         )
       }

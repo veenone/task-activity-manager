@@ -342,6 +342,10 @@ export function ExportBugsWithRunHistory(arg1, arg2) {
   return window['go']['main']['App']['ExportBugsWithRunHistory'](arg1, arg2);
 }
 
+export function ExportContainerTests(arg1, arg2) {
+  return window['go']['main']['App']['ExportContainerTests'](arg1, arg2);
+}
+
 export function ExportCoverageReport(arg1, arg2) {
   return window['go']['main']['App']['ExportCoverageReport'](arg1, arg2);
 }
@@ -364,6 +368,10 @@ export function ExportGapReport(arg1, arg2) {
 
 export function ExportImportTemplate() {
   return window['go']['main']['App']['ExportImportTemplate']();
+}
+
+export function ExportImportTemplateFromTests(arg1, arg2, arg3) {
+  return window['go']['main']['App']['ExportImportTemplateFromTests'](arg1, arg2, arg3);
 }
 
 export function ExportPreconditionImportTemplate() {

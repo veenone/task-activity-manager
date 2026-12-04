@@ -1,8 +1,8 @@
 import { Fragment } from "react";
-import { Pager } from "@agile-suite/core";
+import { Pager, Icon } from "@agile-suite/core";
 import { PAGE_SIZE_OPTIONS } from "./constants";
 import { ExecRunCells, DefectsCell, RemarksCell } from "./RunCells";
-import { ParameterizedRunIndicator, ParameterizedRunRows } from "./ParameterizedRunRows";
+import { ParameterizedRunIndicator, ParameterizedRunPendingStatus, ParameterizedRunRows } from "./ParameterizedRunRows";
 import { RunStepIndicator, RunStepRows } from "./RunStepRows";
 import type { ContainerState } from "./useContainerState";
 import type { ContainerActions, ContainerViewProps } from "./useContainerActions";
@@ -240,6 +240,9 @@ export function MemberTable({ s, a, p }: { s: ContainerState; a: ContainerAction
                             <span className="muted">not run</span>
                           )}
                           {parameterized && <span className="parameterized-aggregate-note">Calculated from iterations</span>}
+                          {parameterized && kind === "testexec" && (
+                            <ParameterizedRunPendingStatus profileId={profileId} execKey={selected} testKey={r.testKey} />
+                          )}
                         </td>
                         {kind === "testexec" && <ExecRunCells run={memberRuns.get(r.testKey)} activeFixVersion={memberFvFilter} />}
                         {kind === "testexec" && (
@@ -266,7 +269,7 @@ export function MemberTable({ s, a, p }: { s: ContainerState; a: ContainerAction
                                 })
                               }
                             >
-                              🐞
+                              <Icon name="bug" />
                             </button>
                           )}
                           <button className="btn btn-ghost board-remove" onClick={() => removeTest(r.testKey)} title={`Remove from this ${kindLabel}`} aria-label={`Remove from this ${kindLabel}`}>

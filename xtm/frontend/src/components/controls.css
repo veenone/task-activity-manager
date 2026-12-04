@@ -1,0 +1,279 @@
+/* Toolbar controls shared by the views: filters, sort, selects, menus, segments and the table footer, moved out of App.css (#644). */
+
+.menu-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  z-index: calc(var(--z-menu) + 1);
+  min-width: 210px;
+  padding: 5px;
+  background: var(--chrome-menu-bg);
+  border: 1px solid var(--chrome-chip-border);
+  border-radius: 8px;
+  box-shadow: var(--modal-shadow);
+  animation: menu-in 0.12s ease;
+}
+.menu-item:hover:not(:disabled) {
+  background: var(--chrome-menu-hover);
+  color: var(--on-accent);
+}
+.menu-item-danger:hover:not(:disabled) {
+  background: var(--chrome-danger-hover);
+  color: var(--on-accent);
+}
+
+/* Buttons */
+.btn {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  padding: 5px 12px;
+  cursor: pointer;
+  color: var(--text);
+  white-space: nowrap;
+}
+.btn:hover:not(:disabled) {
+  background: var(--row-hover);
+}
+.btn:disabled {
+  background: var(--surface-sunken);
+  border-color: var(--border);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: var(--accent-fill);
+  border-color: var(--accent-fill);
+  color: var(--on-accent);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-fill-hover);
+}
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: inherit;
+}
+.btn-ghost:hover:not(:disabled) {
+  background: var(--ghost-hover);
+}
+.centered {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* Status summary shows the histogram of current statuses in the
+   bulk-transition modal (FR-3.8). */
+.status-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Gmail-style banner offering to extend the page selection to every Test
+   matching the current filter (FR-3.1). Sits between the filter row and
+   the table headers. */
+.select-all-banner {
+  background: var(--warn-quiet-bg);
+  border: 1px solid var(--warn-quiet-border);
+  color: var(--warn-quiet-fg);
+  border-radius: 4px;
+  margin: 0 12px 6px;
+  padding: 6px 10px;
+  font-size: var(--fs-sm);
+  color: var(--warn-text);
+}
+/* View controls (sort) and the batch-environment action share the filter row
+   but sit in a right-aligned group, visually divided from the status filters,
+   so ordering and bulk actions don't read as status filters (#310). Keeping
+   them on the filter row rather than a dedicated strip saves vertical space. */
+.filter-tools {
+  margin-left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-left: 12px;
+  border-left: 1px solid var(--border-subtle);
+}
+/* Caret that collapses a detail block (container card, requirement detail) to
+   just its header line, giving the list/table below more room. */
+.collapse-caret {
+  background: none;
+  border: 0;
+  padding: 0;
+  margin-right: -2px;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  line-height: 1;
+  cursor: pointer;
+}
+.collapse-caret:hover {
+  color: var(--accent);
+}
+.search {
+  flex: 1;
+  max-width: 420px;
+}
+.status-filter {
+  width: 180px;
+  background: var(--surface);
+}
+.status-filter option {
+  background: var(--surface);
+  color: var(--text);
+}
+.view-select {
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  padding: 5px 8px;
+  background: var(--surface);
+  color: var(--text);
+  max-width: 160px;
+}
+/* -283: SortControl sort-field selects in the container/bugs views share
+   the same look as .app-select (scoped so other SortControl instances are unchanged). */
+.container-filter-bar .sort-field,
+.bugs-md-filter-row .sort-field {
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  padding: 5px 8px;
+  background: var(--surface);
+  color: var(--text);
+}
+.view-del {
+  font-size: var(--fs-xs);
+  padding: 2px 6px;
+  color: var(--text-muted);
+}
+.view-save {
+  font-size: var(--fs-sm);
+}
+/* Bottom-left pager bar under the test list, always visible (even with the
+   detail drawer open). */
+.table-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+.table-footer > .pager {
+  flex: 1;
+}
+
+.table-scroll {
+  flex: 1;
+  overflow: auto;
+}
+.sort-caret {
+  color: var(--accent);
+}
+/* The sortable header's clickable label is a real <button> for keyboard access
+   (X5); reset it to render exactly like the surrounding header text. */
+.sort-btn {
+  background: none;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+.sort-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+.table-error {
+  padding: 8px 14px;
+}
+.filter-pill {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+.filter-pill-active {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+.filter-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 3px 0 3px 4px;
+  margin-bottom: 10px;
+}
+
+/* .detail-input is defined once, in frontend/core/styles/primitives.css.
+   The copy that sat here was byte-identical, so the fix that gave it a
+   stated line-height reached TAM and not XTM (#323). */
+/* Status row groups the current-status pill with the workflow transition
+   picker (FR-4.2). */
+.status-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Pending changes button + modal */
+.btn-pending:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--chrome-pending) 24%, transparent);
+}
+
+/* The bulk-edit toolbar (FR-3) is core's .bulk-toolbar. */
+
+/* Selection checkboxes in the grid */
+.select-col {
+  width: 32px;
+  padding: 4px 6px !important;
+  text-align: center;
+}
+.select-col input[type="checkbox"] {
+  cursor: pointer;
+}
+.seg-btn {
+  background: none;
+  border: none;
+  padding: 6px 14px;
+  cursor: pointer;
+  color: var(--text, inherit);
+  font-size: var(--fs-md);
+}
+.seg-btn-active {
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+.sort-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0;
+}
+.sort-control-label {
+  font-size: var(--fs-sm);
+}
+.sort-control .sort-field {
+  padding: 2px 6px;
+}
+.sort-control .sort-dir {
+  padding: 2px 8px;
+  line-height: 1;
+}
+.filter-chip {
+  gap: 4px;
+}

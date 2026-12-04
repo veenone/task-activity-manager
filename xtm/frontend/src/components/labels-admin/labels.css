@@ -1,0 +1,18 @@
+/* Labels dialog (LabelsModal), moved out of App.css (#644). */
+
+.labels-cell {
+  white-space: nowrap;
+}
+
+/* Labels dialog (More > Labels…): a filter and sort above the label table,
+   and the row actions kept on one line. The filter shares .components-search. */
+.labels-admin-head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0;
+}
+.labels-admin-actions {
+  white-space: nowrap;
+  text-align: right;
+}

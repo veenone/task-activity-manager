@@ -1,0 +1,47 @@
+/* Sync history dialog (SyncHistoryModal), moved out of App.css (#644). */
+
+.synchist-stages {
+  margin: 0 0 6px;
+  padding-left: 18px;
+  font-size: var(--fs-sm);
+}
+
+/* Sync history table — expandable detail rows + paging (FR-1.7). */
+.synchist-num {
+  text-align: right;
+}
+.synchist-clickable {
+  cursor: pointer;
+}
+.synchist-clickable:hover {
+  background: var(--row-hover);
+}
+.synchist-detail-cell {
+  white-space: nowrap;
+  color: var(--accent);
+  font-size: var(--fs-sm);
+}
+.synchist-caret {
+  user-select: none;
+}
+.synchist-detail-row > td {
+  padding: 0 12px 10px;
+  background: var(--surface-2);
+}
+.synchist-detail {
+  margin: 0;
+  max-height: 180px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--danger-text, var(--danger-fg));
+  background: color-mix(in srgb, var(--danger-solid) 7%, transparent);
+  border: 1px solid color-mix(in srgb, var(--danger-fg) 25%, transparent);
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+.synchist-pager {
+  margin: 10px 4px 2px;
+}

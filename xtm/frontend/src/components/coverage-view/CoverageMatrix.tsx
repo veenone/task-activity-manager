@@ -1,6 +1,7 @@
 import { statusClass, statusText } from "./status";
 import type { CoverageState } from "./useCoverageState";
 import type { CoverageActions } from "./useCoverageActions";
+import { Icon } from "@agile-suite/core";
 
 // CoverageMatrix lists each group's parameters and values with their coverage,
 // and maps tests to a value.
@@ -53,7 +54,7 @@ export function CoverageMatrix({ s, a }: { s: CoverageState; a: CoverageActions 
                               </td>
                               <td>
                                 <span className={statusClass(vc)}>{statusText(vc)}</span>
-                                {staleByValue[v.id] ? <span className="cov-stale-dot" title="stale mapping">⚠</span> : null}
+                                {staleByValue[v.id] ? <span className="cov-stale-dot" title="stale mapping"><Icon name="warning" /></span> : null}
                               </td>
                               <td className="cov-tests">{vc?.testKeys.join(", ")}</td>
                               <td>

@@ -1,0 +1,218 @@
+/* The Test Calls view (#644). */
+
+
+/* Test Calls view (#2 follow-up) — caller -> called relationships. */
+.testcalls {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+/* Row wrapper so the list and the inline TestDetail dock side by side (like the
+   Browse test-case view) instead of the detail opening as a full-screen
+   overlay. The list takes the remaining width; the .detail panel docks right. */
+.testcalls-main {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.testcalls-main > .testcalls-body {
+  min-width: 0;
+}
+/* Scrollable content region below the flush toolbar + tiles. Flex column so the
+   list scrolls between the controls header and the pinned pager footer. */
+.testcalls-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 16px 20px;
+}
+.testcalls-empty {
+  margin-top: 24px;
+  max-width: 560px;
+}
+.testcalls-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+}
+.testcalls-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  padding: 10px 14px;
+}
+.testcalls-card-cycle {
+  border-color: var(--danger-border);
+  box-shadow: inset 3px 0 0 var(--danger-fg);
+}
+.testcalls-caller {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-lg);
+}
+.testcalls-key {
+  font-weight: 600;
+  color: var(--accent);
+}
+.testcalls-key-broken {
+  color: var(--warn-fg);
+  text-decoration: line-through;
+}
+.testcalls-summary {
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* A missing call has no cached summary; the placeholder reads as a hint. */
+.testcalls-summary-missing {
+  font-style: italic;
+  color: var(--warn-fg);
+}
+/* A cross-project call is expected, not broken: neutral-blue, no strike. */
+.testcalls-summary-xproject {
+  font-style: italic;
+  color: var(--info-fg-strong);
+}
+.testcalls-key-xproject {
+  color: var(--info-fg-strong);
+}
+
+/* Legend: explains the "missing" and "cycle" badges without a hover tooltip. */
+.testcalls-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 14px 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+.testcalls-legend-item {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  line-height: 1.5;
+}
+.testcalls-legend-item .testcalls-badge {
+  flex: none;
+  align-self: center;
+}
+.testcalls-callees {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0 0 0 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.testcalls-callee {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--fs-md);
+}
+.testcalls-arrow {
+  color: var(--accent);
+  font-weight: 700;
+}
+.testcalls-badge {
+  font-size: var(--fs-xs);
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-weight: 600;
+}
+.testcalls-badge-broken {
+  background: var(--warn-bg);
+  color: var(--warn-text);
+}
+.testcalls-badge-xproject {
+  background: var(--chip-blue-bg);
+  color: var(--chip-blue-text);
+}
+.testcalls-badge-cycle {
+  background: var(--chip-red-bg);
+  color: var(--danger-fg-strong);
+}
+
+/* Cross-project explanation pinned at the bottom of the list. */
+.testcalls-footnote {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 8px 14px 14px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--info-fg-strong) 30%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--info-fg-strong) 6%, transparent);
+}
+.testcalls-footnote .testcalls-badge {
+  flex: none;
+  align-self: center;
+}
+.testcalls-footnote p {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+/* Test Calls: controls row (Expand/Collapse all), pinned above the scrollable list. */
+.testcalls-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  margin-bottom: 10px;
+}
+/* Pager footer pinned at the bottom of the view, below the scrollable caller list.
+   Mirrors the .dup-pager / .bugs-md-pager pattern used in other views. */
+.testcalls-pager {
+  flex-shrink: 0;
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+  margin-top: 8px;
+}
+.testcalls-bulk {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.testcalls-toggle {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  padding: 0 2px;
+  line-height: 1;
+}
+.testcalls-toggle:hover {
+  color: var(--text);
+}
+.testcalls-count {
+  flex-shrink: 0;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--surface-2);
+  border-radius: 999px;
+  min-width: 20px;
+  text-align: center;
+  padding: 1px 7px;
+}

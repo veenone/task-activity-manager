@@ -125,7 +125,7 @@ export function CaseDetail({
     }
   }
 
-  if (!detail) return error ? <p role="alert" className="error-text">{error}</p> : <p className="muted">Reading the case...</p>;
+  if (!detail) return error ? <p role="alert" className="error-text">{error}</p> : <p className="muted">Reading the case…</p>;
   return (
     <section className="pie-trace-detail" aria-label={`Case ${detail.key}`}>
       <div className="pie-detail-head">

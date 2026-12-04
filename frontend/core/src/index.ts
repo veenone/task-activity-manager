@@ -40,6 +40,7 @@ export { formatDate, formatDateTime, formatWhen, parseJiraDate } from "./lib/dat
 export type { BadgeTone } from "./components/StatusBadge";
 export { ProgressBar } from "./components/ProgressBar";
 export { EmptyState, LoadError, filteredEmpty } from "./components/EmptyState";
+export { FirstRun } from "./components/FirstRun";
 export { SyncRibbon } from "./components/SyncRibbon";
 export type { BarTone } from "./components/ProgressBar";
 export { useNotice } from "./components/useNotice";
@@ -75,6 +76,7 @@ export type {
 export { EditorToolbar } from "./components/EditorToolbar/EditorToolbar";
 export type { ToolbarGroup, ToolbarItem, ToolbarToggle, ToolbarAction, ToolbarLink } from "./components/EditorToolbar/types";
 export type { IconName } from "./components/EditorToolbar/icons";
+export { Icon } from "./components/EditorToolbar/icons";
 export { compactUrl, isAllowedLink } from "./lib/links";
 export { RichText, RICH_TEXT_LIMIT } from "./richtext/RichText";
 export { parseRich, detectFormat } from "./richtext/detect";

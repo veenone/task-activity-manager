@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { LinkPopover } from "./LinkPopover";
 import { ToolbarButton } from "./ToolbarButton";
-import { ToolbarIcon } from "./icons";
+import { Icon } from "./icons";
 import type { ToolbarGroup, ToolbarItem } from "./types";
 
 interface Props {
@@ -82,13 +82,13 @@ export function EditorToolbar({ label, groups, disabled = false }: Props) {
       case "toggle":
         return (
           <ToolbarButton key={item.id} {...common} shortcut={item.shortcut} pressed={item.active} unavailable={item.disabled} onPress={item.onToggle}>
-            <ToolbarIcon name={item.icon} />
+            <Icon name={item.icon} />
           </ToolbarButton>
         );
       case "action":
         return (
           <ToolbarButton key={item.id} {...common} shortcut={item.shortcut} unavailable={item.disabled} onPress={item.onRun}>
-            {item.icon && <ToolbarIcon name={item.icon} />}
+            {item.icon && <Icon name={item.icon} />}
             {item.text && <span>{item.text}</span>}
           </ToolbarButton>
         );
@@ -97,7 +97,7 @@ export function EditorToolbar({ label, groups, disabled = false }: Props) {
         return (
           <span key={item.id} className="editor-toolbar-link" ref={open ? openWrap : undefined}>
             <ToolbarButton {...common} active={item.href !== null} expanded={open} onPress={() => setOpenLink(open ? null : item.id)}>
-              <ToolbarIcon name="link" />
+              <Icon name="link" />
             </ToolbarButton>
             {open && (
               <LinkPopover

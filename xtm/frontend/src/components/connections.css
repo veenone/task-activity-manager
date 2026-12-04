@@ -1,0 +1,50 @@
+/* Connections dialog and the profile form fields, moved out of App.css (#644). */
+
+/* Manage Profiles modal */
+.profiles-list-row-selected,
+.profiles-list-row-selected:hover {
+  background: var(--accent-soft);
+}
+.profiles-list-footer {
+  display: flex;
+  gap: 8px;
+  padding-top: 10px;
+}
+/* Connections list rows (ConnectionsModal) carry more per-row info than a
+   profile row (backend chip, url, role), so they stack two lines instead of
+   the single-line profile row; the selection/hover styling is shared via
+   .profiles-list-row-selected. */
+.connections-list-row {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  padding: 7px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.connections-list-row:hover {
+  background: var(--ghost-hover);
+}
+.connections-row-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.connections-row-meta {
+  font-size: var(--fs-sm);
+  padding-left: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pat-field {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+.pat-field input {
+  flex: 1;
+  border-right: none;
+  border-radius: 4px 0 0 4px;
+}

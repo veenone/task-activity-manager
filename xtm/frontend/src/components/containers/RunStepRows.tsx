@@ -111,7 +111,7 @@ export function RunStepRows({ profileId, execKey, testKey, expanded, runStatuses
   }, [profileId, execKey, testKey]);
 
   if (!expanded) return null;
-  if (query.isFetching && !steps) return <p className="parameterized-run-message">Loading step results...</p>;
+  if (query.isFetching && !steps) return <p className="parameterized-run-message">Loading step results…</p>;
   if (query.error && !hasNoStepResults(query.error)) {
     return <p className="parameterized-run-error">{errMsg(query.error)}</p>;
   }

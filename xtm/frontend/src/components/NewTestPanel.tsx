@@ -433,7 +433,7 @@ export function NewTestPanel({
           onClick={submit}
           disabled={saving || !summary.trim() || !extra.valid}
         >
-          {saving ? "Creating…" : "Create →"}
+          {saving ? "Creating…" : "Create"}
         </button>
       </div>
 

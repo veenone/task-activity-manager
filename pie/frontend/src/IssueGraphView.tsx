@@ -292,7 +292,7 @@ export function IssueGraphView({
             disabled={history.at <= 0}
             onClick={() => setHistory(back)}
           >
-            ‹ Back
+            Back
           </button>
           <button
             type="button"
@@ -300,7 +300,7 @@ export function IssueGraphView({
             disabled={history.at >= history.keys.length - 1}
             onClick={() => setHistory(forward)}
           >
-            Forward ›
+            Forward
           </button>
           <nav aria-label="Issues visited" className="pie-graph-crumbs">
             {history.keys
@@ -333,7 +333,7 @@ export function IssueGraphView({
           </button>
           <span className="muted" role="status">
             {busy
-              ? "Fetching links..."
+              ? "Fetching links…"
               : `${graph.nodes.size} issues, ${graph.edges.size} links`}
           </span>
         </div>
@@ -343,7 +343,7 @@ export function IssueGraphView({
           </p>
         )}
         {message && <p className="muted">{message}</p>}
-        <Suspense fallback={<p className="muted">Loading the graph...</p>}>
+        <Suspense fallback={<p className="muted">Loading the graph…</p>}>
           <G6Canvas
             nodes={nodes}
             edges={edges}
