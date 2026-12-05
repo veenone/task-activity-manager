@@ -11,6 +11,7 @@ import (
 	corejira "agile-suite/core/jira"
 	"agile-suite/core/profile"
 	"agile-suite/core/settings"
+	"agile-suite/core/shareddb"
 	"agile-suite/core/store"
 	"agile-suite/pie/internal/cases"
 	"agile-suite/pie/internal/cycles"
@@ -26,16 +27,18 @@ import (
 // App is the backend bound to the React frontend. Every exported method here
 // is callable from JavaScript, so it only validates and delegates.
 type App struct {
-	ctx        context.Context
-	db         *store.DB
-	dbPath     string
-	profiles   *profile.Manager
-	creds      profile.CredentialStore
-	settings   *settings.Manager
-	queries    *saved.Store
-	cases      *cases.Store
-	evidence   *evidence.Store
-	cycles     *cycles.Store
+	ctx      context.Context
+	db       *store.DB
+	dbPath   string
+	profiles *profile.Manager
+	creds    profile.CredentialStore
+	settings *settings.Manager
+	queries  *saved.Store
+	cases    *cases.Store
+	evidence *evidence.Store
+	cycles   *cycles.Store
+	// sharedPath is TAM and XTM's database, read to offer their connections.
+	sharedPath string
 	startupErr string
 }
 
@@ -55,6 +58,8 @@ func (a *App) startup(ctx context.Context) {
 		return
 	}
 	a.profiles = profile.NewManager(a.db.DB())
+	// An error leaves it empty, and then no connection is offered.
+	a.sharedPath, _ = shareddb.DefaultPath()
 	a.creds = profile.NewCredentialStore()
 	a.settings = settings.NewManager(a.db.DB())
 	a.queries = saved.New(a.db.DB())

@@ -9,6 +9,8 @@ vi.mock("../wailsjs/go/main/App", () => ({
   StartupError: vi.fn(),
   ListProfiles: vi.fn(),
   CreateProfile: vi.fn(),
+  CreateProfileFromShared: vi.fn(),
+  SharedConnections: vi.fn(),
   UpdateProfile: vi.fn(),
   DeleteProfile: vi.fn(),
   DefaultProfile: vi.fn(),
@@ -48,6 +50,7 @@ beforeEach(() => {
   vi.mocked(api.ListQueries).mockResolvedValue([]);
   vi.mocked(api.ListProfiles).mockResolvedValue([quality] as never);
   vi.mocked(api.DefaultProfile).mockResolvedValue("");
+  vi.mocked(api.SharedConnections).mockResolvedValue([]);
   vi.mocked(api.ConfluenceSettings).mockResolvedValue(noConfluence as never);
 });
 
@@ -80,6 +83,47 @@ it("creates a demo profile without asking for a token", async () => {
   expect(within(dialog).queryByLabelText("Personal access token")).not.toBeInTheDocument();
   await user.click(within(dialog).getByRole("button", { name: "Save" }));
   expect(api.CreateProfile).toHaveBeenCalledWith("Demo", "demo", "");
+});
+
+it("creates a profile from a TAM or XTM connection, without a token of its own", async () => {
+  const platform = { id: "s1", name: "Platform", jiraUrl: "https://jira.example.com", projectKey: "PLAT" };
+  vi.mocked(api.SharedConnections).mockResolvedValue([platform] as never);
+  vi.mocked(api.CreateProfileFromShared).mockResolvedValue(mine as never);
+  const user = show();
+  const dialog = await openManager(user);
+  await user.click(within(dialog).getAllByRole("button", { name: /Create new profile/ })[0]);
+  await user.type(within(dialog).getByLabelText("Name"), "Mine");
+  await user.selectOptions(await within(dialog).findByLabelText("Reuse connection from"), "Platform (PLAT), https://jira.example.com");
+  expect(within(dialog).getByLabelText("Jira URL")).toHaveValue("https://jira.example.com");
+  expect(within(dialog).getByLabelText("Jira URL")).toHaveAttribute("readonly");
+  expect(within(dialog).queryByLabelText("Personal access token")).not.toBeInTheDocument();
+  await user.click(within(dialog).getByRole("button", { name: "Save" }));
+  expect(api.CreateProfileFromShared).toHaveBeenCalledWith("Mine", "s1");
+  expect(api.CreateProfile).not.toHaveBeenCalled();
+});
+
+it("gives the URL and token fields back when no connection is reused", async () => {
+  vi.mocked(api.SharedConnections).mockResolvedValue([{ id: "s1", name: "Platform", jiraUrl: "https://jira.example.com", projectKey: "PLAT" }] as never);
+  const user = show();
+  const dialog = await openManager(user);
+  await user.click(within(dialog).getAllByRole("button", { name: /Create new profile/ })[0]);
+  const reuse = await within(dialog).findByLabelText("Reuse connection from");
+  await user.selectOptions(reuse, "s1");
+  await user.selectOptions(reuse, "");
+  expect(within(dialog).getByLabelText("Jira URL")).not.toHaveAttribute("readonly");
+  expect(within(dialog).getByLabelText("Personal access token")).toBeVisible();
+});
+
+it("offers no connection to reuse on an edit, or when the shared profiles cannot be read", async () => {
+  vi.mocked(api.SharedConnections).mockRejectedValue("locked");
+  const user = show();
+  const dialog = await openManager(user);
+  await user.click(within(dialog).getAllByRole("button", { name: /Create new profile/ })[0]);
+  expect(within(dialog).getByLabelText("Personal access token")).toBeVisible();
+  expect(within(dialog).queryByLabelText("Reuse connection from")).not.toBeInTheDocument();
+  await user.click(within(dialog).getByRole("button", { name: /Quality/ }));
+  expect(await within(dialog).findByLabelText("Confluence URL")).toBeVisible();
+  expect(within(dialog).queryByLabelText("Reuse connection from")).not.toBeInTheDocument();
 });
 
 it("keeps the form open and shows why when a profile cannot be saved", async () => {

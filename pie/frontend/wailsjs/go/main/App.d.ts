@@ -30,6 +30,8 @@ export function ConfluenceSettings(arg1:string):Promise<profile.ConfluenceConfig
 
 export function CreateProfile(arg1:string,arg2:string,arg3:string):Promise<profile.Profile>;
 
+export function CreateProfileFromShared(arg1:string,arg2:string):Promise<profile.Profile>;
+
 export function Cycles(arg1:string):Promise<Array<cycles.Cycle>>;
 
 export function DefaultProfile():Promise<string>;
@@ -117,6 +119,8 @@ export function SetKeepOffline(arg1:string,arg2:number,arg3:boolean):Promise<voi
 export function SetTheme(arg1:string):Promise<void>;
 
 export function SetVerdict(arg1:string,arg2:number,arg3:string,arg4:string,arg5:string):Promise<cases.Detail>;
+
+export function SharedConnections():Promise<Array<profile.Profile>>;
 
 export function StartupError():Promise<string>;
 

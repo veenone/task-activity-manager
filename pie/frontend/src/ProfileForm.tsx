@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ProfileFormSlot } from "@agile-suite/core";
-import { ConfluenceSettings, CreateProfile, SetConfluenceSettings, UpdateProfile } from "../wailsjs/go/main/App";
+import { ConfluenceSettings, CreateProfile, CreateProfileFromShared, SetConfluenceSettings, SharedConnections, UpdateProfile } from "../wailsjs/go/main/App";
 import type { profile } from "../wailsjs/go/models";
 
 // errorText reads what a bound Go method rejected with: Wails sends the error's
@@ -30,6 +30,10 @@ export function ProfileForm({ profile: editing, onSaved, onCancel, extraActions 
   const [name, setName] = useState(editing?.name ?? "");
   const [url, setUrl] = useState(editing?.jiraUrl ?? "");
   const [token, setToken] = useState("");
+  // TAM and XTM profiles a new profile can take its Jira URL and token from
+  // (#673), and the one picked. Not offered on an edit.
+  const [shared, setShared] = useState<profile.Profile[]>([]);
+  const [reuseFrom, setReuseFrom] = useState("");
   // null until an edited profile's settings arrive, so Save cannot write
   // blanks over them.
   const [cc, setCc] = useState<profile.ConfluenceConfig | null>(editing ? null : NO_CONFLUENCE);
@@ -40,6 +44,16 @@ export function ProfileForm({ profile: editing, onSaved, onCancel, extraActions 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const demo = isDemo(url);
+
+  useEffect(() => {
+    if (editing) return;
+    let current = true;
+    // Unreadable shared profiles leave the form as it was before them.
+    SharedConnections().then((got) => current && setShared(got ?? []), () => {});
+    return () => {
+      current = false;
+    };
+  }, [editing]);
 
   useEffect(() => {
     if (!editing) return;
@@ -58,7 +72,11 @@ export function ProfileForm({ profile: editing, onSaved, onCancel, extraActions 
     setError("");
     try {
       const jiraToken = demo ? "" : token;
-      const p = id ? await UpdateProfile(id, name, url, jiraToken) : await CreateProfile(name, url, jiraToken);
+      const p = id
+        ? await UpdateProfile(id, name, url, jiraToken)
+        : reuseFrom
+          ? await CreateProfileFromShared(name, reuseFrom)
+          : await CreateProfile(name, url, jiraToken);
       setId(p.id);
       // A new profile without Confluence stores nothing for it.
       if (cc && (editing || cc.baseURL.trim() !== "" || ccToken !== "")) {
@@ -84,11 +102,31 @@ export function ProfileForm({ profile: editing, onSaved, onCancel, extraActions 
         Name
         <input value={name} onChange={(e) => setName(e.target.value)} />
       </label>
+      {!id && shared.length > 0 && (
+        <label>
+          Reuse connection from
+          <select
+            value={reuseFrom}
+            onChange={(e) => {
+              setReuseFrom(e.target.value);
+              setUrl(shared.find((p) => p.id === e.target.value)?.jiraUrl ?? "");
+            }}
+          >
+            <option value="">None, enter a URL and token</option>
+            {shared.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name} ({p.projectKey}), {p.jiraUrl}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {reuseFrom && <p className="muted">The Jira URL and token of this TAM or XTM profile are copied. Its project is not.</p>}
       <label>
         Jira URL
-        <input value={url} placeholder="https://jira.example.com" onChange={(e) => setUrl(e.target.value)} />
+        <input value={url} readOnly={reuseFrom !== ""} placeholder="https://jira.example.com" onChange={(e) => setUrl(e.target.value)} />
       </label>
-      {demo ? (
+      {reuseFrom ? null : demo ? (
         <p className="muted">Demo shows invented issues and needs no token.</p>
       ) : (
         <label>

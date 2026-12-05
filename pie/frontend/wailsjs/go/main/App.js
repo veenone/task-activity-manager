@@ -38,6 +38,10 @@ export function CreateProfile(arg1, arg2, arg3) {
   return window['go']['main']['App']['CreateProfile'](arg1, arg2, arg3);
 }
 
+export function CreateProfileFromShared(arg1, arg2) {
+  return window['go']['main']['App']['CreateProfileFromShared'](arg1, arg2);
+}
+
 export function Cycles(arg1) {
   return window['go']['main']['App']['Cycles'](arg1);
 }
@@ -212,6 +216,10 @@ export function SetTheme(arg1) {
 
 export function SetVerdict(arg1, arg2, arg3, arg4, arg5) {
   return window['go']['main']['App']['SetVerdict'](arg1, arg2, arg3, arg4, arg5);
+}
+
+export function SharedConnections() {
+  return window['go']['main']['App']['SharedConnections']();
 }
 
 export function StartupError() {

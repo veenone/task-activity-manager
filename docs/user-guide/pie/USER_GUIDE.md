@@ -67,8 +67,17 @@ manager, not in its database. The same form has a Confluence part, used when
 you publish a cycle (see Publishing to Confluence below).
 
 PIE's profiles are separate from the ones Task Activity Manager and Xray Test
-Manager share, because they have no project key. A profile set up in those apps
-does not appear here, so you enter the URL and token again.
+Manager share, because they have no project key. You don't have to type the
+connection again, though. When either app has a profile, the form for a new
+PIE profile has a **Reuse connection from** list of them. Pick one and PIE
+copies its Jira URL and token; you only give the profile a name. The project
+is not copied, because PIE has none.
+
+The copy is made once. If you later change the token in TAM or XTM, open the
+PIE profile and enter the new one there too. Kiwi profiles and demo profiles
+are not in the list, as they hold no Jira token.
+
+![A new profile reusing the connection of a TAM profile](images/getting-started-03-reuse-connection.png)
 
 You can keep several profiles, for example one for each Jira account, and switch
 between them from the list at the top of the window. Manage profiles is the

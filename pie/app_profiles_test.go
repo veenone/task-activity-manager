@@ -1,12 +1,14 @@
 package main
 
 import (
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"agile-suite/core/profile"
 	"agile-suite/core/settings"
+	"agile-suite/core/shareddb"
 	"agile-suite/core/store"
 	"agile-suite/pie/internal/saved"
 )
@@ -145,5 +147,75 @@ func TestDeletingTheDefaultProfileClearsTheDefault(t *testing.T) {
 	}
 	if got := a.DefaultProfile(); got != "" {
 		t.Fatalf("default after delete = %q", got)
+	}
+}
+
+// sharedProfiles puts TAM and XTM's database beside the app and returns its
+// profile manager, to seed what PIE reads.
+func sharedProfiles(t *testing.T, a *App) *profile.Manager {
+	t.Helper()
+	a.sharedPath = filepath.Join(t.TempDir(), "profiles.db")
+	db, err := shareddb.Open(a.sharedPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	return profile.NewManager(db.DB())
+}
+
+func TestSharedConnectionsOffersJiraProfilesAndCopiesTheirConnection(t *testing.T) {
+	a, creds := profileApp(t)
+	shared := sharedProfiles(t, a)
+	plat, _ := shared.Create("Platform", "https://jira.example.com", "PLAT", "", "", "", "", "", false, "")
+	kiwi, _ := shared.Create("Kiwi", "https://kiwi.example.com", "K", "", "", "", "", "", false, "kiwi")
+	if _, err := shared.Create("Sample", "demo", "DEMO", "", "", "", "", "", false, ""); err != nil {
+		t.Fatal(err)
+	}
+	creds[plat.ID], creds[kiwi.ID] = "pat", "user:pass"
+
+	got, err := a.SharedConnections()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 1 || got[0].ID != plat.ID || got[0].ProjectKey != "PLAT" {
+		t.Fatalf("offered %+v, want only the Jira profile", got)
+	}
+
+	p, err := a.CreateProfileFromShared(" Quality ", plat.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p.Name != "Quality" || p.JiraURL != "https://jira.example.com" || p.ProjectKey != "" {
+		t.Fatalf("created %+v", p)
+	}
+	if creds[p.ID] != "pat" {
+		t.Fatalf("copied token = %q", creds[p.ID])
+	}
+	if _, err := a.CreateProfileFromShared("Kiwi copy", kiwi.ID); err == nil {
+		t.Fatal("a Kiwi password was copied as a Jira token")
+	}
+}
+
+func TestCreateProfileFromSharedRefusesASourceWithoutAToken(t *testing.T) {
+	a, _ := profileApp(t)
+	plat, _ := sharedProfiles(t, a).Create("Platform", "https://jira.example.com", "PLAT", "", "", "", "", "", false, "")
+	_, err := a.CreateProfileFromShared("Quality", plat.ID)
+	if err == nil || !strings.Contains(err.Error(), "no stored token") {
+		t.Fatalf("err = %v", err)
+	}
+	if ps, _ := a.ListProfiles(); len(ps) != 0 {
+		t.Fatalf("%d profiles created from a source without a token", len(ps))
+	}
+}
+
+func TestSharedConnectionsIsEmptyWithoutASharedDatabase(t *testing.T) {
+	a, _ := profileApp(t)
+	a.sharedPath = filepath.Join(t.TempDir(), "absent.db")
+	got, err := a.SharedConnections()
+	if err != nil || len(got) != 0 {
+		t.Fatalf("got %+v, %v", got, err)
+	}
+	if _, statErr := os.Stat(a.sharedPath); statErr == nil {
+		t.Fatal("reading the shared database created it")
 	}
 }
