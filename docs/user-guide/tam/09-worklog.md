@@ -4,6 +4,8 @@ A week of your own logged time. Your issues run down the side, the days run acro
 
 Only your own time is shown. Entries other people logged on the same issues are left out.
 
+![The Worklog week: two issues, five pending entries and the day headers](images/worklog-01-week.png)
+
 ## The grid
 
 **Rows.** The first group, **Logged in these days**, is every issue you logged time on in the week shown, also one that is finished or belongs to someone else. Under it are the other issues assigned to you that are not done, grouped by sprint, with **No sprint** last. Press a group's name to fold it. An issue moves to the first group once it has time in the week. The filter box narrows the rows by key or summary. If the filter hides every row, the grid says **No issues match the current filter.**
@@ -35,11 +37,15 @@ Press a cell. The panel on the right opens on that day and shows:
 
 An empty cell opens with the form ready. A cell that has time on it opens on the entries, and **Add entry** brings up the form.
 
+![The day panel open on Monday, listing both entries logged that day](images/worklog-02-day.png)
+
 A stretch between two entries with nothing logged is written between them. An entry that started while another was still running says **Overlaps** and the other issue's key. Overlapping entries are allowed, and both count towards the day.
 
 In a window 1100 pixels wide or less the panel takes the grid's place. Close it to go back to the week.
 
 **Started** is filled in for you. It is the time the day's last entry ended, or 09:00 on a day with no entries, and it can be changed.
+
+![The Add entry form, with Started set to the end of the last entry](images/worklog-03-log-work.png)
 
 The buttons under **Time spent** fill the field in one press. **Fill the day** puts in exactly what the day is missing.
 

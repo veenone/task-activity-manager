@@ -66,6 +66,8 @@ The **Attachments** section, above Work log, lists the files Jira holds for the 
 
 **Attach files** opens the file picker; pick one file or several. Each is queued as a pending change and shown as pending in the list, where it can be discarded. The files are uploaded when you commit.
 
+![The Attachments section open in the detail panel, with Attach files](images/backlog-07-attachments.png)
+
 TAM remembers where a picked file is and does not copy it, so the file has to stay at that path until the commit. If it has been moved or deleted by then, the commit says so for that file and uploads the rest; put the file back and commit again, or discard the change.
 
 Jira decides what it accepts. A file over the instance's size limit, or an upload to an issue you may not attach to, comes back from the commit with Jira's own reason and stays pending.
@@ -75,6 +77,8 @@ Removing an attachment that is already in Jira is done in Jira.
 ## Create an issue
 
 **+ New** opens the dialog. **Type** and **Summary** are required; **Description**, **Priority**, **Labels** (a comma list), **Components**, **Fix versions**, **Story points**, **Assignee**, **Epic**, **Parent** and **Sprint** are optional. TAM checks which fields your Jira project requires and says so while the dialog is open. If your project requires components, the dialog won't create the draft until you pick one.
+
+![The New task dialog with the Components list open](images/backlog-06-new-issue-catalog.png)
 
 The new issue appears in the grid straight away, marked **Draft**, with a temporary key. Commit creates it in Jira and the real key replaces the temporary one.
 

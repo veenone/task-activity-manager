@@ -16,6 +16,8 @@ A profile is one connection to one Jira project, and it is shared with Xray Test
 
 Until there is a profile, TAM shows a first-run screen in place of the views. Press **Create a profile** there, open **File → Profiles…**, or press **Manage** next to the profile picker, then fill in the form:
 
+![The first-run screen, before any profile exists](images/getting-started-02-first-run.png)
+
 - **Profile name**: any name you will recognise, for example `Platform team`.
 - **Jira base URL**: the address of your Jira server, for example `https://jira.example.com`. Type `demo` here for a profile that runs on sample data.
 - **Project key**: the key of the project you plan in, for example `PLAT`.
@@ -80,6 +82,8 @@ When you have uncommitted work, a **N pending** button appears in the top bar.
 4. **Commit (N)** sends everything that can be sent. The number counts the changes Commit will push, the same unit as the count in the dialog title.
 
 While Commit runs, a bar at the top of the dialog counts the changes sent so far against the total and names the issue it is pushing, so a long list shows how far it has got.
+
+![The Pending changes dialog partway through a commit of 206 changes](images/getting-started-03-commit-progress.png)
 
 After a commit, a banner reports what happened: what went, what failed, and what was held back.
 
