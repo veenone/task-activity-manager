@@ -37,6 +37,8 @@ The menu bar has three menus:
   runtime and the number of profiles, in the same box TAM and XTM use. Paste
   it into a bug report.
 
+![The Project map in the dark theme](images/window-01-dark-theme.png)
+
 A menu item does nothing when the button it stands for would be disabled:
 Run query needs JQL in the field, and Manage profiles and Jira fields wait
 for a run to finish. While a dialog is open the menu items are ignored, so
@@ -65,6 +67,10 @@ then **Create new profile**, and enter a name, your Jira URL and a personal
 access token. PIE keeps the token in your operating system's credential
 manager, not in its database. The same form has a Confluence part, used when
 you publish a cycle (see Publishing to Confluence below).
+
+![The first-run screen, before any profile exists](images/getting-started-01-first-run.png)
+
+![Manage profiles with a demo profile open](images/getting-started-02-profile.png)
 
 PIE's profiles are separate from the ones Task Activity Manager and Xray Test
 Manager share, because they have no project key. You don't have to type the
@@ -113,6 +119,8 @@ one applies it. The suggestion list opens when you click into the box. Use the
 arrow keys and Enter to pick from it, or Escape to close it. Clear the box to
 see every project again. Text that names no
 project applies no filter, and the box says "No project matches".
+
+![Results: the saved query bar, the folded JQL, the filters and the table](images/results-01-grid.png)
 
 Paste JQL into the box and choose **Run**. The table shows each issue's key,
 project, type, summary, status, priority and last update. A run that matches
@@ -169,6 +177,8 @@ JQL. Choose one to put `filter = <id>` into the JQL box. A run then follows
 the filter as its owner changes it. Nothing runs until you choose **Run**, and
 the JQL counts as unsaved until you save it.
 
+![From a Jira filter, listing the starred filters and the Filter id box](images/query-01-jira-filter.png)
+
 Jira lists only starred filters. To use a filter you have not starred, type
 the number from its Jira address into **Filter id** and choose **Open**. If
 Jira has no filter with that id that your account can see, PIE says so.
@@ -215,6 +225,8 @@ your query matched. The two other pages show the sets:
   and a coverage matrix, described below. Choose a key in any of them to open
   its set in Trace, where the set list opens on the page that holds it.
 
+  ![Trace: the linked sets on the left and the set of ALPHA-101 by project](images/trace-01-linked-set.png)
+
 A set is **out of step** when at least one of its issues is finished in Jira
 (its status is in Jira's done category) and at least one is not. PIE is built
 to find these sets, where a fix was made in one project but not in another. A Rejected
@@ -237,6 +249,8 @@ The counts above the map always describe the whole run.
 Above the map, PIE counts the sets out of step, the issues in them that are
 still open, the issues in linked sets and the baselines. **Flow**, **Tree** and **Coverage**
 show the same sets three ways, and **Baseline** shows one baseline and what links to it.
+
+![The Project map as a flow, from baseline to project to fix state](images/project-map-01-flow.png)
 
 Both Flow diagrams work the same way. Boxes stand in layers from left to
 right, and a line joins two boxes for the issues or links that pass through
@@ -302,6 +316,12 @@ both, its width and number giving the count.
   - With no baselines set there are no gaps, and the matrix lists each set's
     issues by project.
 
+  ![The Coverage matrix, with gaps hatched in red](images/project-map-04-coverage.png)
+
+  ![The Baseline view with its health figures on the right](images/project-map-03-baseline.png)
+
+  ![The Project map as a tree](images/project-map-02-tree.png)
+
 Following links stops when a run reaches 5,000 issues in all, and PIE says so.
 If Jira refuses one of the searches for linked issues, PIE shows Jira's
 message and keeps your results, but the sets may be incomplete.
@@ -316,6 +336,8 @@ project sits under one baseline at most, and a baseline cannot be a
 descendant; PIE says where a project already sits if you try. **Remove
 baseline** asks first and takes its descendants out of the mapping with it.
 Nothing in Jira changes.
+
+![The Baselines dialog with two baselines and their descendants](images/project-map-05-baselines.png)
 
 With at least one baseline, the Project map orders its columns by baseline:
 each baseline, then its descendants, under a header naming the baseline.
@@ -389,6 +411,14 @@ all three views.
   - Drag to pan, hold Ctrl and turn the wheel or use **+** and **−** to zoom,
     and **Fit** to see everything. Changing a filter lays the graph out again.
 
+  ![The project network centred on ALPHA](images/link-map-03-network.png)
+
+  ![The issue graph centred on ALPHA-104, with its details on the right](images/link-map-04-issues.png)
+
+  ![The Link map flow, coloured by link type](images/link-map-02-flow.png)
+
+![The Link map grid: links counted from one project to another](images/link-map-01-grid.png)
+
   **Projects** and **Issues** above the diagram switch between projects and
   the issues themselves. **Issues** draws each issue as a box with its key, a
   short summary and a border coloured by status. Each relationship is one
@@ -435,6 +465,8 @@ The **Statistics** page counts the run on screen without contacting Jira. Only
 issues your query matched are counted. Issues reached through links count only
 towards how far an issue reaches.
 
+![Statistics over a run: the four figures, the charts and the per-project table](images/statistics-01-view.png)
+
 The numbers at the top are:
 
 - how many issues are not finished, and their median age in days
@@ -460,6 +492,8 @@ Jira has no product base or client fields of its own, so you tell PIE which
 custom fields hold them. Choose **Jira fields** and enter each field's name as
 Jira shows it:
 
+![The Jira fields dialog](images/settings-01-jira-fields.png)
+
 - **Product base**, counted on the Statistics page. A field with several
   options gives an issue several product bases.
 - **Client visibility**, an option such as how likely a customer is to see
@@ -484,6 +518,8 @@ itself. Tick the rows you want in Results, or the box in the header for every
 row on the page, and choose **Open N as cases**. An issue that already has a
 case keeps it, with the date it was first opened.
 
+![Three rows ticked in Results and the Open 3 as cases button](images/cases-01-open-from-results.png)
+
 Rows with a case show **Case**, and the **Case** filter shows all rows, only
 those with a case, or only those without. Cases are kept on this computer for
 the profile and survive a restart and a new run. When a run doesn't match an
@@ -497,10 +533,14 @@ shows its summary when the run on screen holds the issue, and how many of its
 projects have a verdict and how many are affected. Choose a case to open it;
 until you do, the right side asks you to.
 
+![A case with its notes and a verdict for each project](images/cases-02-case-page.png)
+
 A case has notes and a list of projects to assess. PIE saves the notes when
 you leave their box, so they are kept if you open another case or tab, and
 **Save notes** saves them on the spot. **Add projects** searches Jira's project list by key or name.
 Tick the projects you want and add them. A project starts at *not assessed*.
+
+![Add projects, with three projects ticked](images/cases-03-add-projects.png)
 
 For each project, pick a verdict: *not assessed*, *investigating*,
 *affected* or *not affected*, and give a reason if you like. PIE stores the
@@ -523,6 +563,8 @@ profile. PIE never sets a verdict by itself and writes nothing to Jira.
 
 Below the projects, **Find evidence** reads the case's issue from Jira and
 suggests evidence for other projects:
+
+![Suggested evidence for a case, grouped by project](images/cases-04-evidence.png)
 
 - its links to issues in other projects, labelled with the link's own words
   (for example "is cloned by"). These are strong evidence.
@@ -550,6 +592,8 @@ ALPHA-101 with the phrase "retry counter".
 Each cell gives that case's verdict for the project, or a dash when the
 project is not on the case. The last row counts how many cases have affected
 each project. Choose a case's key to open it in the list. **List** goes back.
+
+![The grid of cases against projects](images/cases-05-grid.png)
 
 ## Export to Excel
 
@@ -581,6 +625,8 @@ A cycle is one reporting period, such as a week or a release. **New cycle**
 on the Cycles tab asks for a name and keeps a copy of every case with its
 projects, verdicts and reasons. Verdicts you change afterwards do not change
 the cycle, so it still says what was true when you took it.
+
+![A cycle: what changed, and its grid of cases against projects](images/cycles-01-view.png)
 
 Choose a cycle in the list to see what changed since the last cycle published
 before it: the cases that are new, the cases that are gone, and each project
@@ -618,6 +664,8 @@ the same page. If the page was deleted in Confluence, PIE writes a new one.
 Choose an issue's key in Results to open its details beside the table: its
 summary, project, status, priority, client visibility and the full client
 impact text. **Close details** or Escape closes them.
+
+![Issue details open beside the Results table](images/results-02-issue-details.png)
 
 Only a saved query's last run is kept. Other results are gone when you close
 PIE or run another query, and PIE needs a connection to Jira to run one.
