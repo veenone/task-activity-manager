@@ -23,6 +23,10 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
   charts over a run (#453, #454, #455).
 - The same first-run screen TAM and XTM show when there is no profile. Its
   button opens Manage profiles (#643).
+- A new profile can reuse the Jira connection of a TAM or XTM profile: pick it
+  under **Reuse connection from** and PIE copies its Jira URL and token. The
+  project is not copied, and a token changed later in the other app has to be
+  entered in PIE as well (#673).
 - Each view keeps its filters, page, selection and sub-view when you switch
   tabs, until you switch profile (#546).
 

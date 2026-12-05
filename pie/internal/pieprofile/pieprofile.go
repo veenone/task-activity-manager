@@ -6,9 +6,11 @@ package pieprofile
 import (
 	"errors"
 	"net/url"
+	"os"
 	"path/filepath"
 	"strings"
 
+	"agile-suite/core/profile"
 	"agile-suite/core/shareddb"
 	"agile-suite/pie/internal/demo"
 )
@@ -47,4 +49,30 @@ func ValidateFields(name, jiraURL string) error {
 		return errors.New("a profile needs a Jira URL starting with http:// or https://")
 	}
 	return nil
+}
+
+// Shared lists the TAM and XTM profiles whose Jira connection a PIE profile
+// can start from (#673). A Kiwi profile's credential is a username and
+// password, not a Jira token, and a demo profile has none, so neither is
+// listed. A missing database is no profiles, and is not created.
+func Shared(path string) ([]profile.Profile, error) {
+	if _, err := os.Stat(path); err != nil {
+		return nil, nil
+	}
+	db, err := shareddb.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	defer db.Close()
+	all, err := profile.NewManager(db.DB()).List()
+	if err != nil {
+		return nil, err
+	}
+	out := []profile.Profile{}
+	for _, p := range all {
+		if p.Backend != "kiwi" && !demo.Is(p.JiraURL) {
+			out = append(out, p)
+		}
+	}
+	return out, nil
 }

@@ -38,7 +38,8 @@ _Avoid_: verified failing, shown failing
 **PIE**:
 Project Issue Explorer, the Quality team's app in `pie/`. It starts from a
 JQL filter, not from a project, so its profiles have no project key and live
-in its own database rather than the shared one.
+in its own database rather than the shared one. A new one can copy the Jira
+URL and token of a shared profile, never its project.
 _Avoid_: project explorer, the third app
 
 **TAM**:

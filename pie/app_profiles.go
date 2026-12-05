@@ -166,3 +166,37 @@ func (a *App) ImportProfile() (profile.Profile, error) {
 	}
 	return p, nil
 }
+
+// SharedConnections lists the TAM and XTM profiles a new PIE profile can take
+// its Jira connection from (#673).
+func (a *App) SharedConnections() ([]profile.Profile, error) {
+	return pieprofile.Shared(a.sharedPath)
+}
+
+// CreateProfileFromShared creates a profile with the Jira URL and token of a
+// TAM or XTM profile. The URL is the source's own, so its token is never sent
+// to another host, and the token is copied inside the credential store
+// without reaching the frontend. The project is not taken: PIE has none.
+func (a *App) CreateProfileFromShared(name, sourceID string) (profile.Profile, error) {
+	if err := a.requireStore(); err != nil {
+		return profile.Profile{}, err
+	}
+	shared, err := pieprofile.Shared(a.sharedPath)
+	if err != nil {
+		return profile.Profile{}, fmt.Errorf("read the TAM and XTM profiles: %w", err)
+	}
+	for _, src := range shared {
+		if src.ID != sourceID {
+			continue
+		}
+		token, err := a.creds.Load(src.ID)
+		if err != nil {
+			return profile.Profile{}, fmt.Errorf("read the token from the selected profile: %w", err)
+		}
+		if strings.TrimSpace(token) == "" {
+			return profile.Profile{}, errors.New("the selected profile has no stored token to reuse")
+		}
+		return a.CreateProfile(name, src.JiraURL, token)
+	}
+	return profile.Profile{}, errors.New("the selected profile is no longer there to reuse")
+}
