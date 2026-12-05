@@ -27,6 +27,8 @@ no successful snapshot yet.
 Each row is one Test, not a reusable project-level dataset. Expand a row to see
 a definition card for each scope that exists:
 
+![The Datasets catalog with one Test expanded](images/datasets-01-catalog.png)
+
 - **Default dataset**: the parameters and rows defined on the Test.
 - **Plan overrides**: a different dataset for that Test, defined in a Test
   Plan.

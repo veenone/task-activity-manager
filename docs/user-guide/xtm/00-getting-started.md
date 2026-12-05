@@ -12,7 +12,9 @@ A sync pulls changes from Jira into the cache. Run one when you start work and w
 
 ## Connect your first profile
 
-A profile is one connection to one Jira project. When you open XTM with no profiles, it shows the **New profile** form.
+A profile is one connection to one Jira project. When you open XTM with no profiles, it shows a first-run screen, the same one TAM and PIE use. Click **Create a profile** to open the **New profile** form in a dialog.
+
+![The first-run screen with no profile](images/getting-started-17-first-run.png)
 
 1. Fill in the form:
    - **Profile name**: any name you will recognise, for example `QA: Project X`.
@@ -95,6 +97,8 @@ When you have pending changes, a yellow **N pending** button appears in the top 
    - **Discard all** reverts every pending change. XTM asks you to confirm first, because this cannot be undone.
 
 3. While the commit runs, a bar at the top of the dialog counts the changes sent so far out of the total and names the key going out now. A long list takes a while, so the bar is how you know it is still moving.
+
+   ![A commit of 300 changes part of the way through](images/getting-started-16-commit-progress.png)
 
 4. Read the result at the top of the dialog. Successful commits leave the list. Failures and conflicts stay so you can retry or discard them. When Jira answers that it is getting too many requests, XTM waits as long as Jira asks and sends the change again, up to three times and for half a minute at most, before it counts the change as failed.
 

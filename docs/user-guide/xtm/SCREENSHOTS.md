@@ -32,6 +32,15 @@ columns: date / tester / environment), **44** (Plan / Set run roll-up), **45**
 **47** (add tests to an existing execution), **48** (PAT show/hide toggle), and
 **49** (TLS / certificate settings).
 
+**New for 1.12.0.** The per-view guides gained six figures, named by view
+like the rest of their images: `getting-started-16-commit-progress.png` (a
+commit caught part of the way through; import a few hundred updates first so it
+runs long enough), `getting-started-17-first-run.png` (no profile),
+`browse-18-import-update.png` (Validate on a file with a `Key` column),
+`browse-19-status-chips.png` (the Browse grid), `containers-13-export-excel.png`
+(Actions open on a Test Plan) and `datasets-01-catalog.png` (one Test expanded
+after **Scan datasets**).
+
 ## How to capture
 
 1. **Run the app on a demo profile** so every screen has rich data and no Jira is

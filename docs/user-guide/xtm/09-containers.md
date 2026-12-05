@@ -137,12 +137,15 @@ To add tests to the selected container, click **+ Add tests** on its card. Find 
 The **Actions** menu holds the rest:
 
 - **Rename Test Execution…** (or Set or Plan). Clicking the container's title on the card renames it too.
+- **Export to Excel…**, for a Test Set or Test Plan, writes every test in it to an XLSX workbook: its fields, its combined run status and one row per step, with a second sheet that names the plan or set. You can edit the workbook and import it back; see [Update existing tests from a spreadsheet](01-browse.md#update-existing-tests-from-a-spreadsheet).
 - **Generate pytest…** and **Generate pytest (unittest class)…** save a pytest skeleton with one test per member. XTM asks where to save the file, then shows its path.
 - **Delete Test Execution…** deletes the container after you confirm.
 
 On a demo profile, **Regenerate sample data** and **Clean sample data…** reset the generated containers.
 
 ![The Actions menu](images/containers-06-actions-menu.png)
+
+![The Actions menu of a Test Plan, with Export to Excel](images/containers-13-export-excel.png)
 
 ## Import JUnit results
 
