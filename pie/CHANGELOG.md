@@ -8,7 +8,7 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 
 ## [Unreleased]
 
-## [0.2.0] - 2026-12-03
+## [0.2.0] - 2026-12-06
 
 ### Added
 
