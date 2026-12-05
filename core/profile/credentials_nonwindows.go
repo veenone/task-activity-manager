@@ -3,6 +3,7 @@
 package profile
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/zalando/go-keyring"
@@ -32,6 +33,9 @@ func (k *keyringCredentialStore) Save(profileID, secret string) error {
 
 func (k *keyringCredentialStore) Load(profileID string) (string, error) {
 	secret, err := keyring.Get(keyringService, profileID)
+	if errors.Is(err, keyring.ErrNotFound) {
+		return "", fmt.Errorf("load credential: %w", ErrNoCredential)
+	}
 	if err != nil {
 		return "", fmt.Errorf("load credential: %w", err)
 	}

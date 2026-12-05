@@ -8,6 +8,11 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 
 ## [Unreleased]
 
+### Fixed
+
+- Creating a profile with **Copy of** a profile that has no stored token now
+  says so, where it showed the credential store's own error (#676).
+
 ## [1.12.0] - 2026-12-03
 
 ### Added

@@ -3,6 +3,7 @@
 package profile
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/danieljoos/wincred"
@@ -31,6 +32,9 @@ func (w *windowsCredentialStore) Save(profileID, secret string) error {
 
 func (w *windowsCredentialStore) Load(profileID string) (string, error) {
 	cred, err := wincred.GetGenericCredential(credentialPrefix + profileID)
+	if errors.Is(err, wincred.ErrElementNotFound) {
+		return "", fmt.Errorf("load credential: %w", ErrNoCredential)
+	}
 	if err != nil {
 		return "", fmt.Errorf("load credential: %w", err)
 	}
