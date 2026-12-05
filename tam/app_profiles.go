@@ -85,12 +85,9 @@ func (a *App) CreateProfileReusingToken(name, jiraURL, projectKey, scopeJQL, sou
 	if err := suiteprofiles.ValidateFields(name, jiraURL, projectKey); err != nil {
 		return profile.Profile{}, err
 	}
-	token, err := a.creds.Load(sourceProfileID)
+	token, err := profile.TokenToReuse(a.creds, sourceProfileID)
 	if err != nil {
-		return profile.Profile{}, fmt.Errorf("read the token from the selected profile: %w", err)
-	}
-	if strings.TrimSpace(token) == "" {
-		return profile.Profile{}, errors.New("the selected profile has no stored token to reuse")
+		return profile.Profile{}, err
 	}
 	return a.CreateProfile(name, jiraURL, projectKey, scopeJQL, token, "", false)
 }

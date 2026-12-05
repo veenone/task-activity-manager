@@ -189,12 +189,9 @@ func (a *App) CreateProfileFromShared(name, sourceID string) (profile.Profile, e
 		if src.ID != sourceID {
 			continue
 		}
-		token, err := a.creds.Load(src.ID)
+		token, err := profile.TokenToReuse(a.creds, src.ID)
 		if err != nil {
-			return profile.Profile{}, fmt.Errorf("read the token from the selected profile: %w", err)
-		}
-		if strings.TrimSpace(token) == "" {
-			return profile.Profile{}, errors.New("the selected profile has no stored token to reuse")
+			return profile.Profile{}, err
 		}
 		return a.CreateProfile(name, src.JiraURL, token)
 	}

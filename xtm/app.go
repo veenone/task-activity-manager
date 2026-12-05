@@ -340,12 +340,9 @@ func (a *App) CreateProfileReusingToken(name, jiraURL, projectKey, scopeJQL, bug
 	if err := a.requireStore(); err != nil {
 		return profile.Profile{}, err
 	}
-	token, err := a.creds.Load(sourceProfileID)
+	token, err := profile.TokenToReuse(a.creds, sourceProfileID)
 	if err != nil {
-		return profile.Profile{}, fmt.Errorf("read token from the selected profile: %w", err)
-	}
-	if strings.TrimSpace(token) == "" {
-		return profile.Profile{}, fmt.Errorf("the selected profile has no stored token to reuse")
+		return profile.Profile{}, err
 	}
 	// TLS settings are passed through rather than defaulted. They travel with
 	// the server URL, so a profile copied from one that needs a custom CA or a
