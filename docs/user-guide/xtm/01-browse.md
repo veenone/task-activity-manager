@@ -4,6 +4,10 @@ Browse is where you find, read and edit test cases. The left sidebar groups the 
 
 ![The Browse view](images/browse-01-grid.png)
 
+Each status is a chip coloured by its Jira status category. The pager under the grid has first, previous, next and last buttons, the page size, and a page box that jumps as soon as it holds a valid number.
+
+![The test grid with status chips and the pager](images/browse-19-status-chips.png)
+
 ## Find tests
 
 ### Group the sidebar
@@ -188,6 +192,21 @@ Changing the search or the replacement after a scan clears the list, because the
 5. Click **Import**. The tests become pending creates. Commit them from the Pending list.
 
    ![The import result](images/browse-17-import-done.png)
+
+### Update existing tests from a spreadsheet
+
+The import can change tests you already have, as well as create new ones.
+
+1. In the test list toolbar, click **Import template**. It writes the checked tests, or every filtered test when none are checked, to an XLSX workbook with their keys, fields and steps.
+2. Edit the workbook. Leave a cell empty to leave that field alone.
+3. Import the file as above and map its `Key` column to **Key (updates that test)**. A row with the key of a synced test updates that test. A row with no key creates a test.
+4. Click **Validate**. XTM lists each row as a create, an update or unchanged, and says why it skips a row.
+
+   ![Validate listing one create, two updates and one unchanged row](images/browse-18-import-update.png)
+
+5. Click **Import**. The updates become pending edits, steps included, and wait for Commit like any other change.
+
+A workbook from **Export to Excel** in [Containers](09-containers.md) has the same layout and imports the same way.
 
 ## Troubleshooting
 

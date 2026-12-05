@@ -35,6 +35,11 @@ _Avoid_: verified failing, shown failing
 
 ## agile-suite
 
+**Agile Suite**:
+The product the three apps belong to, and the name users see. TAM, XTM and
+PIE are its apps; none of them is a companion to the others.
+_Avoid_: the monorepo (for the product), the tools
+
 **PIE**:
 Project Issue Explorer, the Quality team's app in `pie/`. It starts from a
 JQL filter, not from a project, so its profiles have no project key and live
@@ -48,8 +53,8 @@ shows them in the Backlog, Epics, Boards, Sprints, Reports and Rituals views.
 _Avoid_: task manager, the activity app
 
 **XTM**:
-Xray Test Manager, the app in `xtm/`. A separate product line in the same
-repository, with its own releases and its own default branch upstream.
+Xray Test Manager, the app in `xtm/`. One of the three Agile Suite apps,
+released on its own under the `xtm/` tag prefix.
 _Avoid_: the test app, xray manager
 
 **Profile**:
