@@ -138,6 +138,7 @@ The **Actions** menu holds the rest:
 
 - **Rename Test Execution…** (or Set or Plan). Clicking the container's title on the card renames it too.
 - **Export to Excel…**, for a Test Set or Test Plan, writes every test in it to an XLSX workbook: its fields, its combined run status and one row per step, with a second sheet that names the plan or set. You can edit the workbook and import it back; see [Update existing tests from a spreadsheet](01-browse.md#update-existing-tests-from-a-spreadsheet).
+- **Export to Excel…**, for a Test Execution (sub-task executions included), writes its results: the same columns, with **Run Status** holding the test's result in this execution, plus who ran each test and when, its environment, defects and run comment, and each step's result and comment. A second sheet names the execution, its environments and Test Plans, and counts the tests by result. A bar shows how far it has got, because results XTM hasn't cached cost one request per test. If some can't be read, the file is still written and a message names those tests. Importing this file does not upload run results; use [Import JUnit](#import-junit-results) for that.
 - **Generate pytest…** and **Generate pytest (unittest class)…** save a pytest skeleton with one test per member. XTM asks where to save the file, then shows its path.
 - **Delete Test Execution…** deletes the container after you confirm.
 

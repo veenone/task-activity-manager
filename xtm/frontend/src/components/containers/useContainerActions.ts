@@ -1,8 +1,9 @@
-import { SeedSampleContainers, CleanSampleData, CreateContainerAndAllocate, EditContainer, DeleteContainer, SetContainerEnvironments, DeallocateTests, SetTestRunStatus, BulkSetTestRunStatus, UnlinkBugFromRun, SetTestRunComment, BulkEditContainers, ExportPytest, ExportContainerTests, BrowserOpenURL, GetRunRollupBreakdown, errMsg } from "../../api";
+import { SeedSampleContainers, CleanSampleData, CreateContainerAndAllocate, EditContainer, DeleteContainer, SetContainerEnvironments, DeallocateTests, SetTestRunStatus, BulkSetTestRunStatus, UnlinkBugFromRun, SetTestRunComment, BulkEditContainers, ExportPytest, BrowserOpenURL, GetRunRollupBreakdown, errMsg } from "../../api";
 import { usePrompt } from "../usePrompt";
 import { useConfirm } from "../useConfirm";
 import { useNotice } from "../useNotice";
 import type { ContainerState } from "./useContainerState";
+import { useContainerExport } from "./useContainerExport";
 
 export interface ContainerViewProps {
   onChanged: () => void;
@@ -29,6 +30,7 @@ export function useContainerActions(s: ContainerState, p: ContainerViewProps) {
   const { prompt } = usePrompt();
   const { confirm } = useConfirm();
   const { notice } = useNotice();
+  const exporting = useContainerExport(s);
 
   // removeTest unassigns a single Test from the selected container (FR-3.4–3.6),
   // queued for commit.
@@ -325,19 +327,6 @@ export function useContainerActions(s: ContainerState, p: ContainerViewProps) {
     }
   }
 
-  // exportToExcel writes the selected plan's or set's tests, with their steps,
-  // to a workbook the test import can read back (#656, #657).
-  async function exportToExcel() {
-    if (!selected) return;
-    setError("");
-    try {
-      const path = await ExportContainerTests(profileId, selected);
-      if (path) await notice({ title: "Export saved", message: path });
-    } catch (e) {
-      setError(errMsg(e));
-    }
-  }
-
   async function deleteContainer() {
     if (!selected) return;
     if (
@@ -377,7 +366,7 @@ export function useContainerActions(s: ContainerState, p: ContainerViewProps) {
     }
   }
 
-  return { removeTest, setRunStatus, unlinkBug, setRunComment, commitInlineRename, addEnvironment, removeEnvironment, applyBatchEnv, seed, cleanSample, toggleRun, toggleRowSort, rowSortIndicator, applyBulkRunStatus, openParent, openBug, newContainer, renameContainer, generatePytest, exportToExcel, deleteContainer, openBreakdown };
+  return { removeTest, setRunStatus, unlinkBug, setRunComment, commitInlineRename, addEnvironment, removeEnvironment, applyBatchEnv, seed, cleanSample, toggleRun, toggleRowSort, rowSortIndicator, applyBulkRunStatus, openParent, openBug, newContainer, renameContainer, generatePytest, ...exporting, deleteContainer, openBreakdown };
 }
 
 export type ContainerActions = ReturnType<typeof useContainerActions>;

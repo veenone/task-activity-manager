@@ -1581,6 +1581,20 @@ export namespace main {
 	        this.startupError = source["startupError"];
 	    }
 	}
+	export class ExecutionExport {
+	    path: string;
+	    missing: string[];
+	
+	    static createFrom(source: any = {}) {
+	        return new ExecutionExport(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.path = source["path"];
+	        this.missing = source["missing"];
+	    }
+	}
 	export class HealthInfo {
 	    ok: boolean;
 	    error: string;

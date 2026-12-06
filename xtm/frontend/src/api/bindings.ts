@@ -95,6 +95,7 @@ export {
   ContainerTestsMatching,
   ExportPytest,
   ExportContainerTests,
+  ExportExecutionResults,
   MoveTestToFolder,
   BulkMoveToFolder,
   ListTests,

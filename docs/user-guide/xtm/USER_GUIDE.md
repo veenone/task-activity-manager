@@ -1340,6 +1340,25 @@ it to update the tests (see
 Steps load lazily in XTM, so tests whose steps were never opened are fetched
 from Xray during the export, which takes longer on a large plan.
 
+### Export an execution's results to Excel
+
+With a Test Execution selected, sub-task executions included,
+**Actions → Export to Excel…** writes its results. The **Tests** sheet has the
+columns of the plan export, with **Run Status** holding the test's result in
+this execution, and adds **Executed By**, **Started**, **Finished**, **Run
+Environment**, **Defects** and **Run Comment** for each test, and **Step
+Status** and **Step Comment** for each step. Where XTM has a run's step
+results, the rows show the steps as they were run. A test without them keeps
+its rows with those two columns empty. The second sheet names the execution:
+key, summary, status, environments, linked Test Plans, the number of tests and
+the count for each result.
+
+Step results XTM hasn't cached are fetched from Jira, one request per test, so
+a bar shows how far the export has got. If some can't be read, the file is
+still written and a message names the tests that are missing them. A
+data-driven test shows its overall result, not one per iteration. Importing
+this file does not upload run results.
+
 ### Generate a pytest scaffold
 
 From a Test Plan or Execution you can generate a **pytest** scaffold for its

@@ -3,6 +3,8 @@ package testrepo
 import (
 	"fmt"
 	"strings"
+
+	"agile-suite/xtm/internal/backend"
 )
 
 // The test sheet is the one spreadsheet layout XTM writes a Test with its
@@ -32,6 +34,17 @@ const (
 	sheetColCucumberScenario  = "Cucumber Scenario"
 	sheetColCucumberType      = "Scenario Type"
 	sheetColGenericDefinition = "Generic Test Definition"
+
+	// The columns only a Test Execution's export has (#661). The import has no
+	// field for any of them and ignores them.
+	sheetColExecutedBy     = "Executed By"
+	sheetColStarted        = "Started"
+	sheetColFinished       = "Finished"
+	sheetColRunEnvironment = "Run Environment"
+	sheetColDefects        = "Defects"
+	sheetColRunComment     = "Run Comment"
+	sheetColStepStatus     = "Step Status"
+	sheetColStepComment    = "Step Comment"
 )
 
 // testsSheetName is the first sheet of every test workbook. The import reads
@@ -54,6 +67,11 @@ type sheetTest struct {
 	Steps         []Step
 	Preconditions []string
 	RunStatus     string
+	// Run and Results are a Test Execution's: the run of this Test in it, and
+	// that run's step results. When there are results they are the rows, as
+	// they hold the steps as they were run; otherwise Steps are.
+	Run     ExecMemberRun
+	Results []backend.RunStepResult
 }
 
 // testSheetHeader returns the sheet's columns. withRunStatus adds the Run
@@ -92,6 +110,28 @@ func testSheetRows(header []string, st sheetTest) [][]string {
 		sheetColCucumberScenario:  t.CucumberScenario,
 		sheetColCucumberType:      t.CucumberType,
 		sheetColGenericDefinition: t.GenericDefinition,
+		sheetColExecutedBy:        st.Run.ExecutedBy,
+		sheetColStarted:           st.Run.StartedAt,
+		sheetColFinished:          st.Run.FinishedAt,
+		sheetColRunEnvironment:    st.Run.Environment,
+		sheetColDefects:           strings.Join(st.Run.Defects, ", "),
+		sheetColRunComment:        st.Run.Comment,
+	}
+	if len(st.Results) > 0 {
+		rows := make([][]string, 0, len(st.Results))
+		for i, res := range st.Results {
+			cells := map[string]string{}
+			if i == 0 {
+				cells = fields
+			}
+			cells[sheetColAction] = res.Action
+			cells[sheetColData] = res.Data
+			cells[sheetColExpected] = res.Expected
+			cells[sheetColStepStatus] = res.Status
+			cells[sheetColStepComment] = res.Comment
+			rows = append(rows, sheetRow(header, cells))
+		}
+		return rows
 	}
 	if len(st.Steps) == 0 {
 		return [][]string{sheetRow(header, fields)}

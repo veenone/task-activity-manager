@@ -8,6 +8,12 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 
 ## [Unreleased]
 
+### Added
+
+- A Test Execution has **Export to Excel…** too, with each test's run and each
+  step's result and comment, and a summary sheet of the execution. Importing
+  the file does not upload run results (#661).
+
 ## [1.12.0] - 2026-12-06
 
 ### Added

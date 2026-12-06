@@ -195,6 +195,8 @@ export function ExportDatasetCSV(arg1:string,arg2:testrepo.Dataset):Promise<stri
 
 export function ExportDiagnostics():Promise<string>;
 
+export function ExportExecutionResults(arg1:string,arg2:string):Promise<main.ExecutionExport>;
+
 export function ExportGapReport(arg1:testrepo.GapResult,arg2:string):Promise<string>;
 
 export function ExportImportTemplate():Promise<string>;
