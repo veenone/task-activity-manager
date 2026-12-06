@@ -8,12 +8,7 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 
 ## [Unreleased]
 
-### Fixed
-
-- Creating a profile with **Copy of** a profile that has no stored token now
-  says so, where it showed the credential store's own error (#676).
-
-## [1.12.0] - 2026-12-03
+## [1.12.0] - 2026-12-06
 
 ### Added
 
@@ -139,6 +134,10 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
   alert. The pending markers have names instead of reading as "black
   circle" (#537).
 - The More actions menu in Requirements opens fully inside the panel (#591).
+
+**Profiles**
+- Creating a profile with **Copy of** a profile that has no stored token now
+  says so, where it showed the credential store's own error (#676).
 
 ## [1.11.0] - 2026-11-13
 

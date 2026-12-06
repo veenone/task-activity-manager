@@ -8,12 +8,7 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 
 ## [Unreleased]
 
-### Fixed
-
-- Creating a profile with **Reuse token from** a profile that has no stored token now
-  says so, where it showed the credential store's own error (#676).
-
-## [1.2.0] - 2026-12-03
+## [1.2.0] - 2026-12-06
 
 A release about the parts of Jira a team plans around beyond the backlog:
 releases, components, the links between issues, attachments and time logged.
@@ -177,6 +172,10 @@ pager, status chips, dates and top bar, so the two apps work the same way.
 **Ritual pages are cleaned with an allowlist**
 - The read-only ritual view rebuilds a Confluence page body from an allowlist
   of tags and attributes. The denylist before it let some markup through.
+
+**Profiles**
+- Creating a profile with **Reuse token from** a profile that has no stored token now
+  says so, where it showed the credential store's own error (#676).
 
 ## [1.1.0] - 2026-10-23
 
