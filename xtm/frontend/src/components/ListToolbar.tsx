@@ -82,7 +82,7 @@ export function ListToolbar({ search, onSearch, searchLabel, placeholder, tour, 
     <div className="list-toolbar">
       <div className="list-search">
         {filtered && show && picked && (
-          <button type="button" className="list-token" aria-label={`Remove filter ${picked.label}`} onClick={() => show.onPick(show.defaultValue)}>
+          <button type="button" className="list-token" aria-label={`Remove filter ${picked.label}`} title={`Remove filter ${picked.label}`} onClick={() => show.onPick(show.defaultValue)}>
             {picked.label}
             <span aria-hidden="true"> ✕</span>
           </button>
