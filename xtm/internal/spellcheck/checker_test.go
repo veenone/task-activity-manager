@@ -65,3 +65,26 @@ func TestSuggestionsCappedAtThree(t *testing.T) {
 		t.Errorf("suggestions = %v, want <= 3", got[0].Suggestions)
 	}
 }
+
+// A ${NAME} placeholder is a dataset parameter's name, not prose: the name
+// is the author's, so it is not in any dictionary (#267).
+func TestCheckTextSkipsDatasetPlaceholders(t *testing.T) {
+	c := testChecker()
+	text := "The user can reset ${hostnme} and ${ passwrd } and recieve it"
+	got := c.CheckText("description", text)
+	if len(got) != 1 || got[0].Word != "recieve" {
+		t.Fatalf("findings = %+v, want only recieve", got)
+	}
+	// Offsets still point into the original text after a skipped span.
+	if text[got[0].Offset:got[0].Offset+got[0].Length] != "recieve" {
+		t.Errorf("offset %d does not slice to recieve", got[0].Offset)
+	}
+}
+
+func TestCheckTextStillChecksAnUnclosedPlaceholder(t *testing.T) {
+	c := testChecker()
+	got := c.CheckText("description", "the ${passwrd and the user")
+	if len(got) != 1 || got[0].Word != "passwrd" {
+		t.Fatalf("findings = %+v, want passwrd flagged: nothing closes the span", got)
+	}
+}

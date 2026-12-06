@@ -35,6 +35,21 @@ func TestStepFingerprintEquality(t *testing.T) {
 	}
 }
 
+// A ${NAME} is compared as written: two steps that read the same parameter are
+// the same step, and ones that read different parameters are not, even where
+// the surrounding text is identical (#267).
+func TestStepFingerprintComparesPlaceholdersAsWritten(t *testing.T) {
+	host := []Step{{Action: "Ping ${HOST}", Expected: "Reply from ${HOST}"}}
+	hostAgain := []Step{{Action: "ping  ${HOST}", Expected: "reply from ${HOST}"}}
+	port := []Step{{Action: "Ping ${PORT}", Expected: "Reply from ${PORT}"}}
+	if StepFingerprint(host) != StepFingerprint(hostAgain) {
+		t.Error("the same placeholder should fingerprint equal")
+	}
+	if StepFingerprint(host) == StepFingerprint(port) {
+		t.Error("different placeholders should fingerprint differently")
+	}
+}
+
 func newDupRepo(t *testing.T) *Repository {
 	t.Helper()
 	st, err := store.Open(filepath.Join(t.TempDir(), "dup.db"))
