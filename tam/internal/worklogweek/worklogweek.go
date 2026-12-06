@@ -74,7 +74,21 @@ func Build(assigned []backend.Issue, lookup func(key string) (backend.Issue, boo
 		seen[iss.Key] = true
 		v.Rows = append(v.Rows, Row{Issue: iss, Assigned: true, Cached: true})
 	}
-	for _, group := range [][]backend.LoggedWork{remote, pending} {
+	// An entry with a pending change is drawn from the journal alone, which
+	// also takes it off a day the change moves it away from.
+	changed := map[string]bool{}
+	for _, e := range pending {
+		if e.Log.ID != "" {
+			changed[e.Log.ID] = true
+		}
+	}
+	kept := []backend.LoggedWork{}
+	for _, e := range remote {
+		if !changed[e.Log.ID] {
+			kept = append(kept, e)
+		}
+	}
+	for _, group := range [][]backend.LoggedWork{kept, pending} {
 		for _, e := range group {
 			if backend.OnDays(e.Log.Started, fromDay, toDay) {
 				v.Entries = append(v.Entries, e)

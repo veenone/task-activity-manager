@@ -64,6 +64,8 @@ A sync also asks Jira what your token is allowed to do in the project. An action
 | Assign Issues | Changing the assignee |
 | Link Issues | Adding a link |
 | Work On Issues | Logging work |
+| Edit Own Worklogs | Editing a worklog entry Jira holds |
+| Delete Own Worklogs | Deleting a worklog entry Jira holds |
 | Create Attachments | Attaching files |
 
 TAM only disables what Jira said no to. Before the first sync, in demo mode, and for a card that belongs to another project, everything stays enabled and Jira decides at commit. If an administrator changes your permissions, sync again to pick the change up.

@@ -37,3 +37,15 @@ export const MAX_DAY_HOURS = 24;
 // draw them against.
 export const WorklogWeek: (profileId: string, fromDay: string, toDay: string) => Promise<WorklogWeekView> =
   App.WorklogWeek as unknown as (profileId: string, fromDay: string, toDay: string) => Promise<WorklogWeekView>;
+
+// EditPendingWorklog rewrites an entry Commit has not sent. A blank started
+// keeps the entry's own.
+export const EditPendingWorklog: (profileId: string, pendingId: number, key: string, timeSpent: string, comment: string, started: string) => Promise<void> =
+  App.EditPendingWorklog;
+
+// EditWorklog and DeleteWorklog journal a change to the reader's own entry in
+// Jira. was is the entry as shown, which Commit holds Jira's against.
+export const EditWorklog: (profileId: string, key: string, was: Worklog, timeSpent: string, comment: string, started: string) => Promise<void> =
+  App.EditWorklog as unknown as (profileId: string, key: string, was: Worklog, timeSpent: string, comment: string, started: string) => Promise<void>;
+export const DeleteWorklog: (profileId: string, key: string, was: Worklog) => Promise<void> =
+  App.DeleteWorklog as unknown as (profileId: string, key: string, was: Worklog) => Promise<void>;

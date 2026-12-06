@@ -130,7 +130,7 @@ func discardOne(ctx context.Context, tx *sql.Tx, profileID string, p journal.Pen
 		// Nor when a component's delete was queued.
 	case p.EntityType == EntityLink:
 		// A link that was never pushed: nothing on the row to revert.
-	case p.EntityType == EntityWorklog:
+	case p.EntityType == EntityWorklog, p.EntityType == EntityWorklogChange:
 		// Nor a worklog: Jira holds the entries and TAM cached none of
 		// them, so the journal row is the whole of it. Without this case the
 		// default branch below would read the row's field as an issue column

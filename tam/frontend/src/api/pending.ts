@@ -83,6 +83,10 @@ export const ENTITY_SPRINT_CREATE = "sprint_create";
 // key is the issue key, its field the entry's started stamp, and its afterVal
 // the entry as JSON.
 export const ENTITY_WORKLOG = "worklog";
+// ENTITY_WORKLOG_CHANGE is the journal entity of a change to an entry Jira
+// holds: its field is the worklog id, its beforeVal the entry as read, and its
+// afterVal the new entry, or "" to delete it.
+export const ENTITY_WORKLOG_CHANGE = "worklog_change";
 
 // ENTITY_BOARD_CREATE is the journal entity of a board drafted in TAM,
 // mirroring issuerepo.EntityBoardCreate. Its entityKey is the draft's
@@ -241,7 +245,7 @@ export interface CommitResult {
   linked: { key: string; toKey: string; type: string }[];
   // logged names each worklog entry pushed; optional for the reason
   // createdSprints is, since fixtures written before it do not carry it.
-  logged?: { key: string; timeSpent: string }[];
+  logged?: { key: string; timeSpent: string; change?: string }[];
   // attached names each file uploaded; optional for the same reason.
   attached?: { key: string; name: string }[];
   // moved is optional for the same reason CommitFailure's fields are.

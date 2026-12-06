@@ -387,8 +387,15 @@ the target. Days that do not fit are under a button at its end, such as
 **+6 more**. Picking a day opens it, and **Log and go to next gap** logs the
 entry and moves on to the next.
 
-The view does not edit or delete entries Jira already holds, and it does not
-know about holidays or leave. An issue you logged on that TAM has not synced
+**Edit** in the day panel corrects a pending entry in place, its issue
+included. On an entry Jira holds, **Edit** and **Delete** queue a change that
+Commit sends and **Discard** takes back; deleting asks first. The day totals
+and the strip follow the pending change. If the entry changed or went away in
+Jira since you read it, Commit reports a conflict and writes nothing. These
+need Edit Own Worklogs and Delete Own Worklogs.
+
+The view shows only your own entries, and it does not know about holidays or
+leave. An issue you logged on that TAM has not synced
 is listed with its time but cannot be logged on from here.
 
 ## 9. Epics
@@ -726,8 +733,8 @@ missing permissions in a line of text at the top, so the reason is readable
 without a mouse. The permissions are Manage Sprints for the sprint actions, Schedule Issues for ranking
 and sprint moves, Create Issues for new issues and import, Edit Issues for
 field edits, Transition Issues for column moves, Assign Issues for the
-assignee, Link Issues, Work On Issues for logging work, and Create
-Attachments. TAM disables only what Jira said no to, so before the first sync,
+assignee, Link Issues, Work On Issues for logging work, Edit Own Worklogs and
+Delete Own Worklogs for changing it, and Create Attachments. TAM disables only what Jira said no to, so before the first sync,
 in demo mode, and for a card from another project, everything stays enabled
 and Jira decides at commit. Sync again after an administrator changes your
 permissions. Column limits and creating a board are not covered.

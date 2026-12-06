@@ -137,6 +137,9 @@ export interface Worklog {
   comment: string;
   pending?: boolean;
   pendingId?: number;
+  // deleted is an entry whose removal the journal holds: it keeps its
+  // timeSpent and counts for no seconds.
+  deleted?: boolean;
 }
 
 // One comment on an issue. Named IssueComment because Comment is a DOM

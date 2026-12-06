@@ -191,9 +191,9 @@ function describe(g: PendingGroup, project: string, heldReasons: string[], unpus
       row, field: link.removeId ? "Remove link" : "Link", before: "", after: `${link.type} (${link.direction}) ${link.toKey} ${link.toSummary}`,
       discardLabel: link.removeId ? `Discard the removal of the link to ${link.toKey}` : `Discard link to ${link.toKey}`,
     })),
-    ...g.worklogs.map(({ row, log }) => ({
-      row, field: "Work log", before: "", after: worklogEntryLine(log),
-      discardLabel: `Discard the ${log.timeSpent} entry on ${g.key}`,
+    ...g.worklogs.map(({ row, log, was }) => ({
+      row, field: "Work log", before: was ? worklogEntryLine(was) : "", after: log.deleted ? "Delete the entry" : worklogEntryLine(log),
+      discardLabel: was ? `Discard the change to the ${was.timeSpent} entry on ${g.key}` : `Discard the ${log.timeSpent} entry on ${g.key}`,
     })),
     ...g.attachments.map(({ row, file }) => ({
       row, field: "Attachment", before: "", after: attachmentLine(file.name, file.size),

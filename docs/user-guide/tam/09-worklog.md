@@ -32,7 +32,7 @@ Saturday and Sunday have no target. They are narrow, and widen to show a total w
 Press a cell. The panel on the right opens on that day and shows:
 
 - How the day stands against the target.
-- Every entry you logged that day, on any issue, in the order they started. The entries of the issue you pressed are outlined. A pending entry can be discarded here.
+- Every entry you logged that day, on any issue, in the order they started. The entries of the issue you pressed are outlined. Each can be corrected here; see [Changing an entry](#changing-an-entry).
 - The form that adds an entry: issue, time spent, started, comment.
 
 An empty cell opens with the form ready. A cell that has time on it opens on the entries, and **Add entry** brings up the form.
@@ -53,6 +53,16 @@ The buttons under **Time spent** fill the field in one press. **Fill the day** p
 
 The **Issue** list in the form changes which issue the entry goes on and keeps what you have typed. Pressing another cell starts an empty form.
 
+## Changing an entry
+
+Every entry in the day panel has **Edit**. For an entry that is still pending, you can change its issue, time, start and comment, and it stays one pending change. **Discard** drops it.
+
+An entry Jira already holds has **Edit** and **Delete**. Editing changes its time, start and comment; Jira cannot move an entry to another issue. Deleting asks first and names the entry. Both are pending changes: the day totals and **Days to fill** count them straight away, **Discard** takes them back, and they reach Jira when you commit. An entry waiting to be deleted says **To be deleted on Commit**.
+
+Before sending a change, Commit reads the entry again. If its time, start or comment changed in Jira since you read it, or the entry is gone, nothing is written and the commit reports a conflict. Discard the change, then make it again on the entry as it now stands.
+
+**Edit** and **Delete** need the Jira permissions Edit Own Worklogs and Delete Own Worklogs. Without one, its button is disabled and says why.
+
 ## Days to fill
 
 When a workday in the last 14 days is under the target, a strip above the grid lists it, newest first. The days that do not fit the window are under a button at the end of the strip, such as **+6 more**. When the day you have open is one of those, the button names it. Picking a day moves the grid to that week and opens the panel on it, keeping the issue you were logging on.
@@ -61,7 +71,7 @@ When a workday in the last 14 days is under the target, a strip above the grid l
 
 ## What it does not do
 
-- It does not edit or delete an entry Jira already holds. Do that in Jira.
+- It does not edit or delete other people's entries.
 - It does not know about public holidays or leave. A day off shows as short until 14 days have passed.
 - An issue you logged on that TAM has not synced, such as one in another project, is listed with its time but cannot be logged on from here.
 

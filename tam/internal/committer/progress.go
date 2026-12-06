@@ -114,7 +114,7 @@ func ownerPhase(r journal.PendingChange) string {
 		return "links"
 	case issuerepo.EntityAttachment:
 		return "attachments"
-	case issuerepo.EntityWorklog:
+	case issuerepo.EntityWorklog, issuerepo.EntityWorklogChange:
 		return "worklogs"
 	}
 	return ""

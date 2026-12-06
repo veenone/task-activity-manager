@@ -16,7 +16,7 @@ import {
   ListUnpushableEdits,
 } from "../api";
 import { ENTITY_BOARD_CREATE, ENTITY_SPRINT_COMPLETE, ENTITY_SPRINT_DELETE, ENTITY_SPRINT_START, SPRINT_ENTITIES, VERSION_ENTITIES, COMPONENT_ENTITIES, isMoveEntity } from "../api";
-import { ENTITY_ATTACHMENT, ENTITY_WORKLOG } from "../api";
+import { ENTITY_ATTACHMENT, ENTITY_WORKLOG, ENTITY_WORKLOG_CHANGE } from "../api";
 import type { AttachmentDraft, DraftBoard, DraftSprint, IssueDraft, LinkDraft, PendingChange, Worklog } from "../api";
 import { keys } from "./keys";
 import { invalidateWrites } from "./invalidate";
@@ -207,7 +207,8 @@ export interface PendingGroup {
   boardRow: PendingChange | null;
   edits: PendingChange[];
   links: { row: PendingChange; link: LinkDraft }[];
-  worklogs: { row: PendingChange; log: Worklog }[];
+  // was is the entry in Jira that a worklog change is a change to.
+  worklogs: { row: PendingChange; log: Worklog; was?: Worklog }[];
   attachments: { row: PendingChange; file: AttachmentDraft }[];
   moves: PendingChange[];
 }
@@ -276,9 +277,11 @@ export function groupPending(rows: PendingChange[]): PendingGroup[] {
       } catch {
         g.edits.push(row);
       }
-    } else if (row.entityType === ENTITY_WORKLOG) {
+    } else if (row.entityType === ENTITY_WORKLOG || row.entityType === ENTITY_WORKLOG_CHANGE) {
       try {
-        g.worklogs.push({ row, log: JSON.parse(row.afterVal) as Worklog });
+        const was = row.entityType === ENTITY_WORKLOG_CHANGE ? (JSON.parse(row.beforeVal) as Worklog) : undefined;
+        const log = row.afterVal ? (JSON.parse(row.afterVal) as Worklog) : { ...(was as Worklog), deleted: true };
+        g.worklogs.push({ row, log, was });
       } catch {
         g.edits.push(row);
       }

@@ -78,3 +78,18 @@ func (c *Client) AddWorklog(ctx context.Context, key, started, timeSpent, commen
 	}
 	return c.Post(ctx, "/rest/api/2/issue/"+url.PathEscape(key)+"/worklog", body)
 }
+
+func worklogPath(key, id string) string {
+	return "/rest/api/2/issue/" + url.PathEscape(key) + "/worklog/" + url.PathEscape(id)
+}
+
+// UpdateWorklog rewrites one entry. Unlike AddWorklog it always sends the
+// comment, because leaving it out would keep the one being removed.
+func (c *Client) UpdateWorklog(ctx context.Context, key, id, started, timeSpent, comment string) error {
+	return c.Put(ctx, worklogPath(key, id), map[string]any{"started": started, "timeSpent": timeSpent, "comment": comment})
+}
+
+// DeleteWorklog removes one entry.
+func (c *Client) DeleteWorklog(ctx context.Context, key, id string) error {
+	return c.Delete(ctx, worklogPath(key, id))
+}

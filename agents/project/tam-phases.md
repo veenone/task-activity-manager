@@ -2514,6 +2514,16 @@ stored: worklogs are read from Jira each time, like the panel's section.
 - The day target is the profile setting `worklog_day_hours`; unset or not a
   number between 0 and 24 reads as 8.
 
+Changing entries (#664): `WorklogEntryActions` -> `App.EditPendingWorklog`
+for a row the journal holds, which is rewritten by id, and `App.EditWorklog` /
+`App.DeleteWorklog` for one Jira holds, journalled as `worklog_change` (field =
+worklog id, before_val = the entry as shown, after_val = `WorklogDraft`, ""
+to delete). `committer.pushWorklogChange` reads the issue's worklogs again and
+refuses when started, seconds or comment differ from before_val.
+`backend.MergeWorklogs` and `worklogweek.Build` draw a changed entry from the
+journal alone. A pending deletion carries `deleted` and zero seconds, so totals
+need no special case.
+
 ## Issue attachments (#514)
 
 The detail panel's Attachments section lists Jira's files and journals new

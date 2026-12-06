@@ -28,6 +28,18 @@ func (b *Backend) AddWorklog(ctx context.Context, key string, d backend.WorklogD
 	return b.c.AddWorklog(ctx, key, d.Started, d.TimeSpent, d.Comment)
 }
 
+var _ backend.WorklogEditBackend = (*Backend)(nil)
+
+// UpdateWorklog rewrites one entry as the draft has it.
+func (b *Backend) UpdateWorklog(ctx context.Context, key, id string, d backend.WorklogDraft) error {
+	return b.c.UpdateWorklog(ctx, key, id, d.Started, d.TimeSpent, d.Comment)
+}
+
+// DeleteWorklog removes one entry.
+func (b *Backend) DeleteWorklog(ctx context.Context, key, id string) error {
+	return b.c.DeleteWorklog(ctx, key, id)
+}
+
 // fieldWorklog is the field name a search asks the worklogs for, and the
 // key they come back under.
 const fieldWorklog = "worklog"
