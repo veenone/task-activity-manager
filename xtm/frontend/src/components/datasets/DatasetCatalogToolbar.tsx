@@ -57,6 +57,11 @@ export function DatasetCatalogToolbar({ state }: { state: DatasetCatalogState })
         >
           {state.syncing ? "Scanning…" : "Scan datasets"}
         </button>
+        {state.syncing && (
+          <button className="btn" onClick={() => void state.cancel()}>
+            Cancel scan
+          </button>
+        )}
       </div>
     </div>
   );

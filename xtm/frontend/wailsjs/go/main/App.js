@@ -110,6 +110,10 @@ export function CacheExternalPreconditions(arg1, arg2) {
   return window['go']['main']['App']['CacheExternalPreconditions'](arg1, arg2);
 }
 
+export function CancelDatasetCatalog() {
+  return window['go']['main']['App']['CancelDatasetCatalog']();
+}
+
 export function ChangeTestType(arg1, arg2, arg3) {
   return window['go']['main']['App']['ChangeTestType'](arg1, arg2, arg3);
 }

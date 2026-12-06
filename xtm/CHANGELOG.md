@@ -10,6 +10,8 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 
 ### Added
 
+- A dataset scan can be cancelled with **Cancel scan**. The last complete
+  catalog is kept and the view says the scan was cancelled (#300).
 - A Test Execution has **Export to Excel…** too, with each test's run and each
   step's result and comment, and a summary sheet of the execution. Importing
   the file does not upload run results (#661).

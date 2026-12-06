@@ -56,6 +56,7 @@ func recoverToError(method string, errp *error) {
 // callable from the React frontend.
 type App struct {
 	ctx            context.Context
+	datasetScan    scanControl
 	emitEvent      func(context.Context, string, ...interface{})
 	store          *store.Store
 	shared         *coreStore.DB

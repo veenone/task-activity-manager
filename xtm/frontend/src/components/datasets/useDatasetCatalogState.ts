@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { SyncDatasetCatalog, errMsg } from "../../api";
+import { CancelDatasetCatalog, SyncDatasetCatalog, errMsg } from "../../api";
 import { useProfile } from "../../contexts/ProfileContext";
 import { useSync } from "../../contexts/SyncContext";
 import { useViewState } from "@agile-suite/core";
@@ -44,6 +44,8 @@ export function useDatasetCatalogState() {
   );
   const [syncing, setSyncing] = useState(false);
   const [syncError, setSyncError] = useState("");
+  const [cancelled, setCancelled] = useState(false);
+  const cancelling = useRef(false);
 
   const query = useMemo(
     () => ({
@@ -72,6 +74,8 @@ export function useDatasetCatalogState() {
   async function sync() {
     if (!profileId || !canSync || syncing) return;
     setSyncError("");
+    setCancelled(false);
+    cancelling.current = false;
     setSyncing(true);
     beginSync({
       initialProgress: {
@@ -87,13 +91,22 @@ export function useDatasetCatalogState() {
       await SyncDatasetCatalog(profileId);
       await queryClient.invalidateQueries({ queryKey: keys.datasets(profileId) });
     } catch (error) {
-      const message = errMsg(error);
-      setSyncError(message);
-      failSync(message);
+      // A scan the reader stopped is not a failure: nothing was published.
+      if (cancelling.current) setCancelled(true);
+      else {
+        const message = errMsg(error);
+        setSyncError(message);
+        failSync(message);
+      }
     } finally {
       setSyncing(false);
       endSync();
     }
+  }
+
+  async function cancel() {
+    cancelling.current = true;
+    await CancelDatasetCatalog();
   }
 
   return {
@@ -116,6 +129,8 @@ export function useDatasetCatalogState() {
       setExpandedKey((current) => (current === key ? "" : key)),
     syncing,
     syncError,
+    cancelled,
+    cancel,
     canSync,
     sync,
   };

@@ -5,6 +5,7 @@ import {
   ImportDatasetCSV as importDatasetCSVBinding,
   ExportDatasetCSV as exportDatasetCSVBinding,
   SyncDatasetCatalog as syncDatasetCatalogBinding,
+  CancelDatasetCatalog as cancelDatasetCatalogBinding,
   ListDatasetCatalog as listDatasetCatalogBinding,
   GetDatasetCatalogDetail as getDatasetCatalogDetailBinding,
   GetParameterizedRun as getParameterizedRunBinding,
@@ -41,6 +42,12 @@ export async function SaveTestDataset(
 
 export async function SyncDatasetCatalog(profileId: string): Promise<void> {
   await syncDatasetCatalogBinding(profileId);
+}
+
+// CancelDatasetCatalog stops the scan that is running. The scan's own call
+// then fails, and the last complete results stay.
+export async function CancelDatasetCatalog(): Promise<void> {
+  await cancelDatasetCatalogBinding();
 }
 
 export async function ListDatasetCatalog(
