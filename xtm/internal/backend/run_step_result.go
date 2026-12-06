@@ -61,3 +61,9 @@ type RunStepResultManager interface {
 	// its own id rather than by the step it belongs to.
 	SetRunStepStatus(ctx context.Context, execKey, testKey, stepResultID, status string) error
 }
+
+// RunStepReader reads a run's step results for a backend that can show them but
+// not take a write, which is what Xray is (#661).
+type RunStepReader interface {
+	ReadRunSteps(ctx context.Context, execKey, testKey string) ([]RunStepResult, error)
+}

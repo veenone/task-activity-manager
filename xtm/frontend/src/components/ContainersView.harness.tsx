@@ -16,6 +16,10 @@ import * as confirmModule from "./useConfirm";
 // bug" gate, so every dependency below is stubbed to the minimum shape that
 // gets a Test Execution with one FAILed member row on screen.
 
+// The one notice every mocked useNotice shows, so a test can read it.
+const hoisted = vi.hoisted(() => ({ notice: vi.fn(async (_: { title: string; message: string }) => {}) }));
+export const noticeSpy = hoisted.notice;
+
 vi.mock("../api", () => ({
   ListContainers: vi.fn(async (_profileId: string, kind: string) =>
     kind === "testexec"
@@ -82,6 +86,8 @@ vi.mock("../api", () => ({
   BulkEditContainers: vi.fn(),
   ExportPytest: vi.fn(),
   ExportContainerTests: vi.fn(async () => ""),
+  ExportExecutionResults: vi.fn(async () => ({ path: "", missing: [] })),
+  EventsOn: vi.fn(() => () => {}),
   SyncContainers: vi.fn(),
   BrowserOpenURL: vi.fn(),
   GetRunRollupBreakdown: vi.fn(async () => []),
@@ -129,7 +135,7 @@ vi.mock("./useConfirm", () => ({
   confirmFn,
 }));
 vi.mock("./useNotice", () => ({
-  useNotice: () => ({ notice: vi.fn(async () => {}) }),
+  useNotice: () => ({ notice: hoisted.notice }),
 }));
 
 const mockUseCapabilities = vi.fn();

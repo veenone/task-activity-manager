@@ -6,6 +6,7 @@ import (
 
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 
+	"agile-suite/xtm/internal/backend"
 	"agile-suite/xtm/internal/testrepo"
 )
 
@@ -64,4 +65,56 @@ func (a *App) ExportImportTemplateFromTests(profileID string, q testrepo.Query, 
 		return "", fmt.Errorf("write template: %w", err)
 	}
 	return path, nil
+}
+
+// ExecutionExport is what exporting a Test Execution reports: the saved path,
+// "" when the user cancelled, and the tests whose results could not be read.
+type ExecutionExport struct {
+	Path    string   `json:"path"`
+	Missing []string `json:"missing"`
+}
+
+// ExportExecutionResults writes a Test Execution's tests with their run and step
+// results to a user-chosen XLSX file (#661). It emits "export:progress" after
+// each test, since uncached step results cost a call each.
+func (a *App) ExportExecutionResults(profileID, execKey string) (ExecutionExport, error) {
+	if err := a.requireStore(); err != nil {
+		return ExecutionExport{}, err
+	}
+	path, err := a.askSavePath("Export execution to Excel",
+		exportFilename(sanitizeFilename(execKey)+"-results.xlsx"),
+		runtime.FileFilter{DisplayName: "Excel", Pattern: "*.xlsx"})
+	if err != nil || path == "" {
+		return ExecutionExport{}, err
+	}
+	data, missing, err := a.repo.ExportExecutionResults(profileID, execKey, a.cachedOrFetchedSteps, a.cachedOrFetchedRunSteps,
+		func(done, total int) {
+			a.emitEvent(a.ctx, "export:progress", map[string]int{"done": done, "total": total})
+		})
+	if err != nil {
+		return ExecutionExport{}, err
+	}
+	if err := os.WriteFile(path, data, 0o644); err != nil {
+		return ExecutionExport{}, fmt.Errorf("write export: %w", err)
+	}
+	return ExecutionExport{Path: path, Missing: missing}, nil
+}
+
+// cachedOrFetchedRunSteps is a testrepo.RunResultSource: the cached step
+// results, which carry any uncommitted pick, else the backend's.
+func (a *App) cachedOrFetchedRunSteps(profileID, execKey, testKey string) ([]backend.RunStepResult, error) {
+	if cached, found, err := a.repo.RunStepResults(profileID, execKey, testKey); err != nil || found {
+		return cached, err
+	}
+	b, err := a.backendFor(profileID)
+	if err != nil {
+		return nil, err
+	}
+	if b.Capabilities().SupportsRunStepResults {
+		return a.GetRunStepResults(profileID, execKey, testKey, true)
+	}
+	if reader, ok := b.(backend.RunStepReader); ok {
+		return reader.ReadRunSteps(a.ctx, execKey, testKey)
+	}
+	return nil, backend.ErrUnsupported
 }

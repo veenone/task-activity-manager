@@ -362,6 +362,10 @@ export function ExportDiagnostics() {
   return window['go']['main']['App']['ExportDiagnostics']();
 }
 
+export function ExportExecutionResults(arg1, arg2) {
+  return window['go']['main']['App']['ExportExecutionResults'](arg1, arg2);
+}
+
 export function ExportGapReport(arg1, arg2) {
   return window['go']['main']['App']['ExportGapReport'](arg1, arg2);
 }

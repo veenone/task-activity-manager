@@ -9,6 +9,7 @@ import { LinkBugPicker } from "./LinkBugPicker";
 import { TestDetail } from "./TestDetail";
 import { useNotice } from "./useNotice";
 import { useContainerState } from "./containers/useContainerState";
+import { ExportProgress } from "./containers/ExportProgress";
 import { useContainerActions } from "./containers/useContainerActions";
 import type { ContainerViewProps } from "./containers/useContainerActions";
 import { ContainerPickerBar } from "./containers/ContainerPickerBar";
@@ -66,6 +67,8 @@ export function ContainersView(p: ContainerViewProps) {
       ) : (
         <>
       <ContainerPickerBar s={s} a={a} p={p} />
+
+      {a.exportProgress && <ExportProgress {...a.exportProgress} />}
 
       {(listError || error || boardQuery.error) && (
         <div className="error-text">
