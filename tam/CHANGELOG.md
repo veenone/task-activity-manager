@@ -8,13 +8,10 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 
 ## [Unreleased]
 
-### Added
-
-- The Worklog view corrects entries. A pending one is edited in place. Your own
-  entries in Jira can be edited or deleted as pending changes, and Commit
-  reports a conflict instead of overwriting one that changed in Jira (#664).
-
 ## [1.2.0] - 2026-12-06
+
+Rebuilt on 2026-12-06 with the worklog editing marked below. The version number
+did not change.
 
 A release about the parts of Jira a team plans around beyond the backlog:
 releases, components, the links between issues, attachments and time logged.
@@ -23,6 +20,11 @@ answer to the first try never arrived. TAM and XTM now share their dialogs,
 pager, status chips, dates and top bar, so the two apps work the same way.
 
 ### Added
+
+**Added after the first build**
+- The Worklog view corrects entries. A pending one is edited in place. Your own
+  entries in Jira can be edited or deleted as pending changes, and Commit
+  reports a conflict instead of overwriting one that changed in Jira (#664).
 
 **Releases and components (#605)**
 - Sync caches the project's fix versions and components, and each issue's.
