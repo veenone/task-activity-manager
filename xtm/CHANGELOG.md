@@ -10,6 +10,8 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 
 ### Changed
 
+- The spellcheck skips `${NAME}` dataset placeholders instead of reporting the
+  parameter name as a typo (#267).
 - The Preconditions and Requirements lists have one row of controls instead of
   three: search, View (usage filter and sort), **⋯** (now with Sync) and a **+**
   button. Sync is a click further, and the create button shows its name on hover

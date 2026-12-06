@@ -9,6 +9,8 @@ Spellcheck scans your synced tests for typos in the summary, the description and
 1. Click **Scan for typos**. While it runs the button reads **Scanning…**.
 2. When it finishes, the count of issues appears next to the button and the table fills in.
 
+The scan skips dataset placeholders such as `${hostname}`, because the name is the parameter's and not a word.
+
 ![417 findings](images/spellcheck-02-results.png)
 
 Each row is one finding: the test, the field, the word, a snippet of the context, and suggested replacements.

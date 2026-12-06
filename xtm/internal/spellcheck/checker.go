@@ -111,6 +111,14 @@ func (c *Checker) CheckText(field, text string) []Finding {
 	var out []Finding
 	n := len(text)
 	for i := 0; i < n; {
+		// ${NAME} is a dataset parameter's name, written by the test's author,
+		// so it is not prose. An unclosed one is left to be checked as text.
+		if text[i] == '$' && i+1 < n && text[i+1] == '{' {
+			if end := strings.IndexByte(text[i:], '}'); end >= 0 {
+				i += end + 1
+				continue
+			}
+		}
 		if !isWordByte(text[i]) {
 			i++
 			continue
