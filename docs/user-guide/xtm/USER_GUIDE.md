@@ -990,7 +990,16 @@ it. In edit mode you can:
 - **+ Add tests** to link more tests.
 - Delete the precondition (queued for commit).
 
-Create a new precondition with **New precondition**:
+The row above the list holds the search box, **View**, **⋯** and a **+** button.
+The search box shows how many preconditions there are. **View** has the usage
+filter (All, With tests, Without tests) and the sort; picking the sort key that
+is already in use reverses the direction. A filter other than All shows as a
+token in the search box, and **View** is tinted; click the token to clear it.
+**Sync** is in the **⋯** menu, with the time it last ran this session. The
+Requirements list has the same row, without the usage filter.
+
+Create a new precondition with **New precondition** (the **+** button; hover it
+for the name):
 
 ![Figure 17: New precondition dialog](images/17-precondition-create.png)
 *Figure 17 — Creating a precondition. It is created in Jira on the next commit.*
@@ -1002,7 +1011,7 @@ precondition is created, the dialog asks for them under Description, and
 
 ### Importing preconditions
 
-**Import…**, under the **⋯** beside **New precondition**, reads a `.csv` or
+**Import…**, in the **⋯** menu of the preconditions list, reads a `.csv` or
 `.xlsx` file with
 the columns Summary, Type, Condition, Description and Labels. **Download
 template** saves a CSV with those columns and two example rows. After you
@@ -1063,11 +1072,11 @@ requirement detail.*
 
 ### Creating, importing & linking requirements
 
-- **New requirement** drafts a requirement in a left-docked panel: pick the
+- **+** (New requirement) drafts a requirement in a left-docked panel: pick the
   project and issue type and write a markdown summary. It gets a temporary key
   locally and is created in Jira on the next commit.
-- **⋯** beside **New requirement** holds the actions used less often:
-  **Sources…**, **Import…** and **Export audit…**.
+- **⋯** holds the actions used less often: **Sync**, **Sources…**, **Import…**
+  and **Export audit…**.
 - **Import…** loads requirements from a CSV or XLSX file, de-duplicating by
   summary (like Gap Analysis) and offering a downloadable template.
 - **Link…** relates the selected requirement to other requirements (for example

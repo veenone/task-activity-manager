@@ -26,7 +26,7 @@ import { Markdown } from "./Markdown";
 import { MarkdownField } from "./MarkdownField";
 import { Menu } from "./Menu";
 import { Pager } from "@agile-suite/core";
-import { SortControl } from "./SortControl";
+import { ListToolbar, syncMenuItem } from "./ListToolbar";
 import { keyCompare, cmpStr, applyDir } from "../sort";
 import { useConfirm } from "./useConfirm";
 
@@ -200,12 +200,14 @@ export function RequirementsView({ onChanged }: Props) {
   const sel = list.find((r) => r.key === selected) ?? null;
 
   const [syncing, setSyncing] = useState(false);
+  const [syncedAt, setSyncedAt] = useState<Date | null>(null);
   async function syncRequirements() {
     setSyncing(true);
     setError("");
     setNotice("");
     try {
       await SyncRequirements(profileId);
+      setSyncedAt(new Date());
       onChanged?.();
       setNotice("Requirements refreshed from Jira.");
     } catch (e) {
@@ -316,80 +318,56 @@ export function RequirementsView({ onChanged }: Props) {
     <div className={`reqs${detailKey ? " reqs-with-detail" : ""}`}>
       <div className="reqs-list">
         <div className="reqs-list-head">
-          {/* View controls: filter (fills space) + partial Sync + Sort */}
-          <div className="reqs-head-row">
-            <input
-              className="precond-search"
-              data-tour="requirements-tools"
-              placeholder="Filter by key or summary…"
-              value={filter}
-              onChange={(e) => setFilter(e.target.value)}
-            />
-            <button
-              className="btn"
-              onClick={syncRequirements}
-              disabled={syncing}
-              title="Refresh just the requirements from Jira, without syncing everything else"
-            >
-              {syncing ? "Syncing…" : "Sync"}
-            </button>
-            <SortControl
-              fields={[
+          <ListToolbar
+            search={filter}
+            onSearch={setFilter}
+            searchLabel="Search requirements"
+            placeholder={`Search ${list.length} requirements`}
+            tour="requirements-tools"
+            sort={{
+              fields: [
                 { value: "key", label: "Key" },
                 { value: "coverage", label: "Coverage" },
                 { value: "tests", label: "Tests" },
                 { value: "status", label: "Status" },
-              ]}
-              field={sortField}
-              desc={sortDesc}
-              onChange={(f, d) => {
+              ],
+              field: sortField,
+              desc: sortDesc,
+              onChange: (f, d) => {
                 setSortField(f);
                 setSortDesc(d);
-              }}
-            />
-          </div>
-          {/* Data actions. The create button keeps the label it was renamed
-              to; the rest sit behind one trigger, because four full-width
-              labels on one row wrapped this narrow panel into two rows of
-              equal-weight buttons with no primary among them (#325). The row is
-              Preconditions' toolbar, set right, which is also what leaves the
-              right-aligned menu room to open inside the panel (#591). */}
-          <div className="precond-list-toolbar">
-            <button
-              className="btn btn-primary precond-new"
-              onClick={() => setShowCreateReq(true)}
-              title="Create a new requirement here. It's pushed to Jira when you commit"
-            >
-              New requirement
-            </button>
-            <Menu
-              label="⋯"
-              triggerLabel="More actions"
-              triggerClassName="btn precond-new"
-              align="right"
-              items={[
-                {
-                  key: "sources",
-                  label: "Sources…",
-                  title: "Choose which projects to pull requirements from",
-                  onClick: () => setShowSources(true),
-                },
-                {
-                  key: "import",
-                  label: "Import…",
-                  title: "Import requirements from a CSV or XLSX file",
-                  onClick: () => setShowImportReqs(true),
-                },
-                {
-                  key: "export",
-                  label: "Export audit…",
-                  title: "Export the coverage and sign-off audit as CSV or XLSX",
-                  disabled: busy || list.length === 0,
-                  onClick: exportAudit,
-                },
-              ]}
-            />
-          </div>
+              },
+            }}
+            actions={[
+              syncMenuItem({
+                syncing,
+                canSync: true,
+                syncedAt,
+                title: "Refresh just the requirements from Jira, without syncing everything else",
+                onClick: () => void syncRequirements(),
+              }),
+              {
+                key: "sources",
+                label: "Sources…",
+                title: "Choose which projects to pull requirements from",
+                onClick: () => setShowSources(true),
+              },
+              {
+                key: "import",
+                label: "Import…",
+                title: "Import requirements from a CSV or XLSX file",
+                onClick: () => setShowImportReqs(true),
+              },
+              {
+                key: "export",
+                label: "Export audit…",
+                title: "Export the coverage and sign-off audit as CSV or XLSX",
+                disabled: busy || list.length === 0,
+                onClick: exportAudit,
+              },
+            ]}
+            create={{ label: "New requirement", title: "Create a new requirement here. It's pushed to Jira when you commit", onClick: () => setShowCreateReq(true) }}
+          />
           {notice && <p className="reqs-notice muted">{notice}</p>}
         </div>
         <div className="reqs-coverage-summary">

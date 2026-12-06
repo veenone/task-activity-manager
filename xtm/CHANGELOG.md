@@ -8,6 +8,13 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 
 ## [Unreleased]
 
+### Changed
+
+- The Preconditions and Requirements lists have one row of controls instead of
+  three: search, View (usage filter and sort), **⋯** (now with Sync) and a **+**
+  button. Sync is a click further, and the create button shows its name on hover
+  rather than on the button (#331).
+
 ### Added
 
 - A dataset scan can be cancelled with **Cancel scan**. The last complete

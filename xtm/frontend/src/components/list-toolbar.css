@@ -1,0 +1,69 @@
+/* The one row above the Preconditions and Requirements lists (#331). */
+.list-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+/* The token sits inside the search box, so a filter in force stays visible
+   with the View menu closed. */
+.list-search {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px 0 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  background: var(--surface-2);
+}
+.list-search:focus-within {
+  border-color: var(--accent);
+}
+.list-search-input {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 5px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: var(--fs-sm);
+}
+.list-search-input:focus-visible {
+  outline: 2px solid transparent;
+}
+.list-token {
+  flex-shrink: 0;
+  margin-left: 4px;
+  padding: 2px 6px;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.list-view,
+.list-toolbar .btn {
+  flex-shrink: 0;
+}
+.list-view-on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.list-create {
+  min-width: 32px;
+  font-weight: 700;
+}
+.list-menu-heading {
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+.list-menu-sub {
+  display: block;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
