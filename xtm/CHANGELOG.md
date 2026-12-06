@@ -8,26 +8,19 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 
 ## [Unreleased]
 
-### Changed
+## [1.12.0] - 2026-12-06
 
-- The spellcheck skips `${NAME}` dataset placeholders instead of reporting the
-  parameter name as a typo (#267).
-- The Preconditions and Requirements lists have one row of controls instead of
-  three: search, View (usage filter and sort), **⋯** (now with Sync) and a **+**
-  button. Sync is a click further, and the create button shows its name on hover
-  rather than on the button (#331).
+Rebuilt on 2026-12-06 with the changes marked below. The version number did not
+change.
 
 ### Added
 
+**Added after the first build**
 - A dataset scan can be cancelled with **Cancel scan**. The last complete
   catalog is kept and the view says the scan was cancelled (#300).
 - A Test Execution has **Export to Excel…** too, with each test's run and each
   step's result and comment, and a summary sheet of the execution. Importing
   the file does not upload run results (#661).
-
-## [1.12.0] - 2026-12-06
-
-### Added
 
 **Tests out to Excel and back**
 - With a Test Plan or Test Set selected, Actions has Export to Excel. It writes
@@ -58,6 +51,13 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
   New Test is hidden until there is one (#643).
 
 ### Changed
+
+- The Preconditions and Requirements lists have one row of controls instead of
+  three: search, View (usage filter and sort), **⋯** (now with Sync) and a **+**
+  button. Sync is a click further, and the create button shows its name on hover
+  rather than on the button (#331).
+- The spellcheck skips `${NAME}` dataset placeholders instead of reporting the
+  parameter name as a typo (#267).
 
 **XTM and TAM share their parts and their look**
 - A Jira status is a chip coloured by its status category, the way TAM draws
