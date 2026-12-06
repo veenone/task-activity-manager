@@ -7,8 +7,9 @@ export function usePreconditionsActions(s: PreconditionsState, p: PreconditionsV
   const { profileId, confirm, beginSync, endSync, canSync, selected, setSelected, setError, setNotice, setEditing, setSyncing, summaryDraft, setSummaryDraft, descDraft, setDescDraft, condDraft, setCondDraft, typeDraft, setTypeDraft, selectedPre } = s;
   const { onChanged } = p;
 
-  async function syncPreconditions() {
-    if (!canSync) return;
+  // syncPreconditions answers whether the refresh went through.
+  async function syncPreconditions(): Promise<boolean> {
+    if (!canSync) return false;
     setError("");
     setNotice("");
     setSyncing(true);
@@ -17,8 +18,10 @@ export function usePreconditionsActions(s: PreconditionsState, p: PreconditionsV
       await SyncPreconditions(profileId);
       onChanged();
       setNotice("Preconditions refreshed from Jira.");
+      return true;
     } catch (e) {
       setError(errMsg(e));
+      return false;
     } finally {
       endSync();
       setSyncing(false);

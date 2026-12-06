@@ -8,10 +8,10 @@ The tab only appears when the profile's backend supports precondition objects. X
 
 ## Find a precondition
 
-- Type in **Filter preconditions…** to search by key or summary.
-- **Sort** orders the list by Key, Type, Status or Usage. The arrow next to it flips the order.
-- The pills under the toolbar filter by use: **All**, **With tests** and **Without tests**. Preconditions without tests are often left over and safe to retire.
-- **Sync** refreshes only the preconditions from Jira.
+- The search box above the list shows how many preconditions there are. Type in it to search by key or summary.
+- **View** holds the sort (Key, Type, Status or Usage) and the usage filter (**All**, **With tests**, **Without tests**). Picking the sort key already in use flips the order. Preconditions without tests are often left over and safe to retire.
+- A filter other than All shows as a token in the search box and tints **View**. Click the token to clear it.
+- **Sync**, in the **⋯** menu, refreshes only the preconditions from Jira and shows when it last ran.
 
 ![Only the preconditions no test uses](images/preconditions-05-filter.png)
 
@@ -23,7 +23,7 @@ The detail shows the summary and the type. **Condition** and **Description** exp
 
 ## Create a precondition
 
-1. Click **New precondition**.
+1. Click **+** (named New precondition on hover).
 2. Fill in **Summary**, then pick the **Type**. **Condition** holds the state itself, for example "Given the user is authenticated". Markdown is supported.
 3. Click **Create**.
 
@@ -54,10 +54,10 @@ You can also link a precondition from a test: open the test in [Browse](01-brows
 
 ## Import preconditions
 
-**⋯** beside **New precondition** holds the actions used less often. **Import…** there opens **Import preconditions (CSV or XLSX)**. It works like the test import: choose a file, check the column mapping, validate, then import. The imported preconditions become pending creates.
+**⋯** holds the actions used less often. **Import…** there opens **Import preconditions (CSV or XLSX)**. It works like the test import: choose a file, check the column mapping, validate, then import. The imported preconditions become pending creates.
 
 ## Troubleshooting
 
 - **The tab is missing.** The backend does not support precondition objects, or the profile is a Kiwi TCMS profile.
-- **Usage counts look wrong.** Run **Sync** in the list header, then a full sync if the counts still disagree with Jira.
+- **Usage counts look wrong.** Run **Sync** from the **⋯** menu, then a full sync if the counts still disagree with Jira.
 - **Duplicate preconditions.** The [Duplicates](04-duplicates.md) view has a Preconditions mode that finds them.

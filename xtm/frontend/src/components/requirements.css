@@ -1,16 +1,6 @@
 /* The Requirements view, the new-requirement panel and the requirement rows
    in the test detail. Moved from App.css (#644). */
 
-/* -283: Requirements sort-by matches the precond-sort look (border-radius 5px,
-   surface-2 background, 12px font) — mirrors .precond-list-head .sort-field. */
-.reqs-list-head .sort-field {
-  border: 1px solid var(--border-strong);
-  border-radius: 5px;
-  padding: 5px 8px;
-  background: var(--surface-2);
-  color: var(--text);
-  font-size: var(--fs-sm);
-}
 .reqs {
   flex: 1;
   display: grid;
@@ -24,8 +14,6 @@
   flex-direction: column;
   min-height: 0;
 }
-/* .reqs-filter is no longer a separate standalone input; styling comes from
-   .precond-search applied directly to the input element inside .reqs-head-row. */
 .reqs-coverage-summary {
   display: flex;
   flex-wrap: wrap;
@@ -128,24 +116,12 @@
 .reqs-with-detail .detail {
   position: relative;
 }
-/* Requirements list panel header — flex-col container whose rows match the
-   Preconditions panel structure (.precond-list-head / .precond-list). */
+/* Requirements list panel header: the toolbar row (ListToolbar) and a notice. */
 .reqs-list-head {
   display: flex;
   flex-direction: column;
   gap: 6px;
   margin-bottom: 8px;
-}
-/* Primary action bar: filter (flex 1) + compact action buttons.
-   Mirrors .precond-list-head layout. */
-.reqs-head-row {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  /* Same reason as .precond-head-row: clipping a control is worse than a
-     second line when the panel is at its narrowest. */
-  flex-wrap: wrap;
-  row-gap: 6px;
 }
 .reqs-notice {
   margin: 0 0 4px;

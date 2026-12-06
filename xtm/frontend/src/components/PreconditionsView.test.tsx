@@ -200,7 +200,8 @@ describe("PreconditionsView", () => {
   it("refreshes only the preconditions from its own Sync button", async () => {
     renderView("https://jira.example.com/");
 
-    await userEvent.click(screen.getByRole("button", { name: "Sync" }));
+    await userEvent.click(screen.getByRole("button", { name: "More actions" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: /^Sync/ }));
 
     // The whole point of the button: one stage, not a full sync.
     expect(syncPreconditions).toHaveBeenCalledWith("p1");
@@ -233,7 +234,8 @@ describe("PreconditionsView", () => {
     canSync = false;
     renderView("https://jira.example.com/");
 
-    const button = screen.getByRole("button", { name: "Sync" });
+    await userEvent.click(screen.getByRole("button", { name: "More actions" }));
+    const button = screen.getByRole("menuitem", { name: /^Sync/ });
     expect(button).toBeDisabled();
     await userEvent.click(button);
     expect(syncPreconditions).not.toHaveBeenCalled();
@@ -242,10 +244,11 @@ describe("PreconditionsView", () => {
   // Pinned before the view was split into a folder (#242).
   it("narrows the list by text and by usage", async () => {
     renderView("https://jira.example.com/");
-    await userEvent.type(screen.getByPlaceholderText("Filter preconditions…"), "snmp");
+    await userEvent.type(screen.getByRole("searchbox", { name: "Search preconditions" }), "snmp");
     expect(screen.queryByRole("button", { name: /Database seeded/ })).not.toBeInTheDocument();
-    await userEvent.clear(screen.getByPlaceholderText("Filter preconditions…"));
-    await userEvent.click(screen.getByRole("button", { name: "Without tests 1" }));
+    await userEvent.clear(screen.getByRole("searchbox", { name: "Search preconditions" }));
+    await userEvent.click(screen.getByRole("button", { name: "View" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: /Without tests 1/ }));
     expect(screen.getByRole("button", { name: /Database seeded/ })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /SNMP client tools reachable/ })).not.toBeInTheDocument();
   });
