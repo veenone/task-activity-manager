@@ -1250,6 +1250,7 @@ input, button, select { font-family: inherit; font-size: inherit; }
 .worklog-entry-span { color: var(--text-muted); }
 .worklog-entry-issue { margin: 0; overflow-wrap: anywhere; }
 .worklog-entry-comment { margin: 4px 0 0; color: var(--text-muted); overflow-wrap: anywhere; }
+.worklog-entry-actions { display: flex; gap: 8px; justify-content: flex-end; }
 .worklog-entry-overlap { margin: 4px 0 0; color: var(--warn-text); font-weight: 600; }
 .worklog-entry-gap { margin: 0 0 8px; padding-left: 12px; color: var(--text-muted); }
 .worklog-presets { display: flex; flex-wrap: wrap; gap: 4px; margin-left: 104px; }

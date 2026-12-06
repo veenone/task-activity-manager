@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { errMsg, useNotice } from "@agile-suite/core";
-import type { LoggedWork } from "../api";
+import type { LoggedWork, WorklogRow } from "../api";
+import { WorklogEntryActions, WorklogEntryEdit } from "./WorklogEntryActions";
 import { useDiscardById } from "../queries/pending";
 import { timeline } from "../lib/worklogWeek";
 
@@ -11,20 +13,27 @@ interface Props {
   issueKey: string;
   // summaryOf names an issue, or "" for one the grid does not hold.
   summaryOf: (key: string) => string;
+  // rows is the issues a pending entry can be moved to.
+  rows: WorklogRow[];
 }
 
 // WorklogDayEntries is a day as it was worked: the entries in the order they
 // started, with the stretches nothing was logged on between them and a line
 // on any entry that covers the same time as another. Two entries at once are
 // not refused, because Jira allows them; they are pointed out.
-export function WorklogDayEntries({ profileId, entries, issueKey, summaryOf }: Props) {
+export function WorklogDayEntries({ profileId, entries, issueKey, summaryOf, rows }: Props) {
+  const [editing, setEditing] = useState("");
   const discard = useDiscardById(profileId);
   const { notice } = useNotice();
   if (entries.length === 0) return <p className="muted">Nothing logged on this day.</p>;
   return (
     <ul className="worklog-entries" aria-label="Your entries that day">
-      {timeline(entries).map(({ entry: e, span, gap, overlaps }) => (
-        <li key={e.log.pendingId ? `pending-${e.log.pendingId}` : `${e.key}-${e.log.id}-${e.log.started}`}>
+      {timeline(entries).map(({ entry: e, span, gap, overlaps }) => {
+        // The id first: an entry in Jira keeps its place once a change to it is
+        // pending.
+        const id = e.log.id ? `${e.key}-${e.log.id}` : `pending-${e.log.pendingId}`;
+        return (
+        <li key={id}>
           {gap && <p className="worklog-entry-gap">{`${gap}, nothing logged`}</p>}
           <div className={`worklog-entry${e.key === issueKey ? " worklog-entry-current" : ""}`}>
             <div className="worklog-entry-line">
@@ -55,9 +64,17 @@ export function WorklogDayEntries({ profileId, entries, issueKey, summaryOf }: P
             </p>
             {e.log.comment && <p className="worklog-entry-comment">{e.log.comment}</p>}
             {overlaps && <p className="worklog-entry-overlap">{`Overlaps ${overlaps}`}</p>}
+            {e.log.deleted ? (
+              <p className="worklog-entry-overlap">To be deleted on Commit</p>
+            ) : editing === id ? (
+              <WorklogEntryEdit profileId={profileId} entry={e} rows={rows} onDone={() => setEditing("")} />
+            ) : (
+              <WorklogEntryActions profileId={profileId} entry={e} onEdit={() => setEditing(id)} />
+            )}
           </div>
         </li>
-      ))}
+        );
+      })}
     </ul>
   );
 }

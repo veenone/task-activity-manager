@@ -8,6 +8,12 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 
 ## [Unreleased]
 
+### Added
+
+- The Worklog view corrects entries. A pending one is edited in place. Your own
+  entries in Jira can be edited or deleted as pending changes, and Commit
+  reports a conflict instead of overwriting one that changed in Jira (#664).
+
 ## [1.2.0] - 2026-12-06
 
 A release about the parts of Jira a team plans around beyond the backlog:

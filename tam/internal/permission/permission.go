@@ -24,6 +24,8 @@ const (
 	WorkOnIssues      = "WORK_ON_ISSUES"
 	CreateAttachments = "CREATE_ATTACHMENTS"
 	ResolveIssues     = "RESOLVE_ISSUES"
+	EditOwnWorklogs   = "EDIT_OWN_WORKLOGS"
+	DeleteOwnWorklogs = "DELETE_OWN_WORKLOGS"
 	// AdministerProjects is what Jira asks of anyone creating, editing,
 	// releasing, archiving or deleting a fix version (#605).
 	AdministerProjects = "ADMINISTER_PROJECTS"
@@ -42,6 +44,8 @@ var Names = map[string]string{
 	WorkOnIssues:       "Work On Issues",
 	CreateAttachments:  "Create Attachments",
 	ResolveIssues:      "Resolve Issues",
+	EditOwnWorklogs:    "Edit Own Worklogs",
+	DeleteOwnWorklogs:  "Delete Own Worklogs",
 	AdministerProjects: "Administer Projects",
 }
 

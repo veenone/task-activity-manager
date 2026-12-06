@@ -41,6 +41,8 @@ type fake struct {
 	// pushed, and worklogErr refuses the ones for the keys it names.
 	worklogs   []string
 	worklogErr map[string]error
+	// held is the entries Jira holds, for the passes that read them back.
+	held map[string][]backend.Worklog
 
 	// The board writes: pushed records them in the order they were made,
 	// which is half of what the board pass promises.
@@ -197,7 +199,20 @@ func (f *fake) CreateLink(_ context.Context, fromKey string, d backend.LinkDraft
 }
 
 func (f *fake) Worklogs(_ context.Context, key string) ([]backend.Worklog, error) {
-	return nil, fmt.Errorf("not used for %s", key)
+	if f.held == nil {
+		return nil, fmt.Errorf("not used for %s", key)
+	}
+	return f.held[key], nil
+}
+
+func (f *fake) UpdateWorklog(_ context.Context, key, id string, d backend.WorklogDraft) error {
+	f.worklogs = append(f.worklogs, strings.TrimSpace("update "+key+" "+id+" "+d.Started+" "+d.TimeSpent+" "+d.Comment))
+	return nil
+}
+
+func (f *fake) DeleteWorklog(_ context.Context, key, id string) error {
+	f.worklogs = append(f.worklogs, "delete "+key+" "+id)
+	return nil
 }
 
 func (f *fake) AddWorklog(_ context.Context, key string, d backend.WorklogDraft) error {

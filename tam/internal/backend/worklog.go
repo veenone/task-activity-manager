@@ -30,6 +30,9 @@ type Worklog struct {
 	Comment     string `json:"comment"`
 	Pending     bool   `json:"pending"`
 	PendingID   int64  `json:"pendingId"`
+	// Deleted marks an entry whose removal the journal holds. It keeps its
+	// TimeSpent, to be named by, and counts for no Seconds.
+	Deleted bool `json:"deleted"`
 }
 
 // WorklogDraft is an entry TAM holds in the journal until Commit sends it.

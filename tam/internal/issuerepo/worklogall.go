@@ -20,7 +20,7 @@ func (r *Repository) AllPendingWorklogs(ctx context.Context, profileID string) (
 	}
 	out := []backend.LoggedWork{}
 	for _, p := range rows {
-		if p.EntityType != EntityWorklog {
+		if p.EntityType != EntityWorklog && p.EntityType != EntityWorklogChange {
 			continue
 		}
 		log, err := pendingWorklog(p)
@@ -33,14 +33,25 @@ func (r *Repository) AllPendingWorklogs(ctx context.Context, profileID string) (
 }
 
 // pendingWorklog reads a journal row back into the entry it holds, flagged
-// pending with the row's id so it can be discarded.
+// pending with the row's id so it can be discarded. A change to an entry Jira
+// holds is that entry as read, with the change laid over it.
 func pendingWorklog(p journal.PendingChange) (backend.Worklog, error) {
-	var d backend.WorklogDraft
-	if err := json.Unmarshal([]byte(p.AfterVal), &d); err != nil {
-		return backend.Worklog{}, fmt.Errorf("decode pending worklog %d: %w", p.ID, err)
+	var log backend.Worklog
+	if p.EntityType == EntityWorklogChange {
+		if err := json.Unmarshal([]byte(p.BeforeVal), &log); err != nil {
+			return backend.Worklog{}, fmt.Errorf("decode pending worklog %d: %w", p.ID, err)
+		}
+		if p.AfterVal == "" {
+			log.Deleted, log.Seconds = true, 0
+		}
 	}
-	return backend.Worklog{
-		Started: d.Started, TimeSpent: d.TimeSpent, Seconds: d.Seconds, Comment: d.Comment,
-		Pending: true, PendingID: p.ID,
-	}, nil
+	if p.AfterVal != "" {
+		var d backend.WorklogDraft
+		if err := json.Unmarshal([]byte(p.AfterVal), &d); err != nil {
+			return backend.Worklog{}, fmt.Errorf("decode pending worklog %d: %w", p.ID, err)
+		}
+		log.Started, log.TimeSpent, log.Seconds, log.Comment = d.Started, d.TimeSpent, d.Seconds, d.Comment
+	}
+	log.Pending, log.PendingID = true, p.ID
+	return log, nil
 }

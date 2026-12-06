@@ -171,9 +171,9 @@ export function timeline(dayEntries: LoggedWork[]): TimelineItem[] {
     const to = from + Math.round((entry.log.seconds || 0) / 60);
     const item = {
       entry,
-      span: `${clock(from)} to ${clock(to)}`,
+      span: entry.log.deleted ? "" : `${clock(from)} to ${clock(to)}`,
       gap: end >= 0 && from > end ? `${clock(end)} to ${clock(from)}` : "",
-      overlaps: from < end ? last : "",
+      overlaps: !entry.log.deleted && from < end ? last : "",
     };
     if (to > end) {
       end = to;

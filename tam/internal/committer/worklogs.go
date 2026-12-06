@@ -9,10 +9,12 @@ import (
 	"agile-suite/tam/internal/issuerepo"
 )
 
-// Logged is a worklog entry Commit pushed.
+// Logged is a worklog entry Commit pushed. Change is "" for a new entry, and
+// "edited" or "deleted" for one Jira already held.
 type Logged struct {
 	Key       string `json:"key"`
 	TimeSpent string `json:"timeSpent"`
+	Change    string `json:"change"`
 }
 
 // commitWorklogs pushes every journalled entry, one row at a time with its
@@ -29,6 +31,10 @@ type Logged struct {
 func (r *commitRun) pushWorklogs(ctx context.Context) {
 	w, canLog := r.e.b.(backend.WorklogBackend)
 	for _, p := range r.rows {
+		if p.EntityType == issuerepo.EntityWorklogChange {
+			r.pushWorklogChange(ctx, p)
+			continue
+		}
 		if p.EntityType != issuerepo.EntityWorklog {
 			continue
 		}
@@ -64,5 +70,5 @@ func (r *commitRun) pushWorklogs(ctx context.Context) {
 // worklogFailure is one entry that did not land, carrying its row id so the
 // dialog can offer to discard exactly that entry and no other.
 func worklogFailure(p journal.PendingChange, message string, retryable bool) Failure {
-	return Failure{Key: p.EntityKey, EntityType: issuerepo.EntityWorklog, RowID: p.ID, Error: message, Retryable: retryable, Reachable: []string{}}
+	return Failure{Key: p.EntityKey, EntityType: p.EntityType, RowID: p.ID, Error: message, Retryable: retryable, Reachable: []string{}}
 }

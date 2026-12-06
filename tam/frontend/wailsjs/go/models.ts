@@ -510,6 +510,7 @@ export namespace backend {
 	    comment: string;
 	    pending: boolean;
 	    pendingId: number;
+	    deleted: boolean;
 	
 	    static createFrom(source: any = {}) {
 	        return new Worklog(source);
@@ -527,6 +528,7 @@ export namespace backend {
 	        this.comment = source["comment"];
 	        this.pending = source["pending"];
 	        this.pendingId = source["pendingId"];
+	        this.deleted = source["deleted"];
 	    }
 	}
 	export class LoggedWork {
@@ -1067,6 +1069,7 @@ export namespace committer {
 	export class Logged {
 	    key: string;
 	    timeSpent: string;
+	    change: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new Logged(source);
@@ -1076,6 +1079,7 @@ export namespace committer {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.key = source["key"];
 	        this.timeSpent = source["timeSpent"];
+	        this.change = source["change"];
 	    }
 	}
 	export class Moved {

@@ -126,6 +126,10 @@ export function DeleteVersion(arg1, arg2, arg3) {
   return window['go']['main']['App']['DeleteVersion'](arg1, arg2, arg3);
 }
 
+export function DeleteWorklog(arg1, arg2, arg3) {
+  return window['go']['main']['App']['DeleteWorklog'](arg1, arg2, arg3);
+}
+
 export function DiscardAllPendingChanges(arg1) {
   return window['go']['main']['App']['DiscardAllPendingChanges'](arg1);
 }
@@ -146,12 +150,20 @@ export function EditIssue(arg1, arg2, arg3, arg4) {
   return window['go']['main']['App']['EditIssue'](arg1, arg2, arg3, arg4);
 }
 
+export function EditPendingWorklog(arg1, arg2, arg3, arg4, arg5, arg6) {
+  return window['go']['main']['App']['EditPendingWorklog'](arg1, arg2, arg3, arg4, arg5, arg6);
+}
+
 export function EditSprint(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8) {
   return window['go']['main']['App']['EditSprint'](arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8);
 }
 
 export function EditVersion(arg1, arg2, arg3, arg4, arg5, arg6) {
   return window['go']['main']['App']['EditVersion'](arg1, arg2, arg3, arg4, arg5, arg6);
+}
+
+export function EditWorklog(arg1, arg2, arg3, arg4, arg5, arg6) {
+  return window['go']['main']['App']['EditWorklog'](arg1, arg2, arg3, arg4, arg5, arg6);
 }
 
 export function EnsureSprintRituals(arg1, arg2, arg3) {

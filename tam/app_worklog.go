@@ -42,7 +42,7 @@ func (a *App) ListWorklogs(profileID, key string) ([]backend.Worklog, error) {
 	if err != nil {
 		return nil, err
 	}
-	return append(logs, pending...), nil
+	return backend.MergeWorklogs(logs, pending), nil
 }
 
 // LogWork journals an entry against the issue. started is the wall clock the

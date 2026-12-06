@@ -45,7 +45,7 @@ export function bannerLine(r: CommitResult): string {
   }
   if (r.linked.length) parts.push(plural(r.linked.length, "link pushed", "links pushed"));
   const logged = r.logged ?? [];
-  if (logged.length) parts.push(`${plural(logged.length, "worklog pushed", "worklogs pushed")} (${logged.map((l) => `${l.timeSpent} on ${l.key}`).join(", ")})`);
+  if (logged.length) parts.push(`${plural(logged.length, "worklog pushed", "worklogs pushed")} (${logged.map((l) => `${l.timeSpent} on ${l.key}${l.change ? `, ${l.change}` : ""}`).join(", ")})`);
   const attached = r.attached ?? [];
   if (attached.length) parts.push(`${plural(attached.length, "attachment uploaded", "attachments uploaded")} (${attached.map((a) => `${a.name} on ${a.key}`).join(", ")})`);
   const moved = r.moved ?? [];

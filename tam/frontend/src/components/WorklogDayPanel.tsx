@@ -70,6 +70,7 @@ export function WorklogDayPanel({ profileId, rows, cell, entries, target, today,
         <WorklogDayEntries
           profileId={profileId}
           entries={dayEntries}
+          rows={held}
           issueKey={cell.key}
           summaryOf={(key) => rows.find((r) => r.issue.key === key)?.issue.summary ?? ""}
         />

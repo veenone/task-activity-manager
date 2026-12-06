@@ -76,7 +76,7 @@ export function WorkLogSection({ profileId, issueKey, open }: Props) {
       ) : (
         <>
           <p className="worklog-total">
-            {`${workDuration(worklogTotal(entries))} logged over ${plural(entries.length, "entry", "entries")}`}
+            {`${workDuration(worklogTotal(entries))} logged over ${plural(entries.filter((e) => !e.deleted).length, "entry", "entries")}`}
           </p>
           <ul className="linked-list">
             {entries.map((l) => (
@@ -91,7 +91,7 @@ export function WorkLogSection({ profileId, issueKey, open }: Props) {
                 {l.pending && (
                   <>
                     <span className="pending-dot" role="img" aria-label="Pending changes" />
-                    <span className="muted small">pending</span>
+                    <span className="muted small">{l.deleted ? "to be deleted" : "pending"}</span>
                     <button
                       type="button"
                       className="btn btn-discard btn-discard-row"

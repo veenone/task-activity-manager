@@ -57,7 +57,7 @@ func (r *Repository) PendingWorklogs(ctx context.Context, profileID, key string)
 	}
 	logs := []backend.Worklog{}
 	for _, p := range rows {
-		if p.EntityType != EntityWorklog {
+		if p.EntityType != EntityWorklog && p.EntityType != EntityWorklogChange {
 			continue
 		}
 		log, err := pendingWorklog(p)

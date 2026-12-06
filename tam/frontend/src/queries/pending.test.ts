@@ -87,3 +87,13 @@ describe("sprintWaiting", () => {
     ]);
   });
 });
+
+describe("groupPending, changes to Jira's worklog entries", () => {
+  const was = JSON.stringify({ id: "7", started: "2026-09-28T09:00:00.000+0700", timeSpent: "1h", seconds: 3600, comment: "" });
+
+  it("reads a deletion, whose row has nothing after it, as the entry to be deleted", () => {
+    const [g] = groupPending([{ ...row(1, "worklog_change", "PLAT-1", ""), beforeVal: was }]);
+    expect(g.worklogs[0].log).toMatchObject({ timeSpent: "1h", deleted: true });
+    expect(g.edits).toEqual([]);
+  });
+});
