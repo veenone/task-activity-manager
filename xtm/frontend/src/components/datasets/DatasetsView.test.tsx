@@ -8,7 +8,7 @@ import type {
   DatasetCatalogPage,
   DatasetCatalogQuery,
 } from "../../api";
-import { BrowserOpenURL, SyncDatasetCatalog } from "../../api";
+import { BrowserOpenURL, CancelDatasetCatalog, SyncDatasetCatalog } from "../../api";
 import {
   useDatasetCatalog,
   useDatasetCatalogDetail,
@@ -45,6 +45,7 @@ vi.mock("../../queries/datasets", () => ({
 }));
 vi.mock("../../api", () => ({
   SyncDatasetCatalog: vi.fn(),
+  CancelDatasetCatalog: vi.fn(),
   BrowserOpenURL: vi.fn(),
   errMsg: (error: unknown) =>
     error instanceof Error ? error.message : String(error),
@@ -184,6 +185,26 @@ describe("DatasetsView", () => {
     expect(screen.getByRole("button", { name: "Scanning datasets" })).toBeDisabled();
     finish?.();
     await waitFor(() => expect(endSync).toHaveBeenCalled());
+  });
+
+  it("cancels a running scan, says so, and keeps the last results", async () => {
+    vi.mocked(useDatasetCatalog).mockReturnValue(queryResult(page()));
+    let stop: (error: Error) => void = () => {};
+    vi.mocked(SyncDatasetCatalog).mockReturnValue(new Promise<void>((_, reject) => (stop = reject)));
+    vi.mocked(CancelDatasetCatalog).mockImplementation(async () => stop(new Error("context canceled")));
+    const user = userEvent.setup();
+    renderView();
+
+    expect(screen.queryByRole("button", { name: "Cancel scan" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Scan datasets" }));
+    await user.click(screen.getByRole("button", { name: "Cancel scan" }));
+
+    expect(CancelDatasetCatalog).toHaveBeenCalled();
+    expect(await screen.findByRole("status")).toHaveTextContent("Scan cancelled. The last complete results are kept.");
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(failSync).not.toHaveBeenCalled();
+    expect(screen.getByText(testRow.summary)).toBeVisible();
+    expect(screen.getByRole("button", { name: "Scan datasets" })).toBeEnabled();
   });
 
   it("distinguishes a successful empty result from a catalog not yet built", () => {

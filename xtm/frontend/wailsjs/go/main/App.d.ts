@@ -69,6 +69,8 @@ export function BulkTransitionTests(arg1:string,arg2:Array<string>,arg3:string):
 
 export function CacheExternalPreconditions(arg1:string,arg2:Array<testrepo.Precondition>):Promise<void>;
 
+export function CancelDatasetCatalog():Promise<void>;
+
 export function ChangeTestType(arg1:string,arg2:string,arg3:string):Promise<testrepo.TypeConversion>;
 
 export function CheckComponents(arg1:string,arg2:Array<backend.ComponentInput>):Promise<Array<componentadmin.BatchRow>>;

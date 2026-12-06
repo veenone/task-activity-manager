@@ -1426,7 +1426,7 @@ does not build this catalog: XTM has to inspect the project's tests, Plans and
 Executions one at a time, so the scan is a step of its own.
 
 The scan only reads. It edits no test and queues no pending change. The previous
-catalog stays usable while a new scan runs, and a scan that fails or is
+catalog stays usable while a new scan runs, **Cancel scan** stops it, and a scan that fails or is
 cancelled leaves the last complete snapshot in place rather than replacing it
 with partial results. A view saying the project has not been scanned means this
 profile has no successful snapshot yet.

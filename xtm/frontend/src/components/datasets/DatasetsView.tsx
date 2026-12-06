@@ -28,6 +28,11 @@ export function DatasetsView(props: Props) {
           {state.syncError || loadError}
         </div>
       )}
+      {state.cancelled && (
+        <p className="muted" role="status">
+          Scan cancelled. The last complete results are kept.
+        </p>
+      )}
       {!page && state.catalog.isLoading ? (
         <p className="dataset-empty muted">Loading datasets…</p>
       ) : !page?.state ? (

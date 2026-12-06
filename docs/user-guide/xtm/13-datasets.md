@@ -15,7 +15,7 @@ inspect the project's Tests, Plans and Executions one at a time.
 
 The scan reads Jira and updates XTM's local catalog. It does not edit any Test
 or send pending changes to Jira. You can keep using the previous catalog while
-a new scan runs.
+a new scan runs. **Cancel scan**, beside the button while it runs, stops it and says so.
 
 If a scan fails, XTM shows the error and keeps the last successful catalog. A
 failed or cancelled scan never replaces a complete snapshot with partial

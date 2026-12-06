@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"strings"
+	"sync"
 
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 
@@ -34,12 +35,45 @@ func (a *App) SyncDatasetCatalog(profileID string) (err error) {
 	if ctx == nil {
 		ctx = context.Background()
 	}
+	ctx, done := a.datasetScan.begin(ctx)
+	defer done()
 	err = service.Sync(ctx, profileID, p.ProjectKey, func(progress datasetcatalog.Progress) {
 		a.emitDatasetCatalogProgress(syncer.Progress{
 			Stage: progress.Stage, Fetched: progress.Fetched, Total: progress.Total,
 		})
 	})
 	return syncFailure(err)
+}
+
+// scanControl holds the cancel of the scan that is running, if any.
+type scanControl struct {
+	mu     sync.Mutex
+	cancel context.CancelFunc
+}
+
+// begin derives the scan's context and remembers how to cancel it. The
+// returned func ends the scan.
+func (c *scanControl) begin(parent context.Context) (context.Context, func()) {
+	ctx, cancel := context.WithCancel(parent)
+	c.mu.Lock()
+	c.cancel = cancel
+	c.mu.Unlock()
+	return ctx, func() {
+		cancel()
+		c.mu.Lock()
+		c.cancel = nil
+		c.mu.Unlock()
+	}
+}
+
+// CancelDatasetCatalog stops a running scan. The last complete snapshot stays
+// in place: a scan only publishes when it finishes.
+func (a *App) CancelDatasetCatalog() {
+	a.datasetScan.mu.Lock()
+	defer a.datasetScan.mu.Unlock()
+	if a.datasetScan.cancel != nil {
+		a.datasetScan.cancel()
+	}
 }
 
 // ListDatasetCatalog returns one page of Test-centred catalog summaries.
