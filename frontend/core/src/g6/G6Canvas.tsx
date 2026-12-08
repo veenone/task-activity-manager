@@ -20,6 +20,11 @@ export type CanvasNode = {
   faded?: boolean;
   lit?: boolean;
   cluster?: boolean;
+  // x, y and width place and size a node the view laid out itself, drawn
+  // with no layout (layout null), such as a release on a timeline (#691).
+  x?: number;
+  y?: number;
+  width?: number;
 };
 // width and label, when given, size a line by what it counts and say the count.
 export type CanvasEdge = {
@@ -68,7 +73,9 @@ function data(nodes: CanvasNode[], edges: CanvasEdge[], combos: CanvasCombo[], f
       id: n.id,
       combo: n.combo,
       style: {
-        size: (n.cluster ? [150, 30] : [132, 44]) as [number, number],
+        x: n.x,
+        y: n.y,
+        size: (n.cluster ? [150, 30] : [n.width ?? 132, 44]) as [number, number],
         radius: n.cluster ? 15 : 8,
         fill: css("--surface"),
         stroke: n.id === focus ? css("--accent") : n.lit ? css("--danger-solid") : statusColour(n.status),
@@ -80,7 +87,7 @@ function data(nodes: CanvasNode[], edges: CanvasEdge[], combos: CanvasCombo[], f
         labelFill: css("--text"),
         labelFontSize: 12,
         labelWordWrap: true,
-        labelMaxWidth: 124,
+        labelMaxWidth: (n.width ?? 132) - 8,
         labelMaxLines: 2,
         badge: !!n.badge,
         badges: n.badge ? [{ text: n.badge, placement: "right-top" as const }] : [],
@@ -130,7 +137,8 @@ function data(nodes: CanvasNode[], edges: CanvasEdge[], combos: CanvasCombo[], f
 const NO_COMBOS: CanvasCombo[] = [];
 // still runs a layout without its animation: render() resolves before an
 // animated layout ends, so a fit after it measured the old positions (#469).
-const still = (l: LayoutOptions): LayoutOptions => ({ ...l, animation: false }) as LayoutOptions;
+// A null layout is none: the nodes carry their own x and y.
+const still = (l: LayoutOptions | null): LayoutOptions | undefined => (l ? ({ ...l, animation: false }) as LayoutOptions : undefined);
 // COMBINED lays out groups and the nodes in them; a view without groups can
 // pass its own layout, such as a radial one around a centre.
 const COMBINED: LayoutOptions = { type: "combo-combined", spacing: 24, comboPadding: 24 };
@@ -139,7 +147,7 @@ const COMBINED: LayoutOptions = { type: "combo-combined", spacing: 24, comboPadd
 // answers with a PNG data URL of all of it. An export wants every node, not
 // the part of the canvas the user panned to, and must not move their view
 // (#612). The background is the surface, so the theme's text stays legible.
-export async function graphImage(nodes: CanvasNode[], edges: CanvasEdge[], focus: string | null, layout: LayoutOptions): Promise<string> {
+export async function graphImage(nodes: CanvasNode[], edges: CanvasEdge[], focus: string | null, layout: LayoutOptions | null): Promise<string> {
   const box = document.createElement("div");
   box.style.cssText = "position:fixed;left:-20000px;top:0;width:1600px;height:1000px";
   document.body.appendChild(box);
@@ -178,7 +186,7 @@ export default function G6Canvas({
   edges: CanvasEdge[];
   combos?: CanvasCombo[];
   focus: string | null;
-  layout?: LayoutOptions;
+  layout?: LayoutOptions | null;
   // follow moves the camera to the focus; a flow keeps its layers in view.
   follow?: boolean;
   onSelect: (id: string) => void;
@@ -196,7 +204,7 @@ export default function G6Canvas({
   // drawn, and the layout. An option that changes them lays it out again
   // (#469). A change of style only, such as the focus or a faded trace, is
   // redrawn in place, so the boxes stay where the analyst panned to.
-  const laidOut = useRef<{ shape: string; layout: LayoutOptions } | null>(null);
+  const laidOut = useRef<{ shape: string; layout: LayoutOptions | null } | null>(null);
   // Each drawing's number: a slower earlier one must not fit or focus over it.
   const drawing = useRef(0);
   const [failed, setFailed] = useState("");
@@ -267,14 +275,17 @@ export default function G6Canvas({
     if (!g) return;
     g.setData(data(nodes, edges, combos, focus));
     const shape = [
-      ...nodes.map((n) => `${n.id}@${n.combo ?? ""}`),
+      // A placed node that moves, a release whose date changed, lays out again.
+      ...nodes.map((n) => `${n.id}@${n.combo ?? ""}@${n.x ?? ""},${n.y ?? ""},${n.width ?? ""}`),
       ...edges.map((e) => e.id),
       ...combos.map((c) => `#${c.id}<${c.parent ?? ""}`),
     ].join(",");
     const before = laidOut.current;
     const moved = !before || before.shape !== shape || before.layout !== layout;
     laidOut.current = { shape, layout };
-    if (before && before.layout !== layout) g.setLayout(still(layout));
+    // shortcut: going from a layout to none keeps the old one; no view switches.
+    const next = still(layout);
+    if (before && before.layout !== layout && next) g.setLayout(next);
     const mine = ++drawing.current;
     const live = () => graph.current === g && drawing.current === mine;
     // Fit shrinks a graph that overflows either way and centres it, but never
