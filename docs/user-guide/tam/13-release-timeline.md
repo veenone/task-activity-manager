@@ -10,9 +10,9 @@ Until a sync has brought in the project's releases, the view says so and points 
 
 ## The graph
 
-Each release is a box placed by its release date, earliest on the left. A release with both a start date and a release date is as wide as the time between them; one with only a release date is a narrow box that ends on that date. A start date later than the release date is ignored. Releases whose boxes would overlap take the next lane down.
+Each release is a box placed by its release date, earliest on the left. A release with both a start date and a release date runs from its start date to its release date, so its edges sit on those dates; when the span is short, its name may run past the box. One with only a release date is a box centred on that date. A start date later than the release date is ignored. Releases whose boxes would overlap take the next lane down.
 
-The axis along the top labels the first of each month. When the releases span more than about a year and a half, it labels quarters instead (**Q3 2026**). A dashed vertical line marks today, labelled **Today** at the bottom. The graph is only as tall as its lanes need, up to a limit, and scrolls or zooms past that.
+The axis along the top labels each month, starting with the month of the earliest date, and each label is centred on the first of its month. When the releases span more than about a year and a half, it labels quarters instead (**Q3 2026**). A dashed vertical line marks today, labelled **Today** at the bottom. The graph is only as tall as its lanes need, up to a limit, and scrolls or zooms past that.
 
 The second line of each box says where the release stands:
 
