@@ -3227,6 +3227,10 @@ func (r *Repository) DiscardPendingChange(profileID string, changeID int64) erro
 				return fmt.Errorf("restore membership: %w", err)
 			}
 		}
+	case entityExecChildAdd, entityExecChildRemove:
+		if err := discardExecChildChange(tx, profileID, entityType, entityKey, afterVal); err != nil {
+			return err
+		}
 	case entityCustomField:
 		// entity_key is "<testKey>:<fieldId>"; revert the cached value.
 		testKey, fieldID, ok := parseStepEntityKey(entityKey)
@@ -4123,6 +4127,8 @@ const (
 	entityTestStepOrder          = "test_step_order"
 	entityMembershipAdd          = "test_membership_add"
 	entityMembershipRemove       = "test_membership_remove"
+	entityExecChildAdd           = "exec_child_add"
+	entityExecChildRemove        = "exec_child_remove"
 	entityContainerAdd           = "test_container_add"
 	entityContainerEdit          = "container_edit"
 	entityContainerDelete        = "container_delete"

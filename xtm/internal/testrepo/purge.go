@@ -56,6 +56,8 @@ var profileScopedTables = []string{
 	"test_run_iteration_step",
 	"test_run_step",
 	"exec_plan",
+	"exec_child",
+	"exec_child_link_type",
 
 	// Coverage parameters, their values and what they publish to.
 	"coverage_project",
