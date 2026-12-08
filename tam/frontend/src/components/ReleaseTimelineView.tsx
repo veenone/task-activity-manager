@@ -1,0 +1,103 @@
+import { Suspense, lazy, useMemo } from "react";
+import { useProfile, useViewState } from "@agile-suite/core";
+import type { CanvasEdge } from "@agile-suite/core";
+import type { Profile, Settings, VersionSummary } from "../api";
+import { releaseState, timelineNodes } from "../lib/releaseTimeline";
+import { releaseStatus } from "../lib/releases";
+import { useGuardedSelect } from "../lib/unsavedEdit";
+import { dayOf } from "../lib/worklogWeek";
+import { useVersionIssues, useVersionSummaries } from "../queries/releases";
+import { IssueDetailPanel } from "./IssueDetailPanel";
+import { ReleaseImplemented } from "./ReleaseImplemented";
+import { ReleaseList } from "./ReleaseList";
+import "./releases.css";
+
+// G6 is loaded with the view, not with the app, as the Dependencies view does.
+const G6Canvas = lazy(() => import("@agile-suite/core/src/g6/G6Canvas"));
+
+const NOTHING_WAITING = new Map<number, string>();
+// One empty list, so a render does not hand the canvas new data to redraw.
+const NO_EDGES: CanvasEdge[] = [];
+
+// ReleaseTimelineView lays the project's releases out by date (#691): what
+// shipped when and what is coming, as a G6 graph and, for keyboard and
+// screen reader users, the same releases as a list. Picking one in either
+// shows what it implemented. It reads only the cached releases and their
+// issues, which a sync refreshes.
+export function ReleaseTimelineView() {
+  const { activeId, activeProfile } = useProfile<Profile, Settings>();
+  const [selectedId, setSelectedId] = useViewState(activeId, "timeline", "selectedId", 0);
+  const [selectedKey, setSelectedKey] = useViewState(activeId, "timeline", "selectedKey", "");
+  const selectIssue = useGuardedSelect(selectedKey, setSelectedKey);
+  const summaries = useVersionSummaries(activeId);
+  const all = useMemo(() => summaries.data ?? [], [summaries.data]);
+  // The reader's local day, so a release due today is not overdue yet.
+  const today = dayOf(new Date());
+  const nodes = useMemo(() => timelineNodes(all, today), [all, today]);
+  const selected = all.find((v) => v.id === selectedId);
+  // The same query ReleaseImplemented reads, so one fetch serves both.
+  const issues = useVersionIssues(activeId, selected?.id ?? 0);
+  const openIssue = issues.data?.find((i) => i.key === selectedKey);
+  const scoped = !!activeProfile?.scopeJql?.trim();
+
+  const status = (v: VersionSummary) => (releaseState(v, today) === "overdue" ? { label: "Overdue", tone: "active" as const } : releaseStatus(v));
+
+  function pick(id: number) {
+    setSelectedId(id);
+    setSelectedKey("");
+  }
+
+  function body() {
+    if (summaries.isError) {
+      return (
+        <p className="error-text">
+          Could not load the releases: {summaries.error.message}{" "}
+          <button type="button" className="btn" onClick={() => void summaries.refetch()}>Retry</button>
+        </p>
+      );
+    }
+    if (summaries.isLoading) return <p className="muted">Loading the releases</p>;
+    if (all.length === 0) return <p className="muted">No releases cached yet. Use Sync in the topbar.</p>;
+    return (
+      <>
+        <div className="deps-graph-pane timeline-graph">
+          <Suspense fallback={<p className="muted">Loading the graph</p>}>
+            <G6Canvas
+              nodes={nodes}
+              edges={NO_EDGES}
+              focus={selected ? String(selected.id) : null}
+              layout={null}
+              follow={false}
+              onSelect={(id) => pick(Number(id))}
+              label="Release timeline: releases by date, left to right. The list below has the same releases."
+            />
+          </Suspense>
+        </div>
+        <p className="muted small timeline-legend">
+          Left to right by date. Solid green is released, solid red is overdue, dashed is not released yet. Releases with no release date share the bottom lane.
+        </p>
+        <ReleaseList releases={all} selectedId={selected?.id ?? 0} onSelect={pick} waiting={NOTHING_WAITING} status={status} />
+        {selected ? (
+          <ReleaseImplemented key={selected.id} profileId={activeId} release={selected} selectedKey={selectedKey} onSelectIssue={selectIssue} />
+        ) : (
+          <p className="muted timeline-legend">Pick a release to see what it implemented.</p>
+        )}
+      </>
+    );
+  }
+
+  return (
+    <section className="backlog" aria-label="Release timeline" data-tour="timeline-body">
+      <div className="board-head">
+        <h2 className="board-head-name">Release timeline</h2>
+      </div>
+      {scoped && <p className="muted small">Counts are of the issues TAM has synced. The profile's scope JQL may leave some of a release's issues out.</p>}
+      <div className="epics-body">
+        <div className="epics-tree-pane release-pane">{body()}</div>
+        {openIssue && (
+          <IssueDetailPanel key={openIssue.key} profileId={activeId} issue={openIssue} jiraUrl={activeProfile?.jiraUrl} onClose={() => setSelectedKey("")} />
+        )}
+      </div>
+    </section>
+  );
+}

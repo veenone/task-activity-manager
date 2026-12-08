@@ -20,4 +20,10 @@
 .release-section > .muted, .release-section > .error-text { padding: 12px 10px; }
 .release-none { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .release-choices { max-height: 260px; overflow-y: auto; gap: 6px; }
+/* The Release timeline (#691): the graph over the same releases as a list,
+   then what the picked one implemented, one table per issue type. */
+.timeline-graph { flex: none; height: 420px; display: flex; flex-direction: column; border-bottom: 1px solid var(--border); }
+.timeline-legend { padding: 8px 12px; margin: 0; }
+.release-type-group { display: flex; flex-direction: column; }
+.release-type-name { margin: 8px 12px 4px; font-size: var(--fs-sm); color: var(--text-strong); }
 .release-choice { display: grid; grid-template-columns: auto 1fr minmax(160px, auto); align-items: center; gap: 10px; padding: 6px 10px; }
