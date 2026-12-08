@@ -89,7 +89,12 @@ function data(nodes: CanvasNode[], edges: CanvasEdge[], combos: CanvasCombo[], f
         labelFill: css("--text"),
         labelFontSize: 12,
         labelWordWrap: true,
-        labelMaxWidth: (n.width ?? 132) - 8,
+        // A narrow placed box (a short release) lets its label run past it.
+        labelMaxWidth: n.width === undefined ? 124 : Math.max(n.width - 8, 160),
+        // and backs it, so the box's outline does not run through the words.
+        labelBackground: n.width !== undefined && n.width < 168,
+        labelBackgroundFill: css("--surface"),
+        labelBackgroundRadius: 4,
         labelMaxLines: 2,
         badge: !!n.badge,
         badges: n.badge ? [{ text: n.badge, placement: "right-top" as const }] : [],

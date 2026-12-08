@@ -294,6 +294,15 @@ it("keeps the minimap by default", async () => {
   expect(made[0].options.plugins).toMatchObject([{ type: "minimap" }]);
 });
 
+// A short release is a narrow box true to its dates; its name still needs
+// room, so the label may run past the box rather than be cut to nothing.
+it("gives a narrow placed box's label room to run past it", async () => {
+  const placed: CanvasNode[] = [{ id: "1", label: "v1.2", x: 0, y: 0, width: 40 }];
+  render(<G6Canvas nodes={placed} edges={none} focus={null} layout={null} onSelect={() => {}} label="Graph" />);
+  await settle();
+  expect(made[0].nodes[0].style).toMatchObject({ size: [40, 44], labelMaxWidth: 160, labelBackground: true });
+});
+
 // An undefined x handed to G6 on a redraw would replace the place a layout
 // gave the box, so a node with no place of its own carries no x or y key.
 it("hands G6 no x or y for a node a layout places", async () => {
