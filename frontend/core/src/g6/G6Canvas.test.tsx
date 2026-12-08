@@ -277,6 +277,23 @@ it("draws nodes where they are placed, as wide as asked, with no layout", async 
   expect(g.calls).toEqual(["render", "fit", "zoom:1", "centre"]);
 });
 
+// The timeline draws its own date axis (#691): tick labels are text with no
+// box, and the view needs no minimap over its lanes.
+it("draws a tick as bare text, and leaves the minimap off when asked", async () => {
+  const placed: CanvasNode[] = [{ id: "tick:2026-07", label: "Jul 2026", x: 0, y: -48, tick: true }];
+  render(<G6Canvas nodes={placed} edges={none} focus={null} layout={null} minimap={false} onSelect={() => {}} label="Graph" />);
+  await settle();
+  const g = made[0];
+  expect(g.options.plugins).toEqual([]);
+  expect(g.nodes[0].style).toMatchObject({ lineWidth: 0, fillOpacity: 0, cursor: "default", labelText: "Jul 2026" });
+});
+
+it("keeps the minimap by default", async () => {
+  render(<G6Canvas nodes={nodes} edges={none} focus={null} onSelect={() => {}} label="Graph" />);
+  await settle();
+  expect(made[0].options.plugins).toMatchObject([{ type: "minimap" }]);
+});
+
 // An undefined x handed to G6 on a redraw would replace the place a layout
 // gave the box, so a node with no place of its own carries no x or y key.
 it("hands G6 no x or y for a node a layout places", async () => {

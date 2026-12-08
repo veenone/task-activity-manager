@@ -25,6 +25,8 @@ export type CanvasNode = {
   x?: number;
   y?: number;
   width?: number;
+  // tick is bare text with no box, such as a date on a timeline's axis.
+  tick?: boolean;
 };
 // width and label, when given, size a line by what it counts and say the count.
 export type CanvasEdge = {
@@ -92,6 +94,10 @@ function data(nodes: CanvasNode[], edges: CanvasEdge[], combos: CanvasCombo[], f
         badge: !!n.badge,
         badges: n.badge ? [{ text: n.badge, placement: "right-top" as const }] : [],
         cursor: "pointer",
+        // A tick is its label alone: no box, muted, not something to pick.
+        ...(n.tick
+          ? { size: [n.width ?? 72, 20] as [number, number], fillOpacity: 0, lineWidth: 0, labelFill: css("--text-muted"), labelFontSize: 11, cursor: "default" as const }
+          : {}),
       },
     })),
     edges: edges.map((e) => ({
@@ -176,6 +182,7 @@ export default function G6Canvas({
   focus,
   layout = COMBINED,
   follow = true,
+  minimap = true,
   onSelect,
   onSelectEdge,
   onConnect,
@@ -189,6 +196,8 @@ export default function G6Canvas({
   layout?: LayoutOptions | null;
   // follow moves the camera to the focus; a flow keeps its layers in view.
   follow?: boolean;
+  // minimap draws the overview corner; a short graph that fits has no use for it.
+  minimap?: boolean;
   onSelect: (id: string) => void;
   // onSelectEdge reports a click on an edge by its id.
   onSelectEdge?: (id: string) => void;
@@ -218,6 +227,8 @@ export default function G6Canvas({
   connect.current = onConnect;
   // Whether the graph made once links by drag, fixed like its first layout.
   const connectable = useRef(!!onConnect);
+  // Fixed like the first layout: the graph is made once.
+  const withMinimap = useRef(minimap);
   // The colours come from tokens read at draw time, so a theme switch has to
   // draw again; the boxes stay where they are.
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme);
@@ -259,7 +270,7 @@ export default function G6Canvas({
       ],
       // Two link types between the same pair bend apart instead of overlapping.
       transforms: ["process-parallel-edges"],
-      plugins: [{ type: "minimap", key: "minimap", size: [150, 96], position: "left-bottom" }],
+      plugins: withMinimap.current ? [{ type: "minimap", key: "minimap", size: [150, 96], position: "left-bottom" }] : [],
     });
     g.on(NodeEvent.CLICK, (e: IElementEvent) => pick.current(e.target.id));
     g.on(EdgeEvent.CLICK, (e: IElementEvent) => pickEdge.current?.(e.target.id));
