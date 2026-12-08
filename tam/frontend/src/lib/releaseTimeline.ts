@@ -10,9 +10,10 @@ import { unfinishedIssues } from "./releases";
 
 export type ReleaseState = "released" | "unreleased" | "overdue";
 
-// One day's width, the narrowest box (wide enough for "Overdue, due" and a
-// date), the gap between boxes in a lane, and the height of a lane.
-const DAY_PX = 4;
+// One day's width, a milestone's box (wide enough for "Overdue, due" and a
+// date, and the room any label takes in its lane), the gap between boxes in
+// a lane, and the height of a lane.
+const DAY_PX = 6;
 const MIN_PX = 168;
 const GAP_PX = 16;
 const LANE_PX = 64;
@@ -42,15 +43,16 @@ const AXIS_Y = -LANE_PX * 0.75;
 const MIN_HEIGHT = 220;
 const MAX_HEIGHT = 560;
 
-// axisTicks labels the first day of each month (or quarter) from the first
-// day drawn to the last, as text nodes on the axis row above the lanes.
+// axisTicks labels the first day of each month (or quarter), from the one
+// holding the earliest date to the last day drawn, as text nodes on the axis
+// row above the lanes. Each label is centred on its first day, the same x
+// scale the boxes use, so a box's edges read against the ticks.
 function axisTicks(origin: number, end: number): CanvasNode[] {
   const quarters = end - origin > QUARTERS_AFTER_DAYS;
   const step = quarters ? 3 : 1;
   const first = new Date(origin * 86_400_000);
   let y = first.getUTCFullYear();
-  // The first month (or quarter) start on or after the origin.
-  let m = Math.ceil((first.getUTCMonth() + (first.getUTCDate() > 1 ? 1 : 0)) / step) * step;
+  let m = Math.floor(first.getUTCMonth() / step) * step;
   const out: CanvasNode[] = [];
   for (;;) {
     if (m > 11) {
@@ -102,17 +104,24 @@ function releaseBoxes(list: VersionSummary[], today: string): CanvasNode[] {
     const right = (dayNumber(v.releaseDate) - origin) * DAY_PX;
     // A start after the release is read as no start.
     const start = (dayNumber(startOf(v)) - origin) * DAY_PX;
-    const width = Math.max(MIN_PX, right - start);
-    boxes.set(v.id, { left: right - width, width });
+    // A span runs exactly from start to release, so its edges sit on its
+    // dates. A release with no span is a milestone centred on its date.
+    boxes.set(v.id, start < right ? { left: start, width: Math.max(DAY_PX, right - start) } : { left: right - MIN_PX / 2, width: MIN_PX });
   }
+  // The room a box takes in its lane: the box, or its label when that is wider.
+  const extent = (b: { left: number; width: number }) => {
+    const half = Math.max(b.width, MIN_PX) / 2;
+    const mid = b.left + b.width / 2;
+    return { from: mid - half, to: mid + half };
+  };
   // Greedy lanes: each box takes the first lane it fits in after the last box there.
   const laneEnds: number[] = [];
   const lane = new Map<number, number>();
-  for (const v of [...dated].sort((a, b) => boxes.get(a.id)!.left - boxes.get(b.id)!.left)) {
-    const b = boxes.get(v.id)!;
-    let i = laneEnds.findIndex((end) => end + GAP_PX <= b.left);
+  for (const v of [...dated].sort((a, b) => extent(boxes.get(a.id)!).from - extent(boxes.get(b.id)!).from)) {
+    const e = extent(boxes.get(v.id)!);
+    let i = laneEnds.findIndex((end) => end + GAP_PX <= e.from);
     if (i < 0) i = laneEnds.push(0) - 1;
-    laneEnds[i] = b.left + b.width;
+    laneEnds[i] = e.to;
     lane.set(v.id, i);
   }
   const left = dated.length ? Math.min(...[...boxes.values()].map((b) => b.left)) : 0;

@@ -45,7 +45,7 @@ describe("the release timeline (#691)", () => {
     expect(a.y).toBe(b.y);
   });
 
-  it("gives a release with only a release date the narrowest box, ending on that date", () => {
+  it("centres a release with only a release date on that date", () => {
     const nodes = releaseNodes([
       release(1, { startDate: "2026-01-01", releaseDate: "2026-06-01" }),
       release(2, { releaseDate: "2026-06-01" }),
@@ -55,9 +55,17 @@ describe("the release timeline (#691)", () => {
     const a = byId(nodes, 1);
     const b = byId(nodes, 2);
     const c = byId(nodes, 3);
-    expect(a.x! + a.width! / 2).toBeCloseTo(b.x! + b.width! / 2);
+    expect(b.x).toBeCloseTo(a.x! + a.width! / 2);
     expect(b.width).toBeLessThan(a.width!);
-    expect(c.width).toBe(b.width);
+    expect(c).toMatchObject({ x: b.x, width: b.width });
+  });
+
+  it("keeps short releases whose labels would collide in separate lanes", () => {
+    const nodes = releaseNodes([
+      release(1, { startDate: "2026-08-25", releaseDate: "2026-09-01" }),
+      release(2, { startDate: "2026-09-03", releaseDate: "2026-09-10" }),
+    ], TODAY);
+    expect(byId(nodes, 1).y).not.toBe(byId(nodes, 2).y);
   });
 
   it("moves overlapping releases to separate lanes, and undated ones to a lane after them all", () => {
@@ -107,19 +115,41 @@ describe("the timeline's date axis (#691)", () => {
       release(2, { startDate: "2026-03-01", releaseDate: "2026-04-20" }),
     ];
     const t = ticks(list, "2026-04-01").filter((n) => n.label !== "Today");
-    expect(t.map((n) => n.label)).toEqual(["Feb 2026", "Mar 2026", "Apr 2026"]);
+    // From the month holding the earliest date, so January is labelled too.
+    expect(t.map((n) => n.label)).toEqual(["Jan 2026", "Feb 2026", "Mar 2026", "Apr 2026"]);
     expect(t[0].x!).toBeLessThan(t[1].x!);
     // March 1st is the left edge of release 2's box.
     const r2 = byId(releaseNodes(list, "2026-04-01"), 2);
-    expect(t[1].x).toBeCloseTo(r2.x! - r2.width! / 2);
+    expect(t[2].x).toBeCloseTo(r2.x! - r2.width! / 2);
     const top = Math.min(...releaseNodes(list, "2026-04-01").map((n) => n.y!));
     expect(t.every((n) => n.y! < top)).toBe(true);
+  });
+
+  // The demo profile's releases, which the first axis drew out of line:
+  // each box's edges must fall on its dates as the ticks measure them.
+  it("puts each box's edges on its dates as the month ticks place them", () => {
+    const list = [
+      release(1, { releaseDate: "2026-07-03", released: true }),
+      release(2, { releaseDate: "2026-08-18", released: true }),
+      release(3, { startDate: "2026-08-25", releaseDate: "2026-09-15" }),
+    ];
+    const today = "2026-12-08";
+    const at = Object.fromEntries(ticks(list, today).map((n) => [n.label, n.x!]));
+    expect(at["Jul 2026"]).toBeDefined();
+    const day = (at["Sep 2026"] - at["Aug 2026"]) / 31;
+    const boxes = releaseNodes(list, today);
+    const v12 = byId(boxes, 3);
+    expect(v12.x! - v12.width! / 2).toBeCloseTo(at["Aug 2026"] + 24 * day);
+    expect(v12.x! + v12.width! / 2).toBeCloseTo(at["Sep 2026"] + 14 * day);
+    // A release with only a release date is centred on it.
+    expect(byId(boxes, 2).x).toBeCloseTo(at["Aug 2026"] + 17 * day);
+    expect(byId(boxes, 1).x).toBeCloseTo(at["Jul 2026"] + 2 * day);
   });
 
   it("labels quarters when the releases span more than a year and a half", () => {
     const list = [release(1, { releaseDate: "2025-01-15" }), release(2, { releaseDate: "2026-12-01" })];
     const labels = ticks(list, "2026-06-15").map((n) => n.label).filter((l) => l !== "Today");
-    expect(labels[0]).toBe("Q2 2025");
+    expect(labels[0]).toBe("Q1 2025");
     expect(labels).toContain("Q4 2026");
     expect(labels).not.toContain("May 2025");
   });

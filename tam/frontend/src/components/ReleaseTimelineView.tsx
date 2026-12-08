@@ -75,7 +75,7 @@ export function ReleaseTimelineView() {
           </Suspense>
         </div>
         <p className="muted small timeline-legend">
-          Left to right by date, with the dashed line at today. Solid green is released, solid red is overdue, dashed is not released yet. Releases with no release date share the bottom lane.
+          A box runs from its start date to its release date; one with only a release date is centred on it. Each month label sits on the first of the month, and the dashed line is today. Solid green is released, solid red is overdue, dashed is not released yet. Releases with no release date share the bottom lane.
         </p>
         <ReleaseList releases={all} selectedId={selected?.id ?? 0} onSelect={pick} waiting={NOTHING_WAITING} status={status} />
         {selected ? (
