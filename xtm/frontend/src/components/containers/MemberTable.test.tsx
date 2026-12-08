@@ -82,6 +82,8 @@ function fixture() {
     setExpandedRuns,
     parameterizedTests: new Set<string>(),
     setParameterizedTests: vi.fn(),
+    shownChildRuns: [],
+    setSelected: vi.fn(),
   } as unknown as ContainerState;
   const actions = {
     removeTest: vi.fn(),

@@ -5,7 +5,8 @@ import { useNav } from "../../contexts/NavContext";
 import { errMsg } from "../../api";
 import type { ExecMemberRun, RollupMember } from "../../api";
 import { keyCompare, cmpStr, applyDir } from "../../sort";
-import { useContainers, useContainerBoard, useContainerBugs, useContainerMembers, useContainerRollup } from "../../queries/containers";
+import { useContainers, useContainerBoard, useContainerBugs, useContainerMembers, useContainerRollup, useChildExecutionRuns } from "../../queries/containers";
+import { useExecNesting } from "./ChildExecutions";
 import { useCapabilities } from "../../features";
 import { keepMembers, memberLabels } from "./MemberFilters";
 import { KINDS, offeredKinds, offeredRunStatuses } from "./constants";
@@ -61,7 +62,12 @@ export function useContainerState() {
     for (const r of membersQuery.data ?? []) m.set(r.testKey, r);
     return m;
   }, [membersQuery.data]);
-  const rollup = useContainerRollup(profileId, selected, kind).data ?? null;
+  // An execution that holds others gets their results and, on request, their
+  // runs as read-only rows in its member table (#688).
+  const nesting = useExecNesting(profileId, selected, kind, caps);
+  const [includeChildRuns, setIncludeChildRuns] = useState(false);
+  const childRuns = useChildExecutionRuns(profileId, selected, includeChildRuns && nesting.children.length > 0).data ?? [];
+  const rollup = useContainerRollup(profileId, selected, kind, nesting.children.length > 0).data ?? null;
   const [bugFor, setBugFor] = useState<{ testKey: string; summary: string } | null>(null);
   // Test key whose Defects cell has an open LinkBugPicker (Test Execution
   // member table only).
@@ -360,8 +366,11 @@ export function useContainerState() {
     safePage * pageSize,
     (safePage + 1) * pageSize,
   );
+  const shownChildRuns = includeChildRuns && nesting.children.length > 0
+    ? childRuns.filter((r) => !memberRunFilter || (r.runStatus || "(not run)") === memberRunFilter)
+    : [];
 
-  return { filtersOpen, setFiltersOpen, memberLabel, setMemberLabel, memberJqlKeys, setMemberJqlKeys, memberLabelOptions, kind, setKind, cStatus, setCStatus, cExecType, setCExecType, cEnv, setCEnv, cLabel, setCLabel, envDraft, setEnvDraft, batchEnvOp, setBatchEnvOp, batchEnvName, setBatchEnvName, batchEnvBusy, setBatchEnvBusy, envToolsOpen, setEnvToolsOpen, cSortField, setCSortField, cSortDesc, setCSortDesc, rowSortField, setRowSortField, rowSortDesc, setRowSortDesc, selected, setSelected, bugFor, setBugFor, linkBugFor, setLinkBugFor, mode, setMode, bugsExpanded, setBugsExpanded, error, setError, seeding, setSeeding, syncing, setSyncing, selectedRuns, setSelectedRuns, expandedRuns, setExpandedRuns, parameterizedTests, setParameterizedTests, bulkStatus, setBulkStatus, editingName, setEditingName, nameDraft, setNameDraft, showAdd, setShowAdd, showJUnitImport, setShowJUnitImport, showJUnitNewExec, setShowJUnitNewExec, boardPage, setBoardPage, memberFvFilter, setMemberFvFilter, memberRunFilter, setMemberRunFilter, breakdownStatus, setBreakdownStatus, breakdown, setBreakdown, breakdownFor, setBreakdownFor, breakdownLoading, setBreakdownLoading, cardCollapsed, setCardCollapsed, detailKey, setDetailKey, detailVersion, setDetailVersion, pageSize, setPageSize, profileId, caps, kinds, runStatuses, containersQuery, containers, listError, boardQuery, board, relatedBugs, membersQuery, memberRuns, rollup, loading, focusRef, kindLabel, selectedContainer, statusOptions, statusCounts, viewContainers, envOptions, labelOptions, allRows, boardTotalPages, safePage, pageRows };
+  return { filtersOpen, setFiltersOpen, memberLabel, setMemberLabel, memberJqlKeys, setMemberJqlKeys, memberLabelOptions, kind, setKind, cStatus, setCStatus, cExecType, setCExecType, cEnv, setCEnv, cLabel, setCLabel, envDraft, setEnvDraft, batchEnvOp, setBatchEnvOp, batchEnvName, setBatchEnvName, batchEnvBusy, setBatchEnvBusy, envToolsOpen, setEnvToolsOpen, cSortField, setCSortField, cSortDesc, setCSortDesc, rowSortField, setRowSortField, rowSortDesc, setRowSortDesc, selected, setSelected, bugFor, setBugFor, linkBugFor, setLinkBugFor, mode, setMode, bugsExpanded, setBugsExpanded, error, setError, seeding, setSeeding, syncing, setSyncing, selectedRuns, setSelectedRuns, expandedRuns, setExpandedRuns, parameterizedTests, setParameterizedTests, bulkStatus, setBulkStatus, editingName, setEditingName, nameDraft, setNameDraft, showAdd, setShowAdd, showJUnitImport, setShowJUnitImport, showJUnitNewExec, setShowJUnitNewExec, boardPage, setBoardPage, memberFvFilter, setMemberFvFilter, memberRunFilter, setMemberRunFilter, breakdownStatus, setBreakdownStatus, breakdown, setBreakdown, breakdownFor, setBreakdownFor, breakdownLoading, setBreakdownLoading, cardCollapsed, setCardCollapsed, detailKey, setDetailKey, detailVersion, setDetailVersion, pageSize, setPageSize, profileId, caps, kinds, runStatuses, containersQuery, containers, listError, boardQuery, board, relatedBugs, membersQuery, memberRuns, rollup, loading, focusRef, kindLabel, selectedContainer, statusOptions, statusCounts, viewContainers, envOptions, labelOptions, allRows, boardTotalPages, safePage, pageRows, nesting, includeChildRuns, setIncludeChildRuns, shownChildRuns };
 }
 
 export type ContainerState = ReturnType<typeof useContainerState>;

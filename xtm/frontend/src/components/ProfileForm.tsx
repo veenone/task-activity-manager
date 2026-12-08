@@ -5,7 +5,8 @@ import { isXtmDemoUrl } from "./profile-form/demoUrl";
 import { useXtmProfileExtras } from "./profile-form/useXtmProfileExtras";
 import { useBugTracker } from "./profile-form/useBugTracker";
 import { connectionAdapter, profileAdapter } from "./profile-form/adapters";
-import { BackendFields, KiwiCredentialFields, XrayFields } from "./profile-form/XtmFields";
+import { BackendFields, ExecNestingField, KiwiCredentialFields, XrayFields } from "./profile-form/XtmFields";
+import { useExecNesting } from "./profile-form/useExecNesting";
 import { BugTrackerFieldset } from "./profile-form/BugTrackerFieldset";
 
 export interface ProfileFormProps {
@@ -46,6 +47,8 @@ export function ProfileForm(p: ProfileFormProps) {
   const seed = profile ?? connection;
   const x = useXtmProfileExtras(profile, connection);
   const b = useBugTracker(profile?.id, x.isKiwi && !isConnection);
+  // Only a saved Xray profile can list its instance's link types.
+  const n = useExecNesting(profile?.id, !isConnection && profile?.backend === "xray" && x.backend === "xray");
   const others = (profiles ?? []).filter((o) => o.id !== profile?.id);
   const f = useProfileForm<Profile>({
     isDemoUrl: isXtmDemoUrl,
@@ -66,7 +69,7 @@ export function ProfileForm(p: ProfileFormProps) {
     onDirtyChange: p.onDirtyChange,
     adapter: isConnection
       ? connectionAdapter(x, connection, p.workspaceId, p.onSaved)
-      : profileAdapter(x, b, profile, p.onCreated),
+      : profileAdapter(x, b, n, profile, p.onCreated),
   });
 
   // Starting from another profile copies its settings, not only its
@@ -102,6 +105,7 @@ export function ProfileForm(p: ProfileFormProps) {
       <KeyField f={f} label={x.isKiwi ? "Product" : "Project key"} placeholder={x.isKiwi ? "e.g. MyProduct" : "QA"} />
       {!x.isKiwi && <ScopeField f={f} placeholder="e.g. labels = smoke (narrows which tests sync)" />}
       <XrayFields x={x} isConnection={isConnection} />
+      <ExecNestingField n={n} />
       <BugTrackerFieldset b={b} active={x.isKiwi && !isConnection} />
       <TokenFields
         f={f}

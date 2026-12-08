@@ -1,0 +1,34 @@
+/* Test Executions held by other Test Executions (#688). The child list reuses
+   the related-bugs list; these rules only lay out what it adds. */
+.child-execs {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+}
+.child-execs-list .container-bug {
+  align-items: center;
+}
+.child-execs-runbar {
+  width: 120px;
+  flex-shrink: 0;
+}
+
+/* A child run in the parent's member table is read-only, so it sits a step
+   back from the parent's own rows. */
+.child-run-row td {
+  color: var(--text-muted);
+}
+.child-run-exec {
+  margin-left: 8px;
+  padding: 0 4px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font-size: var(--fs-xs);
+  cursor: pointer;
+}
+.child-run-exec:hover,
+.child-run-exec:focus-visible {
+  border-color: var(--accent);
+}

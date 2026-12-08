@@ -527,6 +527,10 @@ function describeChange(c: PendingChange): {
         before: membershipSummary(c.afterVal),
         after: "",
       };
+    case "exec_child_add":
+      return { field: "add child executions", before: "", after: memberKeys(c.afterVal) };
+    case "exec_child_remove":
+      return { field: "remove child executions", before: memberKeys(c.afterVal), after: "" };
     case "test_container_add":
       return {
         field: "new container",
@@ -628,6 +632,16 @@ function membershipSummary(json: string): string {
     const p = JSON.parse(json) as { members?: string[] };
     const n = p.members?.length ?? 0;
     return `${n} ${n === 1 ? "test" : "tests"}`;
+  } catch {
+    return json;
+  }
+}
+
+// memberKeys lists the keys of a membership payload, for child executions,
+// where a count would not say which ones.
+function memberKeys(json: string): string {
+  try {
+    return ((JSON.parse(json) as { members?: string[] }).members ?? []).join(", ");
   } catch {
     return json;
   }

@@ -30,6 +30,9 @@ export const defaultCapabilities: Capabilities = {
   supportsFolders: true,
   supportsFolderWrites: true,
   supportsComponentAdmin: true,
+  // False until the fetch resolves, so a Zephyr or Kiwi profile never shows
+  // the nesting controls for a moment (#688).
+  supportsExecChildren: false,
   supportsDatasets: true,
   supportsDatasetWrites: true,
   supportsParameterizedRunDetail: false,

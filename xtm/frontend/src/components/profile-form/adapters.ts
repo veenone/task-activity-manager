@@ -3,6 +3,7 @@ import { AddConnection, CreateProfile, CreateProfileReusingToken, SetProfileCros
 import type { Connection, Profile } from "../../api";
 import type { XtmProfileExtras } from "./useXtmProfileExtras";
 import type { BugTracker } from "./useBugTracker";
+import type { ExecNesting } from "./useExecNesting";
 
 // testWith tests the connection on the selected backend, or the stored
 // credential of a profile being edited with none typed. TestProfileConnection
@@ -19,7 +20,7 @@ function testWith(x: XtmProfileExtras, profileId?: string): ProfileFormAdapter["
 // tracker, which are separate writes. A bug tracker failure comes back as a
 // warning: the profile exists by then, so onCreated still fires and a retry
 // updates it rather than creating a second one.
-export function profileAdapter(x: XtmProfileExtras, b: BugTracker, profile: Profile | undefined, onCreated?: (p: Profile) => void): ProfileFormAdapter {
+export function profileAdapter(x: XtmProfileExtras, b: BugTracker, n: ExecNesting, profile: Profile | undefined, onCreated?: (p: Profile) => void): ProfileFormAdapter {
   return {
     test: testWith(x, profile?.id),
     save: async (i) => {
@@ -30,8 +31,9 @@ export function profileAdapter(x: XtmProfileExtras, b: BugTracker, profile: Prof
           : await CreateProfile(i.name, i.url, i.key, i.scope, x.bugIssueType.trim(), x.bugProjectMode, x.bugProjKey, i.token, i.caCert, i.allowTls, x.backend);
       await SetProfileCrossProjectSources(p.id, x.crossProjectSources.trim());
       const warning = await b.save(p.id);
+      const nestingWarning = await n.save(p.id);
       onCreated?.(p);
-      return warning;
+      return warning || nestingWarning;
     },
   };
 }
