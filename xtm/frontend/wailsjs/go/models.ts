@@ -30,6 +30,7 @@ export namespace backend {
 	    supportsParameterizedRunWrites: boolean;
 	    supportsParameterizedRunStepWrites: boolean;
 	    supportsComponentAdmin: boolean;
+	    supportsExecChildren: boolean;
 	
 	    static createFrom(source: any = {}) {
 	        return new Capabilities(source);
@@ -66,6 +67,7 @@ export namespace backend {
 	        this.supportsParameterizedRunWrites = source["supportsParameterizedRunWrites"];
 	        this.supportsParameterizedRunStepWrites = source["supportsParameterizedRunStepWrites"];
 	        this.supportsComponentAdmin = source["supportsComponentAdmin"];
+	        this.supportsExecChildren = source["supportsExecChildren"];
 	    }
 	}
 	export class Component {
@@ -2100,6 +2102,42 @@ export namespace testrepo {
 		}
 	}
 	
+	export class ChildExecRun {
+	    testKey: string;
+	    summary: string;
+	    status: string;
+	    runStatus: string;
+	    startedAt: string;
+	    finishedAt: string;
+	    executedBy: string;
+	    environment: string;
+	    fixVersions: string[];
+	    defects: string[];
+	    comment: string;
+	    execKey: string;
+	    execSummary: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new ChildExecRun(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.testKey = source["testKey"];
+	        this.summary = source["summary"];
+	        this.status = source["status"];
+	        this.runStatus = source["runStatus"];
+	        this.startedAt = source["startedAt"];
+	        this.finishedAt = source["finishedAt"];
+	        this.executedBy = source["executedBy"];
+	        this.environment = source["environment"];
+	        this.fixVersions = source["fixVersions"];
+	        this.defects = source["defects"];
+	        this.comment = source["comment"];
+	        this.execKey = source["execKey"];
+	        this.execSummary = source["execSummary"];
+	    }
+	}
 	export class ConflictDecision {
 	    pendingId: number;
 	    entityType: string;
@@ -2588,6 +2626,116 @@ export namespace testrepo {
 	        this.stepsUnscanned = source["stepsUnscanned"];
 	        this.excluded = source["excluded"];
 	        this.scannedAt = source["scannedAt"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class RunRollup {
+	    passed: number;
+	    failed: number;
+	    notRun: number;
+	    executing: number;
+	    aborted: number;
+	    blocked: number;
+	    total: number;
+	    execCount: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new RunRollup(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.passed = source["passed"];
+	        this.failed = source["failed"];
+	        this.notRun = source["notRun"];
+	        this.executing = source["executing"];
+	        this.aborted = source["aborted"];
+	        this.blocked = source["blocked"];
+	        this.total = source["total"];
+	        this.execCount = source["execCount"];
+	    }
+	}
+	export class ExecChild {
+	    key: string;
+	    summary: string;
+	    status: string;
+	    rollup: RunRollup;
+	
+	    static createFrom(source: any = {}) {
+	        return new ExecChild(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.key = source["key"];
+	        this.summary = source["summary"];
+	        this.status = source["status"];
+	        this.rollup = this.convertValues(source["rollup"], RunRollup);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class ExecChildRefusal {
+	    key: string;
+	    reason: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new ExecChildRefusal(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.key = source["key"];
+	        this.reason = source["reason"];
+	    }
+	}
+	export class ExecChildResult {
+	    changed: string[];
+	    skipped: string[];
+	    refused: ExecChildRefusal[];
+	
+	    static createFrom(source: any = {}) {
+	        return new ExecChildResult(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.changed = source["changed"];
+	        this.skipped = source["skipped"];
+	        this.refused = this.convertValues(source["refused"], ExecChildRefusal);
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -3833,32 +3981,7 @@ export namespace testrepo {
 		}
 	}
 	
-	export class RunRollup {
-	    passed: number;
-	    failed: number;
-	    notRun: number;
-	    executing: number;
-	    aborted: number;
-	    blocked: number;
-	    total: number;
-	    execCount: number;
 	
-	    static createFrom(source: any = {}) {
-	        return new RunRollup(source);
-	    }
-	
-	    constructor(source: any = {}) {
-	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.passed = source["passed"];
-	        this.failed = source["failed"];
-	        this.notRun = source["notRun"];
-	        this.executing = source["executing"];
-	        this.aborted = source["aborted"];
-	        this.blocked = source["blocked"];
-	        this.total = source["total"];
-	        this.execCount = source["execCount"];
-	    }
-	}
 	export class SankeyLink {
 	    source: string;
 	    target: string;

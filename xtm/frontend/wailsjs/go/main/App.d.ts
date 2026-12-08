@@ -19,6 +19,8 @@ export function AddCalledTestStep(arg1:string,arg2:string,arg3:string):Promise<t
 
 export function AddConnection(arg1:string,arg2:string,arg3:string,arg4:string,arg5:string,arg6:string,arg7:string,arg8:string,arg9:string,arg10:string,arg11:string,arg12:boolean,arg13:string):Promise<connection.Connection>;
 
+export function AddExecChildren(arg1:string,arg2:string,arg3:Array<string>):Promise<testrepo.ExecChildResult>;
+
 export function AddIgnoreWord(arg1:string):Promise<void>;
 
 export function AddTestComment(arg1:string,arg2:string,arg3:string):Promise<void>;
@@ -239,6 +241,8 @@ export function GetCRImpact(arg1:string,arg2:string):Promise<coverage.CRImpactRe
 
 export function GetCapabilities(arg1:string):Promise<backend.Capabilities>;
 
+export function GetChildExecutionRuns(arg1:string,arg2:string):Promise<Array<testrepo.ChildExecRun>>;
+
 export function GetContainerBoard(arg1:string,arg2:string):Promise<testrepo.TestPlanBoard>;
 
 export function GetContainerDataset(arg1:string,arg2:string,arg3:string,arg4:boolean):Promise<testrepo.Dataset>;
@@ -254,6 +258,8 @@ export function GetCoverageReport(arg1:string,arg2:string):Promise<coverage.Cove
 export function GetDatasetCatalogDetail(arg1:string,arg2:string):Promise<testrepo.DatasetCatalogDetail>;
 
 export function GetDiagnostics():Promise<main.Diagnostics>;
+
+export function GetExecChildLinkType(arg1:string):Promise<string>;
 
 export function GetExecutionMembersWithRuns(arg1:string,arg2:string):Promise<Array<testrepo.ExecMemberRun>>;
 
@@ -371,6 +377,8 @@ export function ListCoverageProjects(arg1:string):Promise<Array<coverage.Project
 
 export function ListDatasetCatalog(arg1:string,arg2:testrepo.DatasetCatalogQuery):Promise<testrepo.DatasetCatalogPage>;
 
+export function ListExecChildren(arg1:string,arg2:string):Promise<Array<testrepo.ExecChild>>;
+
 export function ListFolders(arg1:string):Promise<Array<testrepo.Folder>>;
 
 export function ListLabels(arg1:string):Promise<Array<testrepo.Bucket>>;
@@ -437,6 +445,8 @@ export function ReadLog(arg1:number):Promise<string>;
 
 export function RecreateDeletedTest(arg1:string,arg2:string):Promise<string>;
 
+export function RemoveExecChildren(arg1:string,arg2:string,arg3:Array<string>):Promise<testrepo.ExecChildResult>;
+
 export function RemoveIgnoreWord(arg1:string):Promise<void>;
 
 export function RemoveRequirementSource(arg1:string,arg2:string):Promise<void>;
@@ -502,6 +512,8 @@ export function SetContainerEnvironments(arg1:string,arg2:string,arg3:Array<stri
 export function SetCoverageProjects(arg1:string,arg2:Array<coverage.ProjectConfig>):Promise<void>;
 
 export function SetDefaultProfile(arg1:string):Promise<void>;
+
+export function SetExecChildLinkType(arg1:string,arg2:string):Promise<void>;
 
 export function SetIterationStatus(arg1:string,arg2:string,arg3:string,arg4:string,arg5:string):Promise<backend.ParameterizedRun>;
 
