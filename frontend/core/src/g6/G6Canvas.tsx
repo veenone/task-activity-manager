@@ -73,8 +73,8 @@ function data(nodes: CanvasNode[], edges: CanvasEdge[], combos: CanvasCombo[], f
       id: n.id,
       combo: n.combo,
       style: {
-        x: n.x,
-        y: n.y,
+        // Only a placed node: an undefined x would overwrite a layout's on redraw.
+        ...(n.x !== undefined && n.y !== undefined ? { x: n.x, y: n.y } : {}),
         size: (n.cluster ? [150, 30] : [n.width ?? 132, 44]) as [number, number],
         radius: n.cluster ? 15 : 8,
         fill: css("--surface"),

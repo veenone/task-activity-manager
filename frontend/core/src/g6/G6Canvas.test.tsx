@@ -277,6 +277,15 @@ it("draws nodes where they are placed, as wide as asked, with no layout", async 
   expect(g.calls).toEqual(["render", "fit", "zoom:1", "centre"]);
 });
 
+// An undefined x handed to G6 on a redraw would replace the place a layout
+// gave the box, so a node with no place of its own carries no x or y key.
+it("hands G6 no x or y for a node a layout places", async () => {
+  render(<G6Canvas nodes={nodes} edges={none} focus={null} onSelect={() => {}} label="Graph" />);
+  await settle();
+  const style = made[0].nodes[0].style;
+  expect("x" in style || "y" in style).toBe(false);
+});
+
 it("lays out again when a placed node moves under the same id", async () => {
   const at = (x: number): CanvasNode[] => [{ id: "1", label: "R1", x, y: 0 }];
   const { rerender } = render(<G6Canvas nodes={at(0)} edges={none} focus={null} layout={null} onSelect={() => {}} label="Graph" />);
