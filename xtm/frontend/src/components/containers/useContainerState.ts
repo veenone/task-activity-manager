@@ -7,6 +7,7 @@ import type { ExecMemberRun, RollupMember } from "../../api";
 import { keyCompare, cmpStr, applyDir } from "../../sort";
 import { useContainers, useContainerBoard, useContainerBugs, useContainerMembers, useContainerRollup, useChildExecutionRuns } from "../../queries/containers";
 import { useExecNesting } from "./ChildExecutions";
+import { pageMemberRows } from "./paging";
 import { useCapabilities } from "../../features";
 import { keepMembers, memberLabels } from "./MemberFilters";
 import { KINDS, offeredKinds, offeredRunStatuses } from "./constants";
@@ -357,20 +358,15 @@ export function useContainerState() {
   const memberKeys = (board?.rows ?? []).map((r) => r.testKey).join(",");
   useEffect(() => setMemberJqlKeys(null), [memberKeys]);
 
-  const boardTotalPages = Math.max(
-    1,
-    Math.ceil(allRows.length / pageSize),
-  );
-  const safePage = Math.min(boardPage, boardTotalPages - 1);
-  const pageRows = allRows.slice(
-    safePage * pageSize,
-    (safePage + 1) * pageSize,
-  );
-  const shownChildRuns = includeChildRuns && nesting.children.length > 0
+  const childRows = includeChildRuns && nesting.children.length > 0
     ? childRuns.filter((r) => !memberRunFilter || (r.runStatus || "(not run)") === memberRunFilter)
     : [];
+  const rowTotal = allRows.length + childRows.length;
+  const boardTotalPages = Math.max(1, Math.ceil(rowTotal / pageSize));
+  const safePage = Math.min(boardPage, boardTotalPages - 1);
+  const { own: pageRows, child: shownChildRuns } = pageMemberRows(allRows, childRows, safePage, pageSize);
 
-  return { filtersOpen, setFiltersOpen, memberLabel, setMemberLabel, memberJqlKeys, setMemberJqlKeys, memberLabelOptions, kind, setKind, cStatus, setCStatus, cExecType, setCExecType, cEnv, setCEnv, cLabel, setCLabel, envDraft, setEnvDraft, batchEnvOp, setBatchEnvOp, batchEnvName, setBatchEnvName, batchEnvBusy, setBatchEnvBusy, envToolsOpen, setEnvToolsOpen, cSortField, setCSortField, cSortDesc, setCSortDesc, rowSortField, setRowSortField, rowSortDesc, setRowSortDesc, selected, setSelected, bugFor, setBugFor, linkBugFor, setLinkBugFor, mode, setMode, bugsExpanded, setBugsExpanded, error, setError, seeding, setSeeding, syncing, setSyncing, selectedRuns, setSelectedRuns, expandedRuns, setExpandedRuns, parameterizedTests, setParameterizedTests, bulkStatus, setBulkStatus, editingName, setEditingName, nameDraft, setNameDraft, showAdd, setShowAdd, showJUnitImport, setShowJUnitImport, showJUnitNewExec, setShowJUnitNewExec, boardPage, setBoardPage, memberFvFilter, setMemberFvFilter, memberRunFilter, setMemberRunFilter, breakdownStatus, setBreakdownStatus, breakdown, setBreakdown, breakdownFor, setBreakdownFor, breakdownLoading, setBreakdownLoading, cardCollapsed, setCardCollapsed, detailKey, setDetailKey, detailVersion, setDetailVersion, pageSize, setPageSize, profileId, caps, kinds, runStatuses, containersQuery, containers, listError, boardQuery, board, relatedBugs, membersQuery, memberRuns, rollup, loading, focusRef, kindLabel, selectedContainer, statusOptions, statusCounts, viewContainers, envOptions, labelOptions, allRows, boardTotalPages, safePage, pageRows, nesting, includeChildRuns, setIncludeChildRuns, shownChildRuns };
+  return { filtersOpen, setFiltersOpen, memberLabel, setMemberLabel, memberJqlKeys, setMemberJqlKeys, memberLabelOptions, kind, setKind, cStatus, setCStatus, cExecType, setCExecType, cEnv, setCEnv, cLabel, setCLabel, envDraft, setEnvDraft, batchEnvOp, setBatchEnvOp, batchEnvName, setBatchEnvName, batchEnvBusy, setBatchEnvBusy, envToolsOpen, setEnvToolsOpen, cSortField, setCSortField, cSortDesc, setCSortDesc, rowSortField, setRowSortField, rowSortDesc, setRowSortDesc, selected, setSelected, bugFor, setBugFor, linkBugFor, setLinkBugFor, mode, setMode, bugsExpanded, setBugsExpanded, error, setError, seeding, setSeeding, syncing, setSyncing, selectedRuns, setSelectedRuns, expandedRuns, setExpandedRuns, parameterizedTests, setParameterizedTests, bulkStatus, setBulkStatus, editingName, setEditingName, nameDraft, setNameDraft, showAdd, setShowAdd, showJUnitImport, setShowJUnitImport, showJUnitNewExec, setShowJUnitNewExec, boardPage, setBoardPage, memberFvFilter, setMemberFvFilter, memberRunFilter, setMemberRunFilter, breakdownStatus, setBreakdownStatus, breakdown, setBreakdown, breakdownFor, setBreakdownFor, breakdownLoading, setBreakdownLoading, cardCollapsed, setCardCollapsed, detailKey, setDetailKey, detailVersion, setDetailVersion, pageSize, setPageSize, profileId, caps, kinds, runStatuses, containersQuery, containers, listError, boardQuery, board, relatedBugs, membersQuery, memberRuns, rollup, loading, focusRef, kindLabel, selectedContainer, statusOptions, statusCounts, viewContainers, envOptions, labelOptions, allRows, boardTotalPages, safePage, pageRows, nesting, includeChildRuns, setIncludeChildRuns, shownChildRuns, rowTotal };
 }
 
 export type ContainerState = ReturnType<typeof useContainerState>;

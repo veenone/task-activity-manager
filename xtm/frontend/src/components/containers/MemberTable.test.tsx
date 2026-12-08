@@ -83,6 +83,7 @@ function fixture() {
     parameterizedTests: new Set<string>(),
     setParameterizedTests: vi.fn(),
     shownChildRuns: [],
+    rowTotal: 1,
     setSelected: vi.fn(),
   } as unknown as ContainerState;
   const actions = {

@@ -41,6 +41,7 @@ export function MemberTable({ s, a, p }: { s: ContainerState; a: ContainerAction
     safePage,
     pageRows,
     shownChildRuns,
+    rowTotal,
     setSelected,
   } = s;
   const { removeTest, setRunStatus, unlinkBug, setRunComment, toggleRun, toggleRowSort, rowSortIndicator, applyBulkRunStatus, openBug } = a;
@@ -324,11 +325,11 @@ export function MemberTable({ s, a, p }: { s: ContainerState; a: ContainerAction
         )}
       </div>
 
-      {board && allRows.length > 0 && (
+      {board && rowTotal > 0 && (
         <Pager
           page={safePage}
           pageSize={pageSize}
-          total={allRows.length}
+          total={rowTotal}
           onPage={setBoardPage}
           onPageSize={(n) => {
             setPageSize(n);
