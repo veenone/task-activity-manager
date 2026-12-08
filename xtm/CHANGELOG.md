@@ -8,6 +8,15 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 
 ## [Unreleased]
 
+### Added
+
+- A Test Execution can hold other Test Executions on an Xray profile. Pick the
+  Jira link type that means "contains" in the profile; each child is saved as
+  an issue link from the parent on commit and read back on sync. The parent's
+  card lists its children with their results, its consolidated results cover
+  them at any depth, and its member table can include their runs as read-only
+  rows (#688).
+
 ## [1.12.0] - 2026-12-06
 
 Rebuilt on 2026-12-06 with the changes marked below. The version number did not

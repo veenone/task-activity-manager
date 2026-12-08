@@ -123,6 +123,58 @@ Pick a Test Plan or Test Set and open the card's details with **▸**. **Consoli
 
 ![A Test Plan with results from 13 executions](images/containers-11-plan-rollup.png)
 
+## Group executions under an execution
+
+A Test Execution can hold other Test Executions, for example a release
+execution that gathers the per-platform ones. Xray has no field for this, so
+XTM records each child as a Jira issue link from the parent. Everyone who
+syncs the profile sees the same grouping, and it shows in Jira as an
+ordinary link.
+
+This is available on Xray profiles only. Zephyr and Kiwi profiles do not show
+it.
+
+### Turn it on
+
+1. Open **Manage profiles** and edit the profile.
+2. Under **Nested executions link type**, pick the Jira link type that means
+   "contains". The list comes from your Jira instance and shows both
+   descriptions of each type. The parent reads the first one, so with a type
+   described as "contains / is part of", Jira shows "TE-1 contains TE-2".
+3. Save the profile and sync.
+
+Pick **Off** to turn it off again. The next sync clears the children XTM
+shows, and nothing in Jira changes.
+
+### Add and remove children
+
+Pick a Test Execution. Its card lists **Child executions**, each with its key,
+name, status and a bar of its results. The bar counts the child's own tests
+and those of the executions under it.
+
+- Click a child's key to open it.
+- Click **+ Add child execution…**, tick one or more synced executions, and
+  click **Add**.
+- Click **✕** beside a child to remove it.
+
+Both are queued like any other change and written to Jira as issue links when
+you commit. XTM refuses a child that would make a loop, such as putting an
+execution under one of its own children, and says why. An execution that has
+not been committed to Jira yet cannot be a parent or a child until it is.
+
+### Results across the children
+
+An execution with children shows **Consolidated results across N
+executions** in its card details, the same as a Test Plan. It counts every
+test in the execution and in the executions under it, at any depth, and
+the worst result wins. Click a badge to see the tests behind it.
+
+To see the child runs themselves, open **Filters** and change **Tests shown**
+to **Including child executions**. The member table then lists the runs of
+every execution under this one after its own tests. Each row names the
+execution it belongs to; click that name to open it. These rows are read-only:
+set a result, a defect or a remark on the child's own card.
+
 ## Create, rename and delete containers
 
 1. Click **New Test Set**, **New Test Plan** or **New Test Execution** (the button follows the type).
