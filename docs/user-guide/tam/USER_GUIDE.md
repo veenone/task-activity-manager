@@ -715,7 +715,9 @@ The project's releases laid out by date, so a lead can see what shipped when
 and what is coming. Each release is a box placed by its release date, as wide
 as its start to release span when it has both dates. Releases that overlap in
 time take the next lane down, and releases with no release date share a lane
-at the bottom. The second line of each box says where the release stands:
+at the bottom. An axis along the top labels months (quarters over a long
+span), and a dashed line marks today. The second line of each box says where
+the release stands:
 **Released**, **Due** or **Overdue** (not released and past its date). A
 released box is solid green, an overdue one solid red, and one not released
 yet is dashed. A release you drafted in TAM wears a **Draft** badge.

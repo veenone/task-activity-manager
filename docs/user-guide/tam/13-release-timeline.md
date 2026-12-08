@@ -12,6 +12,8 @@ Until a sync has brought in the project's releases, the view says so and points 
 
 Each release is a box placed by its release date, earliest on the left. A release with both a start date and a release date is as wide as the time between them; one with only a release date is a narrow box that ends on that date. A start date later than the release date is ignored. Releases whose boxes would overlap take the next lane down.
 
+The axis along the top labels the first of each month. When the releases span more than about a year and a half, it labels quarters instead (**Q3 2026**). A dashed vertical line marks today, labelled **Today** at the bottom. The graph is only as tall as its lanes need, up to a limit, and scrolls or zooms past that.
+
 The second line of each box says where the release stands:
 
 | Line | Meaning | Outline |
@@ -25,7 +27,9 @@ An archived release that was never released counts as not released, but it is ne
 
 Releases with no release date share one lane at the bottom of the graph, below the dated ones.
 
-Drag the background to pan, scroll or use **+** and **−** to zoom.
+Drag the background to pan, scroll or use **+** and **−** to zoom. The graph follows the dark theme too.
+
+![The Release timeline in the dark theme](images/timeline-03-dark.png)
 
 ## The list
 
