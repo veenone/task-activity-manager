@@ -58,8 +58,9 @@ export function ReleaseTimelineView() {
     }
     if (summaries.isLoading) return <p className="muted">Loading the releases</p>;
     if (all.length === 0) return <p className="muted">No releases cached yet. Use Sync in the topbar.</p>;
+    // Wrapped, so the pane's centring of a lone message leaves these alone.
     return (
-      <>
+      <div className="timeline-content">
         <div className="deps-graph-pane timeline-graph">
           <Suspense fallback={<p className="muted">Loading the graph</p>}>
             <G6Canvas
@@ -82,7 +83,7 @@ export function ReleaseTimelineView() {
         ) : (
           <p className="muted timeline-legend">Pick a release to see what it implemented.</p>
         )}
-      </>
+      </div>
     );
   }
 

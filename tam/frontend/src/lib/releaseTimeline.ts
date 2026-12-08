@@ -10,10 +10,10 @@ import { unfinishedIssues } from "./releases";
 
 export type ReleaseState = "released" | "unreleased" | "overdue";
 
-// One day's width, the narrowest box (wide enough for a release name), the
-// gap between boxes in a lane, and the height of a lane.
+// One day's width, the narrowest box (wide enough for "Overdue, due" and a
+// date), the gap between boxes in a lane, and the height of a lane.
 const DAY_PX = 4;
-const MIN_PX = 132;
+const MIN_PX = 168;
 const GAP_PX = 16;
 const LANE_PX = 64;
 
