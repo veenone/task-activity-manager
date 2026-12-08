@@ -1,4 +1,4 @@
-import type { CanvasNode } from "@agile-suite/core";
+import type { CanvasEdge, CanvasNode } from "@agile-suite/core";
 import { ISSUE_TYPES } from "../api";
 import type { Issue, VersionSummary } from "../api";
 import { unfinishedIssues } from "./releases";
@@ -35,18 +35,73 @@ function sub(v: VersionSummary, state: ReleaseState): string {
   return `Due ${v.releaseDate}`;
 }
 
-// timelineNodes places every release for G6Canvas with no layout. The state
-// shows three ways, so it never rests on colour: the second label line says
-// it, a released box is solid green, an overdue one solid red, and an
-// unreleased one dashed. A draft (not in Jira yet) wears a Draft badge.
-export function timelineNodes(list: VersionSummary[], today: string): CanvasNode[] {
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+// Past about a year and a half, month labels crowd each other: quarters then.
+const QUARTERS_AFTER_DAYS = 548;
+const AXIS_Y = -LANE_PX * 0.75;
+const MIN_HEIGHT = 220;
+const MAX_HEIGHT = 560;
+
+// axisTicks labels the first day of each month (or quarter) from the first
+// day drawn to the last, as text nodes on the axis row above the lanes.
+function axisTicks(origin: number, end: number): CanvasNode[] {
+  const quarters = end - origin > QUARTERS_AFTER_DAYS;
+  const step = quarters ? 3 : 1;
+  const first = new Date(origin * 86_400_000);
+  let y = first.getUTCFullYear();
+  // The first month (or quarter) start on or after the origin.
+  let m = Math.ceil((first.getUTCMonth() + (first.getUTCDate() > 1 ? 1 : 0)) / step) * step;
+  const out: CanvasNode[] = [];
+  for (;;) {
+    if (m > 11) {
+      y += 1;
+      m -= 12;
+    }
+    const day = Date.UTC(y, m, 1) / 86_400_000;
+    if (day > end) return out;
+    const label = quarters ? `Q${m / 3 + 1} ${y}` : `${MONTHS[m]} ${y}`;
+    out.push({ id: `tick:${y}-${m + 1}`, label, x: (day - origin) * DAY_PX, y: AXIS_Y, tick: true });
+    m += step;
+  }
+}
+
+// timelineGraph places every release for G6Canvas with no layout, under a
+// date axis with a Today line, and says how tall a canvas the lanes need.
+// The state shows three ways, so it never rests on colour: the second label
+// line says it, a released box is solid green, an overdue one solid red,
+// and an unreleased one dashed. A draft (not in Jira yet) wears a Draft badge.
+export function timelineGraph(list: VersionSummary[], today: string): { nodes: CanvasNode[]; edges: CanvasEdge[]; height: number } {
+  const releases = releaseBoxes(list, today);
   const dated = list.filter((v) => v.releaseDate);
-  const origin = Math.min(...dated.map((v) => dayNumber(v.startDate && v.startDate <= v.releaseDate ? v.startDate : v.releaseDate)));
+  const bottom = Math.max(0, ...releases.map((n) => n.y!)) + LANE_PX * 0.75;
+  const height = Math.min(MAX_HEIGHT, Math.max(MIN_HEIGHT, bottom - AXIS_Y + 80));
+  if (!dated.length) return { nodes: releases, edges: [], height };
+  const origin = originOf(dated);
+  const now = dayNumber(today);
+  const end = Math.max(now, ...dated.map((v) => dayNumber(v.releaseDate)));
+  const x = (now - origin) * DAY_PX;
+  const line: CanvasNode[] = [
+    { id: "tick:today-top", label: "", x, y: AXIS_Y, width: 2, tick: true },
+    { id: "tick:today", label: "Today", x, y: bottom, tick: true },
+  ];
+  return {
+    nodes: [...releases, ...axisTicks(origin, end), ...line],
+    edges: [{ id: "today", source: "tick:today-top", target: "tick:today", type: "", directed: false }],
+    height,
+  };
+}
+
+const startOf = (v: VersionSummary) => (v.startDate && v.startDate <= v.releaseDate ? v.startDate : v.releaseDate);
+const originOf = (dated: VersionSummary[]) => Math.min(...dated.map((v) => dayNumber(startOf(v))));
+
+function releaseBoxes(list: VersionSummary[], today: string): CanvasNode[] {
+  const dated = list.filter((v) => v.releaseDate);
+  const origin = originOf(dated);
   const boxes = new Map<number, { left: number; width: number }>();
   for (const v of dated) {
     const right = (dayNumber(v.releaseDate) - origin) * DAY_PX;
     // A start after the release is read as no start.
-    const start = v.startDate && v.startDate <= v.releaseDate ? (dayNumber(v.startDate) - origin) * DAY_PX : right;
+    const start = (dayNumber(startOf(v)) - origin) * DAY_PX;
     const width = Math.max(MIN_PX, right - start);
     boxes.set(v.id, { left: right - width, width });
   }

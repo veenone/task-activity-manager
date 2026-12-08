@@ -1,8 +1,7 @@
 import { Suspense, lazy, useMemo } from "react";
 import { useProfile, useViewState } from "@agile-suite/core";
-import type { CanvasEdge } from "@agile-suite/core";
 import type { Profile, Settings, VersionSummary } from "../api";
-import { releaseState, timelineNodes } from "../lib/releaseTimeline";
+import { releaseState, timelineGraph } from "../lib/releaseTimeline";
 import { releaseStatus } from "../lib/releases";
 import { useGuardedSelect } from "../lib/unsavedEdit";
 import { dayOf } from "../lib/worklogWeek";
@@ -16,8 +15,6 @@ import "./releases.css";
 const G6Canvas = lazy(() => import("@agile-suite/core/src/g6/G6Canvas"));
 
 const NOTHING_WAITING = new Map<number, string>();
-// One empty list, so a render does not hand the canvas new data to redraw.
-const NO_EDGES: CanvasEdge[] = [];
 
 // ReleaseTimelineView lays the project's releases out by date (#691): what
 // shipped when and what is coming, as a G6 graph and, for keyboard and
@@ -33,7 +30,7 @@ export function ReleaseTimelineView() {
   const all = useMemo(() => summaries.data ?? [], [summaries.data]);
   // The reader's local day, so a release due today is not overdue yet.
   const today = dayOf(new Date());
-  const nodes = useMemo(() => timelineNodes(all, today), [all, today]);
+  const graph = useMemo(() => timelineGraph(all, today), [all, today]);
   const selected = all.find((v) => v.id === selectedId);
   // The same query ReleaseImplemented reads, so one fetch serves both.
   const issues = useVersionIssues(activeId, selected?.id ?? 0);
@@ -61,21 +58,24 @@ export function ReleaseTimelineView() {
     // Wrapped, so the pane's centring of a lone message leaves these alone.
     return (
       <div className="timeline-content">
-        <div className="deps-graph-pane timeline-graph">
+        {/* As tall as the lanes need, within bounds the builder sets. */}
+        <div className="deps-graph-pane timeline-graph" style={{ height: graph.height }}>
           <Suspense fallback={<p className="muted">Loading the graph</p>}>
             <G6Canvas
-              nodes={nodes}
-              edges={NO_EDGES}
+              nodes={graph.nodes}
+              edges={graph.edges}
               focus={selected ? String(selected.id) : null}
               layout={null}
               follow={false}
-              onSelect={(id) => pick(Number(id))}
+              minimap={false}
+              // A tick or the Today line has no release id; picking it does nothing.
+              onSelect={(id) => Number.isFinite(Number(id)) && pick(Number(id))}
               label="Release timeline: releases by date, left to right. The list below has the same releases."
             />
           </Suspense>
         </div>
         <p className="muted small timeline-legend">
-          Left to right by date. Solid green is released, solid red is overdue, dashed is not released yet. Releases with no release date share the bottom lane.
+          Left to right by date, with the dashed line at today. Solid green is released, solid red is overdue, dashed is not released yet. Releases with no release date share the bottom lane.
         </p>
         <ReleaseList releases={all} selectedId={selected?.id ?? 0} onSelect={pick} waiting={NOTHING_WAITING} status={status} />
         {selected ? (

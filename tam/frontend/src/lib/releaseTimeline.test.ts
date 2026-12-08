@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
+import type { CanvasNode } from "@agile-suite/core";
 import type { Issue, VersionSummary } from "../api";
-import { implemented, releaseState, timelineNodes } from "./releaseTimeline";
+import { implemented, releaseState, timelineGraph } from "./releaseTimeline";
 
 const TODAY = "2026-06-15";
+// The release boxes alone, without the axis's ticks.
+const releaseNodes = (list: VersionSummary[], today: string) => timelineGraph(list, today).nodes.filter((n) => !n.tick);
+const ticks = (list: VersionSummary[], today: string) => timelineGraph(list, today).nodes.filter((n) => n.tick && n.label);
 
 const release = (id: number, over: Partial<VersionSummary> = {}): VersionSummary => ({
   id, project: "PLAT", name: `R${id}`, description: "", startDate: "", releaseDate: "",
@@ -11,7 +15,7 @@ const release = (id: number, over: Partial<VersionSummary> = {}): VersionSummary
 const issue = (key: string, type: string, statusCategory: string): Issue =>
   ({ key, summary: key, type, status: statusCategory === "done" ? "Done" : "To Do", statusCategory, assignee: "", sprintId: "", sprintName: "" }) as Issue;
 
-const byId = (nodes: ReturnType<typeof timelineNodes>, id: number) => {
+const byId = (nodes: CanvasNode[], id: number) => {
   const n = nodes.find((x) => x.id === String(id));
   if (!n) throw new Error(`no node ${id}`);
   return n;
@@ -28,7 +32,7 @@ describe("the release timeline (#691)", () => {
   });
 
   it("places releases left to right by date, a span as wide as its days", () => {
-    const nodes = timelineNodes([
+    const nodes = releaseNodes([
       release(1, { startDate: "2026-01-01", releaseDate: "2026-03-01", released: true }),
       release(2, { startDate: "2026-03-10", releaseDate: "2026-05-10" }),
     ], TODAY);
@@ -42,7 +46,7 @@ describe("the release timeline (#691)", () => {
   });
 
   it("gives a release with only a release date the narrowest box, ending on that date", () => {
-    const nodes = timelineNodes([
+    const nodes = releaseNodes([
       release(1, { startDate: "2026-01-01", releaseDate: "2026-06-01" }),
       release(2, { releaseDate: "2026-06-01" }),
       // A start after the release is read as no start.
@@ -57,7 +61,7 @@ describe("the release timeline (#691)", () => {
   });
 
   it("moves overlapping releases to separate lanes, and undated ones to a lane after them all", () => {
-    const nodes = timelineNodes([
+    const nodes = releaseNodes([
       release(1, { startDate: "2026-01-01", releaseDate: "2026-04-01" }),
       release(2, { startDate: "2026-02-01", releaseDate: "2026-05-01" }),
       release(3, { startDate: "2026-02-01" }),
@@ -71,7 +75,7 @@ describe("the release timeline (#691)", () => {
   });
 
   it("says each release's state in its label and outline as well as its colour", () => {
-    const nodes = timelineNodes([
+    const nodes = releaseNodes([
       release(1, { releaseDate: "2026-03-01", released: true }),
       release(2, { releaseDate: "2026-04-01" }),
       release(3, { releaseDate: "2026-09-01" }),
@@ -86,13 +90,68 @@ describe("the release timeline (#691)", () => {
   });
 
   it("draws one release, or several on one day, at a finite place", () => {
-    const one = timelineNodes([release(1, { releaseDate: "2026-03-01" })], TODAY);
-    const same = timelineNodes([release(1, { releaseDate: "2026-03-01" }), release(2, { releaseDate: "2026-03-01" })], TODAY);
+    const one = releaseNodes([release(1, { releaseDate: "2026-03-01" })], TODAY);
+    const same = releaseNodes([release(1, { releaseDate: "2026-03-01" }), release(2, { releaseDate: "2026-03-01" })], TODAY);
     for (const n of [...one, ...same]) {
       expect(Number.isFinite(n.x)).toBe(true);
       expect(Number.isFinite(n.y)).toBe(true);
     }
     expect(same[0].y).not.toBe(same[1].y);
+  });
+});
+
+describe("the timeline's date axis (#691)", () => {
+  it("labels each month along the top, above every release", () => {
+    const list = [
+      release(1, { startDate: "2026-01-10", releaseDate: "2026-02-20", released: true }),
+      release(2, { startDate: "2026-03-01", releaseDate: "2026-04-20" }),
+    ];
+    const t = ticks(list, "2026-04-01").filter((n) => n.label !== "Today");
+    expect(t.map((n) => n.label)).toEqual(["Feb 2026", "Mar 2026", "Apr 2026"]);
+    expect(t[0].x!).toBeLessThan(t[1].x!);
+    // March 1st is the left edge of release 2's box.
+    const r2 = byId(releaseNodes(list, "2026-04-01"), 2);
+    expect(t[1].x).toBeCloseTo(r2.x! - r2.width! / 2);
+    const top = Math.min(...releaseNodes(list, "2026-04-01").map((n) => n.y!));
+    expect(t.every((n) => n.y! < top)).toBe(true);
+  });
+
+  it("labels quarters when the releases span more than a year and a half", () => {
+    const list = [release(1, { releaseDate: "2025-01-15" }), release(2, { releaseDate: "2026-12-01" })];
+    const labels = ticks(list, "2026-06-15").map((n) => n.label).filter((l) => l !== "Today");
+    expect(labels[0]).toBe("Q2 2025");
+    expect(labels).toContain("Q4 2026");
+    expect(labels).not.toContain("May 2025");
+  });
+
+  it("draws a dashed Today line from the axis to below the lanes, at today's date", () => {
+    const list = [release(1, { startDate: "2026-05-01", releaseDate: TODAY }), release(2)];
+    const g = timelineGraph(list, TODAY);
+    expect(g.edges).toHaveLength(1);
+    const [line] = g.edges;
+    expect(line.directed).toBe(false);
+    const from = g.nodes.find((n) => n.id === line.source)!;
+    const to = g.nodes.find((n) => n.id === line.target)!;
+    expect(to.label).toBe("Today");
+    const r1 = byId(g.nodes, 1);
+    expect(from.x).toBeCloseTo(r1.x! + r1.width! / 2);
+    expect(to.x).toBe(from.x);
+    expect(to.y!).toBeGreaterThan(byId(g.nodes, 2).y!);
+  });
+
+  it("draws no axis when no release has a date", () => {
+    const g = timelineGraph([release(1), release(2)], TODAY);
+    expect(g.nodes.filter((n) => n.tick)).toEqual([]);
+    expect(g.edges).toEqual([]);
+  });
+
+  it("asks for a canvas as tall as its lanes, within bounds", () => {
+    const one = timelineGraph([release(1, { releaseDate: "2026-03-01" })], TODAY).height;
+    const many = timelineGraph(Array.from({ length: 6 }, (_, i) => release(i + 1, { releaseDate: "2026-03-01" })), TODAY).height;
+    const lots = timelineGraph(Array.from({ length: 40 }, (_, i) => release(i + 1, { releaseDate: "2026-03-01" })), TODAY).height;
+    expect(one).toBeGreaterThanOrEqual(220);
+    expect(many).toBeGreaterThan(one);
+    expect(lots).toBe(560);
   });
 });
 

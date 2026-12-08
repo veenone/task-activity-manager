@@ -23,7 +23,9 @@
 /* The Release timeline (#691): the graph over the same releases as a list,
    then what the picked one implemented, one table per issue type. */
 .timeline-content { display: flex; flex-direction: column; }
-.timeline-graph { flex: none; height: 420px; display: flex; flex-direction: column; border-bottom: 1px solid var(--border); }
+/* The view sets the height from the lanes; the canvas's own floor would undo it. */
+.timeline-graph { flex: none; display: flex; flex-direction: column; border-bottom: 1px solid var(--border); }
+.timeline-graph .g6-canvas { min-height: 0; }
 .timeline-legend { padding: 8px 12px; margin: 0; }
 .release-type-group { display: flex; flex-direction: column; }
 .release-type-name { margin: 8px 12px 4px; font-size: var(--fs-sm); color: var(--text-strong); }

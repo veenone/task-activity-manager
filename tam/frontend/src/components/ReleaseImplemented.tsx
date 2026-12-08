@@ -35,10 +35,11 @@ export function ReleaseImplemented({ profileId, release, selectedKey, onSelectIs
     if (issuesQuery.isError) return <p className="error-text">{`Could not load this release's issues: ${issuesQuery.error.message}`}</p>;
     if (issuesQuery.isLoading) return <p className="muted">Loading the issues</p>;
     if (groups.length === 0) return <p className="muted">{open ? "Nothing in this release is finished yet." : "No issue TAM holds is in this release."}</p>;
-    return groups.map((g) => (
+    // The first table says the order; the rest share it, as they share the sort.
+    return groups.map((g, i) => (
       <div key={g.label} className="release-type-group">
         <h4 className="release-type-name">{`${g.label} (${g.issues.length})`}</h4>
-        <IssueTable issues={sortIssues(g.issues, sort, desc)} selectedKey={selectedKey} onSelect={onSelectIssue} sort={sort} desc={desc} onSort={onSort} />
+        <IssueTable issues={sortIssues(g.issues, sort, desc)} selectedKey={selectedKey} onSelect={onSelectIssue} sort={sort} desc={desc} onSort={onSort} hideOrder={i > 0} />
       </div>
     ));
   }

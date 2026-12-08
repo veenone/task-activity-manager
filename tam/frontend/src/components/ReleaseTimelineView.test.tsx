@@ -127,6 +127,8 @@ describe("ReleaseTimelineView (#691)", () => {
     expect(within(panel).getByText("Summary of PLAT-3")).toBeInTheDocument();
     expect(within(panel).queryByText("Summary of PLAT-4")).toBeNull();
     expect(panel).toHaveTextContent("1 issue still open");
+    // The order is said once, not over each type's table.
+    expect(within(panel).getAllByText(/In Jira rank order/)).toHaveLength(1);
     expect(api.VersionIssues).toHaveBeenCalledWith("p1", 9);
   });
 
