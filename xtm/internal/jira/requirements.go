@@ -415,6 +415,7 @@ func demoIssueLinkTypes() []IssueLinkType {
 		{Name: "Blockers", Inward: "is blocked by", Outward: "blocks"},
 		{Name: "Cloners", Inward: "is cloned from", Outward: "clones to"},
 		{Name: "Duplicate", Inward: "is duplicated by", Outward: "duplicates"},
+		{Name: demoContainsLinkType, Inward: "is part of", Outward: "contains"},
 	}
 }
 

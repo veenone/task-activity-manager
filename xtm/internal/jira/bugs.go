@@ -62,7 +62,9 @@ type bugLinkedIssue struct {
 // bugIssueLink is one entry of a Test's issuelinks: the link id and whichever of
 // inward/outward issue is the linked counterpart.
 type bugIssueLink struct {
-	ID           string          `json:"id"`
+	ID string `json:"id"`
+	// Type is read by the nested-execution harvest, which keeps one link type.
+	Type         *nameOnly       `json:"type"`
 	InwardIssue  *bugLinkedIssue `json:"inwardIssue"`
 	OutwardIssue *bugLinkedIssue `json:"outwardIssue"`
 }
