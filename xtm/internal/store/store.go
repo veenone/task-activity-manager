@@ -18,7 +18,7 @@ import (
 )
 
 // schemaVersion is bumped whenever the schema changes.
-const schemaVersion = 58
+const schemaVersion = 59
 
 // SchemaVersion returns the schema version this build writes — surfaced in the
 // diagnostics view (FR-12.4).
@@ -1545,6 +1545,13 @@ func applyMigrations(db *sql.DB) error {
 			`ALTER TABLE sync_state ADD COLUMN last_error TEXT NOT NULL DEFAULT ''`,
 		); err != nil && !strings.Contains(err.Error(), "duplicate column") {
 			return fmt.Errorf("v58 add sync_state.last_error: %w", err)
+		}
+	}
+	// v59: review sessions and their items (#697). Fresh installs run this
+	// too, since every migration runs from version 0.
+	if current < 59 {
+		if _, err := db.Exec(reviewSchema); err != nil {
+			return fmt.Errorf("v59 create review sessions: %w", err)
 		}
 	}
 	return nil
