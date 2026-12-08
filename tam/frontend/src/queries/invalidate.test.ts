@@ -19,6 +19,17 @@ describe("invalidateProfileData", () => {
 
     expect(qc.getQueryState(key)?.isInvalidated).toBe(true);
   });
+
+  // #689: the views read these from what a sync stored, so a sync is what
+  // has to refresh them.
+  it("refreshes the sub-task name, the link types and the Dashboards lists", async () => {
+    const { keys } = await import("./keys");
+    const qc = new QueryClient();
+    const stored = [peopleKeys.subtaskType("p1"), keys.linkTypes("p1"), keys.jiraFilters("p1"), keys.jiraDashboards("p1")];
+    for (const key of stored) qc.setQueryData(key, []);
+    invalidateProfileData(qc, "p1");
+    expect(stored.filter((key) => !qc.getQueryState(key)?.isInvalidated)).toEqual([]);
+  });
 });
 
 // The Dependencies view reads links a sync stores and a local link edit

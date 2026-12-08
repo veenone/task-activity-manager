@@ -6,6 +6,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { DialogProvider, ProfileProvider, createQueryClient, useProfile } from "@agile-suite/core";
 import { profileBackend } from "../profileBackend";
 import * as api from "../api";
+import { invalidateProfileData } from "../queries/invalidate";
 import { DashboardsView } from "./DashboardsView";
 
 vi.mock("../api", async () => {
@@ -318,4 +319,31 @@ describe("DashboardsView", () => {
     expect(await screen.findByText(/Jira dashboards could not be read/)).toBeInTheDocument();
   });
 
+  // #689: the lists come from the last sync. A profile no sync has read them
+  // for is told so, not shown an empty picker that reads as no filters.
+  it("points at Sync when the saved filters were never synced", async () => {
+    vi.mocked(api.ListJiraFilters).mockResolvedValue(null);
+    vi.mocked(api.ListJiraDashboards).mockResolvedValue(null);
+    renderView();
+    expect(await screen.findByText("Saved filters are not synced yet. Use Sync in the topbar.")).toBeInTheDocument();
+  });
+
+  it("reads the filter lists again when a sync finishes", async () => {
+    const qc = createQueryClient();
+    render(
+      <QueryClientProvider client={qc}>
+        <DialogProvider>
+          <ProfileProvider backend={profileBackend}>
+            <Loader />
+            <DashboardsView />
+          </ProfileProvider>
+        </DialogProvider>
+      </QueryClientProvider>,
+    );
+    await screen.findByRole("option", { name: "My open bugs" });
+    vi.mocked(api.ListJiraFilters).mockResolvedValue([{ id: "10200", name: "Synced since", jql: "project = PLAT", scope: "owned" }]);
+    invalidateProfileData(qc, "p1");
+    expect(await screen.findByRole("option", { name: "Synced since" })).toBeInTheDocument();
+    expect(api.ListJiraDashboards).toHaveBeenCalledTimes(2);
+  });
 });

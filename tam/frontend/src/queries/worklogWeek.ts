@@ -5,9 +5,10 @@ import type { Worklog } from "../api";
 import { invalidateWrites } from "./invalidate";
 import { keys } from "./keys";
 
-// useWorklogWeek is the reader's own time for a run of days. It asks Jira
-// each time, the way the panel's Work log section does, so a failure is
-// shown rather than retried behind the reader's back.
+// useWorklogWeek is the reader's own time for a run of days, read from what
+// the last sync stored (#689). A sync, a commit and every local write
+// invalidate it; a failure is shown rather than retried behind the reader's
+// back.
 export function useWorklogWeek(profileId: string, fromDay: string, toDay: string) {
   return useQuery({
     queryKey: keys.worklogWeek(profileId, fromDay, toDay),
