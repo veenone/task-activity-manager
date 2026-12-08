@@ -1,8 +1,6 @@
 package main
 
 import (
-	"errors"
-
 	"agile-suite/tam/internal/backend"
 	"agile-suite/tam/internal/issuerepo"
 	"agile-suite/tam/internal/worklogweek"
@@ -12,38 +10,35 @@ import (
 // ("2026-11-16"): the connected user's open issues, the other issues they
 // logged on, and their own entries, Jira's and the journal's together.
 //
-// The issues come from the cache and the entries from Jira, read each time
-// like the panel's Work log section: nothing here is stored. Who "the
-// connected user" is comes from the username a sync or a connection test
-// recorded, and without one there is nobody to ask Jira about.
+// It asks Jira nothing (#689). Jira's entries are the ones the last sync or
+// commit stored for worklogweek.SyncedRange, and the journal's are read live
+// and laid over them, so a logged, edited or deleted entry shows at once. A
+// range outside the stored days comes back with NotSynced set and nothing
+// else, and the view points at Sync.
 func (a *App) WorklogWeek(profileID, fromDay, toDay string) (worklogweek.View, error) {
 	if err := worklogweek.CheckRange(fromDay, toDay); err != nil {
 		return worklogweek.View{}, err
 	}
-	p, b, err := a.backendForProfile(profileID)
+	p, err := a.requireProfile(profileID)
 	if err != nil {
 		return worklogweek.View{}, err
+	}
+	span, ok, err := a.repo.StoredWorklogSpan(a.ctx, p.ID)
+	if err != nil {
+		return worklogweek.View{}, err
+	}
+	if !ok || !worklogweek.Covers(span.From, span.To, fromDay, toDay) {
+		return worklogweek.View{Rows: []worklogweek.Row{}, Entries: []backend.LoggedWork{}, NotSynced: true}, nil
 	}
 	me, err := a.repo.ProfileSetting(a.ctx, p.ID, settingJiraUsername)
 	if err != nil {
 		return worklogweek.View{}, err
-	}
-	if me == "" {
-		return worklogweek.View{}, errors.New("TAM does not know your Jira user yet. Sync once or test the connection")
-	}
-	own, ok := b.(backend.OwnWorklogBackend)
-	if !ok {
-		return worklogweek.View{}, errors.New("this connection cannot read worklogs")
 	}
 	displayName, err := a.repo.ProfileSetting(a.ctx, p.ID, settingJiraDisplayName)
 	if err != nil {
 		return worklogweek.View{}, err
 	}
 	assigned, err := a.repo.ListIssuesForExport(a.ctx, p.ID, issuerepo.IssueQuery{AssigneeName: me, AssigneeDisplayName: displayName})
-	if err != nil {
-		return worklogweek.View{}, err
-	}
-	remote, err := own.WorklogsBy(a.ctx, me, fromDay, toDay)
 	if err != nil {
 		return worklogweek.View{}, err
 	}
@@ -55,5 +50,5 @@ func (a *App) WorklogWeek(profileID, fromDay, toDay string) (worklogweek.View, e
 		iss, err := a.repo.GetIssue(a.ctx, p.ID, key)
 		return iss, err == nil
 	}
-	return worklogweek.Build(assigned, lookup, remote, pending, fromDay, toDay), nil
+	return worklogweek.Build(assigned, lookup, span.Entries, pending, fromDay, toDay), nil
 }

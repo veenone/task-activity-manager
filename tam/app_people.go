@@ -52,13 +52,13 @@ func (a *App) ListPriorities(profileID string) ([]string, error) {
 // GetSubtaskTypeName is what this profile's project calls its sub-task level,
 // "" when it has none. The forms use it to name what they are creating,
 // because the instance chooses the word: "Sub-task" by default, "Technical
-// task" on some.
+// task" on some. It reads what the last sync stored and asks Jira nothing,
+// like ListProjectTypes below (#689); "" also covers a profile never synced.
 func (a *App) GetSubtaskTypeName(profileID string) (string, error) {
-	p, b, err := a.backendForProfile(profileID)
-	if err != nil {
+	if err := a.requireStore(); err != nil {
 		return "", err
 	}
-	return b.SubtaskTypeName(a.ctx, p.ProjectKey)
+	return a.repo.SubtaskTypeName(a.ctx, profileID)
 }
 
 // ListProjectTypes is the issue types the profile's project offers, as the
