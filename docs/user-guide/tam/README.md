@@ -21,10 +21,11 @@ There is one guide for each entry in the **View** menu. Start with Getting start
 | [Dashboards](07-dashboards.md) | Saved Jira filters, counted and kept so they read offline |
 | [Rituals](08-rituals.md) | Sprint ritual pages in Confluence, and the done agreement |
 | [Dependencies](10-dependencies.md) | How issues block each other as a graph, and adding, removing and retyping links |
+| [Release timeline](13-release-timeline.md) | The project's releases by date, and what each one implemented |
 
 ## Switching views
 
-Each view has a tab in the band under the top bar. The **View** menu lists the same twelve. Ten have the shortcuts Ctrl+1 to Ctrl+9 and Ctrl+0; Releases and Components came after the numbers ran out and have none:
+Each view has a tab in the band under the top bar. The **View** menu lists the same thirteen. Ten have the shortcuts Ctrl+1 to Ctrl+9 and Ctrl+0; Releases, Components and Release timeline came after the numbers ran out and have none:
 
 | Shortcut | View | Shortcut | View |
 |---|---|---|---|

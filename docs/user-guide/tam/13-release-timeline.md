@@ -1,0 +1,35 @@
+# Release timeline
+
+This view lays the project's releases (Jira fix versions) out by date, so you can see what shipped when and what is coming, and what each release implemented. It reads only the local cache: run a sync to bring in releases or issues changed in Jira. Nothing here changes anything; to create, edit or release a release, use the [Releases](11-releases.md) view.
+
+## The graph
+
+Each release is a box placed by its release date, earliest on the left. A release with both a start date and a release date is as wide as the time between them; one with only a release date is a narrow box that ends on that date. A start date later than the release date is ignored. Releases whose boxes would overlap take the next lane down.
+
+The second line of each box says where the release stands:
+
+| Line | Meaning | Outline |
+|---|---|---|
+| **Released 2026-08-15** | Released in Jira | Solid green |
+| **Due 2026-10-01** | Not released, release date today or later | Dashed |
+| **Overdue, due 2026-09-01** | Not released, release date already past | Solid red |
+| **No release date** | No release date set | Dashed |
+
+An archived release that was never released counts as not released, but it is never called overdue. A release you drafted in TAM and have not committed wears a **Draft** badge.
+
+Releases with no release date share one lane at the bottom of the graph, below the dated ones.
+
+Drag the background to pan, scroll or use **+** and **−** to zoom.
+
+## The list
+
+Under the graph the same releases are listed as a table, in the same order: by release date, then the undated ones. Each row shows the name, the status (**Released**, **Unreleased**, **Overdue**, **Archived** or **Draft**), the dates and how many of the release's synced issues are finished. The name is a button, so the list can be used from the keyboard and with a screen reader.
+
+## What a release implemented
+
+Pick a release on the graph or in the list. The section under the list shows:
+
+- its finished issues, one table per issue type, largest group first, with the count in the heading, for example **Story (12)**
+- how many of its issues are still open, next to the release name
+
+An issue counts as finished when its status is in Jira's Done category, the same rule the Releases view's progress uses. Click an issue to open it in the issue panel. When the profile has a scope JQL, a line at the top says the counts can be short, since the scope keeps some issues out of the cache.

@@ -8,6 +8,13 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 
 ## [Unreleased]
 
+### Added
+
+- A Release timeline view lays the project's releases out by date on a graph,
+  marks each one released, due or overdue, and lists the same releases as a
+  table. Picking one shows its finished issues by type and how many are still
+  open (#691).
+
 ## [1.2.0] - 2026-12-06
 
 Rebuilt on 2026-12-06 with the worklog editing marked below. The version number
