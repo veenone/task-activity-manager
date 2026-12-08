@@ -2,6 +2,12 @@
 
 This view lays the project's releases (Jira fix versions) out by date, so you can see what shipped when and what is coming, and what each release implemented. It reads only the local cache: run a sync to bring in releases or issues changed in Jira. Nothing here changes anything; to create, edit or release a release, use the [Releases](11-releases.md) view.
 
+![The Release timeline with v1.1 picked](images/timeline-01-view.png)
+
+Until a sync has brought in the project's releases, the view says so and points at **Sync**.
+
+![The Release timeline before the first sync](images/timeline-02-empty.png)
+
 ## The graph
 
 Each release is a box placed by its release date, earliest on the left. A release with both a start date and a release date is as wide as the time between them; one with only a release date is a narrow box that ends on that date. A start date later than the release date is ignored. Releases whose boxes would overlap take the next lane down.
