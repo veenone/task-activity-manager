@@ -17,6 +17,9 @@ interface Props {
   onCommit: () => Promise<void> | void;
   onCommitIds: (ids: number[]) => Promise<void> | void;
   onJumpTo: (testKey: string) => void;
+  // Opens a Test Execution: a child-execution change is keyed by its parent
+  // execution, which onJumpTo would look up as a test (#688).
+  onOpenExecution?: (execKey: string) => void;
   onResolveOverride: (testKey: string, remoteVersion: string) => void;
   onResolveKeepRemote: (testKey: string) => void;
   onResolveMerge: (
@@ -37,6 +40,7 @@ export function PendingChangesModal({
   onCommit,
   onCommitIds,
   onJumpTo,
+  onOpenExecution,
   onResolveOverride,
   onResolveKeepRemote,
   onResolveMerge,
@@ -390,17 +394,22 @@ export function PendingChangesModal({
                     ? c.entityKey.substring(c.entityKey.indexOf(":") + 1)
                     : "";
                   const runExec = isRun ? c.entityKey.split(":")[0] : "";
+                  const isExecChild = c.entityType.startsWith("exec_child_");
                   const { field, before, after } = describeChange(c);
                   return (
                     <tr key={c.id}>
                       <td>
-                        <button
-                          className="link-btn mono"
-                          onClick={() => onJumpTo(parentKey)}
-                          title="Open this test"
-                        >
-                          {parentKey}
-                        </button>
+                        {isExecChild && !onOpenExecution ? (
+                          <span className="mono">{parentKey}</span>
+                        ) : (
+                          <button
+                            className="link-btn mono"
+                            onClick={() => (isExecChild ? onOpenExecution?.(parentKey) : onJumpTo(parentKey))}
+                            title={isExecChild ? "Open this execution" : "Open this test"}
+                          >
+                            {parentKey}
+                          </button>
+                        )}
                         {hasStepID && (
                           <span className="muted step-suffix">
                             {` · ${suffixLabel} `}
@@ -528,9 +537,9 @@ function describeChange(c: PendingChange): {
         after: "",
       };
     case "exec_child_add":
-      return { field: "add child executions", before: "", after: memberKeys(c.afterVal) };
+      return { field: "add child executions", before: "", after: `holds ${memberKeys(c.afterVal)}` };
     case "exec_child_remove":
-      return { field: "remove child executions", before: memberKeys(c.afterVal), after: "" };
+      return { field: "remove child executions", before: `holds ${memberKeys(c.afterVal)}`, after: "" };
     case "test_container_add":
       return {
         field: "new container",
