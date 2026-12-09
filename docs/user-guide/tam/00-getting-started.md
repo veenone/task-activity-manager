@@ -21,7 +21,11 @@ Until there is a profile, TAM shows a first-run screen in place of the views. Pr
 - **Profile name**: any name you will recognise, for example `Platform team`.
 - **Jira base URL**: the address of your Jira server, for example `https://jira.example.com`. Type `demo` here for a profile that runs on sample data.
 - **Project key**: the key of the project you plan in, for example `PLAT`.
-- **Personal Access Token**: a Jira personal access token. TAM stores it in the Windows Credential Manager, never in its database. **Show token** reveals what you typed, and when you already have a profile for the same server, **Reuse token from** saves pasting it again.
+- **Personal Access Token**: a Jira personal access token. TAM stores it in the Windows Credential Manager, never in its database. **Show token** reveals what you typed.
+
+When you already have a profile, **Start from**, just above the token field, copies one. Pick **Copy of: <profile>** and the form fills in its Jira URL, project key, scope JQL, TLS settings, requirement issue type, detail freshness and Confluence settings, all of which you can change before saving. The copy also takes the settings the form does not show: the bug filing fields and cross-project sources XTM uses, the board and transition choices, and the Confluence token. Things a sync fills in, such as the Jira user, are not copied; the first sync fetches them.
+
+The stored token is reused only while the copy points at the same Jira server, meaning the same scheme, host and port. Change the URL to another server and a **New token** field appears with a note that the copy needs its own token, and TAM refuses to save without one. The same goes for Confluence: change the Confluence URL to another host and the copied Confluence token is dropped, so enter one for the new host.
 
 The rest are optional:
 

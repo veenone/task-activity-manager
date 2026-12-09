@@ -8,6 +8,14 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 
 ## [Unreleased]
 
+### Changed
+
+- **Start from: Copy of** also copies saved views, the Confluence settings and a Kiwi profile's bug tracker connection (#698).
+
+### Fixed
+
+- A copied profile reuses the stored token only on the same server; one pointed at another server asks for its own (#698).
+
 ## [1.12.0] - 2026-12-06
 
 Rebuilt on 2026-12-06 with the changes marked below. The version number did not

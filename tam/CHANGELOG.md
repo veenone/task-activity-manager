@@ -8,6 +8,14 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 
 ## [Unreleased]
 
+### Added
+
+- **Start from: Copy of** in the profile form starts a new profile from an existing one, with its settings, per-profile choices and Confluence settings (#698).
+
+### Fixed
+
+- A profile started from another one reuses the stored token only on the same Jira server, and keeps the TLS settings. Changing the Confluence URL to another host drops the old Confluence token (#698).
+
 ## [1.2.0] - 2026-12-06
 
 Rebuilt on 2026-12-06 with the worklog editing marked below. The version number

@@ -8,6 +8,10 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 
 ## [Unreleased]
 
+### Added
+
+- **Start from** offers a **Copy of** any PIE profile, with its Confluence settings, field names and saved queries. The token is reused only on the same Jira server (#698).
+
 ## [0.2.0] - 2026-12-06
 
 ### Added
