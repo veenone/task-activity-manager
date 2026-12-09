@@ -8,13 +8,13 @@ const getBugConnection = vi.fn();
 const saveBugConnection = vi.fn();
 const deleteBugConnection = vi.fn();
 const updateProfile = vi.fn();
-const createProfileReusingToken = vi.fn();
+const createProfileCopy = vi.fn();
 
 vi.mock("../api", () => ({
   ConfluenceSettings: vi.fn(async () => ({ baseURL: "", spaceKey: "", rootPageID: "", reportsSpaceKey: "", reportsRootPageID: "" })),
   SetConfluenceSettings: vi.fn(async () => {}),
   CreateProfile: vi.fn(),
-  CreateProfileReusingToken: (...args: unknown[]) => createProfileReusingToken(...args),
+  CreateProfileCopy: (...args: unknown[]) => createProfileCopy(...args),
   UpdateProfile: (...args: unknown[]) => updateProfile(...args),
   SetProfileCrossProjectSources: vi.fn(async () => {}),
   AddConnection: vi.fn(),
@@ -77,7 +77,7 @@ beforeEach(() => {
     ...kiwiProfile,
     id,
   }));
-  createProfileReusingToken.mockReset();
+  createProfileCopy.mockReset();
   confirmMock.mockReset();
   confirmMock.mockResolvedValue(true);
 });
@@ -275,7 +275,7 @@ describe("ProfileForm bug tracker", () => {
   // caller must still be told the profile exists -- otherwise a retry
   // creates a duplicate.
   it("still reports the profile as created when the bug-connection save fails", async () => {
-    createProfileReusingToken.mockResolvedValue({
+    createProfileCopy.mockResolvedValue({
       ...kiwiProfile,
       id: "new1",
       name: "New Kiwi profile",
@@ -300,7 +300,7 @@ describe("ProfileForm bug tracker", () => {
       "https://kiwi.example.com",
     );
     await user.type(screen.getByLabelText("Product"), "MyProduct");
-    await user.selectOptions(screen.getByLabelText(/credential/i), "existing1");
+    await user.selectOptions(screen.getByLabelText(/^Start from/), "existing1");
 
     const bugSection = await screen.findByRole("group", { name: /bug tracker/i });
     await user.type(

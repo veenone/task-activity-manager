@@ -59,6 +59,19 @@ func (r *Repository) ListSavedViews(profileID string) ([]SavedView, error) {
 	return out, rows.Err()
 }
 
+// CopySavedViews gives a profile started as a copy the source's saved views
+// (#698). The ids are kept: the key is (profile_id, id), so they cannot clash.
+func (r *Repository) CopySavedViews(fromID, toID string) error {
+	if _, err := r.db.Exec(
+		`INSERT INTO saved_view (profile_id, id, name, query, created_at)
+		 SELECT ?, id, name, query, created_at FROM saved_view WHERE profile_id = ?`,
+		toID, fromID,
+	); err != nil {
+		return fmt.Errorf("copy saved views: %w", err)
+	}
+	return nil
+}
+
 // DeleteSavedView removes a saved browse filter.
 func (r *Repository) DeleteSavedView(profileID, id string) error {
 	if _, err := r.db.Exec(

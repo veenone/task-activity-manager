@@ -11,6 +11,7 @@ vi.mock("../api", async () => {
   return {
     ...actual,
     UpdateProfile: vi.fn(),
+    CreateProfileCopy: vi.fn(),
     TestConnection: vi.fn(),
     TestProfileConnection: vi.fn(),
     GetProfileSetting: vi.fn(),
@@ -156,6 +157,59 @@ describe("ProfileForm's issue detail freshness", () => {
     expect(minutes).toHaveAttribute("aria-invalid", "true");
     expect(minutes).toHaveAccessibleDescription(DETAIL_MINUTES_NOT_A_NUMBER);
     expect(screen.getByRole("button", { name: "Save changes" })).toBeDisabled();
+  });
+});
+
+describe("ProfileForm's Copy of", () => {
+  const copy: Profile = { ...acme, id: "p9", name: "Acme 2", projectKey: "PLAT2" };
+
+  beforeEach(() => {
+    vi.mocked(api.CreateProfileCopy).mockResolvedValue(copy);
+    vi.mocked(api.GetProfileSetting).mockImplementation(async (id, key) =>
+      id === "p1" && key === "requirement_issue_type" ? "Requirement" : id === "p1" && key === "detail_cache_minutes" ? "45" : "",
+    );
+  });
+
+  it("starts from the source's settings and saves them on the copy", async () => {
+    const onSaved = vi.fn();
+    render(<ProfileForm profiles={[acme]} onSaved={onSaved} />);
+    await userEvent.selectOptions(screen.getByLabelText(/^Start from/), "p1");
+    expect(screen.getByLabelText("Jira base URL")).toHaveValue("https://jira.acme.example");
+    expect(screen.getByLabelText("Project key")).toHaveValue("PLAT");
+    await waitFor(() => expect(screen.getByLabelText(/Issue detail freshness/)).toHaveValue("45"));
+    expect(screen.queryByLabelText("New token")).not.toBeInTheDocument();
+
+    await userEvent.clear(screen.getByLabelText("Profile name"));
+    await userEvent.type(screen.getByLabelText("Profile name"), "Acme 2");
+    await userEvent.clear(screen.getByLabelText("Project key"));
+    await userEvent.type(screen.getByLabelText("Project key"), "PLAT2");
+    await userEvent.click(screen.getByRole("button", { name: "Create profile" }));
+    await waitFor(() => expect(onSaved).toHaveBeenCalledWith(copy));
+    expect(api.CreateProfileCopy).toHaveBeenCalledWith("Acme 2", "https://jira.acme.example", "PLAT2", "", "", "", false, "p1");
+    expect(api.SetProfileSetting).toHaveBeenCalledWith("p9", "requirement_issue_type", "Requirement");
+    expect(api.SetProfileSetting).toHaveBeenCalledWith("p9", "detail_cache_minutes", "45");
+    expect(api.SetConfluenceConfig).toHaveBeenCalledWith("p9", expect.objectContaining({ baseURL: "https://confluence.example.com", spaceKey: "TEAM" }), "");
+  });
+
+  it("opens from a profile's Copy action with that source picked and its fields filled", async () => {
+    render(<ProfileForm profiles={[acme]} copyFrom="p1" onSaved={vi.fn()} />);
+    const start = screen.getByLabelText(/^Start from/);
+    expect(start).toHaveValue("p1");
+    expect(screen.getByLabelText("Profile name")).toHaveValue("Copy of Acme Platform");
+    expect(screen.getByLabelText("Jira base URL")).toHaveValue("https://jira.acme.example");
+    // The source is picked before the fields, so it comes first.
+    expect(start.compareDocumentPosition(screen.getByLabelText("Profile name")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await waitFor(() => expect(screen.getByLabelText(/Issue detail freshness/)).toHaveValue("45"));
+  });
+
+  it("asks for a token when the copy points at another Jira", async () => {
+    render(<ProfileForm profiles={[acme]} onSaved={vi.fn()} />);
+    await userEvent.selectOptions(screen.getByLabelText(/^Start from/), "p1");
+    const url = screen.getByLabelText("Jira base URL");
+    await userEvent.clear(url);
+    await userEvent.type(url, "https://jira-staging.acme.example");
+    expect(screen.getByLabelText("New token")).toBeInTheDocument();
+    expect(screen.getByText(/needs its own token/)).toBeInTheDocument();
   });
 });
 

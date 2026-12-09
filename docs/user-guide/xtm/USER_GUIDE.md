@@ -479,6 +479,19 @@ Manager, never in the local database or logs.*
 The PAT field has a **show/hide** toggle so you can reveal what you typed while
 pasting or checking it.
 
+To start a profile from one you already have, click **Copy** on its row in
+Manage Profiles, or pick it under **Start from** at the top of the new-profile
+form. The form opens with the name **Copy of <profile>** and fills in its URL, project key, scope,
+TLS and bug filing settings, which you can change before saving. Saving also
+copies its cross-project sources, saved views, a Kiwi profile's bug tracker
+connection and TAM's Confluence settings. Custom field definitions are not
+copied; the first sync reads them from the new project.
+
+The stored token (or Kiwi login) is reused only while the copy points at the
+same server, meaning the same scheme, host and port. Change the URL to another
+server and a **New token** field appears with a note that the copy needs its
+own token. XTM refuses to save the copy without one.
+
 Deleting a profile from **Manage Profiles** removes its token and everything
 cached for it, including changes you have not committed yet. When there are
 any, the confirmation says how many will be lost.

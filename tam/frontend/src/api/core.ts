@@ -96,13 +96,16 @@ export const CreateProfile: (
   caCert: string,
   allowUntrustedTls: boolean,
 ) => Promise<Profile> = App.CreateProfile;
-export const CreateProfileReusingToken: (
+export const CreateProfileCopy: (
   name: string,
   jiraUrl: string,
   projectKey: string,
   scopeJql: string,
+  token: string,
+  caCert: string,
+  allowUntrustedTls: boolean,
   sourceProfileId: string,
-) => Promise<Profile> = App.CreateProfileReusingToken;
+) => Promise<Profile> = App.CreateProfileCopy;
 export const UpdateProfile: (
   id: string,
   name: string,

@@ -14,7 +14,7 @@ vi.mock("../api", async () => {
     ...actual,
     ListProfiles: vi.fn(),
     CreateProfile: vi.fn(),
-    CreateProfileReusingToken: vi.fn(),
+    CreateProfileCopy: vi.fn(),
     UpdateProfile: vi.fn(),
     DeleteProfile: vi.fn(),
     ExportProfile: vi.fn(),
@@ -162,7 +162,7 @@ describe("ProfilesModal", () => {
   it("opens a profile from the keyboard, as a click does", async () => {
     vi.mocked(api.ListProfiles).mockResolvedValue([acme]);
     renderModal();
-    const row = await screen.findByRole("button", { name: /Acme Platform/ });
+    const row = await screen.findByRole("button", { name: /^Acme Platform/ });
     row.focus();
     await userEvent.keyboard("{Enter}");
     expect(row).toHaveAttribute("aria-current", "true");
@@ -192,22 +192,20 @@ describe("ProfilesModal", () => {
     expect(await screen.findByText("Connected as Ada Lovelace")).toBeInTheDocument();
   });
 
-  it("offers to reuse a stored token when creating beside an existing profile", async () => {
+  it("offers a copy of an existing profile when creating beside it", async () => {
     vi.mocked(api.ListProfiles).mockResolvedValue([acme]);
-    vi.mocked(api.CreateProfileReusingToken).mockResolvedValue({ ...acme, id: "p2" });
+    vi.mocked(api.CreateProfileCopy).mockResolvedValue({ ...acme, id: "p2" });
     renderModal();
     await startCreate();
-    await userEvent.selectOptions(
-      screen.getByLabelText("Personal Access Token"),
-      "p1",
-    );
+    await userEvent.selectOptions(screen.getByLabelText(/^Start from/), "p1");
+    await userEvent.clear(screen.getByLabelText("Profile name"));
     await userEvent.type(screen.getByLabelText("Profile name"), "Acme Ops");
-    await userEvent.type(screen.getByLabelText("Jira base URL"), "https://jira.acme.example");
+    await userEvent.clear(screen.getByLabelText("Project key"));
     await userEvent.type(screen.getByLabelText("Project key"), "OPS");
     await userEvent.click(screen.getByRole("button", { name: "Create profile" }));
     await waitFor(() =>
-      expect(api.CreateProfileReusingToken).toHaveBeenCalledWith(
-        "Acme Ops", "https://jira.acme.example", "OPS", "", "p1",
+      expect(api.CreateProfileCopy).toHaveBeenCalledWith(
+        "Acme Ops", "https://jira.acme.example", "OPS", "", "", "", false, "p1",
       ),
     );
   });

@@ -118,7 +118,7 @@ Open **⚙ Manage → Manage Profiles…** to see every profile you have created
 
 ![The Manage menu](images/getting-started-13-manage-menu.png)
 
-- **Create new profile** opens the same form as on first launch. When you already have profiles, **Start from** lets you copy one.
+- **Create new profile** opens the same form as on first launch. **Copy** on a profile's row, or **Start from** at the top of the form, copies one: its settings, saved views and stored token. The token is only reused while the copy points at the same server; change the URL to another one and the form asks for a new token.
 - Click a profile to edit it. **Save changes** keeps the edits, **Export** saves the profile to a file, and **Delete** removes it after you confirm.
 - The star sets the profile XTM opens on launch.
 - **Import from file…** loads a profile someone exported.

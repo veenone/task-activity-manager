@@ -5,6 +5,7 @@ import { useProfileForm } from "./useProfileForm";
 import type { ProfileFormAdapter, ProfileFormOptions, ReuseCandidate } from "./useProfileForm";
 import { KeyField, NameField, ScopeField, UrlField } from "./fields";
 import { TokenFields } from "./TokenFields";
+import { ProfileStartFrom } from "./StartFrom";
 import { TlsDetails } from "./TlsDetails";
 import { ProfileFormFooter } from "./ProfileFormFooter";
 
@@ -22,14 +23,15 @@ function Harness(props: Partial<ProfileFormOptions<ReuseCandidate>> & { adapter:
   });
   return (
     <div>
+      <ProfileStartFrom
+        f={f}
+        reuse={{ label: "Personal Access Token", blank: "Enter a new token…", option: (p) => `Reuse token from: ${p.name} (${p.projectKey})` }}
+      />
       <NameField f={f} label="Profile name" placeholder="Team: Project X" />
       <UrlField f={f} label="Jira base URL" placeholder="https://jira.example.com" />
       <KeyField f={f} label="Project key" placeholder="QA" />
       <ScopeField f={f} placeholder="e.g. labels = smoke" />
-      <TokenFields
-        f={f}
-        reuse={{ label: "Personal Access Token", blank: "Enter a new token…", option: (p) => `Reuse token from: ${p.name} (${p.projectKey})` }}
-      />
+      <TokenFields f={f} />
       <TlsDetails f={f} summary="Advanced: TLS / certificate settings" hint="Paste a CA." />
       <ProfileFormFooter f={f} createLabel="Create profile" cacheWarning="Changing the key clears the cache." onCancel={() => {}} />
     </div>
@@ -133,16 +135,41 @@ describe("core ProfileForm", () => {
 
   it("reuses another profile's token instead of asking for one", async () => {
     const a = adapter();
-    const others = [{ id: "p2", name: "Other", projectKey: "OTH" }];
+    const others = [{ id: "p2", name: "Other", projectKey: "OTH", jiraUrl: "https://jira.example.com" }];
     render(<Harness adapter={a} reuseCandidates={others} />);
     await userEvent.selectOptions(screen.getByLabelText("Personal Access Token"), "p2");
-    expect(screen.queryByLabelText("New token")).not.toBeInTheDocument();
     await userEvent.type(screen.getByLabelText("Profile name"), "QA");
     await userEvent.type(screen.getByLabelText("Jira base URL"), "https://jira.example.com");
     await userEvent.type(screen.getByLabelText("Project key"), "QA");
+    expect(screen.queryByLabelText("New token")).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Create profile" }));
     await waitFor(() => expect(a.save).toHaveBeenCalled());
     expect(vi.mocked(a.save).mock.calls[0][0].reuseFrom).toBe("p2");
+  });
+
+  // A token belongs to its server (#698): a copy pointed at another host
+  // gets the token field back and cannot save without one.
+  it("asks for a new token when the URL leaves the source's host", async () => {
+    const a = adapter();
+    const others = [{ id: "p2", name: "Other", projectKey: "OTH", jiraUrl: "https://jira.example.com" }];
+    render(<Harness adapter={a} reuseCandidates={others} />);
+    await userEvent.selectOptions(screen.getByLabelText("Personal Access Token"), "p2");
+    await userEvent.type(screen.getByLabelText("Profile name"), "QA");
+    await userEvent.type(screen.getByLabelText("Jira base URL"), "https://jira.example.com");
+    await userEvent.type(screen.getByLabelText("Project key"), "QA");
+    expect(screen.queryByLabelText("New token")).not.toBeInTheDocument();
+    const save = screen.getByRole("button", { name: "Create profile" });
+    expect(save).toBeEnabled();
+
+    await userEvent.clear(screen.getByLabelText("Jira base URL"));
+    await userEvent.type(screen.getByLabelText("Jira base URL"), "https://jira-staging.example.com");
+    expect(screen.getByLabelText("New token")).toBeInTheDocument();
+    expect(screen.getByText(/another server/)).toBeInTheDocument();
+    expect(save).toBeDisabled();
+    await userEvent.type(screen.getByLabelText("New token"), "staging-pat");
+    await userEvent.click(save);
+    await waitFor(() => expect(a.save).toHaveBeenCalled());
+    expect(vi.mocked(a.save).mock.calls[0][0]).toMatchObject({ token: "staging-pat", reuseFrom: "p2" });
   });
 
   it("warns that an edited key or URL clears the cache", async () => {

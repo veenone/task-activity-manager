@@ -62,7 +62,7 @@ export function CreateIssue(arg1:string,arg2:backend.IssueDraft):Promise<string>
 
 export function CreateProfile(arg1:string,arg2:string,arg3:string,arg4:string,arg5:string,arg6:string,arg7:boolean):Promise<profile.Profile>;
 
-export function CreateProfileReusingToken(arg1:string,arg2:string,arg3:string,arg4:string,arg5:string):Promise<profile.Profile>;
+export function CreateProfileCopy(arg1:string,arg2:string,arg3:string,arg4:string,arg5:string,arg6:string,arg7:boolean,arg8:string):Promise<profile.Profile>;
 
 export function CreateReportRoot(arg1:string,arg2:string,arg3:string,arg4:boolean):Promise<ritualsync.Root>;
 

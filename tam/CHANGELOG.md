@@ -10,6 +10,7 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 
 ### Added
 
+- **Start from: Copy of** in the profile form starts a new profile from an existing one, with its settings, per-profile choices and Confluence settings (#698).
 - The Dependencies view groups issues by project, shows the status of a linked issue in another project, and can show only cross-project links. The export gains project columns (#700).
 - A Release timeline view lays the project's releases out by date on a graph,
   marks each one released, due or overdue, and lists the same releases as a
@@ -27,6 +28,10 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
   still go to Jira when pressed (#689).
 - The Rituals view picks up a board or sprint a sync brings in without being
   reopened (#689).
+
+### Fixed
+
+- A profile started from another one reuses the stored token only on the same Jira server, and keeps the TLS settings. Changing the Confluence URL to another host drops the old Confluence token (#698).
 
 ## [1.2.0] - 2026-12-06
 

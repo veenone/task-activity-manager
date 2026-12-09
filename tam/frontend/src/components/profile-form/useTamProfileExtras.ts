@@ -30,7 +30,9 @@ function detailMinutesError(value: string): string {
 // Rituals settings, and the application setting that decides whether the
 // project key is checked. All of it lives in tam.db, keyed by profile id, so
 // it is loaded once the profile exists and written after the profile is.
-export function useTamProfileExtras(profile: Profile | undefined) {
+// copyFromId is the profile a new one opens as a copy of, from its Copy
+// action (#698); its settings load at once.
+export function useTamProfileExtras(profile: Profile | undefined, copyFromId?: string) {
   const [requirementType, setRequirementType] = useState("");
   const [detailMinutes, setDetailMinutes] = useState("");
   const [confluenceURL, setConfluenceURL] = useState("");
@@ -49,25 +51,35 @@ export function useTamProfileExtras(profile: Profile | undefined) {
   // slow or fails leaves the check where it has always been.
   const [checkKeyPattern, setCheckKeyPattern] = useState(true);
 
+  // The id of a profile a new one is copied from while its settings load.
+  // Save waits for them: saving blanks would overwrite what the copy took.
+  const [copying, setCopying] = useState(copyFromId ?? "");
+
   // The requirement type is only readable once the profile exists, so a new
-  // profile starts blank and saves the field after its id comes back.
+  // profile starts blank and saves the field after its id comes back. A copy
+  // reads the source's (#698).
+  const loadSettings = useCallback((id: string, live: () => boolean) =>
+    Promise.all([
+      GetProfileSetting(id, REQUIREMENT_TYPE_KEY)
+        .then((v) => live() && setRequirementType(v))
+        .catch(() => {
+          /* a missing setting reads as blank; the placeholder says the default */
+        }),
+      GetProfileSetting(id, DETAIL_CACHE_KEY)
+        .then((v) => live() && setDetailMinutes(v))
+        .catch(() => {
+          /* same: blank is the default freshness */
+        }),
+    ]), []);
+
   useEffect(() => {
     if (!profile) return;
     let live = true;
-    GetProfileSetting(profile.id, REQUIREMENT_TYPE_KEY)
-      .then((v) => live && setRequirementType(v))
-      .catch(() => {
-        /* a missing setting reads as blank; the placeholder says the default */
-      });
-    GetProfileSetting(profile.id, DETAIL_CACHE_KEY)
-      .then((v) => live && setDetailMinutes(v))
-      .catch(() => {
-        /* same: blank is the default freshness */
-      });
+    void loadSettings(profile.id, () => live);
     return () => {
       live = false;
     };
-  }, [profile]);
+  }, [profile, loadSettings]);
 
   useEffect(() => {
     let live = true;
@@ -99,7 +111,34 @@ export function useTamProfileExtras(profile: Profile | undefined) {
   // A Sync against a root page id that is not one answers 404 and offers to
   // create a root nobody needed, so the id is checked where it is typed.
   const rootInput = readRootPageInput(confluenceRootPageID, confluenceURL);
-  const valid = rootInput.error === "" && minutesError === "";
+  const valid = rootInput.error === "" && minutesError === "" && copying === "";
+
+  // copyFrom fills the fields from the profile a new one starts from. The
+  // Confluence token stays out of the form: the backend copies it.
+  const copyFrom = useCallback(async (id: string) => {
+    setCopying(id);
+    try {
+      await Promise.all([
+        loadSettings(id, () => true),
+        Promise.resolve()
+          .then(() => GetConfluenceConfig(id))
+          .then((c) => {
+            setConfluenceURL(c.baseURL);
+            setConfluenceSpace(c.spaceKey);
+            setConfluenceRootPageID(c.rootPageID);
+            setReportsSpace(c.reportsSpaceKey ?? "");
+            setReportsRootPageID(c.reportsRootPageID ?? "");
+          })
+          .catch(() => { /* left blank, as for a new profile */ }),
+      ]);
+    } finally {
+      setCopying((was) => (was === id ? "" : was));
+    }
+  }, [loadSettings]);
+
+  useEffect(() => {
+    if (copyFromId) void copyFrom(copyFromId);
+  }, [copyFromId, copyFrom]);
 
   // fillDemo gives a new demo profile the sample Confluence settings.
   const fillDemo = useCallback(() => {
@@ -134,7 +173,7 @@ export function useTamProfileExtras(profile: Profile | undefined) {
     confluenceURL, setConfluenceURL, confluenceSpace, setConfluenceSpace,
     confluenceRootPageID, setConfluenceRootPageID, confluenceToken, setConfluenceToken, confluenceLoaded,
     reportsSpace, setReportsSpace, reportsRootPageID, setReportsRootPageID,
-    rootInput, checkKeyPattern, valid, fillDemo, saveFor,
+    rootInput, checkKeyPattern, valid, fillDemo, saveFor, copyFrom,
   };
 }
 

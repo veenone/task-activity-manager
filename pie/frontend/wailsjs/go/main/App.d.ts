@@ -30,6 +30,8 @@ export function ConfluenceSettings(arg1:string):Promise<profile.ConfluenceConfig
 
 export function CreateProfile(arg1:string,arg2:string,arg3:string):Promise<profile.Profile>;
 
+export function CreateProfileCopy(arg1:string,arg2:string,arg3:string,arg4:string):Promise<profile.Profile>;
+
 export function CreateProfileFromShared(arg1:string,arg2:string):Promise<profile.Profile>;
 
 export function Cycles(arg1:string):Promise<Array<cycles.Cycle>>;

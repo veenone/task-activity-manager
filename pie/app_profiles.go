@@ -189,7 +189,7 @@ func (a *App) CreateProfileFromShared(name, sourceID string) (profile.Profile, e
 		if src.ID != sourceID {
 			continue
 		}
-		token, err := profile.TokenToReuse(a.creds, src.ID)
+		token, err := profile.TokenToReuse(a.creds, src, src.JiraURL)
 		if err != nil {
 			return profile.Profile{}, err
 		}

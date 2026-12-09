@@ -1,5 +1,5 @@
 import type { ProfileFormAdapter } from "@agile-suite/core";
-import { AddConnection, CreateProfile, CreateProfileReusingToken, SetProfileCrossProjectSources, TestConnection, TestProfileConnection, UpdateConnection, UpdateProfile } from "../../api";
+import { AddConnection, CreateProfile, CreateProfileCopy, SetProfileCrossProjectSources, TestConnection, TestProfileConnection, UpdateConnection, UpdateProfile } from "../../api";
 import type { Connection, Profile } from "../../api";
 import type { XtmProfileExtras } from "./useXtmProfileExtras";
 import type { BugTracker } from "./useBugTracker";
@@ -16,11 +16,11 @@ function testWith(x: XtmProfileExtras, profileId?: string): ProfileFormAdapter["
       : TestConnection(i.url, i.token, i.caCert, i.allowTls, x.backend);
 }
 
-// profileAdapter saves a profile (create, create reusing another profile's
-// credential, or update), then its cross-project sources and Kiwi bug
-// tracker, execution nesting and Confluence settings, which are separate
-// writes. A failure in any comes back as a warning: the profile exists by then,
-// so onCreated still fires and a retry updates it rather than creating a second one.
+// profileAdapter saves a profile (create, create as a copy of another
+// profile, or update), then its cross-project sources and Kiwi bug tracker,
+// execution nesting and Confluence settings, which are separate writes. A
+// failure in any comes back as a warning: the profile exists by then, so
+// onCreated still fires and a retry updates it rather than creating a second one.
 export function profileAdapter(x: XtmProfileExtras, b: BugTracker, n: ExecNesting, c: ConfluenceSettingsState, profile: Profile | undefined, onCreated?: (p: Profile) => void): ProfileFormAdapter {
   return {
     test: testWith(x, profile?.id),
@@ -28,7 +28,7 @@ export function profileAdapter(x: XtmProfileExtras, b: BugTracker, n: ExecNestin
       const p = profile
         ? await UpdateProfile(profile.id, i.name, i.url, i.key, i.scope, x.bugIssueType.trim(), x.bugProjectMode, x.bugProjKey, i.token, i.caCert, i.allowTls, x.backend)
         : i.reuseFrom !== ""
-          ? await CreateProfileReusingToken(i.name, i.url, i.key, i.scope, x.bugIssueType.trim(), x.bugProjectMode, x.bugProjKey, i.reuseFrom, x.backend, i.caCert, i.allowTls)
+          ? await CreateProfileCopy(i.name, i.url, i.key, i.scope, x.bugIssueType.trim(), x.bugProjectMode, x.bugProjKey, i.token, i.caCert, i.allowTls, x.backend, i.reuseFrom)
           : await CreateProfile(i.name, i.url, i.key, i.scope, x.bugIssueType.trim(), x.bugProjectMode, x.bugProjKey, i.token, i.caCert, i.allowTls, x.backend);
       await SetProfileCrossProjectSources(p.id, x.crossProjectSources.trim());
       const warnings = [await b.save(p.id), await n.save(p.id), await c.save(p.id)].filter(Boolean);

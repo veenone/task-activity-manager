@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import type { ProfileFormSlot } from "@agile-suite/core";
-import { ConfluenceSettings, CreateProfile, CreateProfileFromShared, SetConfluenceSettings, SharedConnections, UpdateProfile } from "../wailsjs/go/main/App";
+import { StartFromField, copyName, sameHost, type ProfileFormSlot } from "@agile-suite/core";
+import { ConfluenceSettings, CreateProfile, CreateProfileCopy, CreateProfileFromShared, SetConfluenceSettings, SharedConnections, UpdateProfile } from "../wailsjs/go/main/App";
 import type { profile } from "../wailsjs/go/models";
 
 // errorText reads what a bound Go method rejected with: Wails sends the error's
@@ -26,17 +26,28 @@ const NO_CONFLUENCE: profile.ConfluenceConfig = { baseURL: "", spaceKey: "", roo
 // connection, then where the profile's cycles are published. A PIE profile
 // has no project key, which is why it is not core's shared form. Tokens go
 // to the credential store; on an edit an empty one keeps what is stored.
-export function ProfileForm({ profile: editing, onSaved, onCancel, extraActions }: ProfileFormSlot<profile.Profile>) {
-  const [name, setName] = useState(editing?.name ?? "");
-  const [url, setUrl] = useState(editing?.jiraUrl ?? "");
+export function ProfileForm({
+  profile: editing, onSaved, onCancel, extraActions, profiles = [], copyFrom,
+}: ProfileFormSlot<profile.Profile> & { profiles?: profile.Profile[] }) {
+  // Opened from a profile's Copy action, the form starts as that copy (#698).
+  const initial = editing ? undefined : profiles.find((p) => p.id === copyFrom);
+  const [name, setName] = useState(editing?.name ?? (initial ? copyName(initial) : ""));
+  const [url, setUrl] = useState(editing?.jiraUrl ?? initial?.jiraUrl ?? "");
   const [token, setToken] = useState("");
   // TAM and XTM profiles a new profile can take its Jira URL and token from
-  // (#673), and the one picked. Not offered on an edit.
+  // (#673). Not offered on an edit.
   const [shared, setShared] = useState<profile.Profile[]>([]);
-  const [reuseFrom, setReuseFrom] = useState("");
-  // null until an edited profile's settings arrive, so Save cannot write
-  // blanks over them.
-  const [cc, setCc] = useState<profile.ConfluenceConfig | null>(editing ? null : NO_CONFLUENCE);
+  // What a new profile starts from: "shared:<id>" for a TAM or XTM
+  // connection, "copy:<id>" for a copy of a PIE profile (#698), or "".
+  const [startFrom, setStartFrom] = useState(initial ? `copy:${initial.id}` : "");
+  const reuseFrom = startFrom.startsWith("shared:") ? startFrom.slice(7) : "";
+  const copyOf = profiles.find((p) => startFrom === `copy:${p.id}`);
+  // A copy reuses its source's token only on the source's Jira.
+  const copyNeedsToken = !!copyOf && !sameHost(url, copyOf.jiraUrl);
+  // null until an edited or copied profile's settings arrive, so Save cannot
+  // write blanks over them.
+  const [cc, setCc] = useState<profile.ConfluenceConfig | null>(editing || initial ? null : NO_CONFLUENCE);
+  const ccFrom = editing?.id ?? initial?.id;
   const [ccToken, setCcToken] = useState("");
   // The id of a profile this form created, so a retry after a failed
   // Confluence save edits it instead of creating a second one.
@@ -56,16 +67,38 @@ export function ProfileForm({ profile: editing, onSaved, onCancel, extraActions 
   }, [editing]);
 
   useEffect(() => {
-    if (!editing) return;
+    if (!ccFrom) return;
     let current = true;
-    ConfluenceSettings(editing.id).then(
+    ConfluenceSettings(ccFrom).then(
       (got) => current && setCc(got),
-      (e) => current && setError(errorText(e)),
+      (e) => {
+        if (!current) return;
+        setError(errorText(e));
+        // A copy whose source cannot be read starts without Confluence.
+        if (!editing) setCc(NO_CONFLUENCE);
+      },
     );
     return () => {
       current = false;
     };
-  }, [editing]);
+  }, [ccFrom, editing]);
+
+  // choose records what a new profile starts from and fills the form from it.
+  function choose(value: string) {
+    setStartFrom(value);
+    const src = value.startsWith("shared:")
+      ? shared.find((p) => value === `shared:${p.id}`)
+      : profiles.find((p) => value === `copy:${p.id}`);
+    setUrl(src?.jiraUrl ?? "");
+    if (!value.startsWith("copy:")) return;
+    if (src && (name.trim() === "" || name.startsWith("Copy of "))) setName(copyName(src));
+    // Save waits for the source's Confluence settings, as an edit does.
+    setCc(null);
+    ConfluenceSettings(value.slice(5)).then(setCc, (e) => {
+      setCc(NO_CONFLUENCE);
+      setError(errorText(e));
+    });
+  }
 
   async function save() {
     setSaving(true);
@@ -76,7 +109,9 @@ export function ProfileForm({ profile: editing, onSaved, onCancel, extraActions 
         ? await UpdateProfile(id, name, url, jiraToken)
         : reuseFrom
           ? await CreateProfileFromShared(name, reuseFrom)
-          : await CreateProfile(name, url, jiraToken);
+          : copyOf
+            ? await CreateProfileCopy(name, url, copyNeedsToken && !demo ? token : "", copyOf.id)
+            : await CreateProfile(name, url, jiraToken);
       setId(p.id);
       // A new profile without Confluence stores nothing for it.
       if (cc && (editing || cc.baseURL.trim() !== "" || ccToken !== "")) {
@@ -98,35 +133,36 @@ export function ProfileForm({ profile: editing, onSaved, onCancel, extraActions 
         void save();
       }}
     >
+      {!id && (shared.length > 0 || profiles.length > 0) && (
+        <StartFromField
+          value={startFrom}
+          onChange={choose}
+          blank="A blank profile"
+          groups={[
+            { label: "PIE profiles", options: profiles.map((p) => ({ value: `copy:${p.id}`, label: `Copy of: ${p.name}` })) },
+            { label: "TAM and XTM connections", options: shared.map((p) => ({ value: `shared:${p.id}`, label: `${p.name} (${p.projectKey}), ${p.jiraUrl}` })) },
+          ].filter((g) => g.options.length > 0)}
+          hint={
+            reuseFrom
+              ? "The Jira URL and token of this TAM or XTM profile are copied. Its project is not."
+              : copyOf
+                ? "Copies the Confluence settings, field names and saved queries, and reuses the stored token on the same Jira."
+                : undefined
+          }
+        />
+      )}
       <label>
         Name
         <input value={name} onChange={(e) => setName(e.target.value)} />
       </label>
-      {!id && shared.length > 0 && (
-        <label>
-          Reuse connection from
-          <select
-            value={reuseFrom}
-            onChange={(e) => {
-              setReuseFrom(e.target.value);
-              setUrl(shared.find((p) => p.id === e.target.value)?.jiraUrl ?? "");
-            }}
-          >
-            <option value="">None, enter a URL and token</option>
-            {shared.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name} ({p.projectKey}), {p.jiraUrl}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
-      {reuseFrom && <p className="muted">The Jira URL and token of this TAM or XTM profile are copied. Its project is not.</p>}
       <label>
         Jira URL
         <input value={url} readOnly={reuseFrom !== ""} placeholder="https://jira.example.com" onChange={(e) => setUrl(e.target.value)} />
       </label>
-      {reuseFrom ? null : demo ? (
+      {copyNeedsToken && !demo && (
+        <p className="muted">This copy points at another server than the profile it starts from, so it needs its own token.</p>
+      )}
+      {reuseFrom || (copyOf && !copyNeedsToken) ? null : demo ? (
         <p className="muted">Demo shows invented issues and needs no token.</p>
       ) : (
         <label>
