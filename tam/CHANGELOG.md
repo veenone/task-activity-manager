@@ -8,6 +8,10 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 
 ## [Unreleased]
 
+### Added
+
+- The Dependencies view groups issues by project, shows the status of a linked issue in another project, and can show only cross-project links. The export gains project columns (#700).
+
 ## [1.2.0] - 2026-12-06
 
 Rebuilt on 2026-12-06 with the worklog editing marked below. The version number
