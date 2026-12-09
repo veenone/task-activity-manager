@@ -2,6 +2,7 @@ package jira
 
 import (
 	"context"
+	"encoding/json"
 	"strings"
 
 	"agile-suite/xtm/internal/fieldcodec"
@@ -43,6 +44,7 @@ func (c *Client) GetIssueUpdated(ctx context.Context, key string) (string, error
 //   - summary, description: passed through as strings
 //   - priority:             wrapped in {"name": ...}
 //   - labels:               space-separated string split into a string array
+//   - fix_versions:         a JSON array of names, sent as fixVersions
 //
 // exec_type (the Xray Test Type) is NOT mapped here because it targets an
 // instance-specific custom field id that needs the Client to resolve. It is
@@ -71,6 +73,16 @@ func FieldsForJira(updates map[string]string) map[string]any {
 				objs = append(objs, map[string]string{"name": n})
 			}
 			out["components"] = objs
+		case "fix_versions":
+			// Stored as a JSON array of names; a value that does not parse
+			// clears the field rather than sending a malformed payload.
+			var names []string
+			_ = json.Unmarshal([]byte(v), &names)
+			objs := make([]map[string]string, 0, len(names))
+			for _, n := range names {
+				objs = append(objs, map[string]string{"name": n})
+			}
+			out["fixVersions"] = objs
 		}
 	}
 	return out

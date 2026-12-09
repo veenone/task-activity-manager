@@ -14,11 +14,13 @@
 //
 // Two rules run through the whole package.
 //
-// A closed sprint's series is stored and served from the store; a live
-// sprint's is neither. A live sprint changed an hour ago, so a stored copy
-// would be a confident wrong answer, and that is the case the guard in
-// series.go is written about. A closed sprint's numbers are steady enough
-// to be worth keeping, which is not the same as fixed: series.go says
+// Every series a fetch builds is stored, and the view opens on the store
+// alone (Stored, #689): opening a view asks Jira nothing, and a sync is what
+// builds the reports again. Build, which a sync and a rebuild call, serves a
+// closed sprint from the store and always fetches a live one, since a live
+// sprint changed an hour ago. So a live sprint's report is as old as the last
+// sync, and the view says when it was built. A closed sprint's numbers are
+// steady enough to keep, which is not the same as fixed: series.go says
 // exactly what can still move them, and a refresh is how a caller asks for
 // the series again when something has.
 //
@@ -76,6 +78,10 @@ const (
 	// so has neither a report to open on nor a velocity table. It is the
 	// answer to a call that named no sprint of its own.
 	ReasonNoClosedSprint = "noClosedSprint"
+	// ReasonNotSynced is a report Stored has no copy of: no sync or rebuild
+	// has built this sprint's series, or one of its velocity rows, yet. The
+	// view points at Sync and offers Rebuild (#689).
+	ReasonNotSynced = "notSynced"
 )
 
 // The phases a progress frame belongs to.

@@ -61,8 +61,11 @@ export interface JiraDashboard {
   url: string;
 }
 
-export const ListJiraFilters: (profileId: string) => Promise<JiraFilter[]> =
-  App.ListJiraFilters as unknown as (profileId: string) => Promise<JiraFilter[]>;
+// ListJiraFilters and ListJiraDashboards read what the last sync stored
+// (#689). null is a profile no sync has stored them for, which the view
+// words differently from an empty list.
+export const ListJiraFilters: (profileId: string) => Promise<JiraFilter[] | null> =
+  App.ListJiraFilters as unknown as (profileId: string) => Promise<JiraFilter[] | null>;
 export const ListDashboards: (profileId: string) => Promise<Dashboard[]> =
   App.ListDashboards as unknown as (profileId: string) => Promise<Dashboard[]>;
 // CreateDashboard pins a filter and fills it in, so a new dashboard opens
@@ -73,8 +76,8 @@ export const RefreshDashboard: (profileId: string, id: string) => Promise<Dashbo
   App.RefreshDashboard as unknown as (profileId: string, id: string) => Promise<Dashboard>;
 export const DeleteDashboard: (profileId: string, id: string) => Promise<void> = App.DeleteDashboard;
 
-export const ListJiraDashboards: (profileId: string) => Promise<JiraDashboard[]> =
-  App.ListJiraDashboards as unknown as (profileId: string) => Promise<JiraDashboard[]>;
+export const ListJiraDashboards: (profileId: string) => Promise<JiraDashboard[] | null> =
+  App.ListJiraDashboards as unknown as (profileId: string) => Promise<JiraDashboard[] | null>;
 // AddDashboardByFilterID pins a filter the picker could not offer, which on
 // Data Center is any filter nobody starred. The name and the JQL come back
 // from Jira, so the reader types an id and nothing else.

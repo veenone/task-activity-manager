@@ -352,7 +352,7 @@ export function builtAtLine(builtAt: string): string {
   return `TAM built this sprint's figures ${when}. The velocity rows carry no stamp of their own.`;
 }
 
-// unavailableLine words the four reasons a report has nothing to show. Each
+// unavailableLine words the five reasons a report has nothing to show. Each
 // one is a different thing to do next, which is why the backend tells them
 // apart instead of answering with one empty report.
 export function unavailableLine(reason: string): string {
@@ -379,6 +379,9 @@ export function unavailableLine(reason: string): string {
         "velocity table yet. Either it has never closed one, or every sprint it has closed carries a start or " +
         "an end date TAM cannot read."
       );
+    case "notSynced":
+      // The view opens on what a sync stored (#689), and nothing built this.
+      return "This report is not synced yet. Use Sync in the topbar, or Rebuild from Jira to build it now.";
     default:
       // A reason a later backend adds is printed rather than swallowed: an
       // empty pane saying nothing is worse than an unfamiliar word.

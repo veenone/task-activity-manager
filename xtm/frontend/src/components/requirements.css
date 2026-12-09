@@ -229,8 +229,11 @@
   margin-bottom: 2px;
 }
 
-/* Requirement issue-type badge variants (#2). */
-.req-kind-story { background: color-mix(in srgb, var(--info-fg) 16%, transparent); color: var(--info-fg); }
-.req-kind-epic { background: color-mix(in srgb, var(--violet-fg) 16%, transparent); color: var(--violet-fg); }
-.req-kind-bug { background: color-mix(in srgb, var(--danger-solid) 16%, transparent); color: var(--danger-fg); }
-.req-kind-task { background: color-mix(in srgb, var(--cyan-fg) 16%, transparent); color: var(--cyan-fg); }
+/* Requirement issue-type badge variants (#2). Two classes, so they beat
+   .kind-badge's white text, which badges.css loads after this file (#720).
+   The text is the -strong foreground: the plain one is under 4.5:1 on its
+   own tint in the light theme. */
+.kind-badge.req-kind-story { background: color-mix(in srgb, var(--info-fg) 16%, transparent); color: var(--info-fg-strong); }
+.kind-badge.req-kind-epic { background: color-mix(in srgb, var(--violet-fg) 16%, transparent); color: var(--violet-fg-strong); }
+.kind-badge.req-kind-bug { background: color-mix(in srgb, var(--danger-solid) 16%, transparent); color: var(--danger-fg-strong); }
+.kind-badge.req-kind-task { background: color-mix(in srgb, var(--cyan-fg) 16%, transparent); color: var(--cyan-fg-strong); }

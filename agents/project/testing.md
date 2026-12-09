@@ -64,6 +64,14 @@ checks is worse than a smaller honest one.
 - Mock factories that spread the real module and override named exports fail
   open: a binding added later reaches the real implementation and throws far
   from its cause.
+- The ratchet counts only files git tracks. Every counter in
+  `.ratchet-counters` except the four `eslint_*` ones takes its file list from
+  `git ls-files`, so a new file you have not `git add`ed is invisible to it.
+  `make lint ratchet` passes on that tree and fails after the commit. The
+  review tables in #697 had 15 `a11y_markup` findings that no run reported
+  until the files were committed. `git add` new files before you trust the
+  ratchet; the `eslint_*` counters read `eslint-report.json` and do not have
+  the problem.
 
 ## Demo mode
 

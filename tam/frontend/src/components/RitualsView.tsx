@@ -2,12 +2,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { announce, errMsg, useConfirm, useProfile } from "@agile-suite/core";
 import {
   BrowserOpenURL, CreateDoneAgreement, DeleteRitualDocument, EnsureSprintRituals, ForgetRitualPage, GetConfluenceConfig,
-  LastRitualSync, ListBoards, ListBoardSprints, ResolveRitualConflict,
+  LastRitualSync, ResolveRitualConflict,
 } from "../api";
 import type {
-  Board, ConfluenceConfig, Profile, RitualDocument, RitualRootMissing, RitualRootResult, RitualSyncResult, Settings, Sprint,
+  ConfluenceConfig, Profile, RitualDocument, RitualRootMissing, RitualRootResult, RitualSyncResult, Settings,
 } from "../api";
 import { useSync } from "../contexts/SyncContext";
+import { useRitualPickers } from "../queries/ritualPickers";
 import { isBoardAgreement, navItems, navKey, selectedKey } from "../lib/ritualNav";
 import { RitualDocList } from "./RitualDocList";
 import {
@@ -40,13 +41,7 @@ export function RitualsView() {
   const { runRitualsSync, runRitualRoot, running } = useSync();
   const { openModal } = useModal();
   const [config, setConfig] = useState<ConfluenceConfig | null>(null);
-  const [boards, setBoards] = useState<Board[] | null>(null);
-  const [boardId, setBoardId] = useState(0);
-  const [sprints, setSprints] = useState<Sprint[]>([]);
-  // The board whose sprint list has loaded, so an empty list reads as "no
-  // sprints" only once it is an answer rather than the reset before one.
-  const [sprintsFor, setSprintsFor] = useState(0);
-  const [sprintId, setSprintId] = useState(0);
+  const { boards, boardId, setBoardId, sprints, sprintsFor, sprintId, setSprintId, loadError } = useRitualPickers(activeId);
   const [docs, setDocs] = useState<RitualDocument[] | null>(null);
   // A nav key (sprint id and ritual type), because the board's done agreement
   // and a sprint's additions to it share a type. Empty until something is
@@ -93,28 +88,15 @@ export function RitualsView() {
 
   useEffect(() => {
     let live = true;
-    setConfig(null); setBoards(null); setBoardId(0); setError(""); setResult(null); setRootMissing(null);
+    setConfig(null); setError(""); setResult(null); setRootMissing(null);
     GetConfluenceConfig(activeId).then((c) => { if (live) setConfig(c); }).catch((e) => { if (live) setError(errMsg(e)); });
-    ListBoards(activeId).then((all) => {
-      if (!live) return;
-      const scrum = all.filter((b) => b.type === "scrum");
-      setBoards(scrum);
-      setBoardId(scrum[0]?.id ?? 0);
-    }).catch((e) => { if (live) { setBoards([]); setError(errMsg(e)); } });
     return () => { live = false; };
   }, [activeId]);
 
   useEffect(() => {
     let live = true;
-    setSprints([]); setSprintsFor(0); setSprintId(0); setLastSync("");
+    setLastSync("");
     if (!boardId) return;
-    ListBoardSprints(activeId, boardId).then((list) => {
-      if (!live) return;
-      // A draft sprint gets no ritual pages until Commit creates it.
-      const held = list.filter((s) => !s.draft);
-      setSprints(held); setSprintsFor(boardId);
-      setSprintId(held.find((s) => s.state === "active")?.id ?? held[0]?.id ?? 0);
-    }).catch((e) => { if (live) setError(errMsg(e)); });
     LastRitualSync(activeId, boardId).then((at) => { if (live) setLastSync(at); }).catch(() => {});
     return () => { live = false; };
   }, [activeId, boardId]);
@@ -325,7 +307,7 @@ export function RitualsView() {
   if (boards.length === 0) {
     return (
       <section className="backlog rituals-view" aria-label="Rituals">
-        {error && <p className="error-text" role="alert">{error}</p>}
+        {(error || loadError) && <p className="error-text" role="alert">{error || loadError}</p>}
         <p className="muted">{NO_SCRUM_BOARD_SENTENCE}</p>
       </section>
     );
@@ -378,7 +360,7 @@ export function RitualsView() {
         <span className="muted small">{configured ? pendingLine(docs ?? [], lastSync) : UNCONFIGURED_SENTENCE}</span>
       </div>
 
-      {error && <p className="error-text" role="alert">{error}</p>}
+      {(error || loadError) && <p className="error-text" role="alert">{error || loadError}</p>}
       {result && (
         <div className="ritual-sync-result" role="status">
           <p>{syncSummary(result)}</p>

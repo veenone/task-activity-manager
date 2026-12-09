@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ProgressBar, useProfile } from "@agile-suite/core";
+import { EmptyState, ProgressBar, useProfile } from "@agile-suite/core";
 import { DEFAULT_DAY_HOURS, MAX_DAY_HOURS, MIN_DAY_HOURS } from "../api";
 import type { Profile, Settings } from "../api";
 import { useDayHours, useSetDayHours, useWorklogWeek } from "../queries/worklogWeek";
@@ -20,9 +20,10 @@ const WORKDAYS = 5;
 // workday that came in under the target stays listed above the grid for a
 // fortnight, so yesterday can be filled today.
 //
-// Nothing here is stored. The entries are read from Jira for the days on
-// screen, joined with the ones the journal still holds, and an entry made
-// here is journalled like any other and reaches Jira on Commit.
+// Nothing here asks Jira. The entries are the ones the last sync stored for
+// this week and the two before it (#689), joined with the ones the journal
+// still holds, and an entry made here is journalled like any other and
+// reaches Jira on Commit.
 export function WorklogView() {
   const { activeId } = useProfile<Profile, Settings>();
   const today = dayOf(new Date());
@@ -59,7 +60,8 @@ export function WorklogView() {
   const shown = needle
     ? rows.filter((r) => `${r.issue.key} ${r.issue.summary}`.toLowerCase().includes(needle))
     : rows;
-  const toFill = behind.data ? gaps(behind.data.entries, today, target, LOOKBACK_DAYS) : [];
+  // Unsynced days have no entries to count, which is not the same as short.
+  const toFill = behind.data && !behind.data.notSynced ? gaps(behind.data.entries, today, target, LOOKBACK_DAYS) : [];
   const logged = seconds(entries);
   const weekTarget = target * WORKDAYS;
 
@@ -155,6 +157,10 @@ export function WorklogView() {
           Could not load your work log: {week.error.message}{" "}
           <button type="button" className="btn btn-ghost" onClick={() => void week.refetch()}>Retry</button>
         </p>
+      ) : week.data.notSynced ? (
+        <EmptyState filtered={false} noun="entries" className="backlog-empty">
+          These days are not synced yet. Sync in the topbar reads this week and the two before it.
+        </EmptyState>
       ) : (
         <div className="backlog-body">
           <WorklogGrid

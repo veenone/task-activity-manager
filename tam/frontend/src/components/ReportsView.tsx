@@ -81,7 +81,6 @@ export function ReportsView({ onOpenBoards }: { onOpenBoards?: () => void } = {}
   const active = (sprints.data ?? []).filter((s) => s.state === "active");
   const offered = [...closed, ...active];
   const requestedSprintId = sprintId || (closed.length ? 0 : active[0]?.id ?? 0);
-  const live = active.some((s) => s.id === requestedSprintId);
   const reportBoardId = sprints.isSuccess ? board?.id ?? 0 : 0;
   // The board's open work per assignee (#288), from the cache: no lock, so it
   // reads beside the report rather than after it.
@@ -90,7 +89,7 @@ export function ReportsView({ onOpenBoards }: { onOpenBoards?: () => void } = {}
   // Wait for the list so a board running its first sprint never asks for
   // a nonexistent closed report before resolving its active default.
   const { report, rebuild } = useSprintReport(
-    activeId, reportBoardId, requestedSprintId, runReport, live,
+    activeId, reportBoardId, requestedSprintId, runReport,
   );
 
   // A report left running in Go after the view has moved on holds the
@@ -131,8 +130,9 @@ export function ReportsView({ onOpenBoards }: { onOpenBoards?: () => void } = {}
   const shown = report.data;
   const inProgress = active.some((s) => s.id === shown?.series.sprintId);
   // A report with nothing in it cannot be rebuilt into something, and it is
-  // the state that says why in the body instead.
-  const canRebuild = !!shown && !shown.unavailable;
+  // the state that says why in the body instead. The exception is one no
+  // sync has built yet (#689): Rebuild is how it gets built now.
+  const canRebuild = !!shown && (!shown.unavailable || shown.unavailable === "notSynced");
 
   function loading() {
     // The frame in the shell belongs to whichever operation holds the

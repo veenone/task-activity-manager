@@ -14,6 +14,7 @@ import (
 	"agile-suite/tam/internal/issuerepo"
 	"agile-suite/tam/internal/permission"
 	"agile-suite/tam/internal/sprints"
+	"agile-suite/tam/internal/syncer"
 
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
@@ -142,6 +143,15 @@ func (a *App) CommitPendingChanges(profileID string) (committer.Result, error) {
 		log.Printf("tam: commit %s (%s) failed: %v", p.Name, p.ProjectKey, err)
 		return res, err
 	}
+	// A pushed entry has left the journal, and the Worklog view reads Jira's
+	// entries from the cache, so read them again now rather than drop the
+	// entry from the view until the next sync (#689). The commit landed
+	// either way.
+	if len(res.Logged) > 0 {
+		if err := syncer.New(b, a.repo).SyncWorklogs(a.ctx, p.ID); err != nil {
+			log.Printf("tam: refresh the worklog after the commit for %s: %v", p.Name, err)
+		}
+	}
 	log.Printf("tam: committed %s (%s): %d sprints created, %d sprints changed, %d pushed, %d created, %d moved, %d conflicts, %d failures, %d held, %d left",
 		p.Name, p.ProjectKey, len(res.CreatedSprints), len(res.SprintsChanged), len(res.Committed), len(res.Created), len(res.Moved), len(res.Conflicts), len(res.Failures), len(res.Held), res.Remaining)
 	return res, nil
@@ -206,20 +216,13 @@ func (a *App) ListActivity(profileID, key string, limit int) ([]journal.AuditEnt
 	return rows, nil
 }
 
-// GetLinkTypes lists the link types the profile's Jira defines.
+// GetLinkTypes lists the link types the profile's Jira defines, as the last
+// sync stored them. It asks Jira nothing (#689); empty before the first sync.
 func (a *App) GetLinkTypes(profileID string) ([]backend.LinkType, error) {
-	_, b, err := a.backendForProfile(profileID)
-	if err != nil {
+	if err := a.requireStore(); err != nil {
 		return nil, err
 	}
-	types, err := b.LinkTypes(a.ctx)
-	if err != nil {
-		return nil, err
-	}
-	if types == nil {
-		types = []backend.LinkType{}
-	}
-	return types, nil
+	return a.repo.LinkTypes(a.ctx, profileID)
 }
 
 // LookupIssue reads one issue from Jira by key, any project, so the Add

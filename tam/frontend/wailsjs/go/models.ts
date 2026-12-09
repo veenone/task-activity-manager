@@ -2930,6 +2930,7 @@ export namespace worklogweek {
 	export class View {
 	    rows: Row[];
 	    entries: backend.LoggedWork[];
+	    notSynced: boolean;
 	
 	    static createFrom(source: any = {}) {
 	        return new View(source);
@@ -2939,6 +2940,7 @@ export namespace worklogweek {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.rows = this.convertValues(source["rows"], Row);
 	        this.entries = this.convertValues(source["entries"], backend.LoggedWork);
+	        this.notSynced = source["notSynced"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {

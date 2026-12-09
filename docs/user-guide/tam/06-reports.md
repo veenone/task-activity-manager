@@ -33,7 +33,7 @@ A table of the recent closed sprints with what each committed and completed. Com
 
 ### Rebuilding
 
-A stored report is read from the cache and opens instantly, including with Jira unreachable. **Rebuild from Jira** reconstructs it from the changelog, which takes a while on a long sprint and holds the profile's lock, so Sync and Commit wait for it. A rebuild can be cancelled.
+Opening the view reads the cache and nothing else, so it opens instantly, including with Jira unreachable. **Sync** in the topbar builds each scrum board's current report: the active sprint's, or the newest closed sprint's when none is active, along with the velocity table. A sprint still running is therefore as current as the last sync, and the summary says when its figures were built. A sprint no sync has built, such as an old one outside the velocity table, says **This report is not synced yet** and offers Rebuild. **Rebuild from Jira** reconstructs it from the changelog, which takes a while on a long sprint and holds the profile's lock, so Sync and Commit wait for it. A rebuild can be cancelled.
 
 ## The People tab
 
