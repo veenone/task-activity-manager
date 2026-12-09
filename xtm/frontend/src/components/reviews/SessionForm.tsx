@@ -10,6 +10,8 @@ interface Props {
   // backend without plans.
   plans: Container[] | null;
   saveLabel: string;
+  // A series has no notes, so its form hides the field.
+  hideNotes?: boolean;
   busy: boolean;
   onSave: (s: ReviewSession) => void;
   onCancel?: () => void;
@@ -17,7 +19,7 @@ interface Props {
 
 // SessionForm edits a session's settings: who runs it, which statuses it
 // reviews, and what approve and rework do to a test.
-export function SessionForm({ initial, statuses, plans, saveLabel, busy, onSave, onCancel }: Props) {
+export function SessionForm({ initial, statuses, plans, saveLabel, hideNotes, busy, onSave, onCancel }: Props) {
   const [s, setS] = useState(initial);
   const [approveLabels, setApproveLabels] = useState(initial.approveLabels.join(", "));
   const [approveFix, setApproveFix] = useState(initial.approveFixVersions.join(", "));
@@ -120,10 +122,12 @@ export function SessionForm({ initial, statuses, plans, saveLabel, busy, onSave,
         </label>
       </fieldset>
 
-      <label className="bulk-row">
-        <span>Notes</span>
-        <textarea className="detail-input" value={s.notes} onChange={(e) => set({ notes: e.target.value })} rows={3} />
-      </label>
+      {!hideNotes && (
+        <label className="bulk-row">
+          <span>Notes</span>
+          <textarea className="detail-input" value={s.notes} onChange={(e) => set({ notes: e.target.value })} rows={3} />
+        </label>
+      )}
 
       <div className="review-actions">
         {onCancel && (

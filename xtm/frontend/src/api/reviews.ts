@@ -63,6 +63,8 @@ export interface ReviewSession {
   closedAt: string;
   // The Confluence page a closed session was published to, or "".
   confluencePageId: string;
+  // The series the session was started from, or "".
+  seriesId: string;
   itemCount: number;
   decidedCount: number;
   items: ReviewItem[];
@@ -165,6 +167,7 @@ export const emptySession: ReviewSession = {
   updatedAt: "",
   closedAt: "",
   confluencePageId: "",
+  seriesId: "",
   itemCount: 0,
   decidedCount: 0,
   items: [],
