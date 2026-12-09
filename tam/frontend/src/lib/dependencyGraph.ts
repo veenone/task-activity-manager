@@ -3,7 +3,7 @@
 // handed to the shared G6 canvas. A link points from its outward issue to
 // its inward one, so "A blocks B" is an arrow from A to B and B waits on A.
 
-import type { CanvasEdge, CanvasLayout, CanvasNode } from "@agile-suite/core";
+import type { CanvasCombo, CanvasEdge, CanvasLayout, CanvasNode } from "@agile-suite/core";
 import { ASSIGNEE_NONE } from "../api";
 import type { DependencyGraph, DependencyLink, Issue } from "../api";
 
@@ -17,9 +17,17 @@ export interface DepFilter {
   sprintId: string;
   status: string;
   assignee: string;
+  // crossProject keeps only the links whose two issues are in different projects (#700).
+  crossProject?: boolean;
 }
 
-export const NO_DEP_FILTER: DepFilter = Object.freeze({ types: [], sprintId: "", status: "", assignee: "" }) as DepFilter;
+export const NO_DEP_FILTER: DepFilter = Object.freeze({ types: [], sprintId: "", status: "", assignee: "", crossProject: false }) as DepFilter;
+
+// projects maps each issue to its project: a cached issue's own, else the one
+// the backend worked out for a far end.
+function projects(g: DependencyGraph): Map<string, string> {
+  return new Map([...g.external.map((e) => [e.key, e.project] as const), ...g.issues.map((i) => [i.key, i.project] as const)]);
+}
 
 export const isBlocks = (type: string) => type.toLowerCase() === BLOCKS.toLowerCase();
 
@@ -58,8 +66,12 @@ export interface VisibleGraph {
 export function visibleGraph(g: DependencyGraph, f: DepFilter): VisibleGraph {
   const byKey = new Map(g.issues.map((i) => [i.key, i]));
   const types = new Set(f.types.map((t) => t.toLowerCase()));
+  const project = projects(g);
   const links = g.links.filter(
-    (l) => types.has(l.type.toLowerCase()) && (matches(byKey.get(l.outward), f) || matches(byKey.get(l.inward), f)),
+    (l) =>
+      types.has(l.type.toLowerCase()) &&
+      (matches(byKey.get(l.outward), f) || matches(byKey.get(l.inward), f)) &&
+      (!f.crossProject || project.get(l.outward) !== project.get(l.inward)),
   );
   const keys = new Set<string>();
   for (const l of links) keys.add(l.outward).add(l.inward);
@@ -108,26 +120,41 @@ export function closesCycle(links: DependencyLink[], outward: string, inward: st
 
 const short = (s: string) => (s.length > 40 ? `${s.slice(0, 39)}…` : s);
 
-// canvasData is the canvas's nodes and edges. With an issue in focus its
-// chain is lit and everything else faded; a pending link is dashed and
-// labelled, and an issue that is not cached is drawn dashed.
-export function canvasData(g: DependencyGraph, v: VisibleGraph, focus: string | null, selectedLink: string): { nodes: CanvasNode[]; edges: CanvasEdge[] } {
+export interface CanvasData {
+  nodes: CanvasNode[];
+  edges: CanvasEdge[];
+  combos: CanvasCombo[];
+}
+
+// canvasData is the canvas's nodes, edges and project groups. With an issue
+// in focus its chain is lit and everything else faded; a pending link is
+// dashed and labelled, and an issue that is not cached is drawn dashed with
+// the status its link carried. ownProject's group is set apart (#700).
+export function canvasData(g: DependencyGraph, v: VisibleGraph, focus: string | null, selectedLink: string, ownProject = ""): CanvasData {
   const byKey = new Map(g.issues.map((i) => [i.key, i]));
   const far = new Map(g.external.map((e) => [e.key, e]));
   const c = focus && v.keys.has(focus) ? chain(v.links, focus) : null;
   const inChain = (k: string) => !c || k === focus || c.up.has(k) || c.down.has(k);
+  const projectOf = projects(g);
+  const drawn = new Set<string>();
   const nodes: CanvasNode[] = [...v.keys].sort().map((k) => {
     const iss = byKey.get(k);
+    const ext = far.get(k);
+    const project = projectOf.get(k);
+    if (project) drawn.add(project);
     return {
       id: k,
       label: k,
-      sub: short(iss?.summary ?? far.get(k)?.summary ?? ""),
-      status: iss?.statusCategory,
+      // A far end opens no panel, so its status is written, not only coloured.
+      sub: short(iss ? iss.summary : [ext?.status, ext?.summary].filter(Boolean).join(" · ")),
+      status: iss ? iss.statusCategory : ext?.statusCategory,
       dashed: !iss,
+      combo: project ? `project:${project}` : undefined,
       lit: !!c && k !== focus && inChain(k),
       faded: !inChain(k),
     };
   });
+  const combos: CanvasCombo[] = [...drawn].sort().map((p) => ({ id: `project:${p}`, label: p, tone: p === ownProject ? "derived" : "external" }));
   const edges: CanvasEdge[] = v.links.map((l) => {
     const id = edgeId(l);
     return {
@@ -142,7 +169,7 @@ export function canvasData(g: DependencyGraph, v: VisibleGraph, focus: string | 
       faded: !!c && !c.edges.has(id),
     };
   });
-  return { nodes, edges };
+  return { nodes, edges, combos };
 }
 
 // DependencyScope is what the backend exports: with a focus, its chain's
@@ -154,23 +181,22 @@ export interface DependencyScope {
 }
 
 // GraphExport is an export's scope and the picture to draw for it.
-export interface GraphExport {
+export interface GraphExport extends CanvasData {
   scope: DependencyScope;
-  nodes: CanvasNode[];
-  edges: CanvasEdge[];
 }
 
 // chainExport is the picked issue's chain as the view lights it, drawn with
 // nothing else, so the picture holds no faded strangers.
-export function chainExport(g: DependencyGraph, v: VisibleGraph, focus: string, types: string[]): GraphExport {
+export function chainExport(g: DependencyGraph, v: VisibleGraph, focus: string, types: string[], ownProject = ""): GraphExport {
   const c = chain(v.links, focus);
   const keys = new Set([focus, ...c.up, ...c.down]);
   const only: VisibleGraph = { links: v.links.filter((l) => c.edges.has(edgeId(l))), keys };
-  return { scope: { focus, keys: [...keys], types }, ...canvasData(g, only, focus, "") };
+  return { scope: { focus, keys: [...keys], types }, ...canvasData(g, only, focus, "", ownProject) };
 }
 
 // wholeExport is every link of every type, whatever the view's filters; the
 // issues with no link go in the workbook, not the picture.
-export function wholeExport(g: DependencyGraph): GraphExport {
-  return { scope: { focus: "", keys: [], types: [] }, ...canvasData(g, visibleGraph(g, { ...NO_DEP_FILTER, types: g.links.map((l) => l.type) }), null, "") };
+export function wholeExport(g: DependencyGraph, ownProject = ""): GraphExport {
+  const all = visibleGraph(g, { ...NO_DEP_FILTER, types: g.links.map((l) => l.type) });
+  return { scope: { focus: "", keys: [], types: [] }, ...canvasData(g, all, null, "", ownProject) };
 }

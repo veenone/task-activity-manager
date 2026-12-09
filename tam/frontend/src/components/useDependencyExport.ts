@@ -23,7 +23,7 @@ export function useDependencyExport(profileId: string) {
       try {
         // G6 is loaded with the view, not with the app.
         const { graphImage } = await import("@agile-suite/core/src/g6/G6Canvas");
-        image = await graphImage(out.nodes, out.edges, out.scope.focus || null, DEP_LAYOUT);
+        image = await graphImage(out.nodes, out.edges, out.scope.focus || null, DEP_LAYOUT, out.combos);
       } catch (e) {
         setNote(`without the graph picture: ${errMsg(e)}`);
       }

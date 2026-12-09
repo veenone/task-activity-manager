@@ -139,7 +139,8 @@ const COMBINED: LayoutOptions = { type: "combo-combined", spacing: 24, comboPadd
 // answers with a PNG data URL of all of it. An export wants every node, not
 // the part of the canvas the user panned to, and must not move their view
 // (#612). The background is the surface, so the theme's text stays legible.
-export async function graphImage(nodes: CanvasNode[], edges: CanvasEdge[], focus: string | null, layout: LayoutOptions): Promise<string> {
+// combos draws the nodes' groups, such as TAM's projects (#700).
+export async function graphImage(nodes: CanvasNode[], edges: CanvasEdge[], focus: string | null, layout: LayoutOptions, combos = NO_COMBOS): Promise<string> {
   const box = document.createElement("div");
   box.style.cssText = "position:fixed;left:-20000px;top:0;width:1600px;height:1000px";
   document.body.appendChild(box);
@@ -148,11 +149,12 @@ export async function graphImage(nodes: CanvasNode[], edges: CanvasEdge[], focus
     animation: false,
     background: css("--surface"),
     node: { type: "rect" },
+    combo: { type: "rect" },
     layout: still(layout),
     transforms: ["process-parallel-edges"],
   });
   try {
-    g.setData(data(nodes, edges, NO_COMBOS, focus));
+    g.setData(data(nodes, edges, combos, focus));
     await g.render();
     return await g.toDataURL({ mode: "overall", type: "image/png" });
   } finally {

@@ -3,7 +3,7 @@ import type { DependencyGraph, DependencyLink, Issue } from "../api";
 import { NO_DEP_FILTER, canvasData, chain, chainExport, closesCycle, defaultTypes, edgeId, visibleGraph, wholeExport } from "./dependencyGraph";
 
 const issue = (key: string, over: Partial<Issue> = {}): Issue =>
-  ({ key, summary: `Summary of ${key}`, type: "story", status: "To Do", statusCategory: "new", assignee: "", sprintId: "", sprintName: "", ...over }) as Issue;
+  ({ key, project: "PLAT", summary: `Summary of ${key}`, type: "story", status: "To Do", statusCategory: "new", assignee: "", sprintId: "", sprintName: "", ...over }) as Issue;
 const link = (outward: string, inward: string, over: Partial<DependencyLink> = {}): DependencyLink => ({
   id: `${outward}>${inward}`, type: "Blocks", outward, inward, owner: outward, direction: "outward", pending: false, pendingId: 0, removal: false, ...over,
 });
@@ -16,7 +16,7 @@ const graph: DependencyGraph = {
     issue("C", { sprintId: "13" }),
     issue("D"),
   ],
-  external: [{ key: "OPS-9", summary: "Firewall rule", issueType: "Task" }],
+  external: [{ key: "OPS-9", project: "OPS", summary: "Firewall rule", issueType: "Task", status: "In Review", statusCategory: "indeterminate" }],
   links: [link("A", "B"), link("B", "C"), link("D", "C", { type: "Relates" }), link("OPS-9", "C")],
 };
 
@@ -36,6 +36,31 @@ describe("the dependency graph's filters (#612)", () => {
     expect(visibleGraph(graph, { ...NO_DEP_FILTER, types: ["Blocks"], sprintId: "13" }).links.map(edgeId)).toEqual(["B>C", "OPS-9>C"]);
     expect(visibleGraph(graph, { ...NO_DEP_FILTER, types: ["Blocks"], status: "In Progress" }).links.map(edgeId)).toEqual(["A>B", "B>C"]);
     expect(visibleGraph(graph, { ...NO_DEP_FILTER, types: ["Blocks"], assignee: "R. Anand" }).links.map(edgeId)).toEqual(["A>B"]);
+  });
+});
+
+describe("projects on the graph (#700)", () => {
+  it("can keep only the links between two projects", () => {
+    const v = visibleGraph(graph, { ...NO_DEP_FILTER, types: ["Blocks", "Relates"], crossProject: true });
+    expect(v.links.map(edgeId)).toEqual(["OPS-9>C"]);
+    expect([...v.keys].sort()).toEqual(["C", "OPS-9"]);
+  });
+
+  it("groups each project's issues, the profile's own project set apart", () => {
+    const v = visibleGraph(graph, { ...NO_DEP_FILTER, types: ["Blocks"] });
+    const { nodes, combos } = canvasData(graph, v, null, "", "PLAT");
+    expect(combos).toEqual([
+      { id: "project:OPS", label: "OPS", tone: "external" },
+      { id: "project:PLAT", label: "PLAT", tone: "derived" },
+    ]);
+    expect(nodes.find((n) => n.id === "A")?.combo).toBe("project:PLAT");
+    expect(nodes.find((n) => n.id === "OPS-9")?.combo).toBe("project:OPS");
+  });
+
+  it("shows a far end's status from its link, before the summary", () => {
+    const v = visibleGraph(graph, { ...NO_DEP_FILTER, types: ["Blocks"] });
+    const ops = canvasData(graph, v, null, "", "PLAT").nodes.find((n) => n.id === "OPS-9");
+    expect(ops).toMatchObject({ sub: "In Review · Firewall rule", status: "indeterminate", dashed: true });
   });
 });
 

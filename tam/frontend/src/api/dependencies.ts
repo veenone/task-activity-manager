@@ -21,11 +21,15 @@ export interface DependencyLink {
 }
 
 // ExternalIssue is a link's far end that is not cached, such as an issue in
-// another project, known only by what the link row says about it.
+// another project, known only by what the link row says about it, status
+// included (#700). project is the key's prefix.
 export interface ExternalIssue {
   key: string;
+  project: string;
   summary: string;
   issueType: string;
+  status: string;
+  statusCategory: string;
 }
 
 export interface DependencyGraph {
