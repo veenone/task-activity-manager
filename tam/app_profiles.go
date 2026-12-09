@@ -74,24 +74,6 @@ func (a *App) CreateProfile(name, jiraURL, projectKey, scopeJQL, token, caCert s
 	return p, nil
 }
 
-// CreateProfileReusingToken creates a profile that borrows the credential
-// already stored for another one, for the common case of several projects on
-// one Jira instance. The token is copied inside the OS credential manager and
-// never reaches the frontend.
-func (a *App) CreateProfileReusingToken(name, jiraURL, projectKey, scopeJQL, sourceProfileID string) (profile.Profile, error) {
-	if err := a.requireStore(); err != nil {
-		return profile.Profile{}, err
-	}
-	if err := suiteprofiles.ValidateFields(name, jiraURL, projectKey); err != nil {
-		return profile.Profile{}, err
-	}
-	token, err := profile.TokenToReuse(a.creds, sourceProfileID)
-	if err != nil {
-		return profile.Profile{}, err
-	}
-	return a.CreateProfile(name, jiraURL, projectKey, scopeJQL, token, "", false)
-}
-
 // UpdateProfile edits a profile's name, URL, project key, scope, and TLS
 // settings, and replaces its token when one is given (a blank token keeps the
 // stored one). The bug-filing fields and the backend are carried over from the

@@ -332,32 +332,7 @@ func (a *App) CreateProfile(name, jiraURL, projectKey, scopeJQL, bugIssueType, b
 	return p, nil
 }
 
-// CreateProfileReusingToken creates a new profile that reuses the Personal
-// Access Token already stored for an existing profile (FR-5) — convenient when
-// several projects share one Jira instance. The token is copied within the OS
-// credential manager and never exposed to the frontend. backendType selects
-// which system the new profile connects to ("xray" or "kiwi").
-func (a *App) CreateProfileReusingToken(name, jiraURL, projectKey, scopeJQL, bugIssueType, bugProjectMode, bugProjectKey, sourceProfileID, backendType, caCert string, allowUntrustedTLS bool) (profile.Profile, error) {
-	if err := a.requireStore(); err != nil {
-		return profile.Profile{}, err
-	}
-	token, err := profile.TokenToReuse(a.creds, sourceProfileID)
-	if err != nil {
-		return profile.Profile{}, err
-	}
-	// TLS settings are passed through rather than defaulted. They travel with
-	// the server URL, so a profile copied from one that needs a custom CA or a
-	// relaxed check was previously created unable to connect.
-	p, err := a.profiles.Create(name, jiraURL, projectKey, scopeJQL, bugIssueType, bugProjectMode, bugProjectKey, caCert, allowUntrustedTLS, backendType)
-	if err != nil {
-		return profile.Profile{}, err
-	}
-	if err := a.creds.Save(p.ID, token); err != nil {
-		_ = a.profiles.Delete(p.ID) // don't leave a credential-less profile behind
-		return profile.Profile{}, fmt.Errorf("save credentials: %w", err)
-	}
-	return p, nil
-}
+// A profile started from another is CreateProfileCopy, in app_profile_copy.go.
 
 // UpdateProfile edits an existing profile (FR-5) — e.g. to fix a wrong project
 // key. If the project key or Jira URL changes, the locally cached data (which
@@ -649,6 +624,10 @@ func (a *App) DeleteProfile(id string) error {
 	}
 	if err := a.creds.Delete(id); err != nil {
 		log.Printf("xtm: delete credentials for %s: %v", id, err)
+	}
+	// TAM's Confluence token lives on the shared profile too, and a copy has one.
+	if err := a.creds.Delete(profile.ConfluenceCredentialID(id)); err != nil {
+		log.Printf("xtm: delete Confluence credentials for %s: %v", id, err)
 	}
 	// A profile can own more than one connection (a Kiwi profile's bug
 	// connection). Each has its OWN credential keyed by its connection id, so

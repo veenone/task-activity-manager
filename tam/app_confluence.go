@@ -41,8 +41,20 @@ func (a *App) SetConfluenceConfig(profileID string, config profile.ConfluenceCon
 	if config.BaseURL == "" {
 		return errors.New("Confluence URL is required when saving a token")
 	}
+	was, err := a.profiles.ConfluenceConfig(profileID)
+	if err != nil {
+		return err
+	}
 	if err := a.profiles.SetConfluenceConfig(profileID, config); err != nil {
 		return err
+	}
+	// A stored token belongs to the Confluence it was made for (#698). A new
+	// host without a new token drops it, so it is never sent there.
+	if strings.TrimSpace(token) == "" && was.BaseURL != "" && !profile.SameHost(was.BaseURL, config.BaseURL) {
+		id := profile.ConfluenceCredentialID(profileID)
+		if old, err := a.creds.Load(id); err == nil && old != "" {
+			return a.creds.Delete(id)
+		}
 	}
 	if strings.TrimSpace(token) != "" {
 		return a.creds.Save(profile.ConfluenceCredentialID(profileID), strings.TrimSpace(token))

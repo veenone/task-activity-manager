@@ -38,6 +38,10 @@ export function CreateProfile(arg1, arg2, arg3) {
   return window['go']['main']['App']['CreateProfile'](arg1, arg2, arg3);
 }
 
+export function CreateProfileCopy(arg1, arg2, arg3, arg4) {
+  return window['go']['main']['App']['CreateProfileCopy'](arg1, arg2, arg3, arg4);
+}
+
 export function CreateProfileFromShared(arg1, arg2) {
   return window['go']['main']['App']['CreateProfileFromShared'](arg1, arg2);
 }

@@ -82,8 +82,8 @@ export function CreateProfile(arg1, arg2, arg3, arg4, arg5, arg6, arg7) {
   return window['go']['main']['App']['CreateProfile'](arg1, arg2, arg3, arg4, arg5, arg6, arg7);
 }
 
-export function CreateProfileReusingToken(arg1, arg2, arg3, arg4, arg5) {
-  return window['go']['main']['App']['CreateProfileReusingToken'](arg1, arg2, arg3, arg4, arg5);
+export function CreateProfileCopy(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8) {
+  return window['go']['main']['App']['CreateProfileCopy'](arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8);
 }
 
 export function CreateReportRoot(arg1, arg2, arg3, arg4) {
