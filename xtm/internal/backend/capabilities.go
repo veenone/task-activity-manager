@@ -131,4 +131,10 @@ type Capabilities struct {
 	// SupportsComponentAdmin: the backend can create, edit and delete project
 	// components (it implements ComponentManager).
 	SupportsComponentAdmin bool `json:"supportsComponentAdmin"`
+
+	// SupportsExecChildren: a Test Execution can hold other Test Executions,
+	// recorded as Jira issue links (#688). The backend implements
+	// ExecChildLinker. Whether a profile uses it also depends on its link-type
+	// setting, which the app checks; this only says the backend can.
+	SupportsExecChildren bool `json:"supportsExecChildren"`
 }

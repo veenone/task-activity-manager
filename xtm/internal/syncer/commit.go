@@ -295,7 +295,13 @@ func (e *Engine) commitChanges(ctx context.Context, profileID, projectKey string
 	// New-execution JUnit imports resolve a parameter signature only after the
 	// backend has created the execution and allocated its test runs.
 	deferredIterationRows := make([]testrepo.PendingChange, 0)
+	// Child executions, keyed by the parent execution (#688).
+	execChildRows := make([]testrepo.PendingChange, 0)
 	for _, c := range changes {
+		if c.EntityType == entityExecChildAdd || c.EntityType == entityExecChildRemove {
+			execChildRows = append(execChildRows, c)
+			continue
+		}
 		if c.EntityType == "test_membership_add" ||
 			c.EntityType == "test_membership_remove" ||
 			c.EntityType == "test_container_add" ||
@@ -961,6 +967,8 @@ testLoop:
 	} else {
 		e.skipRows(iterationRows, skipReasonIterationWrites, &result)
 	}
+	e.commitRun.beginPass(execChildRows)
+	e.commitExecChildren(ctx, profileID, execChildRows, &result)
 	e.commitRun.beginPass(runStepRows)
 	if caps.SupportsRunStepResults {
 		e.commitRunSteps(ctx, profileID, runStepRows, &result)

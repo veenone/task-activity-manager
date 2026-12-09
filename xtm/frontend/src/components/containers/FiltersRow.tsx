@@ -14,7 +14,10 @@ export function FiltersRow({ s, a, p }: { s: ContainerState; a: ContainerActions
     filtersOpen, setFiltersOpen, kind, cExecType, setCExecType, cEnv, setCEnv, memberFvFilter,
     setMemberFvFilter, memberRunFilter, setMemberRunFilter, memberLabel, setMemberLabel, memberJqlKeys,
     setMemberJqlKeys, memberLabelOptions, board, selected, selectedContainer, setBoardPage, profileId, caps,
+    nesting, includeChildRuns, setIncludeChildRuns,
   } = s;
+  // Only an execution that holds others has child runs to include (#688).
+  const canIncludeChildren = nesting.children.length > 0;
   const { isDemo } = p;
   // Each member filter starts the table again from its first page.
   const member = (set: (v: string) => void) => (v: string) => {
@@ -32,6 +35,7 @@ export function FiltersRow({ s, a, p }: { s: ContainerState; a: ContainerActions
       memberRunFilter && { text: `Result: ${memberRunFilter}`, clear: () => member(setMemberRunFilter)("") },
       memberLabel && { text: `Label: ${memberLabel}`, clear: () => member(setMemberLabel)("") },
       memberJqlKeys && { text: "JQL", clear: () => setMemberJqlKeys(null) },
+      canIncludeChildren && includeChildRuns && { text: "Including child executions", clear: () => setIncludeChildRuns(false) },
     ] as (Chip | "" | false | null)[]
   ).filter((c): c is Chip => !!c);
   const fixVersions = kind === "testexec" ? (selectedContainer?.fixVersions ?? []) : [];
@@ -65,6 +69,17 @@ export function FiltersRow({ s, a, p }: { s: ContainerState; a: ContainerActions
           <ContainerFilterBar s={s} a={a} p={p} />
           {board && selected && (
             <div className="member-filters">
+              {canIncludeChildren && (
+                <select
+                  aria-label="Tests shown"
+                  className="container-status-filter app-select"
+                  value={includeChildRuns ? "children" : "own"}
+                  onChange={(e) => setIncludeChildRuns(e.target.value === "children")}
+                >
+                  <option value="own">This execution's tests</option>
+                  <option value="children">Including child executions</option>
+                </select>
+              )}
               {fixVersions.length > 0 && (
                 <select
                   aria-label="Fix version"

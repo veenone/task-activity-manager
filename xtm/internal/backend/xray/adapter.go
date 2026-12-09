@@ -569,6 +569,7 @@ func (a *Adapter) Capabilities() backend.Capabilities {
 		SupportsComponentAdmin:      true,
 		SupportsDatasets:            true,
 		SupportsDatasetWrites:       true,
+		SupportsExecChildren:        true,
 	}
 	// Reading a parameterized run works on any Xray that answers the 2.0 run
 	// resource (#334), and an iteration's status writes back through the same

@@ -5,7 +5,11 @@ import {
   GetRunRollup,
   ListBugsForContainer,
   ListContainers,
+  GetExecChildLinkType,
+  ListExecChildren,
+  GetChildExecutionRuns,
 } from "../api";
+import type { ChildExecRun, ExecChild } from "../api";
 import { call } from "../lib/apiCall";
 import { keys } from "./keys";
 
@@ -61,16 +65,47 @@ export function useContainerMembers(
   });
 }
 
-// useContainerRollup loads the run roll-up for a Test Plan / Test Set; not used
-// for Test Executions (they show per-row run detail instead).
+// useContainerRollup loads the run roll-up for a Test Plan / Test Set. A Test
+// Execution shows per-row run detail instead, unless it holds other
+// executions (#688), in which case the caller asks with includeExec.
 export function useContainerRollup(
   profileId: string,
   containerKey: string,
   kind: string,
+  includeExec = false,
 ) {
   return useQuery({
     queryKey: keys.containerRollup(profileId, containerKey),
     queryFn: () => call(() => GetRunRollup(profileId, containerKey)),
-    enabled: !!profileId && !!containerKey && kind !== "testexec",
+    enabled: !!profileId && !!containerKey && (kind !== "testexec" || includeExec),
+  });
+}
+
+// useExecChildLinkType loads the profile's nested-execution link type; ""
+// means nesting is off (#688).
+export function useExecChildLinkType(profileId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: [...keys.containers(profileId), "execChildLinkType"],
+    queryFn: () => call(() => GetExecChildLinkType(profileId)),
+    enabled: !!profileId && enabled,
+  });
+}
+
+// useExecChildren loads a Test Execution's child executions with results.
+export function useExecChildren(profileId: string, parentKey: string, enabled: boolean) {
+  return useQuery({
+    queryKey: [...keys.containers(profileId), "execChildren", parentKey],
+    queryFn: () => call(() => ListExecChildren(profileId, parentKey)) as Promise<ExecChild[]>,
+    enabled: !!profileId && !!parentKey && enabled,
+  });
+}
+
+// useChildExecutionRuns loads the runs of every execution under a parent,
+// for the member table's read-only "including child executions" rows.
+export function useChildExecutionRuns(profileId: string, parentKey: string, enabled: boolean) {
+  return useQuery({
+    queryKey: [...keys.containers(profileId), "childRuns", parentKey],
+    queryFn: () => call(() => GetChildExecutionRuns(profileId, parentKey)) as Promise<ChildExecRun[]>,
+    enabled: !!profileId && !!parentKey && enabled,
   });
 }

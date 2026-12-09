@@ -10,6 +10,10 @@ export function AddConnection(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, ar
   return window['go']['main']['App']['AddConnection'](arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13);
 }
 
+export function AddExecChildren(arg1, arg2, arg3) {
+  return window['go']['main']['App']['AddExecChildren'](arg1, arg2, arg3);
+}
+
 export function AddIgnoreWord(arg1) {
   return window['go']['main']['App']['AddIgnoreWord'](arg1);
 }
@@ -486,6 +490,10 @@ export function GetCapabilities(arg1) {
   return window['go']['main']['App']['GetCapabilities'](arg1);
 }
 
+export function GetChildExecutionRuns(arg1, arg2) {
+  return window['go']['main']['App']['GetChildExecutionRuns'](arg1, arg2);
+}
+
 export function GetContainerBoard(arg1, arg2) {
   return window['go']['main']['App']['GetContainerBoard'](arg1, arg2);
 }
@@ -516,6 +524,10 @@ export function GetDatasetCatalogDetail(arg1, arg2) {
 
 export function GetDiagnostics() {
   return window['go']['main']['App']['GetDiagnostics']();
+}
+
+export function GetExecChildLinkType(arg1) {
+  return window['go']['main']['App']['GetExecChildLinkType'](arg1);
 }
 
 export function GetExecutionMembersWithRuns(arg1, arg2) {
@@ -758,6 +770,10 @@ export function ListDatasetCatalog(arg1, arg2) {
   return window['go']['main']['App']['ListDatasetCatalog'](arg1, arg2);
 }
 
+export function ListExecChildren(arg1, arg2) {
+  return window['go']['main']['App']['ListExecChildren'](arg1, arg2);
+}
+
 export function ListFolders(arg1) {
   return window['go']['main']['App']['ListFolders'](arg1);
 }
@@ -906,6 +922,10 @@ export function RecreateDeletedTest(arg1, arg2) {
   return window['go']['main']['App']['RecreateDeletedTest'](arg1, arg2);
 }
 
+export function RemoveExecChildren(arg1, arg2, arg3) {
+  return window['go']['main']['App']['RemoveExecChildren'](arg1, arg2, arg3);
+}
+
 export function RemoveIgnoreWord(arg1) {
   return window['go']['main']['App']['RemoveIgnoreWord'](arg1);
 }
@@ -1048,6 +1068,10 @@ export function SetCoverageProjects(arg1, arg2) {
 
 export function SetDefaultProfile(arg1) {
   return window['go']['main']['App']['SetDefaultProfile'](arg1);
+}
+
+export function SetExecChildLinkType(arg1, arg2) {
+  return window['go']['main']['App']['SetExecChildLinkType'](arg1, arg2);
 }
 
 export function SetIterationStatus(arg1, arg2, arg3, arg4, arg5) {

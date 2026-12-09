@@ -2,6 +2,8 @@ import { JiraStatus } from "@agile-suite/core";
 
 import { Menu } from "../Menu";
 import { RunBar, RunBadge } from "./RunCells";
+import { ChildExecutions } from "./ChildExecutions";
+import { ConsolidatedResults } from "./ConsolidatedResults";
 import type { ContainerState } from "./useContainerState";
 import type { ContainerActions, ContainerViewProps } from "./useContainerActions";
 
@@ -18,8 +20,9 @@ export function ContainerCard({ s, a, p }: { s: ContainerState; a: ContainerActi
     kind, envDraft, setEnvDraft, bugsExpanded, setBugsExpanded, editingName, setEditingName,
     nameDraft, setNameDraft, setShowAdd, setShowJUnitImport, memberFvFilter,
     memberRunFilter, setMemberRunFilter, setBoardPage, cardCollapsed, setCardCollapsed, caps, board, relatedBugs, focusRef,
-    kindLabel, selectedContainer, rollup,
+    kindLabel, selectedContainer, rollup, nesting, profileId, containers, setSelected,
   } = s;
+  const nested = nesting.children.length > 0;
   const { commitInlineRename, addEnvironment, removeEnvironment, openParent, openBug, openBreakdown } = a;
   const { isDemo, jiraUrl } = p;
   if (!selectedContainer) return null;
@@ -149,6 +152,16 @@ export function ContainerCard({ s, a, p }: { s: ContainerState; a: ContainerActi
         </div>
       )}
 
+      {nesting.on && (
+        <ChildExecutions
+          profileId={profileId}
+          parentKey={selectedContainer.key}
+          execs={containers}
+          onOpen={setSelected}
+          onChanged={p.onChanged}
+        />
+      )}
+
       {!cardCollapsed && (
         <div className="container-card-details">
           {selectedContainer.parentKey && (
@@ -222,45 +235,10 @@ export function ContainerCard({ s, a, p }: { s: ContainerState; a: ContainerActi
             </div>
           )}
 
-          {/* A plan's or set's consolidated results across its executions. */}
-          {kind !== "testexec" && rollup && rollup.total > 0 && (
-            <div className="container-rollup">
-              <span
-                className="container-rollup-label"
-                title={
-                  `Each test in this ${kindLabel} gets one combined result across the ` +
-                  `${rollup.execCount} Test Execution${rollup.execCount === 1 ? "" : "s"} that ran it. ` +
-                  `The worst result wins, so any FAIL makes the test FAIL overall. These badges count ` +
-                  `tests by that combined result; "(not run)" means no execution has recorded a result yet. ` +
-                  `Click a badge to see which tests are behind it.`
-                }
-              >
-                Consolidated results across {rollup.execCount} execution{rollup.execCount === 1 ? "" : "s"}
-                <span className="rollup-info" aria-hidden="true">ⓘ</span>
-              </span>
-              <div className="board-counts">
-                {(
-                  [
-                    ["PASS", rollup.passed],
-                    ["FAIL", rollup.failed],
-                    ["EXECUTING", rollup.executing],
-                    ["ABORTED", rollup.aborted],
-                    ["BLOCKED", rollup.blocked],
-                    ["(not run)", rollup.notRun],
-                  ] as const
-                )
-                  .filter(([, n]) => n > 0)
-                  .map(([status, n]) => (
-                    <RunBadge
-                      key={status}
-                      status={status}
-                      count={n}
-                      onPick={() => openBreakdown(status)}
-                      pickHint="See the tests behind this result"
-                    />
-                  ))}
-              </div>
-            </div>
+          {/* A plan's or set's consolidated results across its executions, or
+              an execution's across itself and the executions it holds. */}
+          {(kind !== "testexec" || nested) && rollup && rollup.total > 0 && (
+            <ConsolidatedResults rollup={rollup} kindLabel={kindLabel} nested={nested} onPick={openBreakdown} />
           )}
         </div>
       )}

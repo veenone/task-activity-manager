@@ -42,14 +42,22 @@ type ExecMemberRun struct {
 // (worst-wins, reusing consolidateRunStatus) is bucketed into the result.
 // Total is the number of member tests; ExecCount is the number of distinct
 // Test Executions that share at least one member test with this container.
+//
+// For a Test Execution the members and the runs are its own and those of every
+// execution under it (#688), so a parent's results are its children's too.
 func (r *Repository) GetRunRollup(profileID, containerKey string) (RunRollup, error) {
 	var roll RunRollup
+	scope, err := r.execScope(profileID, containerKey)
+	if err != nil {
+		return roll, err
+	}
 
-	// Collect the direct member keys for this container.
-	memberRows, err := r.db.Query(
-		`SELECT test_key FROM test_container_test
-		 WHERE profile_id = ? AND container_key = ?`,
-		profileID, containerKey)
+	// Collect the member keys: the container's own, plus those of the
+	// executions under it.
+	memberRows, err := r.db.Query(execTreeCTE+
+		`SELECT DISTINCT test_key FROM test_container_test
+		 WHERE profile_id = ? AND container_key IN (SELECT k FROM tree)`,
+		containerKey, profileID, profileID)
 	if err != nil {
 		return roll, err
 	}
@@ -91,7 +99,7 @@ func (r *Repository) GetRunRollup(profileID, containerKey string) (RunRollup, er
 		if err := execRows.Scan(&testKey, &runStatus, &execKey); err != nil {
 			return roll, err
 		}
-		if members[testKey] {
+		if members[testKey] && (scope == nil || scope[execKey]) {
 			runsByTest[testKey] = append(runsByTest[testKey], runStatus)
 			execsSeen[execKey] = true
 		}
@@ -164,16 +172,20 @@ func rollupBucketLabel(status string) string {
 // can show what sits behind each roll-up badge. Members are ordered by key and
 // each member's runs follow execution-key order, for stable output.
 func (r *Repository) GetRunRollupBreakdown(profileID, containerKey string) ([]RollupMember, error) {
+	scope, err := r.execScope(profileID, containerKey)
+	if err != nil {
+		return nil, err
+	}
 	// Member keys + summaries (local test_case, falling back to external_test
-	// for cross-project members).
-	memberRows, err := r.db.Query(
+	// for cross-project members), over the same tree GetRunRollup counts.
+	memberRows, err := r.db.Query(execTreeCTE+
 		`SELECT l.test_key, COALESCE(t.summary, x.summary, '')
 		   FROM test_container_test l
 		   LEFT JOIN test_case     t ON t.profile_id = l.profile_id AND t.jira_key = l.test_key
 		   LEFT JOIN external_test x ON x.profile_id = l.profile_id AND x.jira_key = l.test_key
-		  WHERE l.profile_id = ? AND l.container_key = ?
+		  WHERE l.profile_id = ? AND l.container_key IN (SELECT k FROM tree)
 		  ORDER BY l.test_key`,
-		profileID, containerKey)
+		containerKey, profileID, profileID)
 	if err != nil {
 		return nil, err
 	}
@@ -220,7 +232,7 @@ func (r *Repository) GetRunRollupBreakdown(profileID, containerKey string) ([]Ro
 			return nil, err
 		}
 		m, ok := members[testKey]
-		if !ok {
+		if !ok || (scope != nil && !scope[execKey]) {
 			continue
 		}
 		m.runs = append(m.runs, RollupRun{ExecKey: execKey, ExecSummary: execSummary, Status: runStatus})

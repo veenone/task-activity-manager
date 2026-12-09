@@ -18,7 +18,7 @@ import (
 )
 
 // schemaVersion is bumped whenever the schema changes.
-const schemaVersion = 61
+const schemaVersion = 62
 
 // SchemaVersion returns the schema version this build writes — surfaced in the
 // diagnostics view (FR-12.4).
@@ -732,6 +732,25 @@ CREATE TABLE IF NOT EXISTS test_run_step (
 	expected           TEXT NOT NULL DEFAULT '',
 	comment            TEXT NOT NULL DEFAULT '',
 	PRIMARY KEY (profile_id, exec_key, test_key, step_result_id)
+);
+`
+
+// exec_child holds the Test Executions a Test Execution holds (#688), each a
+// Jira issue link of the profile's chosen type. link_id is Jira's id for that
+// link and stays empty for a child added locally until the next sync reads it.
+// exec_child_link_type is that chosen type; no row means nesting is off.
+const execChildSchema = `
+CREATE TABLE IF NOT EXISTS exec_child (
+	profile_id TEXT NOT NULL,
+	parent_key TEXT NOT NULL,
+	child_key  TEXT NOT NULL,
+	link_id    TEXT NOT NULL DEFAULT '',
+	PRIMARY KEY (profile_id, parent_key, child_key)
+);
+
+CREATE TABLE IF NOT EXISTS exec_child_link_type (
+	profile_id TEXT PRIMARY KEY,
+	link_type  TEXT NOT NULL DEFAULT ''
 );
 `
 
@@ -1574,6 +1593,12 @@ func applyMigrations(db *sql.DB) error {
 		}
 		if _, err := db.Exec(reviewSeriesSchema); err != nil {
 			return fmt.Errorf("v61 create review series: %w", err)
+		}
+	}
+	// v62: Test Executions nested under other Test Executions (#688).
+	if current < 62 {
+		if _, err := db.Exec(execChildSchema); err != nil {
+			return fmt.Errorf("v62 create exec_child: %w", err)
 		}
 	}
 	return nil
