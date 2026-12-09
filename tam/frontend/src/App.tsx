@@ -19,6 +19,7 @@ import { ReportsView } from "./components/ReportsView";
 import { DashboardsView } from "./components/DashboardsView";
 import { RitualsView } from "./components/RitualsView";
 import { DependenciesView } from "./components/DependenciesView";
+import { ReleaseTimelineView } from "./components/ReleaseTimelineView";
 import { NavRail } from "./components/NavRail";
 import { PermissionNote } from "./components/PermissionNote";
 import { TopBarActions } from "./components/TopBarActions";
@@ -283,6 +284,8 @@ export default function App() {
               <DashboardsView />
             ) : current.id === "dependencies" ? (
               <DependenciesView />
+            ) : current.id === "timeline" ? (
+              <ReleaseTimelineView />
             ) : (
               <RitualsView />
             )

@@ -284,6 +284,7 @@ func (e *Engine) Sync(ctx context.Context, profileID, projectKey, scopeJQL, sinc
 	if err := e.syncContainers(ctx, profileID, projectKey, onProgress); err != nil {
 		log.Printf("xtm: container sync failed (continuing): %v", err)
 	}
+	e.syncExecChildren(ctx, profileID)
 
 	emitStage(onProgress, "Syncing custom fields")
 	if err := e.syncCustomFields(ctx, profileID, projectKey); err != nil {
@@ -332,7 +333,9 @@ func (e *Engine) SyncRequirements(ctx context.Context, profileID, projectKey str
 // SyncContainers pulls only the Test Sets / Plans / Executions — the per-view
 // partial sync behind the Containers tab's refresh button (#7).
 func (e *Engine) SyncContainers(ctx context.Context, profileID, projectKey string, onProgress func(Progress)) error {
-	return e.syncContainers(ctx, profileID, projectKey, onProgress)
+	err := e.syncContainers(ctx, profileID, projectKey, onProgress)
+	e.syncExecChildren(ctx, profileID)
+	return err
 }
 
 // SyncPreconditions pulls only the Preconditions and their Test links — the

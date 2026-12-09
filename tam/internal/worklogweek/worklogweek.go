@@ -32,6 +32,28 @@ type Row struct {
 type View struct {
 	Rows    []Row                `json:"rows"`
 	Entries []backend.LoggedWork `json:"entries"`
+	// NotSynced says the range is not inside the days the last sync read, so
+	// there is nothing to draw and the view points at Sync instead (#689).
+	NotSynced bool `json:"notSynced"`
+}
+
+// syncedWeeks is how many weeks a sync reads: this one and the two before
+// it. That covers the view's opening week and its fortnight of short days
+// behind today, whatever weekday today is, and lets the reader step back two
+// weeks before reaching one the view calls not synced.
+const syncedWeeks = 3
+
+// SyncedRange is the days a sync stores the reader's entries for, Monday of
+// the week two weeks back through Sunday of now's week, in now's zone.
+func SyncedRange(now time.Time) (from, to string) {
+	monday := now.AddDate(0, 0, -((int(now.Weekday()) + 6) % 7))
+	return monday.AddDate(0, 0, -7*(syncedWeeks-1)).Format(backend.DayLayout), monday.AddDate(0, 0, 6).Format(backend.DayLayout)
+}
+
+// Covers reports whether the stored span holds every day of the range.
+// Days in DayLayout compare as text in date order.
+func Covers(spanFrom, spanTo, fromDay, toDay string) bool {
+	return spanFrom != "" && spanFrom <= fromDay && toDay <= spanTo
 }
 
 // CheckRange refuses a range that is not two days in order, or is longer

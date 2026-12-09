@@ -29,7 +29,7 @@ import type { AppActions } from "./useAppActions";
 // DialogHost renders whichever modal ModalContext has open, wiring each to
 // the shell handlers that refresh the lists when it finishes.
 export function DialogHost({ s, a }: { s: AppState; a: AppActions }) {
-  const { profiles, activeId, defaultProfileId, setDefaultFor, isOpen, openModal, closeModal, syncStatus, view, setSelectedKey, selectedSet, startTour, editingProfile, setEditingProfile, lastCommitResult, pendingChanges, folders, reloadPending, refreshProfileData } = s;
+  const { profiles, activeId, defaultProfileId, setDefaultFor, isOpen, openModal, closeModal, syncStatus, view, setSelectedKey, selectedSet, startTour, editingProfile, setEditingProfile, lastCommitResult, pendingChanges, folders, reloadPending, refreshProfileData, openContainer, setView } = s;
   const { afterMutation, exportProfile, importProfile, deleteProfile, handleCreated, handleDiscard, handleDiscardAll, handleCommit, handleCommitIds, resolveConflictOverride, resolveConflictKeepRemote, resolveConflictMerge, resolveConflictRecreate, closePendingModal } = a;
   const closeForm = () => {
     closeModal();
@@ -89,6 +89,11 @@ export function DialogHost({ s, a }: { s: AppState; a: AppActions }) {
           onCommitIds={handleCommitIds}
           onJumpTo={(key) => {
             setSelectedKey(key);
+            closePendingModal();
+          }}
+          onOpenExecution={(key) => {
+            openContainer({ kind: "testexec", key });
+            setView("plans");
             closePendingModal();
           }}
           onResolveOverride={resolveConflictOverride}

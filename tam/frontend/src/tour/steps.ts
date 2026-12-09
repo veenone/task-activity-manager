@@ -114,6 +114,10 @@ const VIEW_WORDS: Record<string, { purpose: string; body: string }> = {
     purpose: "How the project's issues wait on each other: each arrow runs from an issue to the one it blocks.",
     body: "Pick an issue to light its chain. Drag from one issue to another to link them; the link is journaled and reaches Jira on Commit.",
   },
+  timeline: {
+    purpose: "The project's releases laid out by date, so you can see what shipped when and what is coming.",
+    body: "Pick a release on the graph or in the list below it to see its finished issues by type and how many are still open.",
+  },
   rituals: {
     purpose: "The team's standing documents, edited here and synced to Confluence.",
     body: "The document you are editing is local until it is synced, the same way an issue edit is.",

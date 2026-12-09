@@ -10,6 +10,7 @@ type Recorded = {
   options: Record<string, unknown>;
   handlers: Record<string, Handler>;
   edges: { style: Record<string, unknown> }[];
+  nodes: { style: Record<string, unknown> }[];
 };
 // jsdom has no canvas, so G6's Graph is a recorder of what it was asked.
 const failNext = vi.hoisted(() => [] as string[]);
@@ -27,13 +28,15 @@ vi.mock("@antv/g6", () => ({
     fills: string[] = [];
     handlers: Record<string, Handler> = {};
     edges: { style: Record<string, unknown> }[] = [];
+    nodes: { style: Record<string, unknown> }[] = [];
     on(event: string, fn: Handler) {
       this.handlers[event] = fn;
     }
     // The first node's fill, as G6 was handed it, and the last edges.
-    setData(d: { nodes: { style: { fill: string } }[]; edges: { style: Record<string, unknown> }[] }) {
-      this.fills.push(d.nodes[0]?.style.fill);
+    setData(d: { nodes: { style: Record<string, unknown> }[]; edges: { style: Record<string, unknown> }[] }) {
+      this.fills.push(d.nodes[0]?.style.fill as string);
       this.edges = d.edges;
+      this.nodes = d.nodes;
     }
     setLayout(l: { type: string }) {
       this.calls.push(`layout:${l.type}`);
@@ -258,7 +261,69 @@ it("redraws in the new theme's colours when the theme switches", async () => {
   delete root.dataset.theme;
 });
 
-type Behavior = string | { type: string; onCreate?: (e: { source: string; target: string }) => unknown };
+// TAM's release timeline places its boxes itself (#691): x from a date, a
+// width from a span. The canvas then runs no layout over them.
+it("draws nodes where they are placed, as wide as asked, with no layout", async () => {
+  const placed: CanvasNode[] = [
+    { id: "1", label: "R1", x: 40, y: 0, width: 200 },
+    { id: "2", label: "R2", x: 300, y: 64 },
+  ];
+  render(<G6Canvas nodes={placed} edges={none} focus={null} layout={null} onSelect={() => {}} label="Graph" />);
+  await settle();
+  const g = made[0];
+  expect(g.options.layout).toBeUndefined();
+  expect(g.nodes[0].style).toMatchObject({ x: 40, y: 0, size: [200, 44], labelMaxWidth: 192 });
+  expect(g.nodes[1].style).toMatchObject({ x: 300, y: 64, size: [132, 44] });
+  expect(g.calls).toEqual(["render", "fit", "zoom:1", "centre"]);
+});
+
+// The timeline draws its own date axis (#691): tick labels are text with no
+// box, and the view needs no minimap over its lanes.
+it("draws a tick as bare text, and leaves the minimap off when asked", async () => {
+  const placed: CanvasNode[] = [{ id: "tick:2026-07", label: "Jul 2026", x: 0, y: -48, tick: true }];
+  render(<G6Canvas nodes={placed} edges={none} focus={null} layout={null} minimap={false} onSelect={() => {}} label="Graph" />);
+  await settle();
+  const g = made[0];
+  expect(g.options.plugins).toEqual([]);
+  expect(g.nodes[0].style).toMatchObject({ lineWidth: 0, fillOpacity: 0, cursor: "default", labelText: "Jul 2026" });
+});
+
+it("keeps the minimap by default", async () => {
+  render(<G6Canvas nodes={nodes} edges={none} focus={null} onSelect={() => {}} label="Graph" />);
+  await settle();
+  expect(made[0].options.plugins).toMatchObject([{ type: "minimap" }]);
+});
+
+// A short release is a narrow box true to its dates; its name still needs
+// room, so the label may run past the box rather than be cut to nothing.
+it("gives a narrow placed box's label room to run past it", async () => {
+  const placed: CanvasNode[] = [{ id: "1", label: "v1.2", x: 0, y: 0, width: 40 }];
+  render(<G6Canvas nodes={placed} edges={none} focus={null} layout={null} onSelect={() => {}} label="Graph" />);
+  await settle();
+  expect(made[0].nodes[0].style).toMatchObject({ size: [40, 44], labelMaxWidth: 160, labelBackground: true });
+});
+
+// An undefined x handed to G6 on a redraw would replace the place a layout
+// gave the box, so a node with no place of its own carries no x or y key.
+it("hands G6 no x or y for a node a layout places", async () => {
+  render(<G6Canvas nodes={nodes} edges={none} focus={null} onSelect={() => {}} label="Graph" />);
+  await settle();
+  const style = made[0].nodes[0].style;
+  expect("x" in style || "y" in style).toBe(false);
+});
+
+it("lays out again when a placed node moves under the same id", async () => {
+  const at = (x: number): CanvasNode[] => [{ id: "1", label: "R1", x, y: 0 }];
+  const { rerender } = render(<G6Canvas nodes={at(0)} edges={none} focus={null} layout={null} onSelect={() => {}} label="Graph" />);
+  await settle();
+  const g = made[0];
+  g.calls.length = 0;
+  rerender(<G6Canvas nodes={at(90)} edges={none} focus={null} layout={null} onSelect={() => {}} label="Graph" />);
+  await settle();
+  expect(g.calls).toEqual(["render", "fit", "zoom:1", "centre"]);
+});
+
+type Behavior = string |{ type: string; onCreate?: (e: { source: string; target: string }) => unknown };
 
 // TAM's Dependencies view links two issues by dragging from one to the other
 // (#612): the canvas reports the pair and draws nothing itself, since the

@@ -8,7 +8,7 @@ import { sprintWaiting, usePendingChanges } from "../queries/pending";
 import { useBoardSprintDetails, useDeleteSprint } from "../queries/sprints";
 import { useSync } from "../contexts/SyncContext";
 import { MOVED_FLASH_MS } from "../lib/flash";
-import { plural, progressText, sprintRelative } from "../lib/format";
+import { plural } from "../lib/format";
 import { journalTouchesSprint } from "../lib/moveValue";
 import { unfinished } from "../lib/unfinished";
 import { useCompleteGuard } from "./BoardCeremonies";
@@ -27,6 +27,7 @@ import { useSprintSelection } from "./useSprintSelection";
 import { PERM_MANAGE_SPRINTS, PERM_SCHEDULE_ISSUES } from "../api/permissions";
 import { useDenial } from "../queries/permissions";
 import { useGuardedSelect } from "../lib/unsavedEdit";
+import "./sprints.css";
 
 // SprintsView is the board's sprints as a list rather than as a picker: every
 // sprint the board has, the work in each one, and every action a sprint has,
@@ -288,23 +289,9 @@ export function SprintsView() {
     if (await askBeforeCompleting(detail.id)) setCompleting(detail);
   }
 
-  const active = sprints.find((d) => d.state === "active");
-  // The line carries the qualification the tree prints under an expanded
-  // sprint, for the same reason it prints it: a key this sprint holds that
-  // the cache does not is counted in neither half of the progress. This
-  // line is on screen whether or not the sprint is open, so quoting the
-  // numbers bare here would claim a completeness the tree refuses to claim
-  // about the same sprint.
-  const summary = active
-    ? [
-        active.name,
-        sprintRelative(active).label,
-        active.total > 0 ? progressText(active.done, active.total, active.donePoints, active.points) : "",
-        active.notSynced > 0
-          ? `plus ${plural(active.notSynced, "card", "cards")} this cache does not hold`
-          : "",
-      ].filter(Boolean).join(", ")
-    : "No sprint is running on this board.";
+  // The running sprint's figures are on its own row, so the line above the
+  // tree only speaks when there is no running sprint to read them from.
+  const idle = !sprints.some((d) => d.state === "active");
 
   function tree() {
     if (boards.isError) {
@@ -413,7 +400,7 @@ export function SprintsView() {
         </div>
       )}
 
-      {board && !details.isLoading && !details.isError && <p className="muted board-summary">{summary}</p>}
+      {board && idle && !details.isLoading && !details.isError && <p className="muted board-summary">No sprint is running on this board.</p>}
 
       {selection.count > 0 && (
         <SprintFillBar

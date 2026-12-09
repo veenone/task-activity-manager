@@ -159,6 +159,7 @@ const fullCaps: Capabilities = {
   supportsFolders: true,
   supportsFolderWrites: true,
   supportsComponentAdmin: true,
+  supportsExecChildren: false,
   supportsPreconditionObjects: true,
   supportsRequirementObjects: true,
   supportsIssueLinkTypes: true,

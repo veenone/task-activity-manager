@@ -1,7 +1,6 @@
-import type { SprintDetail } from "../api";
+import type { Issue, SprintDetail } from "../api";
 import { UNASSIGNED_SPRINT_STATE } from "../api";
-import { groupByAssignee } from "./sprintGroups";
-import { drawnParents, familyPlace, visibleFamilyIssues } from "./issueFamilies";
+import { drawnParents, familyPlace, orderFamilies, visibleFamilyIssues } from "./issueFamilies";
 
 // The Sprints tree's row model: what the list draws, in the order it draws
 // it. It is the keyboard model and the selection's reading order both, and
@@ -22,6 +21,13 @@ export function rowIdOf(detail: SprintDetail): string {
   return detail.state === UNASSIGNED_SPRINT_STATE ? UNASSIGNED_ROW_ID : `${SCOPE_PREFIX}${detail.id}`;
 }
 
+// drawnIssues is one open sprint's cards in the order the tree draws them:
+// board order, a parent's subtasks straight after it, minus the subtasks of
+// a collapsed parent.
+export function drawnIssues(detail: SprintDetail, collapsed: ReadonlySet<string>): Issue[] {
+  return visibleFamilyIssues(orderFamilies(detail.issues), collapsed);
+}
+
 export interface TreeRow {
   id: string;
   kind: "sprint" | "issue";
@@ -32,20 +38,18 @@ export interface TreeRow {
 }
 
 // visibleRows flattens the list into the order it is drawn in, which is the
-// keyboard model: each sprint, then its cards when it is open. The assignee
-// separators are not rows here because they are not tree items: they are
-// labels drawn between cards, so the tree stays two levels deep and nothing
-// lands focus on a band heading that does nothing when activated.
+// keyboard model: each sprint, then its cards when it is open. The cards
+// used to be regrouped into one band per assignee, which put a third level
+// under every sprint; each card now names its owner, and the Assignee
+// filter is how one person's share is read.
 export function visibleRows(details: SprintDetail[], expanded: ReadonlySet<string>, collapsed: ReadonlySet<string>): TreeRow[] {
   const rows: TreeRow[] = [];
   for (const detail of details) {
     const id = rowIdOf(detail);
     rows.push({ id, kind: "sprint", scope: id });
     if (!expanded.has(id)) continue;
-    for (const group of groupByAssignee(detail.issues)) {
-      const parents = drawnParents(group.issues);
-      for (const issue of visibleFamilyIssues(group.issues, collapsed)) rows.push({ id: issue.key, kind: "issue", scope: id, parentKey: familyPlace(issue, parents) === "child" ? issue.parentKey : undefined });
-    }
+    const parents = drawnParents(detail.issues);
+    for (const issue of drawnIssues(detail, collapsed)) rows.push({ id: issue.key, kind: "issue", scope: id, parentKey: familyPlace(issue, parents) === "child" ? issue.parentKey : undefined });
   }
   return rows;
 }
@@ -59,7 +63,7 @@ export function visibleRows(details: SprintDetail[], expanded: ReadonlySet<strin
 export function issueOrder(details: SprintDetail[], collapsed: ReadonlySet<string> = new Set()): Map<string, string[]> {
   const out = new Map<string, string[]>();
   for (const detail of details) {
-    out.set(rowIdOf(detail), groupByAssignee(detail.issues).flatMap((g) => visibleFamilyIssues(g.issues, collapsed).map((i) => i.key)));
+    out.set(rowIdOf(detail), drawnIssues(detail, collapsed).map((i) => i.key));
   }
   return out;
 }

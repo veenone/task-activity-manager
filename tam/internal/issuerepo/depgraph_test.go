@@ -24,7 +24,7 @@ func TestDependencyGraphDrawsEachLinkOnceWithItsIssues(t *testing.T) {
 	repo := newRepo(t)
 	ctx := context.Background()
 	page := []backend.Issue{
-		linkedIssue("PLAT-1", []backend.Link{blocks("10100", "outward", "PLAT-2"), {ID: "10300", Direction: "inward", Type: "Blocks", Key: "OPS-9", Summary: "Firewall rule", IssueType: "Task"}}),
+		linkedIssue("PLAT-1", []backend.Link{blocks("10100", "outward", "PLAT-2"), {ID: "10300", Direction: "inward", Type: "Blocks", Key: "OPS-9", Summary: "Firewall rule", IssueType: "Task", Status: "In Review", StatusCategory: "indeterminate"}}),
 		linkedIssue("PLAT-2", []backend.Link{blocks("10100", "inward", "PLAT-1")}),
 		linkedIssue("PLAT-3", []backend.Link{}),
 		linkedIssue("PLAT-4", []backend.Link{}),
@@ -63,7 +63,27 @@ func TestDependencyGraphDrawsEachLinkOnceWithItsIssues(t *testing.T) {
 	if len(keys) != 3 || !keys["PLAT-1"] || !keys["PLAT-2"] || !keys["PLAT-3"] {
 		t.Errorf("issues = %v, want the three linked cached ones and not PLAT-4", keys)
 	}
-	if len(g.External) != 1 || g.External[0].Key != "OPS-9" || g.External[0].Summary != "Firewall rule" {
-		t.Errorf("external = %+v, want OPS-9 from the link row", g.External)
+	want := issuerepo.ExternalIssue{Key: "OPS-9", Project: "OPS", Summary: "Firewall rule", IssueType: "Task", Status: "In Review", StatusCategory: "indeterminate"}
+	if len(g.External) != 1 || g.External[0] != want {
+		t.Errorf("external = %+v, want %+v from the link row (#700)", g.External, want)
+	}
+}
+
+// A far end only a pending link names still gets its project (#700).
+func TestAPendingFarEndGetsItsProject(t *testing.T) {
+	repo := newRepo(t)
+	ctx := context.Background()
+	if err := repo.UpsertPage(ctx, "p1", []backend.Issue{linkedIssue("PLAT-1", []backend.Link{})}, time.Now(), false); err != nil {
+		t.Fatalf("seed: %v", err)
+	}
+	if err := repo.AddLink(ctx, "p1", "PLAT-1", backend.LinkDraft{Type: "Blocks", Direction: "outward", ToKey: "PAY-77", ToSummary: "Refunds"}); err != nil {
+		t.Fatalf("AddLink: %v", err)
+	}
+	g, err := repo.DependencyGraph(ctx, "p1")
+	if err != nil {
+		t.Fatalf("DependencyGraph: %v", err)
+	}
+	if len(g.External) != 1 || g.External[0].Project != "PAY" || g.External[0].Summary != "Refunds" {
+		t.Errorf("external = %+v, want PAY-77 in project PAY", g.External)
 	}
 }

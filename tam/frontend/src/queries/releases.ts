@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { QueryClient } from "@tanstack/react-query";
 import { call } from "@agile-suite/core";
 import { ArchiveVersion, CreateVersion, DeleteVersion, EditVersion, ListVersionSummaries, ReleaseVersion, VersionIssues } from "../api";
@@ -17,12 +17,16 @@ export function useVersionSummaries(profileId: string) {
   });
 }
 
-export function useVersionIssues(profileId: string, id: number) {
-  return useQuery({
+export function versionIssuesOptions(profileId: string, id: number) {
+  return queryOptions({
     queryKey: keys.versionIssues(profileId, id),
     queryFn: () => call(() => VersionIssues(profileId, id)),
     enabled: !!profileId && id !== 0,
   });
+}
+
+export function useVersionIssues(profileId: string, id: number) {
+  return useQuery(versionIssuesOptions(profileId, id));
 }
 
 // invalidateReleaseWrites refreshes what a release write changes: the

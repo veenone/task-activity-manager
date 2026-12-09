@@ -186,6 +186,10 @@ export function ExportProfile(arg1) {
   return window['go']['main']['App']['ExportProfile'](arg1);
 }
 
+export function ExportReleaseContents(arg1, arg2) {
+  return window['go']['main']['App']['ExportReleaseContents'](arg1, arg2);
+}
+
 export function ExportSprintReportPPTX(arg1) {
   return window['go']['main']['App']['ExportSprintReportPPTX'](arg1);
 }

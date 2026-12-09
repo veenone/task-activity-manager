@@ -183,6 +183,29 @@ export interface ExecMemberRun {
   comment: string;
 }
 
+// ExecChild mirrors testrepo.ExecChild: a child execution on its parent's
+// card, with the consolidated results of its own subtree (#688).
+export interface ExecChild {
+  key: string;
+  summary: string;
+  status: string;
+  rollup: RunRollup;
+}
+
+// ChildExecRun mirrors testrepo.ChildExecRun: a run of a child execution,
+// shown read-only in the parent's member table with its execution.
+export interface ChildExecRun extends ExecMemberRun {
+  execKey: string;
+  execSummary: string;
+}
+
+// ExecChildResult mirrors testrepo.ExecChildResult.
+export interface ExecChildResult {
+  changed: string[];
+  skipped: string[];
+  refused: { key: string; reason: string }[];
+}
+
 // JUnitMatch mirrors testrepo.JUnitMatch -- a testcase matched to an execution member.
 export interface JUnitMatch {
   testcase: string;

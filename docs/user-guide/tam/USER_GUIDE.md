@@ -93,10 +93,11 @@ See [`CHANGELOG.md`](../../../tam/CHANGELOG.md) for the full history.
 15. [Dashboards](#15-dashboards)
 16. [Rituals](#16-rituals)
 17. [Dependencies](#17-dependencies)
-18. [Syncing](#18-syncing)
-19. [Settings and profile management](#19-settings-and-profile-management)
-20. [Diagnostics and troubleshooting](#20-diagnostics-and-troubleshooting)
-21. [Glossary](#21-glossary)
+18. [Release timeline](#18-release-timeline)
+19. [Syncing](#19-syncing)
+20. [Settings and profile management](#20-settings-and-profile-management)
+21. [Diagnostics and troubleshooting](#21-diagnostics-and-troubleshooting)
+22. [Glossary](#22-glossary)
 
 ---
 
@@ -174,7 +175,7 @@ nobody minds you breaking.
 | Part | What is in it |
 | --- | --- |
 | Top bar | The app name, the DEMO chip, the profile picker, **Manage**, the pending count, **Refresh**, **More** and **Sync**. **More** holds Full sync, the tours, Diagnostics, About and the theme. |
-| Tab band | The twelve views. |
+| Tab band | The thirteen views. |
 | Navigation rail | An optional list of the same views down the left, toggled with **Ctrl+\\**. |
 | Main area | The active view. |
 | Status bar | Whether the local store is ready, the cached issue count, when the last sync finished, and sync progress while one runs. A failed sync takes the whole bar as a red ribbon. |
@@ -184,11 +185,11 @@ The native menu bar carries the same things:
 | Menu | Items |
 | --- | --- |
 | **File** | Profiles…, Settings…, Sync (**Ctrl+R**), Full Sync (**Ctrl+Shift+R**), Quit (**Ctrl+Q**) |
-| **View** | The twelve views (**Ctrl+1** to **Ctrl+9** and **Ctrl+0** for ten of them; Releases and Components have no shortcut; ignored while a dialog is open), and Navigation Rail (**Ctrl+\\**) |
+| **View** | The thirteen views (**Ctrl+1** to **Ctrl+9** and **Ctrl+0** for ten of them; Releases, Components and Release timeline have no shortcut; ignored while a dialog is open), and Navigation Rail (**Ctrl+\\**) |
 | **Help** | Diagnostics…, About |
 
 The views, in menu order: Backlog, Assigned to me, Worklog, Epics, Boards, Sprints,
-Releases, Reports, Dashboards, Rituals, Dependencies.
+Releases, Components, Reports, Dashboards, Rituals, Dependencies, Release timeline.
 
 A status bar reading `38 of 2,943 issues` means the scope JQL, or an issue type
 TAM does not sync, keeps the rest of the project out of the cache.
@@ -711,7 +712,31 @@ for Commit is drawn dashed and labelled **pending** or **removal pending**.
 type, whatever the filters. Each workbook has an Issues sheet, a Links sheet and
 a picture of the graph. See [Dependencies](10-dependencies.md) for the details.
 
-## 18. Syncing
+## 18. Release timeline
+
+The project's releases laid out by date, so a lead can see what shipped when
+and what is coming. Each release is a box placed by its release date, as wide
+as its start to release span when it has both dates. Releases that overlap in
+time take the next lane down, and releases with no release date share a lane
+at the bottom. An axis along the top labels months (quarters over a long
+span), and a dashed line marks today. The second line of each box says where
+the release stands:
+**Released**, **Due** or **Overdue** (not released and past its date). A
+released box is solid green, an overdue one solid red, and one not released
+yet is dashed. A release you drafted in TAM wears a **Draft** badge.
+
+Under the graph the same releases are listed as a table, so the view works
+from the keyboard and with a screen reader. Picking a release in either shows
+what it implemented: its finished issues, one table per issue type with the
+count in the heading, and how many of its issues are still open. The view
+reads the local cache only, and a sync refreshes it. See
+[Release timeline](13-release-timeline.md) for the details.
+
+Choose **Release contents** in the header to see versions vertically, with
+linked issues grouped and counted by Jira status. Open a version, then
+open any status group to see its issue keys and summaries.
+
+## 19. Syncing
 
 **Sync** at the right of the top bar pulls what changed since the last sync in
 one click. Also **File → Sync** or **Ctrl+R**.
@@ -742,7 +767,7 @@ in demo mode, and for a card from another project, everything stays enabled
 and Jira decides at commit. Sync again after an administrator changes your
 permissions. Column limits and creating a board are not covered.
 
-## 19. Settings and profile management
+## 20. Settings and profile management
 
 **File → Settings…** holds the **Report export folder**, where spreadsheets and
 decks are written.
@@ -759,7 +784,7 @@ Switching profiles is blocked while a sync or a commit is running.
 **More → Take the tour** walks through the view you are on; **Take the
 first-run tour** walks through the whole loop.
 
-## 20. Diagnostics and troubleshooting
+## 21. Diagnostics and troubleshooting
 
 **Help → Diagnostics** shows the database paths, the build and the recent log.
 It is the first thing to collect when something misbehaves.
@@ -774,7 +799,7 @@ It is the first thing to collect when something misbehaves.
 | Sync, Commit or Refresh is disabled | Another of them, a report rebuild or a ritual sync holds the profile's lock. |
 | The Rituals view says it cannot sync | Add the Confluence settings to the profile. |
 
-## 21. Glossary
+## 22. Glossary
 
 | Term | What it means |
 | --- | --- |

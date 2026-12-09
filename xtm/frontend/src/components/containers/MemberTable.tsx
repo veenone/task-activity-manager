@@ -4,6 +4,7 @@ import { PAGE_SIZE_OPTIONS } from "./constants";
 import { ExecRunCells, DefectsCell, RemarksCell } from "./RunCells";
 import { ParameterizedRunIndicator, ParameterizedRunPendingStatus, ParameterizedRunRows } from "./ParameterizedRunRows";
 import { RunStepIndicator, RunStepRows } from "./RunStepRows";
+import { ChildRunRows } from "./ChildRunRows";
 import type { ContainerState } from "./useContainerState";
 import type { ContainerActions, ContainerViewProps } from "./useContainerActions";
 
@@ -39,6 +40,9 @@ export function MemberTable({ s, a, p }: { s: ContainerState; a: ContainerAction
     allRows,
     safePage,
     pageRows,
+    shownChildRuns,
+    rowTotal,
+    setSelected,
   } = s;
   const { removeTest, setRunStatus, unlinkBug, setRunComment, toggleRun, toggleRowSort, rowSortIndicator, applyBulkRunStatus, openBug } = a;
   const { isDemo } = p;
@@ -315,16 +319,17 @@ export function MemberTable({ s, a, p }: { s: ContainerState; a: ContainerAction
                   );
                 })
               )}
+              {shownChildRuns.length > 0 && <ChildRunRows runs={shownChildRuns} activeFixVersion={memberFvFilter} onOpen={setSelected} />}
             </tbody>
           </table>
         )}
       </div>
 
-      {board && allRows.length > 0 && (
+      {board && rowTotal > 0 && (
         <Pager
           page={safePage}
           pageSize={pageSize}
-          total={allRows.length}
+          total={rowTotal}
           onPage={setBoardPage}
           onPageSize={(n) => {
             setPageSize(n);

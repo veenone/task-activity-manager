@@ -194,6 +194,21 @@ describe("DependenciesView (#612)", () => {
     await waitFor(() => expect(api.RetypeLink).toHaveBeenCalledWith("p1", "PLAT-1", expect.objectContaining({ id: "PLAT-1-PLAT-2" }), "Relates"));
   });
 
+  it("shows only the links between two projects when asked (#700)", async () => {
+    vi.mocked(api.GetDependencyGraph).mockResolvedValue({
+      ...graph,
+      external: [{ key: "OPS-9", project: "OPS", summary: "Firewall rule", issueType: "Task", status: "In Review", statusCategory: "indeterminate" }],
+      links: [...graph.links, link("OPS-9", "PLAT-1")],
+    });
+    const user = userEvent.setup();
+    renderView();
+    await screen.findByRole("button", { name: "edge PLAT-1 to PLAT-2" });
+    await user.click(screen.getByRole("checkbox", { name: "Cross-project links only" }));
+    expect(screen.getByText("2 issues, 1 link")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "edge OPS-9 to PLAT-1" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "edge PLAT-1 to PLAT-2" })).toBeNull();
+  });
+
   it("marks a pending link as pending", async () => {
     vi.mocked(api.GetDependencyGraph).mockResolvedValue({ ...graph, links: [link("PLAT-1", "PLAT-2", { pending: true, pendingId: 9, id: "" })] });
     renderView();

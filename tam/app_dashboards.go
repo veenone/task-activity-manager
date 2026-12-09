@@ -14,36 +14,30 @@ import (
 // what keeps a dashboard inside the rule the rest of TAM follows.
 
 // ListJiraFilters is the saved filters the connected user has starred,
-// which is what a dashboard is made from.
+// which is what a dashboard is made from, as the last sync stored them. The
+// view opens on it, so it asks Jira nothing (#689). nil, which reaches the
+// window as null, is a profile no sync has stored filters for, and the view
+// says so; an empty list is a sync that found none.
 func (a *App) ListJiraFilters(profileID string) ([]backend.Filter, error) {
-	_, b, err := a.backendForProfile(profileID)
-	if err != nil {
+	if err := a.requireStore(); err != nil {
 		return nil, err
 	}
-	f, ok := b.(backend.FilterBackend)
-	if !ok {
-		return nil, errors.New("this connection cannot read saved filters")
-	}
-	return f.Filters(a.ctx)
+	return a.repo.JiraFilters(a.ctx, profileID)
 }
 
 // ListJiraDashboards is Jira's own dashboards, which TAM lists as a
 // signpost and nothing more: a name, and the URL that opens it in the
-// reader's browser.
+// reader's browser. Like ListJiraFilters it reads what the last sync stored,
+// nil when none has.
 //
 // Nothing here renders a dashboard. A Jira dashboard is a page of gadgets
 // and Data Center will not enumerate them, so the only honest thing TAM can
 // do with one is point at it (#349).
 func (a *App) ListJiraDashboards(profileID string) ([]backend.JiraDashboard, error) {
-	_, b, err := a.backendForProfile(profileID)
-	if err != nil {
+	if err := a.requireStore(); err != nil {
 		return nil, err
 	}
-	f, ok := b.(backend.FilterBackend)
-	if !ok {
-		return nil, errors.New("this connection cannot read Jira dashboards")
-	}
-	return f.JiraDashboards(a.ctx)
+	return a.repo.JiraDashboards(a.ctx, profileID)
 }
 
 // AddDashboardByFilterID pins a filter the picker could not offer.

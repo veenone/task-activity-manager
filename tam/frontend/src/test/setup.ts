@@ -1,7 +1,7 @@
 // Extends Vitest's expect with jest-dom matchers (toBeInTheDocument, etc.).
 import "@testing-library/jest-dom/vitest";
 
-import { afterEach } from "vitest";
+import { afterEach, vi } from "vitest";
 import { cleanup, configure } from "@testing-library/react";
 import { clearAllViewState } from "@agile-suite/core";
 
@@ -23,6 +23,11 @@ afterEach(cleanup);
 // outlives an unmount (#524), so it is emptied between tests too, or one
 // test's picked board or search would open the next test's view.
 afterEach(clearAllViewState);
+
+// jsdom has no canvas for G2 to draw on, so every suite draws the report
+// charts with the recorder core keeps for this; a chart's suite reads back
+// the spec it was handed.
+vi.mock("@agile-suite/core/src/g2/engine", () => import("@agile-suite/core/src/g2/fakeG2"));
 
 // jsdom implements no layout, so Element.scrollIntoView is undefined and any
 // component that scrolls a row into view throws under test. A no-op keeps the

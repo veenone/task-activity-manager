@@ -34,6 +34,9 @@ interface Props {
   // selection bar (the Backlog). Without them the table draws none.
   checked?: Set<string>;
   onCheck?: (key: string) => void;
+  // hideOrder leaves out the line saying the order, for a view that stacks
+  // several tables and says it once (the Release timeline, #691).
+  hideOrder?: boolean;
 }
 
 // A checkbox and its margin, which the key column has to make room for.
@@ -61,7 +64,7 @@ const CHECK_PX = 22;
 // 30, so the virtualiser rendered every row of every page anyway: it bought
 // nothing and cost absolutely positioned rows, which is what forced the
 // header outside the scroller in the first place.
-export function IssueTable({ issues, subtaskLabel, selectedKey, onSelect, sort, desc, onSort, checked, onCheck }: Props) {
+export function IssueTable({ issues, subtaskLabel, selectedKey, onSelect, sort, desc, onSort, checked, onCheck, hideOrder }: Props) {
   const bodyRef = useRef<HTMLDivElement>(null);
   const [collapsed, setCollapsed] = useState(new Set<string>());
   const counts = subtaskCounts(issues);
@@ -95,12 +98,14 @@ export function IssueTable({ issues, subtaskLabel, selectedKey, onSelect, sort, 
     >
       {/* The order was otherwise invisible, and rank order is the whole point
           of a backlog: a row's position means something, so say so. */}
-      <p className="issue-order muted small" role="status">
-        {sortedLabel
-          ? `Sorted by ${sortedLabel} ${desc ? "descending" : "ascending"}, drafts first. Click the column again to clear.`
-          : "In Jira rank order, drafts first."}
-        {" Subtasks stay under their parent. Filters include the whole group."}
-      </p>
+      {!hideOrder && (
+        <p className="issue-order muted small" role="status">
+          {sortedLabel
+            ? `Sorted by ${sortedLabel} ${desc ? "descending" : "ascending"}, drafts first. Click the column again to clear.`
+            : "In Jira rank order, drafts first."}
+          {" Subtasks stay under their parent. Filters include the whole group."}
+        </p>
+      )}
       <div className="issue-body" ref={bodyRef} role="rowgroup">
         <div className="issue-row issue-head" role="row" aria-rowindex={1}>
           {GRID_COLUMNS.map((col) => {

@@ -435,6 +435,21 @@ and ships a hidden data table, except where a visible table already carries
 the same rows: the velocity chart drops its table beside `VelocityTable` so
 a screen reader reads the figures once.
 
+**G2 replaced the hand-built SVG (#703).** The three charts now hand an AntV
+G2 spec to `ChartCanvas` in `frontend/core/src/g2/`, which XTM's dashboard
+is meant to reuse. The spec is a function of a token reader, so the wrapper
+reads the colours again on a theme change and in the light palette for an
+export. G2 paints a canvas, so the wrapper lays an SVG of invisible hit
+targets over it, one per point the chart lists, and `usePointFocus` (moved
+to core with it) gives them the hover, the focus and the arrow keys they had
+before. Each chart gives G2 fixed margins and the same domains and tick lists
+it places its hit targets with, so the targets land on the marks.
+`chartPicture` draws a chart again off screen in the light palette on the
+surface colour and returns the PNG's base64, which `lib/chartImage` files
+under each chart's `data-chart` section. G2 is reached only through
+`g2/engine.ts`, which every test setup swaps for `g2/fakeG2.ts`; jsdom has no
+canvas, so the chart suites assert on the spec the fake recorded.
+
 ## Rituals, local first
 
 Ritual page live in `tam.db` (`ritual_document`), edited in TAM, reach
@@ -1000,9 +1015,13 @@ sprint id contributed only by draft.
 
 ## The sprint row
 
-Issue #62 redesigned it. Six cells: the caret, the sprint's name over its
-goal, the state badge over the sprint's dates, the timeline and its bars, the
-scope, and the actions menu.
+Issue #62 redesigned it and #704 cut it down to two lines. The first holds
+the caret, the name with its state badge and any waiting chip, the dates
+with where today falls, and the actions menu. The second holds the goal,
+which wraps, and one bar of work done with its figures beside it. The dates
+and the bar share a column, so sprints compare down the list.
+`lib/sprintProgress.ts` builds every phrase the row draws: `sprintWhen` for
+the calendar line, `sprintProgress` for the figures and the bar.
 
 - **The badge shouts in CSS.** `StatusBadge` in `@agile-suite/core` takes a
   tone and a mixed-case label; the capitals are `text-transform: uppercase`
@@ -1014,46 +1033,39 @@ scope, and the actions menu.
 - **The row's name carries what the row draws.** A `treeitem` with an
   explicit `aria-label` is announced by that name and nothing else, so a
   reader arrowing the tree never reaches the cells inside it. The name is
-  the sprint, its state, the timing label, the trailing note and what it
-  holds: "Sprint 10, Closed, Closed 12 Sep, 15 days, cards not read yet".
-  `sprintTimelineText` builds the second half and the cell renders the same
-  pieces, so the two cannot drift.
-- **There is no separate scope cell.** One existed and printed "14 cards"
-  and "8 done" an inch from the timeline's "8 of 14 done, 21 of 34 pts".
-  Its second line called `total - done` "carried over" while `done` comes
-  from each card's status *today*, so work that was unfinished at close and
-  finished afterwards, which is the normal life of carried-over work,
-  counted as done and the figure read 0 for almost every closed sprint. The
-  close-time answer is the sprint report's, built from the sprint's own
-  history. The timeline's line carries the count for a row with no calendar
-  too, which is how the board backlog still says what it holds.
-- **Two bars, each naming itself.** `ProgressBar` is a track, a fill and an
-  optional marker. The time bar is named "Time elapsed in <sprint>" and its
-  `aria-valuetext` is the relative label, "Day 6 of 15" or "Closed 11 Sep";
-  it carries a today marker on a running sprint only, since a finished one
-  has no today inside it, and it is greyed for a closed sprint. The points
-  bar is named "Points done in <sprint>", counts `donePoints` of `points`,
-  and reads "0 of 21 pts planned" on a future sprint. Neither takes a colour:
-  the twelve `--state-*` and `--bar-*` tokens in `tokens.css` are aliases
-  over the chip palette #61 measured, except `--today-marker`.
-- **The goal is on the row now.** It was kept off it because every cell clips
-  and the detail panel narrows the pane; the name column has the widest track
-  and the goal clips with a `title` the way the name already does. It is
-  still drawn under an expanded sprint, because that copy handles the sprint
-  with no goal at all and the row does not. A test querying the goal after a
-  sprint is expanded finds it twice, so scope with `within`.
+  the sprint, its state, the `sprintWhen` parts and the `sprintProgress`
+  figures, the same arrays the row joins with a middle dot, so the two
+  cannot drift.
+- **Nothing is called committed.** The figures describe the sprint as the
+  cache holds it now. Points lead when anything is estimated ("21 of 34 pts
+  done", "13 pts left", "8 of 14 cards"), cards otherwise. A closed sprint
+  says nothing about work left: `done` comes from each card's status
+  *today*, so work unfinished at close and finished afterwards reads as
+  done. An earlier scope cell called `total - done` "carried over" and read
+  0 for almost every closed sprint for exactly that reason. The close-time
+  answer is the sprint report's, built from the sprint's own history.
+- **One bar, with today on it.** #62 drew a time bar and a points bar. The
+  time bar said what "Day 6 of 15" beside it says, so #704 kept only the
+  work bar, named "Work done in <sprint>", and put the today marker on it
+  for a running sprint: done ahead of the marker is ahead of the calendar.
+  It is greyed for a closed sprint, absent for a future one (nothing has
+  started) and for a closed one not read yet (a bar at zero would say the
+  sprint held nothing). The figures are text beside it, so colour is never
+  the only signal.
+- **The goal is drawn once, on the row.** The open sprint used to repeat it
+  above its cards. It wraps rather than clipping.
 - **`sprintRelative` is the one place the relative wording lives**
-  (`lib/format.ts`), including the Sprints view's own summary line.
-  `dayOfSprint` was a second formatter for the same fact and is gone; two of
-  them is how the row and that line came to print different lengths for one
-  sprint. It takes `now` as a defaulted parameter, the way
-  `formatWhen` and `dayOfSprint` do, so no clock is threaded through the
+  (`lib/format.ts`). `dayOfSprint` was a second formatter for the same fact
+  and is gone; two of them is how the row and the old summary line came to
+  print different lengths for one sprint. It takes `now` as a defaulted
+  parameter, the way `formatWhen` does, so no clock is threaded through the
   tree; component tests pin it with `vi.useFakeTimers({ toFake: ["Date"] })`,
   and `toFake: ["Date"]` is not decoration, faking every timer breaks
   `userEvent`.
-- **Below 900px the timeline stacks under the sprint name**, in the media
-  block #61 opened for the report charts rather than a second one at the same
-  width.
+- **Below 900px the dates and the bar stack under the name**, through
+  `grid-template-areas` in `components/sprints.css`, which holds every
+  Sprints view rule so that other work on `App.css` does not collide with
+  it. `styles.test.ts` reads it through `componentCss`.
 
 Two `lib/format.ts` bugs the row would have drawn, both fixed with it and
 both the kind that come back:
@@ -1097,7 +1109,7 @@ from UTC, and these rows count civil days, so a runner far enough out read
 them a day wrong. `tam/frontend/vite.config.ts` also pins `TZ` to UTC, but
 that is the second line of defence and not the first: Node on Windows
 ignores `TZ` entirely, so `TZ=Asia/Tokyo npx vitest` proves nothing there.
-`SprintTimeline.test.tsx` renders the same row one second after local
+`lib/sprintProgress.test.ts` reads the same row one second after local
 midnight and one second before the next and asserts they read the same,
 which reproduces the zone bug without needing a zone.
 
@@ -2461,8 +2473,8 @@ entered. Kiwi profile file refused.
                           shared context), StartSprintModal, CompleteSprintModal,
                           BoardSelectionBar (the multi-selection's count, destination, and Move
                           action), useBoardSelection (the selection as React state), SprintsView
-                          (the board picker and the tree), SprintList, SprintRow, SprintField (the
-                          goal, shown only while a sprint is expanded), SprintFillBar,
+                          (the board picker and the tree), SprintList, SprintRow (a sprint's
+                          two-line header), SprintIssueRow (one card), SprintField, SprintFillBar,
                           CreateSprintModal, EditSprintModal, SprintDraftForm (the four fields the
                           create and edit dialogs share), useSprintSelection (the tree's own
                           multi-select, the board's under a different name), ReportsView (the two

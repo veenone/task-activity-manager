@@ -22,6 +22,9 @@ export interface WorklogRow {
 export interface WorklogWeekView {
   rows: WorklogRow[];
   entries: LoggedWork[];
+  // The days are outside the ones the last sync stored, so there is nothing
+  // to draw and the view points at Sync (#689).
+  notSynced?: boolean;
 }
 
 // SETTING_WORKLOG_DAY_HOURS is the profile setting that holds how many hours
@@ -33,8 +36,8 @@ export const MIN_DAY_HOURS = 0.5;
 export const MAX_DAY_HOURS = 24;
 
 // WorklogWeek is the reader's own time for the days fromDay to toDay
-// ("2026-11-16"): Jira's entries and the pending ones, with the issues to
-// draw them against.
+// ("2026-11-16"): Jira's entries as the last sync stored them and the pending
+// ones, with the issues to draw them against. It asks Jira nothing.
 export const WorklogWeek: (profileId: string, fromDay: string, toDay: string) => Promise<WorklogWeekView> =
   App.WorklogWeek as unknown as (profileId: string, fromDay: string, toDay: string) => Promise<WorklogWeekView>;
 

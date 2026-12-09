@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"sort"
+	"strings"
 
 	"agile-suite/tam/internal/backend"
 )
@@ -29,11 +30,15 @@ type DependencyLink struct {
 }
 
 // ExternalIssue is a link's far end that is not cached, such as an issue in
-// another project, known only by what the link row says about it.
+// another project, known only by what the link row says about it. Project is
+// the key's prefix (#700).
 type ExternalIssue struct {
-	Key       string `json:"key"`
-	Summary   string `json:"summary"`
-	IssueType string `json:"issueType"`
+	Key            string `json:"key"`
+	Project        string `json:"project"`
+	Summary        string `json:"summary"`
+	IssueType      string `json:"issueType"`
+	Status         string `json:"status"`
+	StatusCategory string `json:"statusCategory"`
 }
 
 // DependencyGraph is every link of the profile, cached or pending, with the
@@ -42,6 +47,15 @@ type DependencyGraph struct {
 	Issues   []backend.Issue  `json:"issues"`
 	External []ExternalIssue  `json:"external"`
 	Links    []DependencyLink `json:"links"`
+}
+
+// projectOf is the project part of an issue key: PLAT for PLAT-12. Jira
+// project keys hold no dash, so it is everything before the last one.
+func projectOf(key string) string {
+	if i := strings.LastIndex(key, "-"); i > 0 {
+		return key[:i]
+	}
+	return key
 }
 
 // ends turns a link seen from owner into its outward and inward issues.
@@ -56,7 +70,7 @@ func ends(owner, direction, other string) (string, string) {
 // journal. Every link type comes back; the view filters by type.
 func (r *Repository) DependencyGraph(ctx context.Context, profileID string) (DependencyGraph, error) {
 	rows, err := r.db.QueryContext(ctx,
-		`SELECT from_key, to_key, link_type, direction, to_summary, to_type, link_id FROM issue_link WHERE profile_id = ?`, profileID)
+		`SELECT from_key, to_key, link_type, direction, to_summary, to_type, link_id, to_status, to_status_category FROM issue_link WHERE profile_id = ?`, profileID)
 	if err != nil {
 		return DependencyGraph{}, fmt.Errorf("read links: %w", err)
 	}
@@ -75,14 +89,14 @@ func (r *Repository) DependencyGraph(ctx context.Context, profileID string) (Dep
 		links = append(links, l)
 	}
 	for rows.Next() {
-		var from, to, typ, direction, summary, issueType, id string
-		if err := rows.Scan(&from, &to, &typ, &direction, &summary, &issueType, &id); err != nil {
+		var from, to, typ, direction, summary, issueType, id, status, category string
+		if err := rows.Scan(&from, &to, &typ, &direction, &summary, &issueType, &id, &status, &category); err != nil {
 			rows.Close()
 			return DependencyGraph{}, err
 		}
 		out, in := ends(from, direction, to)
 		add(DependencyLink{ID: id, Type: typ, Outward: out, Inward: in, Owner: from, Direction: direction})
-		far[to] = ExternalIssue{Key: to, Summary: summary, IssueType: issueType}
+		far[to] = ExternalIssue{Key: to, Summary: summary, IssueType: issueType, Status: status, StatusCategory: category}
 	}
 	rows.Close()
 	if err := rows.Err(); err != nil {
@@ -137,7 +151,7 @@ func (r *Repository) DependencyGraph(ctx context.Context, profileID string) (Dep
 	for _, k := range keys {
 		if !cached[k] {
 			e := far[k]
-			e.Key = k
+			e.Key, e.Project = k, projectOf(k)
 			external = append(external, e)
 		}
 	}

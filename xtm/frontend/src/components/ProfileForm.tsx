@@ -5,7 +5,8 @@ import { isXtmDemoUrl } from "./profile-form/demoUrl";
 import { useXtmProfileExtras } from "./profile-form/useXtmProfileExtras";
 import { useBugTracker } from "./profile-form/useBugTracker";
 import { connectionAdapter, profileAdapter } from "./profile-form/adapters";
-import { BackendFields, KiwiCredentialFields, XrayFields } from "./profile-form/XtmFields";
+import { BackendFields, ExecNestingField, KiwiCredentialFields, XrayFields } from "./profile-form/XtmFields";
+import { useExecNesting } from "./profile-form/useExecNesting";
 import { BugTrackerFieldset } from "./profile-form/BugTrackerFieldset";
 import { useConfluence } from "./profile-form/useConfluence";
 import { ConfluenceFieldset } from "./profile-form/ConfluenceFieldset";
@@ -53,6 +54,8 @@ export function ProfileForm(p: ProfileFormProps) {
   const seed = profile ?? source ?? connection;
   const x = useXtmProfileExtras(profile ?? source, connection);
   const b = useBugTracker(profile?.id, x.isKiwi && !isConnection);
+  // Only a saved Xray profile can list its instance's link types.
+  const n = useExecNesting(profile?.id, !isConnection && profile?.backend === "xray" && x.backend === "xray");
   // A copy's Confluence settings are copied on the server; fields typed here replace them.
   const c = useConfluence(profile?.id, !isConnection);
   const f = useProfileForm<Profile>({
@@ -75,7 +78,7 @@ export function ProfileForm(p: ProfileFormProps) {
     onDirtyChange: p.onDirtyChange,
     adapter: isConnection
       ? connectionAdapter(x, connection, p.workspaceId, p.onSaved)
-      : profileAdapter(x, b, c, profile, p.onCreated),
+      : profileAdapter(x, b, n, c, profile, p.onCreated),
   });
 
   // Starting from another profile copies its settings, not only its
@@ -122,6 +125,7 @@ export function ProfileForm(p: ProfileFormProps) {
       <KeyField f={f} label={x.isKiwi ? "Product" : "Project key"} placeholder={x.isKiwi ? "e.g. MyProduct" : "QA"} />
       {!x.isKiwi && <ScopeField f={f} placeholder="e.g. labels = smoke (narrows which tests sync)" />}
       <XrayFields x={x} isConnection={isConnection} />
+      <ExecNestingField n={n} />
       <BugTrackerFieldset b={b} active={x.isKiwi && !isConnection} />
       <ConfluenceFieldset c={c} active={!isConnection} />
       <TokenFields

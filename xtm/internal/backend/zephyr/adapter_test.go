@@ -136,6 +136,7 @@ func TestCapabilitiesDeclareWhatEssentialDoesNotHave(t *testing.T) {
 		"SupportsTestTypes":                  caps.SupportsTestTypes,
 		"SupportsEnvironments":               caps.SupportsEnvironments,
 		"SupportsComponentAdmin":             caps.SupportsComponentAdmin,
+		"SupportsExecChildren":               caps.SupportsExecChildren,
 	}
 	for name, on := range absent {
 		if on {

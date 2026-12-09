@@ -10,6 +10,12 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 
 ### Added
 
+- A Test Execution can hold other Test Executions on an Xray profile. Pick the
+  Jira link type that means "contains" in the profile; each child is saved as
+  an issue link from the parent on commit and read back on sync. The parent's
+  card lists its children with their results, its consolidated results cover
+  them at any depth, and its member table can include their runs as read-only
+  rows (#688).
 - Review series (#697). A series is a template for a review that recurs: a
   scope filter picked from the saved Browse filters, the session defaults and a
   cadence label. **Start a session** from it fills the new session's tests from

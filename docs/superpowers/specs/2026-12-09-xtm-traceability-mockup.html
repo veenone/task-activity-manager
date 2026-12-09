@@ -1,0 +1,478 @@
+<!doctype html>
+<!-- Clickable mockup for the G6 traceability proposal (#706). Self-contained:
+     demo-shaped data, the app's tokens copied from frontend/core/styles/tokens.css,
+     and G6 5.1.1 from jsDelivr. Not app code; nothing here ships. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XTM traceability mockup</title>
+<style>
+  /* Token values copied from frontend/core/styles/tokens.css (light, then dark). */
+  :root {
+    --surface: #fff; --surface-2: #f6f7f9; --surface-sunken: #f4f5f7;
+    --border: #dfe1e6; --border-strong: #c4c9d4; --border-subtle: #eceef1;
+    --text: #1f2933; --text-muted: #6b7280; --accent: #3b5bdb; --accent-soft: rgba(59, 91, 219, 0.13);
+    --ok-fg: #1f7a3d; --ok-solid: #22c55e; --danger-fg: #dc2626; --danger-solid: #dc2626;
+    --warn-fg: #b45309; --warn-solid: #f59e0b; --info-fg: #2563eb; --chart-carried: #6d28d9;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, "Consolas", "SF Mono", "Menlo", monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --surface: #1b2331; --surface-2: #161d28; --surface-sunken: #131a24;
+      --border: #2e3a4d; --border-strong: #3a4a66; --border-subtle: #242f3e;
+      --text: #e6e9ee; --text-muted: #94a3b8; --accent: #5b78f0; --accent-soft: rgba(91, 120, 240, 0.20);
+      --ok-fg: #4ade80; --danger-fg: #f87171; --warn-fg: #fbbf24; --info-fg: #60a5fa; --chart-carried: #a78bfa;
+    }
+  }
+  :root[data-theme="dark"] {
+    --surface: #1b2331; --surface-2: #161d28; --surface-sunken: #131a24;
+    --border: #2e3a4d; --border-strong: #3a4a66; --border-subtle: #242f3e;
+    --text: #e6e9ee; --text-muted: #94a3b8; --accent: #5b78f0; --accent-soft: rgba(91, 120, 240, 0.20);
+    --ok-fg: #4ade80; --danger-fg: #f87171; --warn-fg: #fbbf24; --info-fg: #60a5fa; --chart-carried: #a78bfa;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--surface-sunken); color: var(--text); font: 14px/1.45 var(--font-sans); }
+  header { display: flex; gap: 12px; align-items: center; padding: 12px 16px; background: var(--surface); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  header h1 { font-size: 16px; font-weight: 600; margin: 0 12px 0 0; }
+  button, select { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: 6px; padding: 6px 10px; cursor: pointer; min-height: 32px; }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  [role="tab"][aria-selected="true"] { background: var(--accent-soft); border-color: var(--accent); }
+  .spacer { flex: 1; }
+  main { display: grid; grid-template-columns: 250px minmax(0, 1fr) 280px; gap: 12px; padding: 12px 16px; height: calc(100vh - 58px); }
+  section, aside { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow: auto; }
+  h2 { font-size: 13px; font-weight: 600; margin: 12px 0 6px; }
+  h2:first-child { margin-top: 0; }
+  label { display: flex; gap: 8px; align-items: center; margin: 4px 0; }
+  .muted { color: var(--text-muted); }
+  .graph-wrap { display: flex; flex-direction: column; padding: 0; }
+  .graph-bar { display: flex; gap: 8px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  .graph { flex: 1; min-height: 0; position: relative; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 8px 12px; border-top: 1px solid var(--border); font-size: 12px; }
+  .legend svg { vertical-align: middle; margin-right: 4px; }
+  .tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+  .tree ul { padding-left: 16px; }
+  .tree button { border: 0; background: none; padding: 3px 4px; min-height: 28px; text-align: left; width: 100%; border-radius: 4px; }
+  .tree button[aria-current="true"] { background: var(--accent-soft); }
+  .mono { font-family: var(--font-mono); font-size: 12px; }
+  .st-fail { color: var(--danger-fg); } .st-pass { color: var(--ok-fg); } .st-warn { color: var(--warn-fg); }
+  .details ul { padding-left: 18px; margin: 4px 0; }
+  .hidden { display: none; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; height: auto; } .graph { height: 520px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Traceability</h1>
+  <div role="tablist" aria-label="Layout option">
+    <button role="tab" id="tab-layered" aria-selected="true">Layered (recommended)</button>
+    <button role="tab" id="tab-radial" aria-selected="false">Requirement-centred</button>
+  </div>
+  <span class="spacer"></span>
+  <button id="theme">Dark theme</button>
+</header>
+<main>
+  <aside aria-label="Filters">
+    <h2>Show</h2>
+    <label><input type="checkbox" id="gaps-only"> Gaps only</label>
+    <div id="gap-kinds">
+      <label><input type="checkbox" class="gap" value="uncovered" checked> Uncovered requirements</label>
+      <label><input type="checkbox" class="gap" value="norun" checked> Tests never run</label>
+      <label><input type="checkbox" class="gap" value="failing" checked> Failing chains</label>
+    </div>
+    <h2>Requirements and their tests</h2>
+    <p class="muted">The keyboard path: every node in the graph is a button here.</p>
+    <ul class="tree" id="tree"></ul>
+  </aside>
+  <section class="graph-wrap" aria-label="Traceability graph">
+    <div class="graph-bar">
+      <span id="radial-pick" class="hidden"><label>Centre on <select id="centre"></select></label></span>
+      <button id="fit">Fit</button>
+      <button id="clear">Clear focus</button>
+      <span class="muted" role="status" id="summary"></span>
+    </div>
+    <div class="graph" id="graph" role="img" aria-label="Requirements, tests, executions and the executions or stories that hold them"></div>
+    <div class="legend" id="legend"></div>
+  </section>
+  <aside class="details" aria-label="Selection" id="details"></aside>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@antv/g6@5.1.1/dist/g6.min.js" integrity="sha384-UD8c5szelcdeclSWhUiFuz1tiZeIweaJygrWmWcSllSAfocHUyRyQZ5iiQ0J1MGm" crossorigin="anonymous"></script>
+<script>
+// Demo-shaped data. Keys and summaries follow the XTM demo profile (DEMO-TE-n
+// "Cycle n execution", "Sub-execution for story n"). The demo does not seed
+// nested executions (#696); DEMO-TE-10, -11 and -12 are invented for the mockup.
+const EPICS = { "DEMO-40": "PKCS#11 signing", "DEMO-41": "eUICC profile lifecycle" };
+const REQS = [
+  ["DEMO-101", "C_Sign with RSA-PSS", "DEMO-40"],
+  ["DEMO-102", "C_Sign with ECDSA P-256", "DEMO-40"],
+  ["DEMO-103", "C_Verify rejects a tampered signature", "DEMO-40"],
+  ["DEMO-104", "C_GenerateKeyPair for RSA 3072", "DEMO-40"],
+  ["DEMO-105", "C_WrapKey with AES key wrap", "DEMO-40"],
+  ["DEMO-110", "Profile download over ES9+", "DEMO-41"],
+  ["DEMO-111", "Enable profile", "DEMO-41"],
+  ["DEMO-112", "Disable profile", "DEMO-41"],
+  ["DEMO-113", "Delete profile", "DEMO-41"],
+  ["DEMO-114", "eUICC memory reset", "DEMO-41"],
+  ["DEMO-120", "Audit log records every key operation", ""],
+];
+const TESTS = [
+  ["DEMO-201", "Sign SHA-256 digest with RSA-PSS", ["DEMO-101"]],
+  ["DEMO-202", "Sign with salt length 0", ["DEMO-101"]],
+  ["DEMO-203", "Sign a P-256 digest", ["DEMO-102"]],
+  ["DEMO-204", "Wrong mechanism returns an error", ["DEMO-102", "DEMO-103"]],
+  ["DEMO-205", "Verify a tampered payload", ["DEMO-103"]],
+  ["DEMO-206", "Generate an RSA 3072 key pair", ["DEMO-104"]],
+  ["DEMO-210", "Download a profile, happy path", ["DEMO-110"]],
+  ["DEMO-211", "Download with an expired matching ID", ["DEMO-110"]],
+  ["DEMO-212", "Enable a disabled profile", ["DEMO-111"]],
+  ["DEMO-213", "Disable an enabled profile", ["DEMO-112"]],
+  ["DEMO-214", "Reset deletes operational profiles", ["DEMO-114"]],
+  ["DEMO-215", "Reset keeps the test profile", ["DEMO-114"]],
+  ["DEMO-216", "Key operation writes an audit record", ["DEMO-120"]],
+];
+// [key, summary, plan, parent story]
+const EXECS = [
+  ["DEMO-TE-1", "Cycle 1 execution", "DEMO-TP-1", ""],
+  ["DEMO-TE-2", "Cycle 2 execution", "DEMO-TP-1", ""],
+  ["DEMO-TE-3", "Cycle 3 execution", "DEMO-TP-2", ""],
+  ["DEMO-TE-4", "Cycle 4 execution", "DEMO-TP-2", ""],
+  ["DEMO-TE-5", "Cycle 5 execution", "DEMO-TP-2", ""],
+  ["DEMO-TE-7", "Sub-execution for story 1", "", "DEMO-31"],
+  ["DEMO-TE-8", "Sub-execution for story 2", "", "DEMO-32"],
+  ["DEMO-TE-10", "Release 1.0 regression", "DEMO-TP-1", ""],
+  ["DEMO-TE-11", "Release 2.0 regression", "DEMO-TP-2", ""],
+  ["DEMO-TE-12", "All regressions", "", ""],
+];
+const STORIES = { "DEMO-31": "Story 1", "DEMO-32": "Story 2" };
+const CHILDREN = [["DEMO-TE-10", "DEMO-TE-1"], ["DEMO-TE-10", "DEMO-TE-2"], ["DEMO-TE-10", "DEMO-TE-3"],
+  ["DEMO-TE-11", "DEMO-TE-4"], ["DEMO-TE-11", "DEMO-TE-5"], ["DEMO-TE-12", "DEMO-TE-10"], ["DEMO-TE-12", "DEMO-TE-11"]];
+// [test, execution, run status] = test_container_test rows.
+const RUNS = [
+  ["DEMO-201", "DEMO-TE-1", "PASS"], ["DEMO-201", "DEMO-TE-3", "FAIL"], ["DEMO-202", "DEMO-TE-3", "FAIL"],
+  ["DEMO-203", "DEMO-TE-1", "PASS"], ["DEMO-204", "DEMO-TE-1", "PASS"], ["DEMO-205", "DEMO-TE-2", "PASS"],
+  ["DEMO-210", "DEMO-TE-7", "PASS"], ["DEMO-210", "DEMO-TE-8", "FAIL"], ["DEMO-211", "DEMO-TE-8", "BLOCKED"],
+  ["DEMO-212", "DEMO-TE-7", "PASS"], ["DEMO-213", "DEMO-TE-4", "TODO"], ["DEMO-214", "DEMO-TE-4", "PASS"],
+  ["DEMO-215", "DEMO-TE-4", "PASS"], ["DEMO-216", "DEMO-TE-2", "PASS"], ["DEMO-216", "DEMO-TE-5", "EXECUTING"],
+];
+
+// Run status: token, dash and words. The dash keeps a result readable without colour.
+const STATUS = {
+  PASS: { tok: "--ok-solid", dash: [], text: "Pass" },
+  FAIL: { tok: "--danger-solid", dash: [], text: "Fail", width: 3 },
+  BLOCKED: { tok: "--chart-carried", dash: [2, 3], text: "Blocked" },
+  EXECUTING: { tok: "--warn-solid", dash: [8, 3], text: "Executing" },
+  TODO: { tok: "--text-muted", dash: [5, 4], text: "To do" },
+  NOTRUN: { tok: "--text-muted", dash: [5, 4], text: "Not run" },
+};
+const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+// ---- model: nodes, edges, columns ----
+function consolidated(test) {
+  const st = RUNS.filter((r) => r[0] === test).map((r) => r[2]);
+  if (!st.length) return "NOTRUN";
+  if (st.includes("FAIL")) return "FAIL";
+  return st.every((s) => s === "PASS") ? "PASS" : st.find((s) => s !== "PASS");
+}
+function coverage(req) {
+  const ts = TESTS.filter((t) => t[2].includes(req)).map((t) => consolidated(t[0]));
+  if (!ts.length) return "Uncovered";
+  if (ts.includes("FAIL")) return "Failed";
+  return ts.every((s) => s === "PASS") ? "Passed" : "Not run";
+}
+const nodes = new Map(), edges = [];
+const add = (id, n) => nodes.set(id, { id, ...n });
+for (const [k, s, epic] of REQS) {
+  const c = coverage(k);
+  add("req:" + k, { col: 0, key: k, title: s, state: c, combo: epic ? "epic:" + epic : undefined, gap: c === "Uncovered" ? "uncovered" : "" });
+}
+for (const [k, s, reqs] of TESTS) {
+  const c = consolidated(k);
+  add("test:" + k, { col: 1, key: k, title: s, state: STATUS[c].text, status: c, gap: c === "NOTRUN" ? "norun" : "" });
+  reqs.forEach((r) => edges.push({ source: "req:" + r, target: "test:" + k, kind: "covers" }));
+}
+for (const [k] of REQS) if (coverage(k) === "Uncovered") {
+  add("gap:notest:" + k, { col: 1, key: "No test", title: "Nothing covers " + k, ghost: true, gap: "uncovered" });
+  edges.push({ source: "req:" + k, target: "gap:notest:" + k, kind: "gap" });
+}
+for (const [k, s, plan, story] of EXECS) {
+  const runs = allRuns(k);
+  const fails = runs.filter((r) => r[2] === "FAIL").length;
+  add("exec:" + k, { col: 2, key: k, title: s, plan, state: `${runs.length} runs, ${fails} failed` });
+  if (story) {
+    add("story:" + story, { col: 3, key: story, title: STORIES[story], state: "Parent story" });
+    edges.push({ source: "exec:" + k, target: "story:" + story, kind: "subtask" });
+  }
+}
+for (const [p, c] of CHILDREN) edges.push({ source: "exec:" + c, target: "exec:" + p, kind: "contains" });
+for (const [t, e, st] of RUNS) edges.push({ source: "test:" + t, target: "exec:" + e, kind: "run", status: st });
+for (const [k] of TESTS) if (consolidated(k) === "NOTRUN" && !RUNS.some((r) => r[0] === k)) {
+  add("gap:norun:" + k, { col: 2, key: "Not run", title: k + " is in no execution", ghost: true, gap: "norun" });
+  edges.push({ source: "test:" + k, target: "gap:norun:" + k, kind: "gap" });
+}
+// A parent execution sits one column right of its deepest child.
+function allRuns(exec) {
+  const kids = CHILDREN.filter((c) => c[0] === exec).map((c) => c[1]);
+  return RUNS.filter((r) => r[1] === exec).concat(...kids.map(allRuns));
+}
+for (let pass = 0; pass < 4; pass++)
+  for (const [p, c] of CHILDREN) {
+    const pn = nodes.get("exec:" + p), cn = nodes.get("exec:" + c);
+    pn.col = Math.max(pn.col, cn.col + 1);
+  }
+edges.forEach((e, i) => (e.id = "e" + i));
+const out = (id) => edges.filter((e) => e.source === id);
+const inn = (id) => edges.filter((e) => e.target === id);
+// A chain is everything upstream and downstream of a node.
+function chain(id) {
+  const seen = new Set([id]);
+  const walk = (start, next, end) => {
+    const q = [start];
+    while (q.length) for (const e of next(q.pop())) if (!seen.has(e[end])) { seen.add(e[end]); q.push(e[end]); }
+  };
+  walk(id, out, "target");
+  walk(id, inn, "source");
+  return seen;
+}
+
+// ---- placement for the layered option: fixed columns, rows by barycentre ----
+const COL_W = 250, ROW = 56;
+function place() {
+  const y = new Map();
+  let row = 0, lastEpic = null;
+  for (const n of nodes.values()) if (n.col === 0) {
+    if (lastEpic !== null && n.combo !== lastEpic) row += 1.2;
+    lastEpic = n.combo;
+    y.set(n.id, row++ * ROW);
+  }
+  const maxCol = Math.max(...[...nodes.values()].map((n) => n.col));
+  for (let c = 1; c <= maxCol; c++) {
+    const col = [...nodes.values()].filter((n) => n.col === c).map((n) => {
+      const from = inn(n.id).map((e) => y.get(e.source)).filter((v) => v !== undefined);
+      return { n, b: from.length ? from.reduce((a, v) => a + v, 0) / from.length : 0 };
+    }).sort((a, b) => a.b - b.b);
+    let last = -Infinity;
+    for (const { n, b } of col) { last = Math.max(b, last + ROW); y.set(n.id, last); }
+  }
+  return { y, maxCol };
+}
+const { y: Y, maxCol: MAX_COL } = place();
+const HEADS = ["Requirement", "Test", "Execution (where it ran)", "Held by", "Held by"];
+
+// ---- state ----
+let view = "layered", hover = null, selected = null, centre = "req:DEMO-101";
+const gapsOnly = () => document.getElementById("gaps-only").checked;
+const gapKinds = () => new Set([...document.querySelectorAll(".gap:checked")].map((i) => i.value));
+function visible() {
+  if (!gapsOnly()) return new Set(nodes.keys());
+  const kinds = gapKinds(), keep = new Set();
+  for (const n of nodes.values()) if (n.gap && kinds.has(n.gap)) chain(n.id).forEach((id) => keep.add(id));
+  if (kinds.has("failing"))
+    for (const e of edges) if (e.status === "FAIL") {
+      chain(e.source).forEach((id) => { if (nodes.get(id).col <= 1) keep.add(id); });
+      chain(e.target).forEach((id) => { if (nodes.get(id).col >= 2) keep.add(id); });
+    }
+  return keep;
+}
+function shown() {
+  let ids = visible();
+  if (view === "radial") {
+    const near = new Set([centre]);
+    let ring = [centre];
+    for (let d = 0; d < 3; d++) {
+      const next = [];
+      for (const id of ring) for (const e of edges) {
+        const o = e.source === id ? e.target : e.target === id ? e.source : null;
+        if (o && !near.has(o)) { near.add(o); next.push(o); }
+      }
+      ring = next;
+    }
+    ids = new Set([...near].filter((id) => ids.has(id) || id === centre));
+  }
+  return ids;
+}
+
+// ---- G6 data ----
+function nodeStyle(n, lit) {
+  const focus = hover ?? selected;
+  const failed = n.status === "FAIL" || n.state === "Failed";
+  const stroke = n.id === focus ? css("--accent") : n.ghost || n.gap === "uncovered" ? css("--danger-fg")
+    : failed ? css("--danger-solid") : n.status === "PASS" || n.state === "Passed" ? css("--ok-solid") : css("--border-strong");
+  const line1 = n.ghost ? n.key : `${n.key}  ${n.state ?? ""}`;
+  return {
+    size: [180, 44], radius: 8,
+    fill: n.ghost ? css("--surface-2") : css("--surface"),
+    stroke, lineWidth: n.id === focus ? 3 : failed || n.gap ? 2 : 1.25,
+    lineDash: n.ghost || n.gap ? [5, 3] : [],
+    opacity: lit && !lit.has(n.id) ? 0.25 : 1,
+    labelText: `${line1}\n${n.title}`, labelFill: css("--text"), labelFontSize: 11,
+    labelFontFamily: css("--font-sans"), labelPlacement: "center",
+    labelWordWrap: true, labelMaxWidth: 168, labelMaxLines: 2, cursor: "pointer",
+  };
+}
+function edgeStyle(e, lit) {
+  const s = e.status ? STATUS[e.status] : null;
+  const colour = s ? css(s.tok) : e.kind === "contains" ? css("--text") : e.kind === "subtask" ? css("--info-fg")
+    : e.kind === "gap" ? css("--danger-fg") : css("--border-strong");
+  const on = lit && lit.has(e.source) && lit.has(e.target);
+  return {
+    stroke: colour, lineWidth: (s?.width ?? (e.kind === "contains" ? 2 : 1.5)) + (on ? 1 : 0),
+    lineDash: s ? s.dash : e.kind === "subtask" || e.kind === "gap" ? [5, 4] : [],
+    endArrow: e.kind !== "covers", opacity: lit && !on ? 0.12 : 0.9,
+  };
+}
+function graphData() {
+  const ids = shown();
+  const focus = hover ?? selected;
+  const lit = focus && ids.has(focus) ? chain(focus) : null;
+  const layered = view === "layered";
+  const ns = [...ids].map((id) => {
+    const n = nodes.get(id);
+    const style = nodeStyle(n, lit);
+    if (layered) Object.assign(style, { x: n.col * COL_W, y: Y.get(id) });
+    return { id, combo: layered ? n.combo : undefined, style };
+  });
+  if (layered) for (let c = 0; c <= MAX_COL; c++)
+    ns.push({ id: "hdr:" + c, style: { x: c * COL_W, y: -70, size: [180, 24], fill: "transparent", stroke: "transparent",
+      labelText: HEADS[c], labelFill: css("--text-muted"), labelFontSize: 12, labelFontWeight: 600, labelPlacement: "center" } });
+  const es = edges.filter((e) => ids.has(e.source) && ids.has(e.target))
+    .map((e) => ({ id: e.id, source: e.source, target: e.target, style: edgeStyle(e, lit) }));
+  const combos = layered ? Object.entries(EPICS).filter(([k]) => ns.some((n) => n.combo === "epic:" + k)).map(([k, s]) => ({
+    id: "epic:" + k,
+    style: { labelText: `${k} ${s}`, labelPlacement: "top", labelFill: css("--accent"), fill: css("--surface-2"),
+      stroke: css("--accent"), lineDash: [6, 4], radius: 12, padding: 14 },
+  })) : [];
+  return { nodes: ns, edges: es, combos };
+}
+
+// ---- graph lifecycle ----
+let graph = null, shape = "";
+function build() {
+  graph?.destroy();
+  const el = document.getElementById("graph");
+  graph = new G6.Graph({
+    container: el, width: el.clientWidth, height: el.clientHeight, animation: false,
+    node: { type: "rect" }, combo: { type: "rect" },
+    edge: { type: view === "layered" ? "cubic-horizontal" : "line" },
+    layout: view === "radial" ? { type: "radial", focusNode: centre, unitRadius: 230, linkDistance: 230,
+      preventOverlap: true, nodeSize: 190, nodeSpacing: 12 } : undefined,
+    behaviors: ["drag-canvas", "zoom-canvas"],
+  });
+  graph.on("node:click", (e) => pick(e.target.id, true));
+  graph.on("node:pointerenter", (e) => { if (!e.target.id.startsWith("hdr:")) { hover = e.target.id; redraw(); } });
+  graph.on("node:pointerleave", () => { hover = null; redraw(); });
+  graph.on("canvas:click", () => { selected = null; redraw(); });
+  shape = "";
+  redraw();
+}
+function redraw() {
+  if (!graph) return;
+  const d = graphData();
+  const s = view + "|" + centre + "|" + d.nodes.map((n) => n.id).join(",");
+  graph.setData(d);
+  const fresh = s !== shape;
+  shape = s;
+  (fresh ? graph.render().then(() => graph.fitView()) : graph.draw())
+    .then(() => { window.__drawn = (window.__drawn || 0) + 1; })
+    .catch((err) => { document.getElementById("summary").textContent = "The graph could not be drawn: " + err.message; });
+  renderSide();
+}
+function pick(id, fromGraph) {
+  if (id.startsWith("hdr:")) return;
+  if (view === "radial" && fromGraph && id !== centre) { centre = id; document.getElementById("centre").value = id; selected = id; build(); return; }
+  selected = selected === id ? null : id;
+  redraw();
+}
+
+// ---- side panels ----
+function renderSide() {
+  const ids = shown();
+  const real = [...ids].map((id) => nodes.get(id)).filter((n) => !n.ghost);
+  const count = (col) => real.filter((n) => n.col === col).length;
+  const gaps = (g) => real.filter((n) => n.gap === g).length;
+  const failing = edges.filter((e) => e.status === "FAIL" && ids.has(e.source) && ids.has(e.target)).length;
+  document.getElementById("summary").textContent =
+    `${count(0)} requirements, ${gaps("uncovered")} uncovered. ${count(1)} tests, ${gaps("norun")} never run. ${failing} failed runs.`;
+  const focus = selected;
+  const tree = document.getElementById("tree");
+  tree.innerHTML = "";
+  for (const n of nodes.values()) if (n.col === 0 && ids.has(n.id)) {
+    const li = document.createElement("li");
+    li.append(treeButton(n, focus));
+    const ul = document.createElement("ul");
+    for (const e of out(n.id)) if (ids.has(e.target)) {
+      const t = nodes.get(e.target), sub = document.createElement("li");
+      sub.append(treeButton(t, focus));
+      ul.append(sub);
+    }
+    li.append(ul);
+    tree.append(li);
+  }
+  const det = document.getElementById("details");
+  if (!focus || !nodes.has(focus)) {
+    det.innerHTML = `<h2>Nothing selected</h2><p class="muted">Choose a node, or a row on the left, to light its chain: the requirements above it and the executions below it.</p>`;
+    return;
+  }
+  const n = nodes.get(focus), c = chain(focus);
+  const list = (col) => [...c].map((id) => nodes.get(id)).filter((m) => m.col === col && m.id !== focus && ids.has(m.id))
+    .map((m) => `<li><span class="mono">${m.key}</span> ${m.title}${m.state ? `, <span class="${cls(m)}">${m.state}</span>` : ""}</li>`).join("");
+  let html = `<h2><span class="mono">${n.key}</span></h2><p>${n.title}</p>${n.state ? `<p class="${cls(n)}">${n.state}</p>` : ""}${n.plan ? `<p class="muted">Plan ${n.plan}</p>` : ""}`;
+  ["Requirements", "Tests", "Executions", "Held by", "Held by"].forEach((h, col) => {
+    const items = list(col);
+    if (items) html += `<h2>${h}</h2><ul>${items}</ul>`;
+  });
+  if (focus.startsWith("test:")) html += `<h2>Runs</h2><ul>${RUNS.filter((r) => "test:" + r[0] === focus)
+    .map((r) => `<li><span class="mono">${r[1]}</span> <span class="${cls({ status: r[2] })}">${STATUS[r[2]].text}</span></li>`).join("") || "<li>None</li>"}</ul>`;
+  det.innerHTML = html;
+}
+const cls = (n) => (n.status === "FAIL" || n.state === "Failed" || n.ghost || n.gap === "uncovered" ? "st-fail"
+  : n.status === "PASS" || n.state === "Passed" ? "st-pass" : n.status || n.state === "Not run" ? "st-warn" : "");
+function treeButton(n, focus) {
+  const b = document.createElement("button");
+  b.innerHTML = `<span class="mono">${n.key}</span> ${n.title}${n.state ? `, <span class="${cls(n)}">${n.state}</span>` : ""}`;
+  if (n.id === focus) b.setAttribute("aria-current", "true");
+  b.onclick = () => { if (view === "radial") { centre = n.id; document.getElementById("centre").value = n.id; selected = n.id; build(); } else pick(n.id); };
+  return b;
+}
+function legend() {
+  const tally = {};
+  for (const r of RUNS) tally[r[2]] = (tally[r[2]] || 0) + 1;
+  const swatch = (tok, dash, w = 2) => `<svg width="28" height="8" aria-hidden="true"><line x1="0" y1="4" x2="28" y2="4" stroke="${css(tok)}" stroke-width="${w}" stroke-dasharray="${dash.join(" ")}"/></svg>`;
+  document.getElementById("legend").innerHTML =
+    Object.entries(STATUS).filter(([k]) => tally[k]).map(([k, s]) => `<span>${swatch(s.tok, s.dash, s.width || 2)}${s.text} ${tally[k]}</span>`).join("")
+    + `<span>${swatch("--text", [], 2)}Execution holds execution</span><span>${swatch("--info-fg", [5, 4])}Sub-task execution of a story</span>`
+    + `<span>${swatch("--danger-fg", [5, 4])}Gap: no test, or never run</span>`;
+}
+
+// ---- controls ----
+for (const opt of [...nodes.values()].filter((n) => n.col === 0)) {
+  const o = document.createElement("option");
+  o.value = opt.id; o.textContent = `${opt.key} ${opt.title}`;
+  document.getElementById("centre").append(o);
+}
+document.getElementById("centre").onchange = (e) => { centre = e.target.value; selected = centre; build(); };
+function setView(v) {
+  view = v; hover = null;
+  document.getElementById("tab-layered").setAttribute("aria-selected", String(v === "layered"));
+  document.getElementById("tab-radial").setAttribute("aria-selected", String(v === "radial"));
+  document.getElementById("radial-pick").classList.toggle("hidden", v !== "radial");
+  if (v === "radial") selected = centre;
+  build();
+}
+document.getElementById("tab-layered").onclick = () => setView("layered");
+document.getElementById("tab-radial").onclick = () => setView("radial");
+document.getElementById("gaps-only").onchange = redraw;
+document.querySelectorAll(".gap").forEach((i) => (i.onchange = redraw));
+document.getElementById("fit").onclick = () => graph?.fitView();
+document.getElementById("clear").onclick = () => { selected = null; redraw(); };
+document.getElementById("theme").onclick = (e) => {
+  const dark = document.documentElement.dataset.theme !== "dark";
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  e.target.textContent = dark ? "Light theme" : "Dark theme";
+  legend(); redraw();
+};
+legend();
+build();
+</script>
+</body>
+</html>

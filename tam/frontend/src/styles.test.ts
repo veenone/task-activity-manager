@@ -3,9 +3,10 @@
 // pin the rules whose absence caused each one. They fail against the code
 // before the fix, which is what makes them worth keeping.
 import { describe, expect, it } from "vitest";
-import { appCss as readApp, coreStyle, declarationsMentioning, declarationsOf, valueOf } from "./test/cssRules";
+import { appCss as readApp, componentCss, coreStyle, declarationsMentioning, declarationsOf, valueOf } from "./test/cssRules";
 
 const appCss = readApp();
+const sprintsCss = componentCss("sprints.css");
 const primitivesCss = coreStyle("primitives.css");
 const allCss = [appCss, coreStyle("primitives.css"), coreStyle("tokens.css")].join("\n");
 
@@ -91,7 +92,7 @@ describe("family row indentation", () => {
   it("no rule in the app indents anything with a pixel literal", () => {
     // Pixels only. The prose lists set their padding in em, which scales
     // with the text rather than standing in for the family indent.
-    const offenders = appCss
+    const offenders = [appCss, sprintsCss].join("\n")
       .split("}")
       .filter((rule) => /(padding|margin)-inline-start:\s*[\d.]+px/.test(rule))
       .map((rule) => rule.trim().split("\n").pop()?.trim());
@@ -176,26 +177,26 @@ describe("classes the components already reference", () => {
 
 // The sprint row's narrow layout is a cascade rule too: jsdom applies no
 // stylesheet and has no viewport, so nothing a render test can see says
-// whether the timeline stacks or stays in a 170px track that no bar can say
-// anything in.
-describe("the sprint row below 900px", () => {
-  it("gives the timeline the width under the sprint name rather than a track of its own", () => {
-    const timeline = declarationsOf(appCss, ".sprint-cell-timeline");
-    // valueOf takes the last declaration, and the narrow block comes after
-    // the wide one, so this is what a 900px reader gets.
-    expect(timeline).toMatch(/grid-column:\s*2\s*\/\s*-1/);
-    expect(timeline).toMatch(/grid-row:\s*2/);
+// whether the dates and the bar stack or stay in a track too narrow for them.
+describe("the sprint row", () => {
+  const areas = () =>
+    [...declarationsOf(sprintsCss, ".sprint-row").matchAll(/grid-template-areas: *([^;]+)/g)].map((m) => m[1].trim());
+
+  it("keeps the dates over the progress in one column beside the name and goal", () => {
+    expect(areas()[0]).toMatch(/"caret title when actions"\s*"\. goal progress \."/);
   });
 
-  it("drops the timeline's own track from the row template at that width", () => {
-    const row = declarationsOf(appCss, ".sprint-row");
-    const templates = [...row.matchAll(/grid-template-columns: *([^;]+)/g)].map((m) => m[1].trim());
-    expect(templates.length).toBe(2);
-    // Five tracks at the narrow width against six at the wide one: the
-    // timeline's is the one that goes.
-    expect(templates[1].split(/(?<=\))\s+|\s+(?![^(]*\))/).length).toBeLessThan(
-      templates[0].split(/(?<=\))\s+|\s+(?![^(]*\))/).length,
-    );
+  it("stacks the dates and the progress under the name below 900px", () => {
+    // The narrow block comes after the wide one, so it is the second.
+    expect(areas()).toHaveLength(2);
+    expect(areas()[1]).toMatch(/"\. when when"/);
+    expect(areas()[1]).toMatch(/"\. progress progress"/);
+  });
+
+  it("lets the goal wrap rather than clipping it to one line", () => {
+    const goal = declarationsOf(sprintsCss, ".sprint-row-goal");
+    expect(valueOf(goal, "white-space")).toBe("normal");
+    expect(valueOf(goal, "text-overflow")).toBeUndefined();
   });
 });
 
@@ -257,18 +258,18 @@ describe("chips", () => {
   it.each(TRACKED)("%s sizes its type track from the page, not a literal", (selector) => {
     // 104px in the Backlog and 44px in both trees, against names like
     // Improvement and Sub Test Execution that the sync now returns.
-    const css = selector === ".epic-row" ? primitivesCss : appCss;
+    const css = selector === ".epic-row" ? primitivesCss : selector === ".sprint-issue-row" ? sprintsCss : appCss;
     const tracks = valueOf(declarationsOf(css, selector), "grid-template-columns");
     expect(tracks).toContain("var(--type-col-w");
   });
 });
 
-describe("sprint band heading", () => {
-  it("reads as a band rather than as another row", () => {
-    // Only a bottom border separated it from the cards under it, which is
-    // the same separator the cards use between themselves.
-    const band = declarationsOf(appCss, ".sprint-group");
-    expect(valueOf(band, "background")).toBeTruthy();
+describe("sprint notes", () => {
+  it("sit apart from the tree they qualify", () => {
+    // The caveats used to be paragraphs inside the open sprint, read as one
+    // more row. Under the tree they get a rule of their own above them.
+    const notes = declarationsOf(sprintsCss, ".sprint-notes");
+    expect(valueOf(notes, "border-top")).toMatch(/var\(--border/);
   });
 });
 

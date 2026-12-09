@@ -22,6 +22,9 @@ vi.mock("../api", () => ({
   GetBugConnection: vi.fn(),
   SaveBugConnection: vi.fn(),
   DeleteBugConnection: vi.fn(),
+  ListRequirementLinkTypeDetails: vi.fn(async () => []),
+  GetExecChildLinkType: vi.fn(async () => ""),
+  SetExecChildLinkType: vi.fn(async () => {}),
   errMsg: (e: unknown) => (e instanceof Error ? e.message : String(e)),
 }));
 vi.mock("./useConfirm", () => ({ useConfirm: () => ({ confirm: vi.fn(async () => true) }) }));

@@ -16,12 +16,12 @@ import (
 // and E with no link at all. X is a far end that is not cached.
 func depGraph() ([]backend.Issue, issuerepo.DependencyGraph) {
 	iss := func(k string) backend.Issue {
-		return backend.Issue{Key: k, Type: backend.TypeTask, Summary: "Summary of " + k, Status: "To Do", Labels: []string{}}
+		return backend.Issue{Key: k, Project: "PLAT", Type: backend.TypeTask, Summary: "Summary of " + k, Status: "To Do", Labels: []string{}}
 	}
 	all := []backend.Issue{iss("A"), iss("B"), iss("C"), iss("D"), iss("E")}
 	g := issuerepo.DependencyGraph{
 		Issues:   all[:4],
-		External: []issuerepo.ExternalIssue{{Key: "X", Summary: "Elsewhere", IssueType: "Bug"}},
+		External: []issuerepo.ExternalIssue{{Key: "X", Project: "OPS", Summary: "Elsewhere", IssueType: "Bug", Status: "In Review"}},
 		Links: []issuerepo.DependencyLink{
 			{ID: "1", Type: "Blocks", Outward: "A", Inward: "B"},
 			{ID: "2", Type: "Blocks", Outward: "B", Inward: "C"},
@@ -108,24 +108,28 @@ func TestTheIssuesSheetSaysHowEachIssueIsLinked(t *testing.T) {
 	}
 	cells := cellRows(t, data, "Issues")
 	head := cells[0]
-	want := []string{"Key", "Type", "Summary", "Status", "Assignee", "Sprint", "Blocked by", "Blocks", "Other links", "Linked issues"}
+	want := []string{"Key", "Project", "Type", "Summary", "Status", "Assignee", "Sprint", "Blocked by", "Blocks", "Other links", "Linked issues"}
 	for i, h := range want {
 		if i >= len(head) || head[i] != h {
 			t.Fatalf("header = %v, want %v", head, want)
 		}
 	}
 	a := rowFor(t, cells, "A")
-	if a[6] != "1" || a[7] != "1" || a[8] != "1" {
-		t.Errorf("A counts = %v, want blocked by 1 (D), blocks 1 (B), 1 other", a[6:9])
+	if a[1] != "PLAT" {
+		t.Errorf("A project = %q, want PLAT (#700)", a[1])
 	}
-	if a[9] != "Blocks → B; Relates → C; Blocks ← D (pending)" {
-		t.Errorf("A linked = %q", a[9])
+	if a[7] != "1" || a[8] != "1" || a[9] != "1" {
+		t.Errorf("A counts = %v, want blocked by 1 (D), blocks 1 (B), 1 other", a[7:10])
 	}
-	if e := rowFor(t, cells, "E"); e[9] != "No dependencies" || e[6] != "0" {
+	if a[10] != "Blocks → B; Relates → C; Blocks ← D (pending)" {
+		t.Errorf("A linked = %q", a[10])
+	}
+	if e := rowFor(t, cells, "E"); e[10] != "No dependencies" || e[7] != "0" {
 		t.Errorf("E = %v, want no dependencies and zero counts", e)
 	}
-	if x := rowFor(t, cells, "X"); x[1] != "Bug" || x[3] != "Not in this profile" {
-		t.Errorf("X = %v, want its type and that it is not cached", x)
+	// A far end shows its own project and the status its link carried (#700).
+	if x := rowFor(t, cells, "X"); x[1] != "OPS" || x[2] != "Bug" || x[4] != "In Review" {
+		t.Errorf("X = %v, want project OPS, its type and its status", x)
 	}
 }
 
@@ -139,14 +143,17 @@ func TestTheLinksSheetHasOneRowPerLinkWithItsState(t *testing.T) {
 	if len(cells) != 6 {
 		t.Fatalf("rows = %d, want a header and 5 links", len(cells))
 	}
-	if h := cells[0]; h[0] != "From" || h[2] != "Type" || h[3] != "To" || h[5] != "State" {
+	if h := cells[0]; h[0] != "From" || h[1] != "From project" || h[3] != "Type" || h[4] != "To" || h[5] != "To project" || h[7] != "State" {
 		t.Errorf("header = %v", h)
 	}
 	states := map[string]string{}
 	for _, r := range cells[1:] {
-		states[r[0]+">"+r[3]] = r[5]
-		if r[0] == "A" && r[3] == "B" && r[1] != "Summary of A" {
-			t.Errorf("from summary = %q", r[1])
+		states[r[0]+">"+r[4]] = r[7]
+		if r[0] == "A" && r[4] == "B" && r[2] != "Summary of A" {
+			t.Errorf("from summary = %q", r[2])
+		}
+		if r[0] == "C" && r[4] == "X" && (r[1] != "PLAT" || r[5] != "OPS") {
+			t.Errorf("C to X projects = %q, %q; want PLAT and OPS (#700)", r[1], r[5])
 		}
 	}
 	if states["A>B"] != "Committed" || states["D>A"] != "Pending" || states["C>X"] != "Removal pending" {
@@ -161,16 +168,16 @@ func TestAChainMarksEachIssueByWhereItSitsAroundTheFocus(t *testing.T) {
 		t.Fatalf("write: %v", err)
 	}
 	cells := cellRows(t, data, "Issues")
-	if cells[0][10] != "In the chain" {
+	if cells[0][11] != "In the chain" {
 		t.Fatalf("header = %v, want an In the chain column", cells[0])
 	}
 	for key, want := range map[string]string{"B": "Selected", "A": "Upstream", "D": "Upstream", "C": "Downstream"} {
-		if r := rowFor(t, cells, key); r[10] != want {
-			t.Errorf("%s = %q, want %q", key, r[10], want)
+		if r := rowFor(t, cells, key); r[11] != want {
+			t.Errorf("%s = %q, want %q", key, r[11], want)
 		}
 	}
 	whole, _ := issueexport.DependencyWorkbook(issueexport.SelectDependencies(all, g, issueexport.DependencyScope{}))
-	if h := cellRows(t, whole, "Issues")[0]; len(h) != 10 {
+	if h := cellRows(t, whole, "Issues")[0]; len(h) != 11 {
 		t.Errorf("whole-profile header = %v, want no chain column", h)
 	}
 }

@@ -1,4 +1,5 @@
 import type { XtmProfileExtras } from "./useXtmProfileExtras";
+import type { ExecNesting } from "./useExecNesting";
 import { Icon } from "@agile-suite/core";
 
 // BackendFields are a connection's role and the backend select. Changing the
@@ -92,6 +93,31 @@ export function XrayFields({ x, isConnection }: { x: XtmProfileExtras; isConnect
         </label>
       )}
     </>
+  );
+}
+
+// ExecNestingField picks the Jira link type that makes one Test Execution
+// hold another (#688). Off until a type is picked.
+export function ExecNestingField({ n }: { n: ExecNesting }) {
+  if (!n.active) return null;
+  return (
+    <label>
+      Nested executions link type
+      <select value={n.linkType} onChange={(e) => n.setLinkType(e.target.value)}>
+        <option value="">Off</option>
+        {n.types.map((t) => (
+          <option key={t.name} value={t.name}>
+            {t.name} ({t.outward} / {t.inward})
+          </option>
+        ))}
+      </select>
+      <span className="field-hint">
+        Lets a Test Execution hold other executions. Each child is saved in Jira
+        as an issue link of this type, and the parent reads the first
+        description, for example "contains".
+      </span>
+      {n.loadError && <span className="field-error">{n.loadError}</span>}
+    </label>
   );
 }
 

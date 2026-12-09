@@ -43,6 +43,7 @@ function renderRow(over: Partial<SprintDetail> = {}, busy = false, waiting = "")
 // dates are civil days, so the clock these fixtures pin has to be one too or
 // the row reads a day out for a runner far enough from UTC.
 const PINNED = new Date(2026, 8, 3, 12, 0, 0);
+const DATES = `${calendarDay("2026-08-29")} to ${calendarDay("2026-09-12")}`;
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
@@ -53,23 +54,24 @@ afterEach(() => {
 });
 
 describe("SprintRow", () => {
-  it("draws the sprint's name, goal, state, dates and timeline", () => {
+  it("draws the sprint's name, goal, state, dates, days left and one bar of work done", () => {
     renderRow();
     expect(screen.getByRole("treeitem", { name: /^Sprint 12, Active/ })).toBeInTheDocument();
     // "Active" in the accessible name and in the badge, both mixed case:
     // the badge's shout is text-transform in the stylesheet, so a screen
     // reader is not made to spell the state out.
     expect(screen.getByText("Active")).toBeInTheDocument();
-    expect(screen.getByText("8 of 14 done, 21 of 34 pts")).toBeInTheDocument();
-    expect(screen.getByText("Day 6 of 15")).toBeInTheDocument();
-    expect(screen.getByRole("progressbar", { name: "Time elapsed in Sprint 12" })).toBeInTheDocument();
-    // The goal used to be kept off the row, because every cell clips and
-    // the detail panel narrows the pane. The redesign gives the name column
-    // the widest track and lets the goal clip with a title the way the name
-    // already does, so a reader can see what a sprint is for without
-    // opening it. It is still drawn under an expanded sprint too, where the
-    // empty case has wording of its own.
-    expect(screen.getByText("Ship checkout")).toHaveAttribute("title", "Ship checkout");
+    expect(screen.getByText(`${DATES} · Day 6 of 15 · 9 days left`)).toBeInTheDocument();
+    expect(screen.getByText("21 of 34 pts done · 13 pts left · 8 of 14 cards")).toBeInTheDocument();
+    // One bar: the work done, with today marked on it. The time bar it
+    // replaces said what "Day 6 of 15" beside it already says.
+    const bar = screen.getByRole("progressbar", { name: "Work done in Sprint 12" });
+    expect(bar).toHaveAttribute("aria-valuenow", "21");
+    expect(bar).toHaveAttribute("aria-valuemax", "34");
+    expect(screen.getAllByRole("progressbar")).toHaveLength(1);
+    // The goal is a line of its own that wraps, and the only place it is
+    // drawn: the open sprint no longer repeats it above its cards.
+    expect(screen.getByText("Ship checkout")).toHaveClass("sprint-row-goal");
   });
 
   it("names the row with everything it draws, so the tree says it out loud", () => {
@@ -80,14 +82,14 @@ describe("SprintRow", () => {
     // where the sprint is and how much is done has to be in the name, or
     // the bars and the timing are decoration for sighted readers only (I3).
     expect(screen.getByRole("treeitem", { name: /^Sprint 12/ })).toHaveAccessibleName(
-      "Sprint 12, Active, Day 6 of 15, 9 days left, 8 of 14 done, 21 of 34 pts",
+      `Sprint 12, Active, ${DATES}, Day 6 of 15, 9 days left, 21 of 34 pts done, 13 pts left, 8 of 14 cards`,
     );
   });
 
   it("says in the name that a closed sprint has not been read", () => {
     renderRow({ state: "closed", membershipCached: false, total: 0, done: 0, points: 0, donePoints: 0 });
     expect(screen.getByRole("treeitem", { name: /^Sprint 12/ })).toHaveAccessibleName(
-      `Sprint 12, Closed, Closed ${calendarDay("2026-09-12")}, 15 days, cards not read yet`,
+      `Sprint 12, Closed, ${DATES}, Closed ${calendarDay("2026-09-12")}, cards not read yet`,
     );
   });
 
@@ -109,7 +111,7 @@ describe("SprintRow", () => {
     renderRow({ state: "closed", membershipCached: false, total: 0, done: 0, points: 0, donePoints: 0 });
     expect(screen.getByText("cards not read yet")).toBeInTheDocument();
     expect(screen.queryByText(/0 cards/)).not.toBeInTheDocument();
-    expect(screen.queryByRole("progressbar", { name: /Points done/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
   });
 
   it("says nothing when nothing waits for Commit", () => {
@@ -126,7 +128,7 @@ describe("SprintRow", () => {
     // The read spends one card budget across every sprint together, so a
     // sprint whose share ran out draws no cards and still holds all of them.
     renderRow({ issues: [], total: 14, truncated: true });
-    expect(screen.getByText("8 of 14 done, 21 of 34 pts")).toBeInTheDocument();
+    expect(screen.getByText("21 of 34 pts done · 13 pts left · 8 of 14 cards")).toBeInTheDocument();
   });
 
   it("counts a sprint's cards once, not once per cell", () => {
@@ -178,19 +180,18 @@ describe("SprintRow", () => {
     expect(trigger).toHaveClass("board-card-menu");
   });
 
-  it("gives the board's own unassigned work no state, no dates, no timeline and no actions", () => {
+  it("gives the board's own unassigned work no state, no dates, no bar and no actions", () => {
     renderRow({ id: 0, name: "Board backlog", state: "unassigned", startDate: "", endDate: "", goal: "" });
     expect(screen.getByRole("treeitem", { name: /^Board backlog/ })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Actions on/ })).not.toBeInTheDocument();
     expect(screen.queryByText("Unassigned")).not.toBeInTheDocument();
-    expect(screen.getByText("no dates")).toBeInTheDocument();
-    expect(screen.getByText("no timeline")).toBeInTheDocument();
+    expect(screen.queryByText(/no dates/)).not.toBeInTheDocument();
     expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
     // It still counts its work, which is the one thing it has in common
     // with the sprints above it, and the name carries that count too.
-    expect(screen.getByText("8 of 14 done, 21 of 34 pts")).toBeInTheDocument();
+    expect(screen.getByText("14 cards, 34 pts")).toBeInTheDocument();
     expect(screen.getByRole("treeitem", { name: /^Board backlog/ })).toHaveAccessibleName(
-      "Board backlog, no timeline, 8 of 14 done, 21 of 34 pts",
+      "Board backlog, 14 cards, 34 pts",
     );
   });
 

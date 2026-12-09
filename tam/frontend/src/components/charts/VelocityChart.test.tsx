@@ -1,8 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { VelocityRow } from "../../api";
 import { VelocityChart } from "./VelocityChart";
+import { marks, resetCharts } from "./drawnSpec";
 
 function row(over: Partial<VelocityRow>): VelocityRow {
   return {
@@ -17,13 +18,25 @@ const ROWS = [
   row({ sprintId: 12, sprintName: "Sprint 12", committed: 20, completed: 20 }),
 ];
 
+// bars is each bar G2 was handed, as sprint, series and value.
+function bars(): string[] {
+  return marks("interval").flatMap((m) =>
+    (m.data as { sprint: string; kind: string; value: number }[]).map((d) => `${d.sprint} ${d.kind} ${d.value}`),
+  );
+}
+
+beforeEach(resetCharts);
+
 describe("VelocityChart", () => {
-  it("draws a committed and a completed bar per sprint with the amount beside each", () => {
-    const { container } = render(<VelocityChart rows={ROWS} />);
-    expect(container.querySelectorAll(".chart-bar")).toHaveLength(6);
-    const figure = screen.getByRole("figure", { name: "Velocity" });
-    expect(within(figure).getAllByText("34").length).toBeGreaterThan(0);
-    expect(within(figure).getAllByText("29").length).toBeGreaterThan(0);
+  it("hands G2 a committed and a completed bar per sprint, each labelled with its amount", () => {
+    render(<VelocityChart rows={ROWS} />);
+    expect(bars()).toEqual([
+      "10 Committed 30", "10 Completed 28",
+      "11 Committed 34", "11 Completed 29",
+      "12 Committed 20", "12 Completed 20",
+    ]);
+    const [interval] = marks("interval");
+    expect(interval.labels?.[0].text({ value: 34 })).toBe("34");
     const rows = within(screen.getByRole("table", { name: /Velocity/ })).getAllByRole("row");
     expect(rows).toHaveLength(4);
     expect(rows[2]).toHaveTextContent("Sprint 11");
@@ -41,10 +54,11 @@ describe("VelocityChart", () => {
 
   it("splits sprints estimated in different units into one chart per unit and says why", () => {
     const mixed = [ROWS[0], row({ sprintId: 11, sprintName: "Sprint 11", unit: "cards", committed: 12, completed: 9 }), ROWS[2]];
-    const { container } = render(<VelocityChart rows={mixed} />);
+    render(<VelocityChart rows={mixed} />);
     expect(screen.getByRole("img", { name: "Velocity in points" })).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Velocity in cards" })).toBeInTheDocument();
-    expect(container.querySelectorAll(".chart-bar")).toHaveLength(6);
+    expect(bars()).toHaveLength(6);
+    expect(bars()).toContain("11 Committed 12");
     expect(screen.getByText(/different units/)).toBeInTheDocument();
     const cards = within(screen.getByRole("table", { name: /cards/ })).getAllByRole("row");
     expect(cards).toHaveLength(2);
@@ -52,8 +66,8 @@ describe("VelocityChart", () => {
   });
 
   it("draws one closed sprint and says there is no trend yet", () => {
-    const { container } = render(<VelocityChart rows={[ROWS[0]]} />);
-    expect(container.querySelectorAll(".chart-bar")).toHaveLength(2);
+    render(<VelocityChart rows={[ROWS[0]]} />);
+    expect(bars()).toEqual(["10 Committed 30", "10 Completed 28"]);
     expect(screen.getByText(/no trend/)).toBeInTheDocument();
   });
 

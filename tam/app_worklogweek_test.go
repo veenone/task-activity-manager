@@ -2,11 +2,11 @@ package main
 
 import (
 	"context"
-	"strings"
 	"testing"
 	"time"
 
 	"agile-suite/tam/internal/backend"
+	"agile-suite/tam/internal/issuerepo"
 )
 
 // ownWorklogBackend answers the reader's entries and records who was asked
@@ -46,6 +46,11 @@ func TestWorklogWeekJoinsJirasEntriesWithThePendingOnes(t *testing.T) {
 	if err := a.repo.SetProfileSetting(context.Background(), id, settingJiraUsername, "demo"); err != nil {
 		t.Fatalf("setting: %v", err)
 	}
+	// What a sync stores (#689): the view reads it and asks Jira nothing.
+	span := issuerepo.WorklogSpan{From: "2026-11-02", To: "2026-11-22", Entries: b.mine}
+	if err := a.repo.PutWorklogSpan(context.Background(), id, span); err != nil {
+		t.Fatalf("span: %v", err)
+	}
 	if err := a.LogWork(id, "PLAT-1", "2h", "Pairing", "2026-11-18T10:00"); err != nil {
 		t.Fatalf("LogWork: %v", err)
 	}
@@ -57,8 +62,8 @@ func TestWorklogWeekJoinsJirasEntriesWithThePendingOnes(t *testing.T) {
 	if err != nil {
 		t.Fatalf("WorklogWeek: %v", err)
 	}
-	if len(b.asked) != 1 || b.asked[0] != "demo 2026-11-16 2026-11-22" {
-		t.Errorf("asked = %v, want one read for the connected user and the week", b.asked)
+	if len(b.asked) != 0 {
+		t.Errorf("asked = %v, want Jira left alone: the entries come from the sync", b.asked)
 	}
 	if len(v.Rows) != 2 || v.Rows[0].Issue.Key != "PLAT-1" || !v.Rows[0].Assigned || v.Rows[1].Issue.Key != "PLAT-2" || !v.Rows[1].Cached {
 		t.Errorf("rows = %+v, want my open issue then the one I logged on", v.Rows)
@@ -68,11 +73,11 @@ func TestWorklogWeekJoinsJirasEntriesWithThePendingOnes(t *testing.T) {
 	}
 }
 
-func TestWorklogWeekSaysWhenTheJiraUserIsNotKnown(t *testing.T) {
+func TestWorklogWeekIsNotSyncedUntilASyncStoresIt(t *testing.T) {
 	a, id, b := seedWorklogWeekApp(t)
-	_, err := a.WorklogWeek(id, "2026-11-16", "2026-11-22")
-	if err == nil || !strings.Contains(err.Error(), "does not know your Jira user") {
-		t.Fatalf("WorklogWeek = %v, want it to say the user is unknown", err)
+	v, err := a.WorklogWeek(id, "2026-11-16", "2026-11-22")
+	if err != nil || !v.NotSynced || len(v.Rows) != 0 {
+		t.Fatalf("WorklogWeek = %+v, %v, want it marked not synced", v, err)
 	}
 	if len(b.asked) != 0 {
 		t.Errorf("asked = %v, want Jira left alone", b.asked)

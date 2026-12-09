@@ -2039,6 +2039,32 @@ h1, h2, h3 { text-wrap: balance; }
   align-items: center;
 }
 
+/* The G2 chart canvas (#703). The hit targets and the tooltip sit over the
+   painted canvas at the chart's own pixel coordinates, so the box is the
+   positioned one and both layers are placed against it. */
+.chart-canvas { position: relative; max-width: 100%; }
+.chart-canvas-paint { display: block; }
+.chart-hits { position: absolute; inset: 0; overflow: visible; }
+/* The hit target takes the hover and the focus for a mark too small to aim
+   at. It is invisible until it has one of them. */
+.chart-hit { fill: transparent; cursor: default; outline: 2px solid transparent; }
+.chart-hit:hover { fill: var(--chart-hit); }
+.chart-hit:focus-visible { fill: var(--chart-hit); stroke: var(--accent); stroke-width: 2; }
+.chart-tooltip {
+  position: absolute;
+  z-index: var(--z-float);
+  max-width: 34ch;
+  transform: translate(-50%, calc(-100% - 10px));
+  padding: 5px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--modal-shadow);
+  line-height: 1.4;
+  pointer-events: none;
+}
+
 /* Components view, shared by both apps (#605) */
 /* The Components view is laid out like the Preconditions and Containers
    views: a paged master list beside a detail pane. The column width matches

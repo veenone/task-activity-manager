@@ -241,7 +241,6 @@ input, button, select { font-family: inherit; font-size: inherit; }
    left here is what each list adds on top of it. The toggle fills the slot
    the lead reserves rather than sizing itself, which is what used to make a
    parent's summary start further right than its own subtask's. */
-.subtask-assignee { flex: none; color: var(--text-muted); }
 .subtask-toggle { display: inline-flex; align-items: center; justify-content: center; inline-size: 100%; min-height: 24px; padding: 0 2px; border: 1px solid var(--border); border-radius: 4px; background: transparent; color: var(--text-muted); cursor: pointer; vertical-align: middle; }
 .subtask-toggle:hover { background: var(--surface-2); color: var(--text); }
 .subtask-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
@@ -599,75 +598,11 @@ input, button, select { font-family: inherit; font-size: inherit; }
 .sprint-incomplete { max-height: 260px; overflow-y: auto; gap: 6px; }
 .sprint-incomplete-card { display: flex; align-items: baseline; gap: 10px; padding: 6px 10px; }
 
-/* Phase 3c: the Sprints view. The tree reuses the Epics view's pane and the
-   shared folder-tree classes; what it adds is its own two row shapes and the
-   assignee bands between them. */
+/* Phase 3c: the Sprints view. Its tree's rules live in components/sprints.css. */
 
 /* One scrum board is named rather than picked, so the heading sits where the
    picker would have and reads at the same weight as its label. */
 .board-head-name { font-size: var(--fs-md); font-weight: 600; color: var(--text-strong); margin: 0; }
-
-/* Both row shapes fill the pane and clip, rather than sizing to their
-   content the way the Epics tree's rows do, and that is why nothing here
-   scrolls sideways: in each shape every track is a fixed width except the
-   one that takes up the slack, the sprint's name and the card's summary,
-   and that one is a minmax which stops at its floor. The issue rows do
-   share a track with each other, the key: every row is its own grid
-   container, so --sprint-key-w is measured once for the whole tree and set
-   on the tree, which is what keeps the columns lining up down the list. */
-.sprint-row, .sprint-issue-row { width: 100%; gap: 8px; align-items: center; }
-.sprint-row {
-  display: grid;
-  grid-template-columns: 12px minmax(140px, 1.2fr) 150px minmax(190px, 1.6fr) 76px;
-  align-items: start;
-  padding-block: 4px;
-}
-.sprint-issue-row {
-  display: grid;
-  grid-template-columns: 16px var(--type-col-w, 44px) var(--sprint-key-w, 92px) minmax(120px, 1fr) 132px 44px 13px;
-}
-/* Every cell clips to its track, so no cell can paint over its neighbour. */
-.sprint-cell { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sprint-cell-title { font-weight: 600; }
-/* Three of the row's cells are two lines: the sprint over its goal, the
-   state badge over the dates, and the count over the one fact about it
-   worth a second line. Each line still clips to the track on its own, so a
-   long goal ellipses rather than widening the column or wrapping the row. */
-.sprint-cell-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 0; }
-.sprint-cell-stack > * { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sprint-cell-badges { display: flex; align-items: center; gap: 4px; }
-.sprint-cell-dates, .sprint-goal-line { color: var(--text-muted); font-size: var(--fs-xs); }
-.sprint-timeline-scope { font-variant-numeric: tabular-nums; }
-/* The timeline cell owns its own two lines and two bars, so it is the one
-   cell that does not clip: a bar has to reach the end of its track. */
-.sprint-cell-timeline { overflow: visible; }
-.sprint-timeline { display: flex; flex-direction: column; gap: 2px; width: 100%; min-width: 0; }
-.sprint-timeline-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
-.sprint-timeline-label, .sprint-timeline-trailing, .sprint-timeline-scope { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sprint-timeline-trailing { flex: none; }
-.sprint-cell-actions { display: flex; justify-content: flex-end; overflow: visible; }
-.sprint-check { margin: 0; cursor: pointer; }
-/* The goal is a sentence, so it gets a line of its own under the sprint
-   rather than a cell that would clip it. */
-.sprint-goal { padding: 2px 0 6px; white-space: normal; }
-.sprint-children > p { padding: 2px 0; }
-/* A band heading, not a row: it labels the cards under it and answers to
-   nothing, so it is quieter than they are. */
-/* A fill, not just a rule under it: the cards below are separated from
-   each other by that same bottom border, so a band wearing only a border
-   read as one more card. The surface is what makes it a heading over a
-   group rather than a row in it. */
-.sprint-group {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  padding: 4px 10px 2px;
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-  background: var(--surface-2);
-  border-bottom: 1px solid var(--border-subtle);
-}
-.sprint-group-name { font-weight: 600; color: var(--text); }
 
 /* The pane keeps the detail panel's width while a multi-selection has taken
    the panel away, so checking a second row does not slide every row sideways
@@ -796,10 +731,9 @@ input, button, select { font-family: inherit; font-size: inherit; }
 .report-table tbody th { color: var(--text); font-weight: 500; border-bottom: none; }
 .report-table td { padding: 4px 16px 4px 0; vertical-align: top; white-space: nowrap; }
 .report-row-note { display: block; font-weight: 400; }
-/* The report charts. Every colour is a --chart-* token, and the SVG marks
-   are styled here by class rather than by attribute, so a theme change
-   reaches the picture. Text in the SVG inherits the body font and takes
-   its size relative to it. */
+/* The report charts. G2 draws them on a canvas through core's ChartCanvas,
+   coloured from the --chart-* tokens it reads when it draws; the frame
+   around each, its legend and its notes are styled here. */
 /* 24px, against the 6 to 12px intervals inside the summary above it. Every
    interval in this band used to fall between 16 and 20px, so the boundary
    between the figures and the evidence read no stronger than a line wrap
@@ -925,7 +859,6 @@ input, button, select { font-family: inherit; font-size: inherit; }
 .chart-figure[aria-busy="true"] .chart-box { opacity: .5; }
 .chart-title { margin: 0 0 4px; font-weight: 600; color: var(--text-strong); }
 .chart-box { position: relative; width: 100%; }
-.chart-svg { display: block; width: 100%; height: auto; overflow: visible; }
 .chart-empty { margin: 4px 0; }
 .chart-note { margin: 4px 0 0; line-height: 1.45; max-width: 60ch; }
 .chart-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 4px 0 0; padding: 0; list-style: none; color: var(--text-muted); }
@@ -936,47 +869,6 @@ input, button, select { font-family: inherit; font-size: inherit; }
 .chart-swatch-scope { color: var(--chart-scope); }
 .chart-swatch-committed { color: var(--chart-committed); height: 8px; }
 .chart-swatch-completed { color: var(--chart-completed); height: 8px; }
-.chart-grid { stroke: var(--chart-grid); stroke-width: 1; }
-.chart-axis { stroke: var(--chart-axis); stroke-width: 1; }
-.chart-x-label, .chart-y-label, .chart-value { fill: var(--chart-label); font-size: .85em; font-variant-numeric: tabular-nums; }
-.chart-x-label { text-anchor: middle; }
-.chart-y-label { text-anchor: end; dominant-baseline: middle; }
-.chart-row-label { fill: var(--text); }
-.chart-value { fill: var(--text); dominant-baseline: middle; }
-.chart-value-up { text-anchor: middle; dominant-baseline: auto; }
-.chart-value-remaining { fill: var(--chart-remaining); font-weight: 600; }
-.chart-value-scope { fill: var(--chart-scope); }
-.chart-line { fill: none; stroke-linejoin: round; stroke-linecap: round; }
-.chart-line-remaining { stroke: var(--chart-remaining); stroke-width: 2.5; }
-.chart-line-ideal { stroke: var(--chart-ideal); stroke-width: 1.5; stroke-dasharray: 5 4; }
-.chart-line-scope { stroke: var(--chart-scope); stroke-width: 1.5; }
-.chart-point { fill: var(--surface); stroke: var(--chart-remaining); stroke-width: 2; }
-.chart-point-final { fill: var(--chart-remaining); }
-.chart-bar { stroke: none; }
-.chart-bar-committed { fill: var(--chart-committed); }
-.chart-bar-completed { fill: var(--chart-completed); }
-.chart-bar-added { fill: var(--chart-added); }
-.chart-bar-removed { fill: var(--chart-removed); }
-.chart-bar-carried { fill: var(--chart-carried); }
-/* The hit target takes the hover and the focus for a mark too small to aim
-   at. It is invisible until it has one of them. */
-.chart-hit { fill: transparent; cursor: default; outline: 2px solid transparent; }
-.chart-hit:hover { fill: var(--chart-hit); }
-.chart-hit:focus-visible { fill: var(--chart-hit); stroke: var(--accent); stroke-width: 2; }
-.chart-tooltip {
-  position: absolute;
-  z-index: var(--z-float);
-  max-width: 34ch;
-  transform: translate(-50%, calc(-100% - 10px));
-  padding: 5px 8px;
-  border: 1px solid var(--border-strong);
-  border-radius: 4px;
-  background: var(--surface);
-  color: var(--text);
-  box-shadow: var(--modal-shadow);
-  line-height: 1.4;
-  pointer-events: none;
-}
 /* The three groups of tiles: the baseline a sprint started from, the
    changes made to it, and what came of it. A group is a labelled block, so
    the five figures read as three facts and not as five equal columns. */
@@ -1005,18 +897,6 @@ input, button, select { font-family: inherit; font-size: inherit; }
      panels stack with them rather than sharing a row too narrow for
      either. */
   .report-body { overflow: auto; }
-  /* The timeline takes the whole width under the sprint name rather than a
-     track of its own, which at this width was narrower than a bar can say
-     anything in. The caret keeps its column so the tree still reads as a
-     tree, and the actions stay on the first line with the name. */
-  .sprint-row {
-    grid-template-columns: 12px minmax(0, 1fr) 150px 76px;
-  }
-  .sprint-cell-timeline {
-    grid-column: 2 / -1;
-    grid-row: 2;
-    padding-top: 4px;
-  }
 }
 @media (max-width: 720px) {
   .report-metrics { grid-template-columns: minmax(0, 1fr); }
