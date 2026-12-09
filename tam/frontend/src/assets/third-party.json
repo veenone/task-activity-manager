@@ -389,7 +389,7 @@
   },
   {
    "name": "@antv/g2",
-   "version": "5.4.8",
+   "version": "5.4.9",
    "license": "MIT",
    "kind": "npm",
    "text": "98edde832138"
@@ -487,217 +487,217 @@
   },
   {
    "name": "@tanstack/query-core",
-   "version": "5.108.4",
+   "version": "5.108.6",
    "license": "MIT",
    "kind": "npm",
    "text": "277d2a8e4597"
   },
   {
    "name": "@tanstack/react-query",
-   "version": "5.108.4",
+   "version": "5.108.6",
    "license": "MIT",
    "kind": "npm",
    "text": "277d2a8e4597"
   },
   {
    "name": "@tiptap/core",
-   "version": "3.35.0",
+   "version": "3.35.1",
    "license": "MIT",
    "kind": "npm",
    "text": "06728620f4ee"
   },
   {
    "name": "@tiptap/extension-blockquote",
-   "version": "3.35.0",
+   "version": "3.35.1",
    "license": "MIT",
    "kind": "npm",
    "text": "06728620f4ee"
   },
   {
    "name": "@tiptap/extension-bold",
-   "version": "3.35.0",
+   "version": "3.35.1",
    "license": "MIT",
    "kind": "npm",
    "text": "06728620f4ee"
   },
   {
    "name": "@tiptap/extension-bubble-menu",
-   "version": "3.35.0",
+   "version": "3.35.1",
    "license": "MIT",
    "kind": "npm",
    "text": "06728620f4ee"
   },
   {
    "name": "@tiptap/extension-bullet-list",
-   "version": "3.35.0",
+   "version": "3.35.1",
    "license": "MIT",
    "kind": "npm",
    "text": "06728620f4ee"
   },
   {
    "name": "@tiptap/extension-code",
-   "version": "3.35.0",
+   "version": "3.35.1",
    "license": "MIT",
    "kind": "npm",
    "text": "06728620f4ee"
   },
   {
    "name": "@tiptap/extension-code-block",
-   "version": "3.35.0",
+   "version": "3.35.1",
    "license": "MIT",
    "kind": "npm",
    "text": "06728620f4ee"
   },
   {
    "name": "@tiptap/extension-document",
-   "version": "3.35.0",
+   "version": "3.35.1",
    "license": "MIT",
    "kind": "npm",
    "text": "06728620f4ee"
   },
   {
    "name": "@tiptap/extension-dropcursor",
-   "version": "3.35.0",
+   "version": "3.35.1",
    "license": "MIT",
    "kind": "npm",
    "text": "06728620f4ee"
   },
   {
    "name": "@tiptap/extension-floating-menu",
-   "version": "3.35.0",
+   "version": "3.35.1",
    "license": "MIT",
    "kind": "npm",
    "text": "06728620f4ee"
   },
   {
    "name": "@tiptap/extension-gapcursor",
-   "version": "3.35.0",
+   "version": "3.35.1",
    "license": "MIT",
    "kind": "npm",
    "text": "06728620f4ee"
   },
   {
    "name": "@tiptap/extension-hard-break",
-   "version": "3.35.0",
+   "version": "3.35.1",
    "license": "MIT",
    "kind": "npm",
    "text": "06728620f4ee"
   },
   {
    "name": "@tiptap/extension-heading",
-   "version": "3.35.0",
+   "version": "3.35.1",
    "license": "MIT",
    "kind": "npm",
    "text": "06728620f4ee"
   },
   {
    "name": "@tiptap/extension-horizontal-rule",
-   "version": "3.35.0",
+   "version": "3.35.1",
    "license": "MIT",
    "kind": "npm",
    "text": "06728620f4ee"
   },
   {
    "name": "@tiptap/extension-italic",
-   "version": "3.35.0",
+   "version": "3.35.1",
    "license": "MIT",
    "kind": "npm",
    "text": "06728620f4ee"
   },
   {
    "name": "@tiptap/extension-link",
-   "version": "3.35.0",
+   "version": "3.35.1",
    "license": "MIT",
    "kind": "npm",
    "text": "06728620f4ee"
   },
   {
    "name": "@tiptap/extension-list",
-   "version": "3.35.0",
+   "version": "3.35.1",
    "license": "MIT",
    "kind": "npm",
    "text": "06728620f4ee"
   },
   {
    "name": "@tiptap/extension-list-item",
-   "version": "3.35.0",
+   "version": "3.35.1",
    "license": "MIT",
    "kind": "npm",
    "text": "06728620f4ee"
   },
   {
    "name": "@tiptap/extension-list-keymap",
-   "version": "3.35.0",
+   "version": "3.35.1",
    "license": "MIT",
    "kind": "npm",
    "text": "06728620f4ee"
   },
   {
    "name": "@tiptap/extension-ordered-list",
-   "version": "3.35.0",
+   "version": "3.35.1",
    "license": "MIT",
    "kind": "npm",
    "text": "06728620f4ee"
   },
   {
    "name": "@tiptap/extension-paragraph",
-   "version": "3.35.0",
+   "version": "3.35.1",
    "license": "MIT",
    "kind": "npm",
    "text": "06728620f4ee"
   },
   {
    "name": "@tiptap/extension-strike",
-   "version": "3.35.0",
+   "version": "3.35.1",
    "license": "MIT",
    "kind": "npm",
    "text": "06728620f4ee"
   },
   {
    "name": "@tiptap/extension-table",
-   "version": "3.35.0",
+   "version": "3.35.1",
    "license": "MIT",
    "kind": "npm",
    "text": "06728620f4ee"
   },
   {
    "name": "@tiptap/extension-text",
-   "version": "3.35.0",
+   "version": "3.35.1",
    "license": "MIT",
    "kind": "npm",
    "text": "06728620f4ee"
   },
   {
    "name": "@tiptap/extension-underline",
-   "version": "3.35.0",
+   "version": "3.35.1",
    "license": "MIT",
    "kind": "npm",
    "text": "06728620f4ee"
   },
   {
    "name": "@tiptap/extensions",
-   "version": "3.35.0",
+   "version": "3.35.1",
    "license": "MIT",
    "kind": "npm",
    "text": "06728620f4ee"
   },
   {
    "name": "@tiptap/pm",
-   "version": "3.35.0",
+   "version": "3.35.1",
    "license": "MIT",
    "kind": "npm",
    "text": "06728620f4ee"
   },
   {
    "name": "@tiptap/react",
-   "version": "3.35.0",
+   "version": "3.35.1",
    "license": "MIT",
    "kind": "npm",
    "text": "06728620f4ee"
   },
   {
    "name": "@tiptap/starter-kit",
-   "version": "3.35.0",
+   "version": "3.35.1",
    "license": "MIT",
    "kind": "npm",
    "text": "06728620f4ee"
@@ -1208,7 +1208,7 @@
   },
   {
    "name": "marked",
-   "version": "18.3.0",
+   "version": "18.4.0",
    "license": "MIT",
    "kind": "npm",
    "text": "dd923de97698"
