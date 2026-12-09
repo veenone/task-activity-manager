@@ -75,6 +75,37 @@ A closed session is read only. It shows who took part, the Test Plan and when it
 
 ![A closed session's record](images/reviews-06-closed.png)
 
+## Publish to Confluence
+
+A closed session can be published to Confluence as a page of its own, and a set of sessions as an index page that links them. XTM writes these pages one way: it never reads an edit back.
+
+### Set up Confluence
+
+In **Manage profiles**, edit the profile and fill in the **Confluence** fields: the Confluence URL, the space key, the parent page id, and a personal access token. Leave the parent page id empty to publish at the top of the space. TAM reads the same settings for its rituals, so a profile already set up there is ready.
+
+![The Confluence settings in the profile form](images/reviews-09-confluence-settings.png) A demo profile publishes into a space kept in memory until the app closes.
+
+Changing the URL needs a token for the new URL, and the pages published at the old one are forgotten: the next publish goes through the title check below.
+
+### Publish a session
+
+Open a closed session and click **Publish to Confluence**. The page is titled **Test review:** with the session's title and the date it closed. It lists who took part and each test's decision, remarks and outcome. Once published, the button reads **Publish again** and updates the same page.
+
+![A published session](images/reviews-07-published.png)
+
+XTM asks before it writes when:
+
+- a page with that title exists in the space and XTM did not write it;
+- someone edited XTM's page in Confluence since it was published, which publishing again would replace.
+
+Answer **Publish** to go ahead, or cancel to leave Confluence as it is.
+
+### Publish an index page
+
+Tick sessions in the list, click **Publish index…**, and give the page a title. The index has a row per session, with a link to its page and its decision counts. Every ticked session must have been published first; the message names any that were not. Publishing an index again under the same title updates it.
+
+![Naming the index page](images/reviews-08-index-prompt.png)
+
 ## Export to Excel
 
 Tick sessions in the list and click **Export to Excel**. The workbook has a **Sessions** sheet with one row per session and its decision counts, then one sheet per session with each test's decision, remarks and outcome.
