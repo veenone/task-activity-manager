@@ -28,18 +28,18 @@ export function SessionRecord({ session }: { session: ReviewSession }) {
         {journalled} {journalled === 1 ? "decision was" : "decisions were"} queued as pending changes
         {skipped > 0 && `, ${skipped} could not be`}. Commit them from the Pending list.
       </p>
-      <table className="review-table">
+      <table className="review-table" aria-label="Decisions">
         <thead>
           <tr>
-            <th>Key</th>
-            <th>Summary</th>
-            <th>Scoped status</th>
-            <th>Decision</th>
-            <th>Move to</th>
-            <th>Labels</th>
-            <th>Fix versions</th>
-            <th>Remarks</th>
-            <th>Outcome</th>
+            <th scope="col">Key</th>
+            <th scope="col">Summary</th>
+            <th scope="col">Scoped status</th>
+            <th scope="col">Decision</th>
+            <th scope="col">Move to</th>
+            <th scope="col">Labels</th>
+            <th scope="col">Fix versions</th>
+            <th scope="col">Remarks</th>
+            <th scope="col">Outcome</th>
           </tr>
         </thead>
         <tbody>

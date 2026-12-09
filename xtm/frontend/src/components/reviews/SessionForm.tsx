@@ -58,15 +58,15 @@ export function SessionForm({ initial, statuses, plans, saveLabel, busy, onSave,
     >
       <label className="bulk-row">
         <span>Title</span>
-        <input value={s.title} onChange={(e) => set({ title: e.target.value })} required />
+        <input className="detail-input" value={s.title} onChange={(e) => set({ title: e.target.value })} required />
       </label>
       <label className="bulk-row">
         <span>Facilitator</span>
-        <input value={s.facilitator} onChange={(e) => set({ facilitator: e.target.value })} />
+        <input className="detail-input" value={s.facilitator} onChange={(e) => set({ facilitator: e.target.value })} />
       </label>
       <label className="bulk-row">
         <span>Participants</span>
-        <input value={s.participants} onChange={(e) => set({ participants: e.target.value })} />
+        <input className="detail-input" value={s.participants} onChange={(e) => set({ participants: e.target.value })} />
       </label>
 
       <fieldset className="review-fieldset">
@@ -103,11 +103,11 @@ export function SessionForm({ initial, statuses, plans, saveLabel, busy, onSave,
         {statusSelect("Move to", s.approveStatus, (v) => set({ approveStatus: v }))}
         <label className="bulk-row">
           <span>Add labels</span>
-          <input value={approveLabels} onChange={(e) => setApproveLabels(e.target.value)} />
+          <input className="detail-input" value={approveLabels} onChange={(e) => setApproveLabels(e.target.value)} />
         </label>
         <label className="bulk-row">
           <span>Add fix versions</span>
-          <input value={approveFix} onChange={(e) => setApproveFix(e.target.value)} placeholder="Separate with commas" />
+          <input className="detail-input" value={approveFix} onChange={(e) => setApproveFix(e.target.value)} placeholder="Separate with commas" />
         </label>
       </fieldset>
 
@@ -116,13 +116,13 @@ export function SessionForm({ initial, statuses, plans, saveLabel, busy, onSave,
         {statusSelect("Move to", s.reworkStatus, (v) => set({ reworkStatus: v }))}
         <label className="bulk-row">
           <span>Add label</span>
-          <input value={s.reworkLabel} onChange={(e) => set({ reworkLabel: e.target.value.trim() })} />
+          <input className="detail-input" value={s.reworkLabel} onChange={(e) => set({ reworkLabel: e.target.value.trim() })} />
         </label>
       </fieldset>
 
       <label className="bulk-row">
         <span>Notes</span>
-        <textarea value={s.notes} onChange={(e) => set({ notes: e.target.value })} rows={3} />
+        <textarea className="detail-input" value={s.notes} onChange={(e) => set({ notes: e.target.value })} rows={3} />
       </label>
 
       <div className="review-actions">

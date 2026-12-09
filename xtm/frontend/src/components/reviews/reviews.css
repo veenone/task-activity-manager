@@ -84,6 +84,11 @@
   flex: 1;
   min-height: 0;
 }
+/* .detail-input carries a bottom margin for the detail panel's stacked
+   fields; here .bulk-row's gap spaces them. */
+.review-panel .detail-input {
+  margin-bottom: 0;
+}
 .review-panel-header {
   display: flex;
   align-items: center;
@@ -156,9 +161,12 @@
 .review-table th,
 .review-table td {
   text-align: left;
-  vertical-align: top;
+  vertical-align: middle;
   padding: 4px 8px;
   border-bottom: 1px solid var(--border-subtle);
+}
+.review-table .mono {
+  white-space: nowrap;
 }
 .review-table th {
   color: var(--text-muted);
@@ -215,6 +223,9 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.review-decision .bulk-row-radios {
+  flex-direction: row;
 }
 .review-decision {
   display: flex;

@@ -92,7 +92,7 @@ export function AddToReviewModal({ testKeys, onComplete, onCancel }: Props) {
             {target === NEW && (
               <label className="bulk-row">
                 <span>Title</span>
-                <input value={title} onChange={(e) => setTitle(e.target.value)} />
+                <input className="detail-input" value={title} onChange={(e) => setTitle(e.target.value)} />
               </label>
             )}
             <p className="muted bulk-preview">

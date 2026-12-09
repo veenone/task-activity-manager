@@ -53,13 +53,13 @@ export function SessionScope({ profileId, session, onChanged }: Props) {
       {session.items.length === 0 ? (
         <p className="muted">No tests yet. Add them by key below, or select tests in Browse and choose Add to review.</p>
       ) : (
-        <table className="review-table">
+        <table className="review-table" aria-label="Tests in this session">
           <thead>
             <tr>
-              <th>Key</th>
-              <th>Summary</th>
-              <th>Status</th>
-              <th>
+              <th scope="col">Key</th>
+              <th scope="col">Summary</th>
+              <th scope="col">Status</th>
+              <th scope="col">
                 <span className="sr-only">Remove</span>
               </th>
             </tr>
@@ -89,7 +89,7 @@ export function SessionScope({ profileId, session, onChanged }: Props) {
       >
         <label className="bulk-row">
           <span>Add tests by key</span>
-          <input value={keys} onChange={(e) => setKeys(e.target.value)} placeholder="QA-1 QA-2" />
+          <input className="detail-input" value={keys} onChange={(e) => setKeys(e.target.value)} placeholder="QA-1 QA-2" />
         </label>
         <button type="submit" className="btn" disabled={busy || !keys.trim()}>
           Add

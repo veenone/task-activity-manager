@@ -133,11 +133,11 @@ export function SessionRun({ profileId, session, statuses, jiraUrl, onChanged }:
             <span className="mono">{item.testKey}</span> {item.summary}
           </h3>
           <p className="muted">Scoped in status {item.status}.</p>
-          <fieldset className="bulk-row-radios">
-            <legend>Decision</legend>
+          <fieldset className="bulk-row bulk-row-radios">
+            <legend className="sr-only">Decision</legend>
             {(["approve", "rework", "defer"] as const).map((d) => (
               <label key={d}>
-                <input type="radio" name="review-decision" checked={draft.decision === d} onChange={() => pick(d)} />
+                <input type="radio" name="review-decision" checked={draft.decision === d} onChange={() => pick(d)} />{" "}
                 {d === "approve" ? "Approve" : d === "rework" ? "Needs rework" : "Defer"}
               </label>
             ))}
@@ -157,19 +157,19 @@ export function SessionRun({ profileId, session, statuses, jiraUrl, onChanged }:
               </label>
               <label className="bulk-row">
                 <span>Add labels</span>
-                <input value={draft.labels} onChange={(e) => setDraft({ ...draft, labels: e.target.value })} />
+                <input className="detail-input" value={draft.labels} onChange={(e) => setDraft({ ...draft, labels: e.target.value })} />
               </label>
               {draft.decision === "approve" && (
                 <label className="bulk-row">
                   <span>Add fix versions</span>
-                  <input value={draft.fixVersions} onChange={(e) => setDraft({ ...draft, fixVersions: e.target.value })} />
+                  <input className="detail-input" value={draft.fixVersions} onChange={(e) => setDraft({ ...draft, fixVersions: e.target.value })} />
                 </label>
               )}
             </>
           )}
           <label className="bulk-row">
             <span>Remarks</span>
-            <textarea value={draft.remarks} onChange={(e) => setDraft({ ...draft, remarks: e.target.value })} rows={3} />
+            <textarea className="detail-input" value={draft.remarks} onChange={(e) => setDraft({ ...draft, remarks: e.target.value })} rows={3} />
           </label>
           {error && <div className="error-text">{error}</div>}
           <div className="review-actions">
