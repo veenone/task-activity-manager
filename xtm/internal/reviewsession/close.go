@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+
+	"agile-suite/xtm/internal/backend"
 )
 
 // TransitionCheck says whether a test can move from one status to another
@@ -162,4 +164,27 @@ func missing(have, want []string) []string {
 		}
 	}
 	return out
+}
+
+// TransitionReason says why a test in status from cannot move to status to
+// using the transitions the backend offers, or "" when it can. A transition
+// with a required field needs a screen Close cannot fill, so it is refused.
+func TransitionReason(ts []backend.Transition, from, to string) string {
+	for _, t := range ts {
+		if !strings.EqualFold(t.To, to) {
+			continue
+		}
+		var required []string
+		for _, f := range t.Fields {
+			if f.Required {
+				required = append(required, f.Name)
+			}
+		}
+		if len(required) > 0 {
+			return fmt.Sprintf("the transition to %s asks for %s; move this test from its own page",
+				to, strings.Join(required, ", "))
+		}
+		return ""
+	}
+	return fmt.Sprintf("no transition from %s to %s", from, to)
 }
