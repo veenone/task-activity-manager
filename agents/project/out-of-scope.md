@@ -16,6 +16,10 @@ that cites the old one and says what changed.
   as well: `config` 404s on a Bubble Chart, and a property listing on another
   gadget answered with only `itemkey`. TAM lists Jira's dashboards as a
   signpost and opens them in a browser instead (#349).
+- Archiving XTM review sessions to Outline. No Outline client exists in the
+  suite, and the maintainer declined adding one for review sessions: a closed
+  session stays in XTM's database and exports to Excel, and Confluence
+  publishing is the next phase (#697).
 - Feature suggestions made without first checking the existing surface.
   Grep the code and the user docs before proposing; an inventory from a
   subagent alone misses things.

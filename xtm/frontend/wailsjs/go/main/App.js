@@ -22,6 +22,10 @@ export function AddTestStep(arg1, arg2, arg3, arg4, arg5) {
   return window['go']['main']['App']['AddTestStep'](arg1, arg2, arg3, arg4, arg5);
 }
 
+export function AddTestsToReviewSession(arg1, arg2, arg3) {
+  return window['go']['main']['App']['AddTestsToReviewSession'](arg1, arg2, arg3);
+}
+
 export function AllocateTests(arg1, arg2, arg3) {
   return window['go']['main']['App']['AllocateTests'](arg1, arg2, arg3);
 }
@@ -142,6 +146,10 @@ export function CloneVersion(arg1, arg2, arg3, arg4) {
   return window['go']['main']['App']['CloneVersion'](arg1, arg2, arg3, arg4);
 }
 
+export function CloseReviewSession(arg1, arg2) {
+  return window['go']['main']['App']['CloseReviewSession'](arg1, arg2);
+}
+
 export function CommitPendingChanges(arg1) {
   return window['go']['main']['App']['CommitPendingChanges'](arg1);
 }
@@ -210,6 +218,10 @@ export function CreateRequirement(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8
   return window['go']['main']['App']['CreateRequirement'](arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9);
 }
 
+export function CreateReviewSession(arg1, arg2) {
+  return window['go']['main']['App']['CreateReviewSession'](arg1, arg2);
+}
+
 export function CreateSavedView(arg1, arg2, arg3) {
   return window['go']['main']['App']['CreateSavedView'](arg1, arg2, arg3);
 }
@@ -228,6 +240,10 @@ export function CreateVersion(arg1, arg2, arg3, arg4, arg5) {
 
 export function DeallocateTests(arg1, arg2, arg3) {
   return window['go']['main']['App']['DeallocateTests'](arg1, arg2, arg3);
+}
+
+export function DecideReviewItem(arg1, arg2, arg3, arg4) {
+  return window['go']['main']['App']['DecideReviewItem'](arg1, arg2, arg3, arg4);
 }
 
 export function DeleteBugConnection(arg1) {
@@ -276,6 +292,10 @@ export function DeleteProfile(arg1) {
 
 export function DeleteRequirement(arg1, arg2) {
   return window['go']['main']['App']['DeleteRequirement'](arg1, arg2);
+}
+
+export function DeleteReviewSession(arg1, arg2) {
+  return window['go']['main']['App']['DeleteReviewSession'](arg1, arg2);
 }
 
 export function DeleteSavedView(arg1, arg2) {
@@ -400,6 +420,10 @@ export function ExportRequirementAudit(arg1) {
 
 export function ExportRequirementImportTemplate() {
   return window['go']['main']['App']['ExportRequirementImportTemplate']();
+}
+
+export function ExportReviewSessions(arg1, arg2) {
+  return window['go']['main']['App']['ExportReviewSessions'](arg1, arg2);
 }
 
 export function ExportSummaryFolderTemplate() {
@@ -528,6 +552,10 @@ export function GetRequirementLinks(arg1, arg2) {
 
 export function GetRequirementTraceability(arg1, arg2) {
   return window['go']['main']['App']['GetRequirementTraceability'](arg1, arg2);
+}
+
+export function GetReviewSession(arg1, arg2) {
+  return window['go']['main']['App']['GetReviewSession'](arg1, arg2);
 }
 
 export function GetRunIterations(arg1, arg2, arg3) {
@@ -770,6 +798,10 @@ export function ListRequirementsWithCoverage(arg1) {
   return window['go']['main']['App']['ListRequirementsWithCoverage'](arg1);
 }
 
+export function ListReviewSessions(arg1) {
+  return window['go']['main']['App']['ListReviewSessions'](arg1);
+}
+
 export function ListSavedViews(arg1) {
   return window['go']['main']['App']['ListSavedViews'](arg1);
 }
@@ -854,6 +886,10 @@ export function RemoveRequirementSource(arg1, arg2) {
   return window['go']['main']['App']['RemoveRequirementSource'](arg1, arg2);
 }
 
+export function RemoveTestFromReviewSession(arg1, arg2, arg3) {
+  return window['go']['main']['App']['RemoveTestFromReviewSession'](arg1, arg2, arg3);
+}
+
 export function RenameCanonicalRequirement(arg1, arg2, arg3, arg4, arg5) {
   return window['go']['main']['App']['RenameCanonicalRequirement'](arg1, arg2, arg3, arg4, arg5);
 }
@@ -892,6 +928,10 @@ export function ResolveConflictMerge(arg1, arg2, arg3, arg4) {
 
 export function ResolveConflictOverride(arg1, arg2, arg3) {
   return window['go']['main']['App']['ResolveConflictOverride'](arg1, arg2, arg3);
+}
+
+export function ReviewSessionDefaults(arg1) {
+  return window['go']['main']['App']['ReviewSessionDefaults'](arg1);
 }
 
 export function RunStatuses() {
@@ -1058,6 +1098,10 @@ export function SetVersionStatus(arg1, arg2, arg3) {
   return window['go']['main']['App']['SetVersionStatus'](arg1, arg2, arg3);
 }
 
+export function StartReviewSession(arg1, arg2) {
+  return window['go']['main']['App']['StartReviewSession'](arg1, arg2);
+}
+
 export function SyncBugs(arg1) {
   return window['go']['main']['App']['SyncBugs'](arg1);
 }
@@ -1140,6 +1184,10 @@ export function UpdateProfileScope(arg1, arg2) {
 
 export function UpdateProfileToken(arg1, arg2) {
   return window['go']['main']['App']['UpdateProfileToken'](arg1, arg2);
+}
+
+export function UpdateReviewSession(arg1, arg2) {
+  return window['go']['main']['App']['UpdateReviewSession'](arg1, arg2);
 }
 
 export function UpsertCoverageNode(arg1, arg2) {

@@ -8,6 +8,22 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 
 ## [Unreleased]
 
+### Added
+
+- **Reviews**, a new view for review sessions (#697). A test leader prepares a
+  session with the statuses it reviews, a Test Plan, and what approve and
+  rework do (status, labels, fix versions); adds tests from Browse with
+  **Add to review…** or by key, and a test in another status is refused with
+  the reason; then walks through the tests with each one's detail beside the
+  decision. Closing the session queues every decision as pending changes:
+  the transition, labels, fix versions, a review comment with the remarks, and
+  Test Plan membership for approved tests. A test whose status moved since it
+  was added, or whose transition asks for fields, is skipped and listed. A
+  closed session is read only and stays in the history, and sessions export
+  to Excel.
+- A test's fix versions can be edited as a pending change, which a review
+  session's approve outcome uses.
+
 ## [1.12.0] - 2026-12-06
 
 Rebuilt on 2026-12-06 with the changes marked below. The version number did not

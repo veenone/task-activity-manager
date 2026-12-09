@@ -27,7 +27,8 @@ export type View =
   | "datasets"
   | "components"
   | "coverage"
-  | "misspellings";
+  | "misspellings"
+  | "reviews";
 
 export type GroupBy = "folder" | "testset" | "testplan" | "component";
 
