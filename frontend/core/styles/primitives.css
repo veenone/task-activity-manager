@@ -815,6 +815,12 @@
   border-radius: 999px;
   white-space: nowrap;
 }
+/* Copy on a profile row starts a new profile from it (#698). */
+.profiles-row-copy {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  font-size: var(--fs-sm);
+}
 .profiles-mode-head {
   display: flex;
   align-items: baseline;

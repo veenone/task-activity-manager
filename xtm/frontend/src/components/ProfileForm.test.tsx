@@ -298,7 +298,7 @@ describe("ProfileForm bug tracker", () => {
       "https://kiwi.example.com",
     );
     await user.type(screen.getByLabelText("Product"), "MyProduct");
-    await user.selectOptions(screen.getByLabelText(/credential/i), "existing1");
+    await user.selectOptions(screen.getByLabelText(/^Start from/), "existing1");
 
     const bugSection = await screen.findByRole("group", { name: /bug tracker/i });
     await user.type(

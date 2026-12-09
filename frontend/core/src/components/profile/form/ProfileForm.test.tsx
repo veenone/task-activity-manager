@@ -5,6 +5,7 @@ import { useProfileForm } from "./useProfileForm";
 import type { ProfileFormAdapter, ProfileFormOptions, ReuseCandidate } from "./useProfileForm";
 import { KeyField, NameField, ScopeField, UrlField } from "./fields";
 import { TokenFields } from "./TokenFields";
+import { ProfileStartFrom } from "./StartFrom";
 import { TlsDetails } from "./TlsDetails";
 import { ProfileFormFooter } from "./ProfileFormFooter";
 
@@ -22,14 +23,15 @@ function Harness(props: Partial<ProfileFormOptions<ReuseCandidate>> & { adapter:
   });
   return (
     <div>
+      <ProfileStartFrom
+        f={f}
+        reuse={{ label: "Personal Access Token", blank: "Enter a new token…", option: (p) => `Reuse token from: ${p.name} (${p.projectKey})` }}
+      />
       <NameField f={f} label="Profile name" placeholder="Team: Project X" />
       <UrlField f={f} label="Jira base URL" placeholder="https://jira.example.com" />
       <KeyField f={f} label="Project key" placeholder="QA" />
       <ScopeField f={f} placeholder="e.g. labels = smoke" />
-      <TokenFields
-        f={f}
-        reuse={{ label: "Personal Access Token", blank: "Enter a new token…", option: (p) => `Reuse token from: ${p.name} (${p.projectKey})` }}
-      />
+      <TokenFields f={f} />
       <TlsDetails f={f} summary="Advanced: TLS / certificate settings" hint="Paste a CA." />
       <ProfileFormFooter f={f} createLabel="Create profile" cacheWarning="Changing the key clears the cache." onCancel={() => {}} />
     </div>

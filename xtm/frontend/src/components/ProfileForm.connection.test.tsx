@@ -110,6 +110,7 @@ describe("ProfileForm profile and connection", () => {
     await userEvent.selectOptions(screen.getByLabelText(/Start from/), "p2");
     expect(screen.getByLabelText("Jira base URL")).toHaveValue("https://jira.example.com");
     expect(screen.queryByPlaceholderText(/Jira PAT/)).toBeNull();
+    await userEvent.clear(screen.getByLabelText("Profile name"));
     await userEvent.type(screen.getByLabelText("Profile name"), "QA copy");
     await userEvent.click(screen.getByRole("button", { name: "Create profile" }));
     expect(CreateProfileCopy).toHaveBeenCalledWith(
@@ -117,10 +118,20 @@ describe("ProfileForm profile and connection", () => {
     );
   });
 
+  it("opens from a profile's Copy action with that source picked and its fields filled", async () => {
+    render(<ProfileForm onCreated={() => {}} profiles={[xrayProfile]} copyFrom="p2" />);
+    const start = screen.getByLabelText(/Start from/);
+    expect(start).toHaveValue("p2");
+    expect(screen.getByLabelText("Profile name")).toHaveValue(`Copy of ${xrayProfile.name}`);
+    expect(screen.getByLabelText("Jira base URL")).toHaveValue("https://jira.example.com");
+    expect(start.compareDocumentPosition(screen.getByLabelText("Profile name")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it("asks for a token of its own when the copy points at another Jira", async () => {
     mockFn(CreateProfileCopy).mockResolvedValue({ ...xrayProfile, id: "copy" });
     render(<ProfileForm onCreated={() => {}} profiles={[xrayProfile]} />);
     await userEvent.selectOptions(screen.getByLabelText(/Start from/), "p2");
+    await userEvent.clear(screen.getByLabelText("Profile name"));
     await userEvent.type(screen.getByLabelText("Profile name"), "Staging");
     const url = screen.getByLabelText("Jira base URL");
     await userEvent.clear(url);

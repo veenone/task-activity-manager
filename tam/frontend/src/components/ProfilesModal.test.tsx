@@ -162,7 +162,7 @@ describe("ProfilesModal", () => {
   it("opens a profile from the keyboard, as a click does", async () => {
     vi.mocked(api.ListProfiles).mockResolvedValue([acme]);
     renderModal();
-    const row = await screen.findByRole("button", { name: /Acme Platform/ });
+    const row = await screen.findByRole("button", { name: /^Acme Platform/ });
     row.focus();
     await userEvent.keyboard("{Enter}");
     expect(row).toHaveAttribute("aria-current", "true");
@@ -198,6 +198,7 @@ describe("ProfilesModal", () => {
     renderModal();
     await startCreate();
     await userEvent.selectOptions(screen.getByLabelText(/^Start from/), "p1");
+    await userEvent.clear(screen.getByLabelText("Profile name"));
     await userEvent.type(screen.getByLabelText("Profile name"), "Acme Ops");
     await userEvent.clear(screen.getByLabelText("Project key"));
     await userEvent.type(screen.getByLabelText("Project key"), "OPS");

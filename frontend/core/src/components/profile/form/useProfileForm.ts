@@ -59,6 +59,9 @@ export interface ProfileFormOptions<C extends ReuseCandidate = ReuseCandidate> {
   // connection has no such call, so it always needs a typed one.
   canTestStored?: boolean;
   reuseCandidates?: C[];
+  // The candidate a new profile starts as a copy of, when the form opens from
+  // a profile's Copy action (#698). seed then carries that profile's fields.
+  startFrom?: string;
   credential?: CredentialOverride;
   // The app's own fields are valid; Save waits for them.
   extraValid?: boolean;
@@ -85,7 +88,7 @@ export function useProfileForm<C extends ReuseCandidate = ReuseCandidate>(o: Pro
   const [scope, setScope] = useState(o.seed?.scope ?? "");
   const [token, setToken] = useState("");
   const [showToken, setShowToken] = useState(false);
-  const [reuseFrom, setReuseFrom] = useState("");
+  const [reuseFrom, setReuseFrom] = useState(o.startFrom ?? "");
   const [caCert, setCaCert] = useState(o.seed?.caCert ?? "");
   const [allowTls, setAllowTls] = useState(o.seed?.allowTls ?? false);
   const [testing, setTesting] = useState(false);

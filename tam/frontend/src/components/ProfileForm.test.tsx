@@ -179,6 +179,7 @@ describe("ProfileForm's Copy of", () => {
     await waitFor(() => expect(screen.getByLabelText(/Issue detail freshness/)).toHaveValue("45"));
     expect(screen.queryByLabelText("New token")).not.toBeInTheDocument();
 
+    await userEvent.clear(screen.getByLabelText("Profile name"));
     await userEvent.type(screen.getByLabelText("Profile name"), "Acme 2");
     await userEvent.clear(screen.getByLabelText("Project key"));
     await userEvent.type(screen.getByLabelText("Project key"), "PLAT2");
@@ -188,6 +189,17 @@ describe("ProfileForm's Copy of", () => {
     expect(api.SetProfileSetting).toHaveBeenCalledWith("p9", "requirement_issue_type", "Requirement");
     expect(api.SetProfileSetting).toHaveBeenCalledWith("p9", "detail_cache_minutes", "45");
     expect(api.SetConfluenceConfig).toHaveBeenCalledWith("p9", expect.objectContaining({ baseURL: "https://confluence.example.com", spaceKey: "TEAM" }), "");
+  });
+
+  it("opens from a profile's Copy action with that source picked and its fields filled", async () => {
+    render(<ProfileForm profiles={[acme]} copyFrom="p1" onSaved={vi.fn()} />);
+    const start = screen.getByLabelText(/^Start from/);
+    expect(start).toHaveValue("p1");
+    expect(screen.getByLabelText("Profile name")).toHaveValue("Copy of Acme Platform");
+    expect(screen.getByLabelText("Jira base URL")).toHaveValue("https://jira.acme.example");
+    // The source is picked before the fields, so it comes first.
+    expect(start.compareDocumentPosition(screen.getByLabelText("Profile name")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await waitFor(() => expect(screen.getByLabelText(/Issue detail freshness/)).toHaveValue("45"));
   });
 
   it("asks for a token when the copy points at another Jira", async () => {

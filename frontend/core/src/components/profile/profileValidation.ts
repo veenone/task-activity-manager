@@ -60,3 +60,9 @@ export function projectKeyError(key: string, checkPattern = true): string {
   }
   return "";
 }
+
+// copyName is the name a new profile starts with when it copies p (#698). It is a
+// suggestion: the user changes it before saving.
+export function copyName(p: { name: string }): string {
+  return `Copy of ${p.name}`;
+}

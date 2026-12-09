@@ -41,9 +41,10 @@ export function ProfilesModal({ onClose }: { onClose: () => void }) {
         await reload();
       }}
       onClose={onClose}
-      renderForm={({ profile, onSaved, onCancel, extraActions, onDirtyChange }) => (
+      renderForm={({ profile, onSaved, onCancel, extraActions, onDirtyChange, copyFrom }) => (
         <ProfileForm
           profile={profile}
+          copyFrom={copyFrom}
           profiles={profiles}
           onSaved={onSaved}
           onCancel={onCancel}

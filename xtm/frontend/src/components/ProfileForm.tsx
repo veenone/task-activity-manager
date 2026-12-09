@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { KeyField, NameField, ProfileFormFooter, ScopeField, TlsDetails, TokenFields, UrlField, useProfileForm } from "@agile-suite/core";
+import { KeyField, NameField, ProfileFormFooter, ProfileStartFrom, copyName, ScopeField, TlsDetails, TokenFields, UrlField, useProfileForm } from "@agile-suite/core";
 import type { Connection, Profile } from "../api";
 import { isXtmDemoUrl } from "./profile-form/demoUrl";
 import { useXtmProfileExtras } from "./profile-form/useXtmProfileExtras";
@@ -32,6 +32,8 @@ export interface ProfileFormProps {
   onSaved?: (c: Connection) => void;
   // Told when the form starts or stops holding unsaved input.
   onDirtyChange?: (dirty: boolean) => void;
+  // The profile a new one starts as a copy of, from its Copy action (#698).
+  copyFrom?: string;
 }
 
 // ProfileForm creates or edits a profile, or a workspace connection. The
@@ -43,15 +45,17 @@ export function ProfileForm(p: ProfileFormProps) {
   const { profile, profiles, connection, mode = "profile", hideHeading = false } = p;
   const isConnection = mode === "connection";
   const isEdit = isConnection ? !!connection : !!profile;
-  const seed = profile ?? connection;
-  const x = useXtmProfileExtras(profile, connection);
-  const b = useBugTracker(profile?.id, x.isKiwi && !isConnection);
   const others = (profiles ?? []).filter((o) => o.id !== profile?.id);
+  // Opened from a Copy action, the form starts filled from that profile.
+  const source = isEdit || isConnection ? undefined : others.find((o) => o.id === p.copyFrom);
+  const seed = profile ?? source ?? connection;
+  const x = useXtmProfileExtras(profile ?? source, connection);
+  const b = useBugTracker(profile?.id, x.isKiwi && !isConnection);
   const f = useProfileForm<Profile>({
     isDemoUrl: isXtmDemoUrl,
     isEdit,
     seed: seed && {
-      name: seed.name, url: profile?.jiraUrl ?? connection?.url, key: seed.projectKey,
+      name: source ? copyName(source) : seed.name, url: (profile ?? source)?.jiraUrl ?? connection?.url, key: seed.projectKey,
       scope: seed.scopeJql, caCert: seed.caCert, allowTls: seed.allowUntrustedTls,
     },
     // Kiwi's "Product" is a free-form name, not a Jira key.
@@ -59,6 +63,7 @@ export function ProfileForm(p: ProfileFormProps) {
     canTestStored: !isConnection,
     // A Jira token and a Kiwi login are not interchangeable.
     reuseCandidates: isConnection ? [] : others.filter((o) => (o.backend === "kiwi") === x.isKiwi),
+    startFrom: source?.id,
     credential: x.credential,
     extraValid: b.valid,
     cacheBaseline: !isConnection && profile ? { key: profile.projectKey, url: profile.jiraUrl } : undefined,
@@ -75,6 +80,7 @@ export function ProfileForm(p: ProfileFormProps) {
   function copyFrom(id: string) {
     const src = others.find((o) => o.id === id);
     if (!src) return;
+    if (f.name.trim() === "" || f.name.startsWith("Copy of ")) f.setName(copyName(src));
     f.setUrl(src.jiraUrl ?? "");
     f.setKey(src.projectKey ?? "");
     f.setScope(src.scopeJql ?? "");
@@ -88,6 +94,16 @@ export function ProfileForm(p: ProfileFormProps) {
       {!hideHeading && (
         <h2>{isConnection ? (isEdit ? "Edit connection" : "Add connection") : isEdit ? "Edit profile" : "New profile"}</h2>
       )}
+      <ProfileStartFrom
+        f={f}
+        reuse={{
+          label: "Start from",
+          blank: "A blank profile",
+          option: (o) => `Copy of: ${o.name} (${o.projectKey})`,
+          hint: `Copies the settings below and reuses the stored ${x.isKiwi ? "credential" : "token"} on the same server. Everything stays editable.`,
+        }}
+        onReuse={copyFrom}
+      />
       <NameField
         f={f}
         label={isConnection ? "Connection name" : "Profile name"}
@@ -105,13 +121,6 @@ export function ProfileForm(p: ProfileFormProps) {
       <BugTrackerFieldset b={b} active={x.isKiwi && !isConnection} />
       <TokenFields
         f={f}
-        reuse={{
-          label: "Start from",
-          blank: "A blank profile",
-          option: (o) => `Copy of: ${o.name} (${o.projectKey})`,
-          hint: `Copies the settings below and reuses the stored ${x.isKiwi ? "credential" : "token"} on the same server. Everything stays editable.`,
-        }}
-        onReuse={copyFrom}
         credential={x.isKiwi ? <KiwiCredentialFields x={x} isEdit={isEdit} /> : undefined}
       />
       <TlsDetails

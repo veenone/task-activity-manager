@@ -30,7 +30,9 @@ function detailMinutesError(value: string): string {
 // Rituals settings, and the application setting that decides whether the
 // project key is checked. All of it lives in tam.db, keyed by profile id, so
 // it is loaded once the profile exists and written after the profile is.
-export function useTamProfileExtras(profile: Profile | undefined) {
+// copyFromId is the profile a new one opens as a copy of, from its Copy
+// action (#698); its settings load at once.
+export function useTamProfileExtras(profile: Profile | undefined, copyFromId?: string) {
   const [requirementType, setRequirementType] = useState("");
   const [detailMinutes, setDetailMinutes] = useState("");
   const [confluenceURL, setConfluenceURL] = useState("");
@@ -51,7 +53,7 @@ export function useTamProfileExtras(profile: Profile | undefined) {
 
   // The id of a profile a new one is copied from while its settings load.
   // Save waits for them: saving blanks would overwrite what the copy took.
-  const [copying, setCopying] = useState("");
+  const [copying, setCopying] = useState(copyFromId ?? "");
 
   // The requirement type is only readable once the profile exists, so a new
   // profile starts blank and saves the field after its id comes back. A copy
@@ -113,7 +115,7 @@ export function useTamProfileExtras(profile: Profile | undefined) {
 
   // copyFrom fills the fields from the profile a new one starts from. The
   // Confluence token stays out of the form: the backend copies it.
-  async function copyFrom(id: string) {
+  const copyFrom = useCallback(async (id: string) => {
     setCopying(id);
     try {
       await Promise.all([
@@ -132,7 +134,11 @@ export function useTamProfileExtras(profile: Profile | undefined) {
     } finally {
       setCopying((was) => (was === id ? "" : was));
     }
-  }
+  }, [loadSettings]);
+
+  useEffect(() => {
+    if (copyFromId) void copyFrom(copyFromId);
+  }, [copyFromId, copyFrom]);
 
   // fillDemo gives a new demo profile the sample Confluence settings.
   const fillDemo = useCallback(() => {

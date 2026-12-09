@@ -38,10 +38,11 @@ export function ProfilesModal({ profiles, activeId, defaultProfileId, onClose, o
       onSaved={onSaved}
       onDelete={onDelete}
       onClose={onClose}
-      renderForm={({ profile, onSaved: saved, onCancel, extraActions, onDirtyChange }) => (
+      renderForm={({ profile, onSaved: saved, onCancel, extraActions, onDirtyChange, copyFrom }) => (
         <ProfileForm
           hideHeading
           profile={profile}
+          copyFrom={copyFrom}
           profiles={profiles}
           onCreated={saved}
           onCancel={onCancel}

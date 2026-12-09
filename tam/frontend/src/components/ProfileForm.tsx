@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from "react";
-import { KeyField, NameField, ProfileFormFooter, ScopeField, TlsDetails, TokenFields, UrlField, useProfileForm } from "@agile-suite/core";
+import { KeyField, NameField, ProfileFormFooter, ProfileStartFrom, copyName, ScopeField, TlsDetails, TokenFields, UrlField, useProfileForm } from "@agile-suite/core";
 import { CreateProfile, CreateProfileCopy, UpdateProfile, TestConnection, TestProfileConnection, isDemoUrl } from "../api";
 import type { Profile } from "../api";
 import { ROOT_FIX_BEFORE_SAVE } from "../lib/confluenceRoot";
@@ -21,6 +21,8 @@ interface Props {
   extraActions?: ReactNode;
   // Told when the form starts or stops holding unsaved input.
   onDirtyChange?: (dirty: boolean) => void;
+  // The profile a new one starts as a copy of, from its Copy action (#698).
+  copyFrom?: string;
 }
 
 // ProfileForm creates or edits one profile. The shared fields, their checks,
@@ -30,17 +32,21 @@ interface Props {
 // Xray-only fields XTM shows (backend, bug filing, cross-project sources) stay
 // on the saved row untouched, because App.UpdateProfile writes them back, so a
 // profile edited here still works in XTM.
-export function ProfileForm({ onSaved, onCancel, profile, profiles, extraActions, onDirtyChange }: Props) {
+export function ProfileForm({ onSaved, onCancel, profile, profiles, extraActions, onDirtyChange, copyFrom: copyId }: Props) {
   const isEdit = !!profile;
-  const x = useTamProfileExtras(profile);
   const others = (profiles ?? []).filter((p) => p.id !== profile?.id);
+  // Opened from a Copy action, the form starts filled from that profile.
+  const source = profile ? undefined : others.find((o) => o.id === copyId);
+  const x = useTamProfileExtras(profile, source?.id);
+  const seedFrom = profile ?? source;
   const f = useProfileForm<Profile>({
     isDemoUrl,
     isEdit,
-    seed: profile && {
-      name: profile.name, url: profile.jiraUrl, key: profile.projectKey,
-      scope: profile.scopeJql, caCert: profile.caCert, allowTls: profile.allowUntrustedTls,
+    seed: seedFrom && {
+      name: profile ? profile.name : copyName(seedFrom), url: seedFrom.jiraUrl, key: seedFrom.projectKey,
+      scope: seedFrom.scopeJql, caCert: seedFrom.caCert, allowTls: seedFrom.allowUntrustedTls,
     },
+    startFrom: source?.id,
     checkKeyPattern: x.checkKeyPattern,
     demoNeedsNoToken: true,
     reuseCandidates: others,
@@ -65,11 +71,12 @@ export function ProfileForm({ onSaved, onCancel, profile, profiles, extraActions
   });
 
   // Starting from another profile copies its settings, as XTM's form does
-  // (#698); the name stays blank, since it must be new. TLS travels with the
-  // URL it was set up for.
+  // (#698) and suggests a name, which must be new. TLS travels with the URL
+  // it was set up for.
   function copyFrom(id: string) {
     const src = others.find((o) => o.id === id);
     if (!src) return;
+    if (f.name.trim() === "" || f.name.startsWith("Copy of ")) f.setName(copyName(src));
     f.setUrl(src.jiraUrl ?? "");
     f.setKey(src.projectKey ?? "");
     f.setScope(src.scopeJql ?? "");
@@ -86,13 +93,7 @@ export function ProfileForm({ onSaved, onCancel, profile, profiles, extraActions
 
   return (
     <div className="profile-form">
-      <NameField f={f} label="Profile name" placeholder="Team: Project X" />
-      <UrlField f={f} label="Jira base URL" placeholder="https://jira.example.com (or 'demo')" />
-      <KeyField f={f} label="Project key" placeholder="PLAT" />
-      <ScopeField f={f} placeholder="e.g. labels = team-a (narrows which issues sync)" />
-      <TamProfileFields x={x} />
-      <ConfluenceFieldset x={x} profile={profile} projectKey={f.key} demo={f.demo} />
-      <TokenFields
+      <ProfileStartFrom
         f={f}
         reuse={{
           label: "Start from",
@@ -102,6 +103,13 @@ export function ProfileForm({ onSaved, onCancel, profile, profiles, extraActions
         }}
         onReuse={copyFrom}
       />
+      <NameField f={f} label="Profile name" placeholder="Team: Project X" />
+      <UrlField f={f} label="Jira base URL" placeholder="https://jira.example.com (or 'demo')" />
+      <KeyField f={f} label="Project key" placeholder="PLAT" />
+      <ScopeField f={f} placeholder="e.g. labels = team-a (narrows which issues sync)" />
+      <TamProfileFields x={x} />
+      <ConfluenceFieldset x={x} profile={profile} projectKey={f.key} demo={f.demo} />
+      <TokenFields f={f} />
       <TlsDetails
         f={f}
         summary="Advanced: TLS / certificate settings"

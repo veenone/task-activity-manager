@@ -16,6 +16,8 @@ export interface ProfileFormSlot<P> {
   // For the form to say whether it holds unsaved input, so closing the
   // dialog over it asks first.
   onDirtyChange?: (dirty: boolean) => void;
+  // The profile a new one starts as a copy of, when Copy was clicked (#698).
+  copyFrom?: string;
 }
 
 interface Props<P> {
@@ -59,6 +61,7 @@ export function ProfilesDialog<P extends { id: string; name: string; projectKey:
   const { confirm } = useConfirm();
   const [selectedId, setSelectedId] = useState("");
   const [creating, setCreating] = useState(false);
+  const [copyFrom, setCopyFrom] = useState("");
   const [error, setError] = useState("");
   // Escape, a click outside and the close button all ask first when the open
   // form holds input that closing would drop (#542).
@@ -82,9 +85,11 @@ export function ProfilesDialog<P extends { id: string; name: string; projectKey:
     setSelectedId(id);
   }
 
-  function startCreate() {
+  // startCreate opens the new-profile form, blank or as a copy of copyOf.
+  function startCreate(copyOf = "") {
     setError("");
     setSelectedId("");
+    setCopyFrom(copyOf);
     setCreating(true);
   }
 
@@ -144,7 +149,7 @@ export function ProfilesDialog<P extends { id: string; name: string; projectKey:
       <div className="profiles-modal-body">
         <div className="profiles-list">
           <div className="profiles-create-cta">
-            <button className="btn btn-primary btn-block" onClick={startCreate} title="Create a new profile">
+            <button className="btn btn-primary btn-block" onClick={() => startCreate()} title="Create a new profile">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                 strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
                 <path d="M12 5v14M5 12h14" />
@@ -183,6 +188,14 @@ export function ProfilesDialog<P extends { id: string; name: string; projectKey:
                   {p.projectKey && <span className="profiles-row-key muted">({p.projectKey})</span>}
                 </button>
                 {p.id === activeId && <span className="profiles-badge-active">Active</span>}
+                <button
+                  className="btn btn-ghost profiles-row-copy"
+                  aria-label={`Copy profile ${p.name}`}
+                  title="Start a new profile as a copy of this one"
+                  onClick={() => startCreate(p.id)}
+                >
+                  Copy
+                </button>
               </li>
             ))}
             {profiles.length === 0 && <li className="muted">No profiles yet.</li>}
@@ -202,14 +215,18 @@ export function ProfilesDialog<P extends { id: string; name: string; projectKey:
                 <span className="profiles-mode-kicker profiles-mode-kicker-new">New profile</span>
               </div>
               <div className="profiles-mode-title">Add a connection</div>
-              {renderForm({
-                onSaved: saved,
-                onCancel: () => {
-                  setCreating(false);
-                  guard.resetDirty();
-                },
-                onDirtyChange: guard.onDirtyChange,
-              })}
+              {/* Keyed so each Copy starts the form afresh from its source. */}
+              <Fragment key={copyFrom}>
+                {renderForm({
+                  onSaved: saved,
+                  onCancel: () => {
+                    setCreating(false);
+                    guard.resetDirty();
+                  },
+                  onDirtyChange: guard.onDirtyChange,
+                  copyFrom: copyFrom || undefined,
+                })}
+              </Fragment>
             </>
           ) : selected ? (
             <>
@@ -266,7 +283,7 @@ export function ProfilesDialog<P extends { id: string; name: string; projectKey:
                 Pick a profile on the left to edit it, or create a new one. Your active connection stays as it is
                 until you choose.
               </p>
-              <button className="btn btn-primary btn-block" onClick={startCreate}>
+              <button className="btn btn-primary btn-block" onClick={() => startCreate()}>
                 Create new profile
               </button>
             </div>

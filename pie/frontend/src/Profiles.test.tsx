@@ -122,7 +122,7 @@ it("offers no connection to reuse on an edit, or when the shared profiles cannot
   await user.click(within(dialog).getAllByRole("button", { name: /Create new profile/ })[0]);
   expect(within(dialog).getByLabelText("Personal access token")).toBeVisible();
   expect(within(dialog).queryByRole("group", { name: "TAM and XTM connections" })).not.toBeInTheDocument();
-  await user.click(within(dialog).getByRole("button", { name: /Quality/ }));
+  await user.click(within(dialog).getByRole("button", { name: /^Quality/ }));
   expect(await within(dialog).findByLabelText("Confluence URL")).toBeVisible();
   expect(within(dialog).queryByLabelText("Start from")).not.toBeInTheDocument();
 });
@@ -136,6 +136,7 @@ it("starts a profile as a copy of another, reusing its token on the same Jira", 
   const dialog = await openManager(user);
   await user.click(within(dialog).getAllByRole("button", { name: /Create new profile/ })[0]);
   await user.selectOptions(await within(dialog).findByLabelText("Start from"), "Copy of: Quality");
+  await user.clear(within(dialog).getByLabelText("Name"));
   expect(within(dialog).getByLabelText("Jira URL")).toHaveValue("https://jira.example.com");
   expect(await within(dialog).findByLabelText("Space key")).toHaveValue("REL");
   expect(within(dialog).queryByLabelText("Personal access token")).not.toBeInTheDocument();
@@ -145,12 +146,24 @@ it("starts a profile as a copy of another, reusing its token on the same Jira", 
   expect(api.SetConfluenceSettings).toHaveBeenCalledWith("p2", wiki, "");
 });
 
+it("opens the copy form from a profile's Copy action", async () => {
+  const user = show();
+  const dialog = await openManager(user);
+  await user.click(within(dialog).getByRole("button", { name: "Copy profile Quality" }));
+  const start = await within(dialog).findByLabelText("Start from");
+  expect(start).toHaveValue("copy:p1");
+  expect(within(dialog).getByLabelText("Name")).toHaveValue("Copy of Quality");
+  expect(within(dialog).getByLabelText("Jira URL")).toHaveValue("https://jira.example.com");
+  expect(start.compareDocumentPosition(within(dialog).getByLabelText("Name")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+});
+
 it("asks a copy on another Jira for a token of its own", async () => {
   vi.mocked(api.CreateProfileCopy).mockResolvedValue(mine as never);
   const user = show();
   const dialog = await openManager(user);
   await user.click(within(dialog).getAllByRole("button", { name: /Create new profile/ })[0]);
   await user.selectOptions(await within(dialog).findByLabelText("Start from"), "Copy of: Quality");
+  await user.clear(within(dialog).getByLabelText("Name"));
   await user.type(within(dialog).getByLabelText("Name"), "Mine");
   const url = within(dialog).getByLabelText("Jira URL");
   await user.clear(url);
@@ -177,7 +190,7 @@ it("edits a profile in place, keeping its token, and stores its Confluence setti
   vi.mocked(api.SetConfluenceSettings).mockResolvedValue();
   const user = show();
   const dialog = await openManager(user);
-  await user.click(within(dialog).getByRole("button", { name: /Quality/ }));
+  await user.click(within(dialog).getByRole("button", { name: /^Quality/ }));
   const name = within(dialog).getByLabelText("Name");
   expect(name).toHaveValue("Quality");
   expect(await within(dialog).findByLabelText("Confluence URL")).toHaveValue("https://wiki.example.com");
@@ -210,7 +223,7 @@ it("deletes a profile only after confirming", async () => {
   vi.mocked(api.DeleteProfile).mockResolvedValue(undefined as never);
   const user = show();
   const dialog = await openManager(user);
-  await user.click(within(dialog).getByRole("button", { name: /Quality/ }));
+  await user.click(within(dialog).getByRole("button", { name: /^Quality/ }));
   await user.click(within(dialog).getByRole("button", { name: /Delete/ }));
   expect(api.DeleteProfile).not.toHaveBeenCalled();
   vi.mocked(api.ListProfiles).mockResolvedValue([]);
