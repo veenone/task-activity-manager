@@ -1,9 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReportDay } from "../../api";
 import { calendarDay } from "../../lib/format";
 import { BurndownChart } from "./BurndownChart";
+import { drawn, marks, resetCharts } from "./drawnSpec";
 
 // n days of a sprint that took five points on in its third day: scope steps
 // up, remaining follows it, and the guide runs straight down.
@@ -17,11 +18,16 @@ function days(n: number): ReportDay[] {
   }));
 }
 
+beforeEach(resetCharts);
+
 describe("BurndownChart", () => {
-  it("draws one point per day and reads the same days back as hidden table rows", () => {
-    const { container } = render(<BurndownChart days={days(5)} unit="points" />);
-    expect(container.querySelectorAll(".chart-point")).toHaveLength(5);
-    expect(container.querySelectorAll(".chart-line")).toHaveLength(3);
+  it("hands G2 the days as three lines and the remaining points, and reads the same days back as hidden table rows", () => {
+    render(<BurndownChart days={days(5)} unit="points" />);
+    const lines = marks("line");
+    expect(lines.map((m) => m.encode?.y)).toEqual(["scope", "ideal", "remaining"]);
+    expect(lines[0].encode?.shape).toBe("hv");
+    expect(marks("point")[0].data).toHaveLength(5);
+    expect((marks("point")[0].data as ReportDay[]).map((d) => d.remaining)).toEqual([34, 30, 31, 27, 23]);
     const table = screen.getByRole("table", { name: /Burndown/ });
     const rows = within(table).getAllByRole("row");
     expect(rows).toHaveLength(6);
@@ -30,11 +36,10 @@ describe("BurndownChart", () => {
     expect(rows[5]).toHaveTextContent("23");
   });
 
-  it("states the last remaining and scope values in text beside the lines", () => {
+  it("writes the last remaining and scope values beside the lines", () => {
     render(<BurndownChart days={days(5)} unit="points" />);
-    const figure = screen.getByRole("figure");
-    expect(within(figure).getAllByText("23 points").length).toBeGreaterThan(0);
-    expect(within(figure).getAllByText("39 points").length).toBeGreaterThan(0);
+    const [ends] = marks("text");
+    expect((ends.data as { text: string }[]).map((d) => d.text)).toEqual(["23 points", "39 points"]);
   });
 
   it("names the chart for a screen reader from its caption", () => {
@@ -44,9 +49,9 @@ describe("BurndownChart", () => {
   });
 
   it("draws a single-day sprint as points, not lines", () => {
-    const { container } = render(<BurndownChart days={days(1)} unit="cards" />);
-    expect(container.querySelectorAll(".chart-point")).toHaveLength(1);
-    expect(container.querySelectorAll(".chart-line")).toHaveLength(0);
+    render(<BurndownChart days={days(1)} unit="cards" />);
+    expect(marks("point")[0].data).toHaveLength(1);
+    expect(marks("line")).toHaveLength(0);
     expect(within(screen.getByRole("table")).getAllByRole("row")).toHaveLength(2);
   });
 
@@ -86,10 +91,11 @@ describe("BurndownChart", () => {
       ...days(1)[0],
       date: i < 30 ? `2026-09-${String(i + 1).padStart(2, "0")}` : "2026-10-01",
     }));
-    const { container } = render(<BurndownChart days={long} unit="points" />);
-    const labels = container.querySelectorAll(".chart-x-label");
-    expect(labels.length).toBeLessThan(31);
-    expect(labels.length).toBeGreaterThan(2);
-    expect(labels[0]).toHaveTextContent(calendarDay("2026-09-01"));
+    render(<BurndownChart days={long} unit="points" />);
+    const x = drawn().scale.x;
+    const ticks = x.tickMethod() as number[];
+    expect(ticks.length).toBeLessThan(31);
+    expect(ticks.length).toBeGreaterThan(2);
+    expect(drawn().axis.x.labelFormatter(ticks[0])).toBe(calendarDay("2026-09-01"));
   });
 });

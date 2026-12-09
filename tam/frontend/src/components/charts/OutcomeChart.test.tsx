@@ -1,8 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReportSeries } from "../../api";
 import { OutcomeChart } from "./OutcomeChart";
+import { drawn, marks, resetCharts } from "./drawnSpec";
 
 function series(over: Partial<ReportSeries> = {}): ReportSeries {
   return {
@@ -12,14 +13,22 @@ function series(over: Partial<ReportSeries> = {}): ReportSeries {
   };
 }
 
+// bars is each bar G2 was handed with the amount written at its end.
+function bars(): string[] {
+  const [interval] = marks("interval");
+  const text = interval.labels?.[0].text ?? (() => "");
+  return (interval.data as { label: string }[]).map((d) => `${d.label}: ${text(d)}`);
+}
+
+beforeEach(resetCharts);
+
 describe("OutcomeChart", () => {
-  it("draws five bars with each amount stated at the bar's end", () => {
-    const { container } = render(<OutcomeChart series={series()} />);
-    expect(container.querySelectorAll(".chart-bar")).toHaveLength(5);
-    const figure = screen.getByRole("figure", { name: "Sprint outcome" });
-    for (const value of ["34 points", "5 points", "2 points", "29 points", "10 points"]) {
-      expect(within(figure).getAllByText(value).length).toBeGreaterThan(0);
-    }
+  it("hands G2 five horizontal bars with each amount stated at the bar's end", () => {
+    render(<OutcomeChart series={series()} />);
+    expect(bars()).toEqual([
+      "Committed: 34 points", "Added: 5 points", "Removed: 2 points", "Completed: 29 points", "Carried over: 10 points",
+    ]);
+    expect(drawn().coordinate).toEqual({ transform: [{ type: "transpose" }] });
     const rows = within(screen.getByRole("table", { name: /outcome/i })).getAllByRole("row");
     expect(rows).toHaveLength(6);
     expect(rows[1]).toHaveTextContent("Committed");
@@ -31,12 +40,14 @@ describe("OutcomeChart", () => {
     render(<OutcomeChart series={series()} live />);
     expect(screen.getByRole("table")).toHaveTextContent("Remaining");
     expect(screen.getByRole("table")).not.toHaveTextContent("Carried over");
+    expect(bars()[4]).toBe("Remaining: 10 points");
   });
 
   it("draws zero-sized bars for a sprint with nothing in it rather than failing to scale", () => {
     const empty = series({ committed: 0, added: 0, removed: 0, completed: 0, carriedOver: 0 });
-    const { container } = render(<OutcomeChart series={empty} />);
-    expect(container.querySelectorAll(".chart-bar")).toHaveLength(5);
+    render(<OutcomeChart series={empty} />);
+    expect(bars()).toHaveLength(5);
+    expect(drawn().scale.y.domain).toEqual([0, 1]);
     expect(screen.getByRole("img", { name: "Sprint outcome" })).toBeInTheDocument();
   });
 
