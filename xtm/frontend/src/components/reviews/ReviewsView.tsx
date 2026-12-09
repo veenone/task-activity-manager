@@ -8,6 +8,7 @@ import {
   ListContainers,
   ListReviewSessions,
   ListStatuses,
+  PublishReviewIndex,
   ReviewSessionDefaults,
   emptySession,
   errMsg,
@@ -18,6 +19,8 @@ import { REVIEWER_KEY } from "../test-detail/types";
 import { SessionForm } from "./SessionForm";
 import { SessionPanel } from "./SessionPanel";
 import { STATE_LABEL, stateTone } from "./lists";
+import { usePublish } from "./usePublish";
+import { usePrompt } from "../usePrompt";
 import "./reviews.css";
 
 interface Props {
@@ -40,6 +43,9 @@ export function ReviewsView({ jiraUrl, onChanged }: Props) {
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const hasPlans = caps.containerKinds.includes("testplan");
+  const publishWithAsk = usePublish();
+  const { prompt } = usePrompt();
+  const checkedIds = sessions.filter((s) => checked.has(s.id)).map((s) => s.id);
 
   const reload = useCallback(async () => {
     if (!profileId) return;
@@ -90,12 +96,26 @@ export function ReviewsView({ jiraUrl, onChanged }: Props) {
     }
   }
 
+  // publishIndex writes one Confluence page linking the checked sessions'
+  // pages. Each must have been published; the error names any that were not.
+  async function publishIndex() {
+    setError("");
+    setNotice("");
+    const title = (await prompt({ title: "Title of the index page", placeholder: "Test reviews, Q4", submitLabel: "Publish" }))?.trim();
+    if (!title) return;
+    try {
+      const out = await publishWithAsk((ok) => PublishReviewIndex(profileId, title, checkedIds, ok), "the index page");
+      if (out) setNotice(`Published as ${out.title}.`);
+    } catch (e) {
+      setError(errMsg(e));
+    }
+  }
+
   async function exportChecked() {
     setError("");
     setNotice("");
     try {
-      const ids = sessions.filter((s) => checked.has(s.id)).map((s) => s.id);
-      const path = await ExportReviewSessions(profileId, ids);
+      const path = await ExportReviewSessions(profileId, checkedIds);
       if (path) setNotice(`Saved to ${path}`);
     } catch (e) {
       setError(errMsg(e));
@@ -111,6 +131,9 @@ export function ReviewsView({ jiraUrl, onChanged }: Props) {
           </button>
           <button className="btn" disabled={checked.size === 0} onClick={exportChecked}>
             Export to Excel ({checked.size})
+          </button>
+          <button className="btn" disabled={checked.size === 0} onClick={publishIndex}>
+            Publish index…
           </button>
         </div>
         {notice && <p className="ok-text">{notice}</p>}

@@ -17,6 +17,8 @@ const api = vi.hoisted(() => ({
   DecideReviewItem: vi.fn(),
   CloseReviewSession: vi.fn(),
   ExportReviewSessions: vi.fn(),
+  PublishReviewSession: vi.fn(),
+  PublishReviewIndex: vi.fn(),
   ListStatuses: vi.fn(async () => ["Open", "Ready", "In Progress"]),
   ListContainers: vi.fn(async () => [{ key: "QA-TP-1", summary: "Release plan" }]),
 }));
@@ -30,6 +32,8 @@ vi.mock("../../features", () => ({ useCapabilities: () => ({ containerKinds: ["t
 vi.mock("../TestDetail", () => ({ TestDetail: ({ testKey }: { testKey: string }) => <aside>Detail of {testKey}</aside> }));
 const confirm = vi.fn(async () => true);
 vi.mock("../useConfirm", () => ({ useConfirm: () => ({ confirm }) }));
+const prompt = vi.fn(async () => "Test reviews Q4" as string | null);
+vi.mock("../usePrompt", () => ({ usePrompt: () => ({ prompt }) }));
 
 import { ReviewsView } from "./ReviewsView";
 import { AddToReviewModal } from "./AddToReviewModal";
@@ -67,6 +71,7 @@ const running: ReviewSession = {
 beforeEach(() => {
   Object.values(api).forEach((f) => f.mockClear());
   confirm.mockClear();
+  prompt.mockClear();
   api.ListReviewSessions.mockResolvedValue([
     running,
     { ...running, id: "s0", title: "Last week", state: "closed", items: [] },
@@ -140,6 +145,45 @@ describe("ReviewsView", () => {
     expect(within(record).getByText("Queued")).toBeTruthy();
     expect(within(record).getByText(/changed from Open to Blocked/)).toBeTruthy();
     expect(within(record).queryByRole("button", { name: "Close session…" })).toBeNull();
+  });
+});
+
+describe("publishing to Confluence", () => {
+  const closed = { ...running, state: "closed" as const, closedAt: "2026-12-09T10:00:00Z", items: [] };
+
+  it("publishes a closed session after the user agrees to replace an edit", async () => {
+    api.GetReviewSession.mockResolvedValue(closed);
+    api.PublishReviewSession.mockResolvedValueOnce({ title: "", pageId: "", ask: "Someone edited it. Publish anyway?" });
+    api.PublishReviewSession.mockResolvedValueOnce({ title: "Test review: Sprint 12 review (2026-12-09)", pageId: "101", ask: "" });
+    render(<ReviewsView jiraUrl="" onChanged={() => {}} />);
+    await userEvent.click(await screen.findByRole("button", { name: /Sprint 12 review/ }));
+    await userEvent.click(await screen.findByRole("button", { name: "Publish to Confluence" }));
+    expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ message: "Someone edited it. Publish anyway?" }));
+    expect(api.PublishReviewSession.mock.calls).toEqual([
+      ["p1", "s1", false],
+      ["p1", "s1", true],
+    ]);
+    expect(await screen.findByText("Published as Test review: Sprint 12 review (2026-12-09).")).toBeTruthy();
+  });
+
+  it("writes nothing when the user declines", async () => {
+    api.GetReviewSession.mockResolvedValue(closed);
+    api.PublishReviewSession.mockResolvedValue({ title: "", pageId: "", ask: "A page with that title exists. Publish over it?" });
+    confirm.mockResolvedValueOnce(false);
+    render(<ReviewsView jiraUrl="" onChanged={() => {}} />);
+    await userEvent.click(await screen.findByRole("button", { name: /Sprint 12 review/ }));
+    await userEvent.click(await screen.findByRole("button", { name: "Publish to Confluence" }));
+    await vi.waitFor(() => expect(confirm).toHaveBeenCalled());
+    expect(api.PublishReviewSession).toHaveBeenCalledTimes(1);
+  });
+
+  it("publishes an index page of the checked sessions", async () => {
+    api.PublishReviewIndex.mockResolvedValue({ title: "Test reviews Q4", pageId: "200", ask: "" });
+    render(<ReviewsView jiraUrl="" onChanged={() => {}} />);
+    await userEvent.click(await screen.findByRole("checkbox", { name: "Include Last week in the export" }));
+    await userEvent.click(screen.getByRole("button", { name: "Publish index…" }));
+    expect(api.PublishReviewIndex).toHaveBeenCalledWith("p1", "Test reviews Q4", ["s0"], false);
+    expect(await screen.findByText("Published as Test reviews Q4.")).toBeTruthy();
   });
 });
 

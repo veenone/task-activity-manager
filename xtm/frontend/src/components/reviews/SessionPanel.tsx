@@ -3,6 +3,7 @@ import { StatusBadge } from "@agile-suite/core";
 import {
   DeleteReviewSession,
   GetReviewSession,
+  PublishReviewSession,
   StartReviewSession,
   UpdateReviewSession,
   errMsg,
@@ -14,6 +15,7 @@ import { SessionScope } from "./SessionScope";
 import { SessionRun } from "./SessionRun";
 import { SessionRecord } from "./SessionRecord";
 import { STATE_LABEL, stateTone } from "./lists";
+import { usePublish } from "./usePublish";
 
 interface Props {
   profileId: string;
@@ -33,7 +35,9 @@ export function SessionPanel({ profileId, sessionId, statuses, plans, jiraUrl, o
   const [session, setSession] = useState<ReviewSession | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
   const { confirm } = useConfirm();
+  const publishWithAsk = usePublish();
 
   const load = useCallback(async () => {
     try {
@@ -60,6 +64,24 @@ export function SessionPanel({ profileId, sessionId, statuses, plans, jiraUrl, o
     try {
       await action();
       changed();
+    } catch (e) {
+      setError(errMsg(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function publish() {
+    if (!session) return;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const out = await publishWithAsk((ok) => PublishReviewSession(profileId, session.id, ok), "this session");
+      if (out) {
+        setNotice(`Published as ${out.title}.`);
+        changed();
+      }
     } catch (e) {
       setError(errMsg(e));
     } finally {
@@ -96,8 +118,14 @@ export function SessionPanel({ profileId, sessionId, statuses, plans, jiraUrl, o
             Delete
           </button>
         )}
+        {session.state === "closed" && (
+          <button className="btn" disabled={busy} onClick={publish}>
+            {session.confluencePageId ? "Publish again" : "Publish to Confluence"}
+          </button>
+        )}
       </header>
       {error && <div className="error-text">{error}</div>}
+      {notice && <p className="ok-text">{notice}</p>}
 
       {session.state === "draft" && (
         <div className="review-draft">

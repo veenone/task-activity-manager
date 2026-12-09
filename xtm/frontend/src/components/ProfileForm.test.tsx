@@ -11,6 +11,8 @@ const updateProfile = vi.fn();
 const createProfileReusingToken = vi.fn();
 
 vi.mock("../api", () => ({
+  ConfluenceSettings: vi.fn(async () => ({ baseURL: "", spaceKey: "", rootPageID: "", reportsSpaceKey: "", reportsRootPageID: "" })),
+  SetConfluenceSettings: vi.fn(async () => {}),
   CreateProfile: vi.fn(),
   CreateProfileReusingToken: (...args: unknown[]) => createProfileReusingToken(...args),
   UpdateProfile: (...args: unknown[]) => updateProfile(...args),

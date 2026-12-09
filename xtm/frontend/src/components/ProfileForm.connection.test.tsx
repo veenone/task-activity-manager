@@ -9,6 +9,8 @@ import { AddConnection, CreateProfile, CreateProfileReusingToken, SetProfileCros
 // its own tests in ProfileForm.test.tsx.
 
 vi.mock("../api", () => ({
+  ConfluenceSettings: vi.fn(async () => ({ baseURL: "", spaceKey: "", rootPageID: "", reportsSpaceKey: "", reportsRootPageID: "" })),
+  SetConfluenceSettings: vi.fn(async () => {}),
   CreateProfile: vi.fn(),
   CreateProfileReusingToken: vi.fn(),
   UpdateProfile: vi.fn(),
