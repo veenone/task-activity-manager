@@ -155,3 +155,19 @@
   min-width: 0;
   gap: 16px;
 }
+
+/* A profile's separately stored settings (bug tracker, Confluence): a
+   bordered group under the profile fields. */
+.profile-bug-tracker {
+  border: 1px solid var(--border);
+  border-radius: var(--r-2);
+  padding: 8px 12px 12px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.profile-bug-tracker legend {
+  padding: 0 4px;
+  font-weight: 600;
+}
