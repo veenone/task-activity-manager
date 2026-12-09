@@ -25,6 +25,8 @@ vi.mock("../api", () => ({
   ]),
   GetExecChildLinkType: (...a: unknown[]) => getExecChildLinkType(...a),
   SetExecChildLinkType: (...a: unknown[]) => setExecChildLinkType(...a),
+  ConfluenceSettings: vi.fn(async () => ({ baseURL: "", spaceKey: "", rootPageID: "", reportsSpaceKey: "", reportsRootPageID: "" })),
+  SetConfluenceSettings: vi.fn(async () => {}),
   errMsg: (e: unknown) => (e instanceof Error ? e.message : String(e)),
 }));
 

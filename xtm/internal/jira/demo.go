@@ -18,6 +18,9 @@ import (
 // grid's pagination, search, filter and sort without being absurd.
 const demoTestCount = 5000
 
+// IsDemoURL is isDemoURL for callers outside this package.
+func IsDemoURL(baseURL string) bool { return isDemoURL(baseURL) }
+
 // isDemoURL reports whether a profile's Jira URL selects demo mode. Recognises
 // "demo", a "demo:" / "mock:" prefix, and "demo-" variants (e.g. "demo-pkcs",
 // used to pick a specific built-in demo dataset). Keep in sync with jiraUrlError

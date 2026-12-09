@@ -8,6 +8,13 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 
 ## [Unreleased]
 
+### Changed
+
+- Publishing a cycle runs through the shared one-way publisher in core, which
+  XTM uses too (#697). Nothing changes in how PIE publishes. The message for a
+  Confluence URL without a space key now reads "enter the space key the pages
+  go to".
+
 ## [0.2.0] - 2026-12-06
 
 ### Added

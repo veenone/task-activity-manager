@@ -29,6 +29,12 @@ var profileScopedTables = []string{
 	"sync_log",
 	"test_review",
 
+	// Review sessions and the tests scoped into them (#697).
+	"review_session",
+	"review_item",
+	"review_index_page",
+	"review_series",
+
 	// Requirements and the canonical set built from them.
 	"requirement",
 	"test_requirement",

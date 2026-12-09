@@ -63,7 +63,13 @@ describe('instruction gate: store schema and purge', () => {
   // unnoticed for 25 of 40 tables because the gate above reads TAM's schema
   // only, while the contract it enforces reads as though it covered both.
   it('every profile-keyed XTM table is in its purge list', () => {
-    const schema = read('xtm/internal/store/store.go');
+    // Every schema file in the package: review sessions (#697) keep their DDL
+    // beside store.go, where a gate reading store.go alone would miss them.
+    const storeDir = 'xtm/internal/store';
+    const schema = fs.readdirSync(path.join(repoRoot, storeDir))
+      .filter((f) => f.endsWith('.go') && !f.endsWith('_test.go'))
+      .map((f) => read(`${storeDir}/${f}`))
+      .join('\n');
     const tables = [...schema.matchAll(/CREATE TABLE IF NOT EXISTS (\w+) \(([\s\S]*?)\);/g)]
       .filter(([, , body]) => /profile_id/.test(body))
       .map(([, name]) => name);

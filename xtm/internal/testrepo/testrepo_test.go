@@ -3,6 +3,7 @@ package testrepo_test
 import (
 	"fmt"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -2696,5 +2697,21 @@ func TestAddCalledTestStepQueuesCallStep(t *testing.T) {
 
 	if _, err := repo.AddCalledTestStep("p1", "QA-1", "QA-1"); err == nil {
 		t.Errorf("expected an error when a test calls itself")
+	}
+}
+
+// A test's fix versions are editable, for the review session outcome (#697).
+func TestEditTestFieldFixVersions(t *testing.T) {
+	repo := seedTestForEditing(t)
+	if err := repo.EditTestField("p1", "QA-1", "fix_versions", `["1.6.0"]`); err != nil {
+		t.Fatalf("edit: %v", err)
+	}
+	changes, err := repo.ListPendingChanges("p1")
+	if err != nil || len(changes) != 1 || changes[0].Field != "fix_versions" || changes[0].AfterVal != `["1.6.0"]` {
+		t.Fatalf("pending = %+v, err %v", changes, err)
+	}
+	got, err := repo.GetTest("p1", "QA-1")
+	if err != nil || !reflect.DeepEqual(got.FixVersions, []string{"1.6.0"}) {
+		t.Fatalf("FixVersions = %v, err %v", got.FixVersions, err)
 	}
 }

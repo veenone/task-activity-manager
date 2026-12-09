@@ -16,6 +16,33 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
   card lists its children with their results, its consolidated results cover
   them at any depth, and its member table can include their runs as read-only
   rows (#688).
+- Review series (#697). A series is a template for a review that recurs: a
+  scope filter picked from the saved Browse filters, the session defaults and a
+  cadence label. **Start a session** from it fills the new session's tests from
+  the filter and names the ones it left out. A series lists its sessions with
+  approved, rework, deferred and undecided counts.
+
+- Review sessions publish to Confluence (#697). A closed session has
+  **Publish to Confluence**, and ticked sessions publish as an index page that
+  links each one. Publishing is one way: XTM asks before it takes over a page
+  it did not write or replaces an edit made in Confluence. The Confluence URL,
+  space, parent page and token are set in the profile form and are the same
+  settings TAM uses for the profile. Deleting a profile now also deletes its
+  Confluence token.
+
+- **Reviews**, a new view for review sessions (#697). A test leader prepares a
+  session with the statuses it reviews, a Test Plan, and what approve and
+  rework do (status, labels, fix versions); adds tests from Browse with
+  **Add to review…** or by key, and a test in another status is refused with
+  the reason; then walks through the tests with each one's detail beside the
+  decision. Closing the session queues every decision as pending changes:
+  the transition, labels, fix versions, a review comment with the remarks, and
+  Test Plan membership for approved tests. A test whose status moved since it
+  was added, or whose transition asks for fields, is skipped and listed. A
+  closed session is read only and stays in the history, and sessions export
+  to Excel.
+- A test's fix versions can be edited as a pending change, which a review
+  session's approve outcome uses.
 
 ## [1.12.0] - 2026-12-06
 

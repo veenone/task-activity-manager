@@ -4,6 +4,7 @@ import type { Connection, Profile } from "../../api";
 import type { XtmProfileExtras } from "./useXtmProfileExtras";
 import type { BugTracker } from "./useBugTracker";
 import type { ExecNesting } from "./useExecNesting";
+import type { ConfluenceSettingsState } from "./useConfluence";
 
 // testWith tests the connection on the selected backend, or the stored
 // credential of a profile being edited with none typed. TestProfileConnection
@@ -17,10 +18,10 @@ function testWith(x: XtmProfileExtras, profileId?: string): ProfileFormAdapter["
 
 // profileAdapter saves a profile (create, create reusing another profile's
 // credential, or update), then its cross-project sources and Kiwi bug
-// tracker, which are separate writes. A bug tracker failure comes back as a
-// warning: the profile exists by then, so onCreated still fires and a retry
-// updates it rather than creating a second one.
-export function profileAdapter(x: XtmProfileExtras, b: BugTracker, n: ExecNesting, profile: Profile | undefined, onCreated?: (p: Profile) => void): ProfileFormAdapter {
+// tracker, execution nesting and Confluence settings, which are separate
+// writes. A failure in any comes back as a warning: the profile exists by then,
+// so onCreated still fires and a retry updates it rather than creating a second one.
+export function profileAdapter(x: XtmProfileExtras, b: BugTracker, n: ExecNesting, c: ConfluenceSettingsState, profile: Profile | undefined, onCreated?: (p: Profile) => void): ProfileFormAdapter {
   return {
     test: testWith(x, profile?.id),
     save: async (i) => {
@@ -30,10 +31,9 @@ export function profileAdapter(x: XtmProfileExtras, b: BugTracker, n: ExecNestin
           ? await CreateProfileReusingToken(i.name, i.url, i.key, i.scope, x.bugIssueType.trim(), x.bugProjectMode, x.bugProjKey, i.reuseFrom, x.backend, i.caCert, i.allowTls)
           : await CreateProfile(i.name, i.url, i.key, i.scope, x.bugIssueType.trim(), x.bugProjectMode, x.bugProjKey, i.token, i.caCert, i.allowTls, x.backend);
       await SetProfileCrossProjectSources(p.id, x.crossProjectSources.trim());
-      const warning = await b.save(p.id);
-      const nestingWarning = await n.save(p.id);
+      const warnings = [await b.save(p.id), await n.save(p.id), await c.save(p.id)].filter(Boolean);
       onCreated?.(p);
-      return warning || nestingWarning;
+      return warnings.length > 0 ? warnings.join(" ") : undefined;
     },
   };
 }

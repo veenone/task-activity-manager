@@ -16,6 +16,7 @@ import { DuplicatesView } from "../components/DuplicatesView";
 import { GapAnalysisView } from "../components/GapAnalysisView";
 import { TestCallsView } from "../components/TestCallsView";
 import MisspellingsView from "../components/MisspellingsView";
+import { ReviewsView } from "../components/reviews/ReviewsView";
 import type { AppState } from "./useAppState";
 import type { AppActions } from "./useAppActions";
 import { offeredKinds } from "../components/containers/constants";
@@ -129,6 +130,16 @@ export function MainView({ s, a }: { s: AppState; a: AppActions }) {
           <CoverageView
             isDemo={isDemo}
             demoVariant={demoVar}
+            onChanged={() => {
+              refreshProfileData();
+              reloadPending();
+            }}
+          />
+        </main>
+      ) : view === "reviews" ? (
+        <main className="content">
+          <ReviewsView
+            jiraUrl={activeProfile?.jiraUrl ?? ""}
             onChanged={() => {
               refreshProfileData();
               reloadPending();
