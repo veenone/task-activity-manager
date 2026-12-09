@@ -7,7 +7,10 @@ stays listed. The roadmap gate (`frontend/core/src/instruction-gate.roadmap.test
 fails while a heading still names a version that is already released.
 
 The state column says where each item stood when this page was last updated.
-GitHub is the live record; follow the issue for anything newer.
+GitHub is the live record; follow the issue for anything newer. Each version
+below is also a GitHub milestone of the same name. An issue holds one
+milestone, so the shared work sits in the TAM milestone and the other two name
+it in their descriptions.
 
 Released last: XTM 1.12.0, TAM 1.2.0 and PIE 0.2.0, all on 2026-12-06.
 
