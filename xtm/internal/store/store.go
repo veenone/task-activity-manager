@@ -18,7 +18,7 @@ import (
 )
 
 // schemaVersion is bumped whenever the schema changes.
-const schemaVersion = 60
+const schemaVersion = 61
 
 // SchemaVersion returns the schema version this build writes — surfaced in the
 // diagnostics view (FR-12.4).
@@ -1564,6 +1564,16 @@ func applyMigrations(db *sql.DB) error {
 		}
 		if _, err := db.Exec(reviewIndexSchema); err != nil {
 			return fmt.Errorf("v60 create review index pages: %w", err)
+		}
+	}
+	// v61: review series, and the series a session was started from
+	// (#697 Phase 3).
+	if current < 61 {
+		if _, err := db.Exec(reviewSeriesColumn); err != nil && !strings.Contains(err.Error(), "duplicate column") {
+			return fmt.Errorf("v61 add review series id: %w", err)
+		}
+		if _, err := db.Exec(reviewSeriesSchema); err != nil {
+			return fmt.Errorf("v61 create review series: %w", err)
 		}
 	}
 	return nil

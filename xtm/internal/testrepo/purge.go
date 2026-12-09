@@ -33,6 +33,7 @@ var profileScopedTables = []string{
 	"review_session",
 	"review_item",
 	"review_index_page",
+	"review_series",
 
 	// Requirements and the canonical set built from them.
 	"requirement",

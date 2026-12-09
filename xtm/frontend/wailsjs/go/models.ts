@@ -1648,6 +1648,38 @@ export namespace main {
 	        this.allBlank = source["allBlank"];
 	    }
 	}
+	export class SeriesStart {
+	    session: reviewsession.Session;
+	    refused: reviewsession.Refusal[];
+	
+	    static createFrom(source: any = {}) {
+	        return new SeriesStart(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.session = this.convertValues(source["session"], reviewsession.Session);
+	        this.refused = this.convertValues(source["refused"], reviewsession.Refusal);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
 
 }
 
@@ -1866,6 +1898,99 @@ export namespace reviewsession {
 	    }
 	}
 	
+	export class SeriesSession {
+	    id: string;
+	    title: string;
+	    state: string;
+	    createdAt: string;
+	    closedAt: string;
+	    items: number;
+	    approved: number;
+	    rework: number;
+	    deferred: number;
+	    undecided: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new SeriesSession(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.title = source["title"];
+	        this.state = source["state"];
+	        this.createdAt = source["createdAt"];
+	        this.closedAt = source["closedAt"];
+	        this.items = source["items"];
+	        this.approved = source["approved"];
+	        this.rework = source["rework"];
+	        this.deferred = source["deferred"];
+	        this.undecided = source["undecided"];
+	    }
+	}
+	export class Series {
+	    id: string;
+	    title: string;
+	    cadence: string;
+	    filter: string;
+	    facilitator: string;
+	    participants: string;
+	    eligibleStatuses: string[];
+	    targetPlan: string;
+	    approveStatus: string;
+	    approveLabels: string[];
+	    approveFixVersions: string[];
+	    reworkStatus: string;
+	    reworkLabel: string;
+	    createdAt: string;
+	    updatedAt: string;
+	    sessionCount: number;
+	    sessions: SeriesSession[];
+	
+	    static createFrom(source: any = {}) {
+	        return new Series(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.title = source["title"];
+	        this.cadence = source["cadence"];
+	        this.filter = source["filter"];
+	        this.facilitator = source["facilitator"];
+	        this.participants = source["participants"];
+	        this.eligibleStatuses = source["eligibleStatuses"];
+	        this.targetPlan = source["targetPlan"];
+	        this.approveStatus = source["approveStatus"];
+	        this.approveLabels = source["approveLabels"];
+	        this.approveFixVersions = source["approveFixVersions"];
+	        this.reworkStatus = source["reworkStatus"];
+	        this.reworkLabel = source["reworkLabel"];
+	        this.createdAt = source["createdAt"];
+	        this.updatedAt = source["updatedAt"];
+	        this.sessionCount = source["sessionCount"];
+	        this.sessions = this.convertValues(source["sessions"], SeriesSession);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	
 	export class Session {
 	    id: string;
 	    title: string;
@@ -1884,6 +2009,7 @@ export namespace reviewsession {
 	    updatedAt: string;
 	    closedAt: string;
 	    confluencePageId: string;
+	    seriesId: string;
 	    itemCount: number;
 	    decidedCount: number;
 	    items: Item[];
@@ -1911,6 +2037,7 @@ export namespace reviewsession {
 	        this.updatedAt = source["updatedAt"];
 	        this.closedAt = source["closedAt"];
 	        this.confluencePageId = source["confluencePageId"];
+	        this.seriesId = source["seriesId"];
 	        this.itemCount = source["itemCount"];
 	        this.decidedCount = source["decidedCount"];
 	        this.items = this.convertValues(source["items"], Item);
