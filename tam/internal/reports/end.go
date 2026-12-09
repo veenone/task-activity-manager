@@ -19,6 +19,14 @@ func sprintEnd(sprint backend.Sprint) (time.Time, error) {
 	return sprintdate.Parse(sprint.EndDate)
 }
 
+// Walkable reports whether the sprint's dates give a series to build, the
+// test Build fails with ErrNoDates. A reader of stored series uses it to tell
+// a sprint no series can exist for from one nobody has built yet.
+func Walkable(sprint backend.Sprint) bool {
+	_, _, _, err := window(sprint, time.Now())
+	return err == nil
+}
+
 // window is the sprint's start, its end (the close, or the planned end
 // for a sprint still running), and the stretch of time a sprint's figures are counted over: from
 // its start to its close, or to now for a sprint still running (even past

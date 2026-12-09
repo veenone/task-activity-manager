@@ -52,7 +52,10 @@ var _ sprintreport.Store = (*boardrepo.Repository)(nil)
 // report is wrong: a stored series is only ever as good as the fetch that
 // made it, and nothing else in TAM can replace one that reports.AlgoVersion
 // still considers current. It costs the whole table's fetch, so it belongs
-// on a control the user reaches for and not on the view's mount.
+// on a control the user reaches for and not on the view's mount. Without it
+// the call reads the store alone, takes no lock and needs no connection:
+// that is the view's mount, and a sync is what builds what it reads (#689).
+// The lock and the cancel below are the rebuild's.
 //
 // A board that was never synced, a sprint the cache does not hold and a
 // sprint whose dates cannot be read all come back as a Report naming that
@@ -71,6 +74,9 @@ var _ sprintreport.Store = (*boardrepo.Repository)(nil)
 // refused during a report reading "a report is already running for this
 // profile" rather than naming an operation nobody started.
 func (a *App) GetSprintReport(profileID string, boardID, sprintID int, refresh bool) (sprintreport.Report, error) {
+	if !refresh {
+		return a.storedSprintReport(profileID, boardID, sprintID)
+	}
 	p, b, err := a.backendForProfile(profileID)
 	if err != nil {
 		return sprintreport.Report{}, err
@@ -95,15 +101,8 @@ func (a *App) GetSprintReport(profileID string, boardID, sprintID int, refresh b
 	// app follows: this is the slowest read TAM makes, and one that never
 	// returns would otherwise leave no trace that it had started.
 	log.Printf("tam: report for sprint %d on board %d started for %s (%s)", sprintID, boardID, p.Name, p.ProjectKey)
-	service := sprintreport.New(history, a.boards)
+	service := a.reportService(history)
 	service.Progress = a.emitReportProgress
-	// The report's capacity section is the board's own column heads, so it
-	// is composed by the thing that composes the board. Binding the issue
-	// cache to it is this file's job, the way it is in GetBoard: the board
-	// cache cannot reach the issue cache on its own.
-	service.Capacity = func(ctx context.Context, profileID string, boardID int, sprintID string) ([]boardrepo.ColumnView, error) {
-		return a.boards.ColumnHeads(ctx, a.repo, profileID, boardID, sprintID)
-	}
 	report, err := service.Build(ctx, p.ID, boardID, sprintID, refresh)
 	if err != nil {
 		log.Printf("tam: report for sprint %d on board %d for %s failed: %v", sprintID, boardID, p.Name, err)
@@ -115,6 +114,35 @@ func (a *App) GetSprintReport(profileID string, boardID, sprintID int, refresh b
 	}
 	log.Printf("tam: report for sprint %d on board %d for %s built, with %d velocity row(s)", report.Series.SprintID, boardID, p.Name, len(report.Velocity))
 	return report, nil
+}
+
+// storedSprintReport is GetSprintReport without refresh: the report the last
+// sync or rebuild stored, read with no backend and no lock, the way every
+// other view's opening read is (#689). It is local, so it neither waits on
+// nor refuses a sync that is running.
+func (a *App) storedSprintReport(profileID string, boardID, sprintID int) (sprintreport.Report, error) {
+	p, err := a.requireProfile(profileID)
+	if err != nil {
+		return sprintreport.Report{}, err
+	}
+	report, err := a.reportService(nil).Stored(a.ctx, p.ID, boardID, sprintID)
+	if err != nil {
+		return sprintreport.Report{}, errors.New(errtext.Line(err))
+	}
+	return report, nil
+}
+
+// reportService builds the sprint report service over the board cache. The
+// report's capacity section is the board's own column heads, so it is
+// composed by the thing that composes the board. Binding the issue cache to
+// it is this file's job, the way it is in GetBoard: the board cache cannot
+// reach the issue cache on its own. history is nil for a read of the store.
+func (a *App) reportService(history backend.HistoryBackend) *sprintreport.Service {
+	service := sprintreport.New(history, a.boards)
+	service.Capacity = func(ctx context.Context, profileID string, boardID int, sprintID string) ([]boardrepo.ColumnView, error) {
+		return a.boards.ColumnHeads(ctx, a.repo, profileID, boardID, sprintID)
+	}
+	return service
 }
 
 // CancelSprintReport stops the report running for this profile, if one is.

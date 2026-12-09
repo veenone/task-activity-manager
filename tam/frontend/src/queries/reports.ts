@@ -37,18 +37,16 @@ const RETRY_AFTER_CANCEL_MS = 250;
 // the length of a read is worse than a loading state that says what it is
 // doing.
 //
-// staleTime is infinite for a closed sprint because this is the heaviest read
-// TAM makes and its answer rarely moves. A live sprint is stale immediately,
-// with no polling: reopening the view reads its changing report again.
-//
-// Two things do move it, and neither is Jira's history. The board's last
-// column is what done means, so a boards refresh that changes it changes
-// every completed figure; and a sprint id of 0 is a question, not an
-// answer, so completing a sprint makes it resolve to a different sprint.
-// Both invalidate this key (queries/boards.ts, queries/sprints.ts,
-// queries/invalidate.ts), which is what an infinite staleTime leans on.
-// rebuild is the way a reader asks for it again for any other reason.
-export function useSprintReport(profileId: string, boardId: number, sprintId: number, run: RunLocked, live = false) {
+// The plain read is the report the last sync or rebuild stored, a live
+// sprint's included (#689). It is local, so it goes to Go without the lock
+// and raises no banner; only rebuild runs through run, because only rebuild
+// fetches. staleTime is infinite: what moves a stored report is a sync, a
+// boards refresh (the board's last column is what done means), or a sprint
+// write (a sprint id of 0 resolves to the newest closed sprint), and each of
+// those invalidates this key (queries/invalidate.ts, queries/boards.ts,
+// queries/sprints.ts). rebuild is the way a reader asks for it again for any
+// other reason.
+export function useSprintReport(profileId: string, boardId: number, sprintId: number, run: RunLocked) {
   // The rebuild intent rides on a ref rather than on the query key, so a
   // rebuilt report replaces the stored one in the same cache entry instead
   // of becoming a second one the next plain read would flip back from. The
@@ -61,13 +59,14 @@ export function useSprintReport(profileId: string, boardId: number, sprintId: nu
     queryKey: keys.sprintReport(profileId, boardId, sprintId),
     queryFn: () => {
       const refresh = rebuilding.current?.scope === scope;
-      return run(() => call(() => GetSprintReport(profileId, boardId, sprintId, refresh)));
+      const read = () => call(() => GetSprintReport(profileId, boardId, sprintId, refresh));
+      return refresh ? run(read) : read();
     },
     // A sprint id of 0 is a real request: it asks for the board's most
     // recent closed sprint. A negative or fractional one is not, and the
     // api guard would refuse it, so the read is never made.
     enabled: !!profileId && boardId > 0 && Number.isInteger(sprintId) && sprintId >= 0,
-    staleTime: live ? 0 : Infinity,
+    staleTime: Infinity,
     retry: (failures, error) => failures < 1 && isBusyRefusal(error.message),
     retryDelay: RETRY_AFTER_CANCEL_MS,
   });

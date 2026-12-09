@@ -9,6 +9,7 @@ import { profileBackend } from "../profileBackend";
 import {
   CLOSED_EMPTY_SENTENCE, GONE_SENTENCE, NO_SCRUM_BOARD_SENTENCE, UNCONFIGURED_SENTENCE, rootDoneSentence, rootForbiddenSentence,
 } from "../lib/ritualText";
+import { invalidateProfileData } from "../queries/invalidate";
 import { RitualsView } from "./RitualsView";
 
 const announced = vi.hoisted(() => vi.fn());
@@ -106,6 +107,33 @@ describe("RitualsView", () => {
     expect(api.EnsureSprintRituals).toHaveBeenCalledWith("p1", 1, 14);
     expect(screen.getByTestId("editor")).toHaveAttribute("data-type", "planning");
     expect(screen.getByText("Not synced yet · 3 unsynced · 1 conflict")).toBeInTheDocument();
+  });
+
+  // #689: boards and sprints come from the cache a sync writes, so a sync
+  // that brings a new sprint reaches the picker without reopening the view,
+  // and the sprint already open stays open.
+  it("picks up a sprint a sync brought, and keeps the one on screen", async () => {
+    const qc = createQueryClient();
+    render(
+      <QueryClientProvider client={qc}>
+        <DialogProvider>
+          <ProfileProvider backend={profileBackend}>
+            <Loader />
+            <RitualsView />
+          </ProfileProvider>
+        </DialogProvider>
+      </QueryClientProvider>,
+    );
+    await screen.findByTestId("editor");
+    vi.mocked(api.ListBoardSprints).mockResolvedValue([
+      { id: 13, boardId: 1, name: "Sprint 13", state: "closed", startDate: "", endDate: "", goal: "", completeDate: "" },
+      { id: 14, boardId: 1, name: "Sprint 14", state: "active", startDate: "", endDate: "", goal: "", completeDate: "" },
+      { id: 15, boardId: 1, name: "Sprint 15", state: "future", startDate: "", endDate: "", goal: "", completeDate: "" },
+    ] as api.Sprint[]);
+    await act(async () => { invalidateProfileData(qc, "p1"); });
+    expect(await screen.findByRole("option", { name: "Sprint 15" })).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Ritual sprint" })).toHaveValue("14");
+    expect(api.EnsureSprintRituals).toHaveBeenCalledTimes(1);
   });
 
   it("keeps editing available without Confluence and says how to sync", async () => {

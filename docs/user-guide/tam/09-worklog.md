@@ -4,6 +4,8 @@ A week of your own logged time. Your issues run down the side, the days run acro
 
 Only your own time is shown. Entries other people logged on the same issues are left out.
 
+The view reads no Jira data when it opens. **Sync** in the topbar stores your entries for this week and the two weeks before it, and a commit that sends a worklog reads them again. An entry you log, edit or delete here shows at once, before any sync. A week further back says **These days are not synced yet**.
+
 ![The Worklog week: two issues, five pending entries and the day headers](images/worklog-01-week.png)
 
 ## The grid
@@ -81,4 +83,4 @@ When a workday in the last 14 days is under the target, a strip above the grid l
 
 ## If the view cannot load
 
-TAM learns your Jira username when it syncs or when you test the connection. Before that it has nobody to ask Jira about, and the view says so. Sync once, or open **Profiles** and test the connection.
+TAM learns your Jira username when it syncs or when you test the connection, and a sync reads your entries only once it knows it. Until then every week says **These days are not synced yet**. Sync once.

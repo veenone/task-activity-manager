@@ -152,6 +152,7 @@ func (e *Engine) Sync(ctx context.Context, profileID, projectKey, scopeJQL strin
 
 	e.syncPermissions(ctx, profileID, projectKey)
 	e.syncCatalog(ctx, profileID, projectKey)
+	e.syncLookups(ctx, profileID, projectKey)
 
 	// What the project holds, before the profile's scope JQL and the
 	// incremental cut-off narrow it. maxResults of zero asks for the count
@@ -221,6 +222,14 @@ func (e *Engine) Sync(ctx context.Context, profileID, projectKey, scopeJQL strin
 		}
 		sum.Boards = &bsum
 	}
+	// After the boards pass, so a sprint that closed since the last sync is
+	// already closed in the cache and its report is rebuilt as one. The
+	// worklog read needs the username the connection test above stored.
+	emit(Progress{Phase: "issues", Fetched: sum.Fetched, Total: total, Stage: "Reading your worklog and sprint reports"})
+	if err := e.SyncWorklogs(ctx, profileID); err != nil {
+		log.Printf("tam: store the worklog for %s: %v", profileID, err)
+	}
+	e.syncReports(ctx, profileID)
 
 	sum.Elapsed = e.Now().Sub(start).Round(time.Millisecond).String()
 	emit(Progress{Phase: "issues", Fetched: sum.Fetched, Total: total, Done: true, Stage: "Done"})

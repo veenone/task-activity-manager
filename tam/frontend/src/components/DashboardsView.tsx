@@ -13,6 +13,7 @@ import {
 } from "../api";
 import type { Dashboard, DashboardBucket, Profile, Settings } from "../api";
 import { formatWhen, points, workDuration } from "../lib/format";
+import { keys } from "../queries/keys";
 
 // The Dashboards view: the saved Jira filters this profile has pinned, and
 // the figures each one last answered with.
@@ -47,20 +48,22 @@ export function DashboardsView() {
     queryFn: () => ListDashboards(activeId),
     enabled: activeId !== "",
   });
-  // The saved filters are Jira's, so this read can fail while the
-  // dashboards below still draw. Its failure is reported where the picker
-  // is, not over the figures.
+  // The saved filters, as the last sync stored them (#689), so opening the
+  // view asks Jira nothing. The read can still fail while the dashboards
+  // below draw, and its failure is reported where the picker is, not over
+  // the figures.
   const filters = useQuery({
-    queryKey: [activeId, "jiraFilters"],
+    queryKey: keys.jiraFilters(activeId),
     queryFn: () => ListJiraFilters(activeId),
     enabled: activeId !== "",
     retry: false,
   });
 
-  // Jira's own dashboards. The read is a signpost and its failure is
-  // reported beside where it would have drawn, not over the figures.
+  // Jira's own dashboards, stored by the sync like the filters. The read is
+  // a signpost and its failure is reported beside where it would have
+  // drawn, not over the figures.
   const jiraBoards = useQuery({
-    queryKey: [activeId, "jiraDashboards"],
+    queryKey: keys.jiraDashboards(activeId),
     queryFn: () => ListJiraDashboards(activeId),
     enabled: activeId !== "",
     retry: false,
@@ -171,6 +174,9 @@ export function DashboardsView() {
         </button>
         {filters.isError && (
           <span className="error-text">Saved filters could not be read: {errMsg(filters.error)}</span>
+        )}
+        {filters.data === null && (
+          <span className="muted small">Saved filters are not synced yet. Use Sync in the topbar.</span>
         )}
       </div>
 

@@ -37,6 +37,12 @@ export function invalidateProfileData(qc: QueryClient, profileId: string) {
     // the dialog and the type filter would otherwise hold a pre-sync list
     // for as long as the query stays fresh (#68).
     peopleKeys.projectTypes(profileId),
+    // The views read these from what a sync stored rather than from Jira
+    // (#689), so a sync is the one thing that changes them.
+    peopleKeys.subtaskType(profileId),
+    keys.linkTypes(profileId),
+    keys.jiraFilters(profileId),
+    keys.jiraDashboards(profileId),
     [profileId, "sprintReport"] as const,
     keys.worklogWeeks(profileId),
     // A sync is the only thing that rereads what the token may do.
