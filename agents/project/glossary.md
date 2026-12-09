@@ -57,6 +57,18 @@ Xray Test Manager, the app in `xtm/`. One of the three Agile Suite apps,
 released on its own under the `xtm/` tag prefix.
 _Avoid_: the test app, xray manager
 
+**Review session**:
+A prepared, run and closed review of a set of XTM tests (#697): its scope,
+a decision per test, and on close the pending changes those decisions make.
+Not TAM's ritual, which is a sprint ceremony, and not PIE's case, which is a
+saved shortlist of issues.
+_Avoid_: ritual (in XTM), review meeting, test review case
+
+**Review item**:
+One test in a review session, with the summary and status it had when it
+was scoped and the decision recorded on it.
+_Avoid_: review row, session test
+
 **Profile**:
 One connection to one Jira project, holding its URL, scope, and the ids its
 credentials are stored under. Everything local is keyed by profile.
