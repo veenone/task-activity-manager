@@ -148,6 +148,8 @@ On a demo profile, **Regenerate sample data** and **Clean sample data…** reset
 
 ![The Actions menu of a Test Plan, with Export to Excel](images/containers-13-export-excel.png)
 
+![The Actions menu of a Test Execution, with Export to Excel](images/containers-14-export-execution.png)
+
 ## Import JUnit results
 
 ### Into an existing execution
