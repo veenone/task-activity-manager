@@ -7,6 +7,7 @@ import { useGuarded, useGuardedSelect } from "../lib/unsavedEdit";
 import { dayOf } from "../lib/worklogWeek";
 import { useVersionIssues, useVersionSummaries } from "../queries/releases";
 import { IssueDetailPanel } from "./IssueDetailPanel";
+import { ReleaseContentsExport } from "./ReleaseContentsExport";
 import { ReleaseContentsView } from "./ReleaseContentsView";
 import { ReleaseImplemented } from "./ReleaseImplemented";
 import { ReleaseList } from "./ReleaseList";
@@ -109,6 +110,7 @@ export function ReleaseTimelineView() {
           <button type="button" className="btn" aria-pressed={mode === "timeline"} onClick={() => mode !== "timeline" && changeMode("timeline")}>Timeline</button>
           <button type="button" className="btn" aria-pressed={mode === "contents"} onClick={() => mode !== "contents" && changeMode("contents")}>Release contents</button>
         </div>
+        {mode === "contents" && <ReleaseContentsExport key={activeId} profileId={activeId} releases={all} today={today} />}
       </div>
       {scoped && <p className="muted small">Counts are of the issues TAM has synced. The profile's scope JQL may leave some of a release's issues out.</p>}
       <div className="epics-body">

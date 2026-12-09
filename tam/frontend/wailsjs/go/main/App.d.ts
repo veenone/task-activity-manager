@@ -11,6 +11,7 @@ import {profile} from '../models';
 import {ritualsync} from '../models';
 import {issuerepo} from '../models';
 import {issueexport} from '../models';
+import {releaseexport} from '../models';
 import {reportout} from '../models';
 import {boardrepo} from '../models';
 import {settings} from '../models';
@@ -112,6 +113,8 @@ export function ExportDependencies(arg1:string,arg2:issueexport.DependencyScope,
 export function ExportDiagnostics():Promise<string>;
 
 export function ExportProfile(arg1:string):Promise<string>;
+
+export function ExportReleaseContents(arg1:string,arg2:Array<releaseexport.Release>):Promise<string>;
 
 export function ExportSprintReportPPTX(arg1:reportout.Document):Promise<string>;
 
