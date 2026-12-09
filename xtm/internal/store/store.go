@@ -18,7 +18,7 @@ import (
 )
 
 // schemaVersion is bumped whenever the schema changes.
-const schemaVersion = 59
+const schemaVersion = 60
 
 // SchemaVersion returns the schema version this build writes — surfaced in the
 // diagnostics view (FR-12.4).
@@ -1552,6 +1552,18 @@ func applyMigrations(db *sql.DB) error {
 	if current < 59 {
 		if _, err := db.Exec(reviewSchema); err != nil {
 			return fmt.Errorf("v59 create review sessions: %w", err)
+		}
+	}
+	// v60: the Confluence page each review session and index page was
+	// published to (#697 Phase 2).
+	if current < 60 {
+		for _, q := range reviewPageColumns {
+			if _, err := db.Exec(q); err != nil && !strings.Contains(err.Error(), "duplicate column") {
+				return fmt.Errorf("v60 add review page columns: %w", err)
+			}
+		}
+		if _, err := db.Exec(reviewIndexSchema); err != nil {
+			return fmt.Errorf("v60 create review index pages: %w", err)
 		}
 	}
 	return nil

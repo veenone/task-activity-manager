@@ -70,6 +70,7 @@ func TestPurgeProfileLeavesNoProfileRowBehind(t *testing.T) {
 		"test_run_iteration_step",
 		"review_session",
 		"review_item",
+		"review_index_page",
 	} {
 		if !containsTable(tables, want) {
 			t.Errorf("profile-keyed tables missing %s", want)

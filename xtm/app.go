@@ -71,6 +71,9 @@ type App struct {
 	dbPath         string
 	logPath        string
 	startupErr     string
+	// demoSpaces holds a demo profile's Confluence space in memory, by
+	// profile id, so review sessions publish in demo mode (#697).
+	demoSpaces sync.Map
 
 	// statusCache holds the per-profile workflow status list fetched from Jira,
 	// for the session — workflow config rarely changes, so one fetch is enough.
@@ -649,6 +652,11 @@ func (a *App) DeleteProfile(id string) error {
 	}
 	if err := a.creds.Delete(id); err != nil {
 		log.Printf("xtm: delete credentials for %s: %v", id, err)
+	}
+	// A profile without Confluence has no second credential, so a miss here
+	// is routine.
+	if err := a.creds.Delete(profile.ConfluenceCredentialID(id)); err != nil {
+		log.Printf("xtm: delete Confluence credentials for %s: %v", id, err)
 	}
 	// A profile can own more than one connection (a Kiwi profile's bug
 	// connection). Each has its OWN credential keyed by its connection id, so

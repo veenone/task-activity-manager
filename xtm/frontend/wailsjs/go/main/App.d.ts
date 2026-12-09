@@ -15,6 +15,7 @@ import {coveragepublish} from '../models';
 import {settings} from '../models';
 import {spellcheck} from '../models';
 import {importfile} from '../models';
+import {confluence} from '../models';
 
 export function AddCalledTestStep(arg1:string,arg2:string,arg3:string):Promise<testrepo.Step>;
 
@@ -97,6 +98,8 @@ export function CommitPendingChangesByIDs(arg1:string,arg2:Array<number>):Promis
 export function ComponentIssueCount(arg1:string,arg2:string):Promise<number>;
 
 export function ComputeBridgeGap(arg1:string,arg2:string):Promise<Array<bridge.Gap>>;
+
+export function ConfluenceSettings(arg1:string):Promise<profile.ConfluenceConfig>;
 
 export function ContainerTestsMatching(arg1:string,arg2:string,arg3:string):Promise<Array<string>>;
 
@@ -448,6 +451,10 @@ export function PreviewImport(arg1:string,arg2:boolean):Promise<importfile.Previ
 
 export function PublishCoverageGroups(arg1:string,arg2:string):Promise<coveragepublish.Result>;
 
+export function PublishReviewIndex(arg1:string,arg2:string,arg3:Array<string>,arg4:boolean):Promise<confluence.Outcome>;
+
+export function PublishReviewSession(arg1:string,arg2:string,arg3:boolean):Promise<confluence.Outcome>;
+
 export function PublishToTarget(arg1:string,arg2:string,arg3:string):Promise<bridge.PublishResult>;
 
 export function ReadLog(arg1:number):Promise<string>;
@@ -517,6 +524,8 @@ export function SeedSampleContainers(arg1:string):Promise<testrepo.SeedResult>;
 export function SetCRDecision(arg1:string,arg2:string,arg3:string,arg4:string,arg5:string):Promise<void>;
 
 export function SetCanonicalMembers(arg1:string,arg2:string,arg3:Array<string>):Promise<void>;
+
+export function SetConfluenceSettings(arg1:string,arg2:profile.ConfluenceConfig,arg3:string):Promise<void>;
 
 export function SetContainerEnvironments(arg1:string,arg2:string,arg3:Array<string>):Promise<void>;
 

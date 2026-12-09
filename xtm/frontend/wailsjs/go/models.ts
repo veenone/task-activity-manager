@@ -484,6 +484,27 @@ export namespace componentadmin {
 
 }
 
+export namespace confluence {
+	
+	export class Outcome {
+	    title: string;
+	    pageId: string;
+	    ask: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Outcome(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.title = source["title"];
+	        this.pageId = source["pageId"];
+	        this.ask = source["ask"];
+	    }
+	}
+
+}
+
 export namespace connection {
 	
 	export class Connection {
@@ -1632,6 +1653,26 @@ export namespace main {
 
 export namespace profile {
 	
+	export class ConfluenceConfig {
+	    baseURL: string;
+	    spaceKey: string;
+	    rootPageID: string;
+	    reportsSpaceKey: string;
+	    reportsRootPageID: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new ConfluenceConfig(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.baseURL = source["baseURL"];
+	        this.spaceKey = source["spaceKey"];
+	        this.rootPageID = source["rootPageID"];
+	        this.reportsSpaceKey = source["reportsSpaceKey"];
+	        this.reportsRootPageID = source["reportsRootPageID"];
+	    }
+	}
 	export class Profile {
 	    id: string;
 	    name: string;
@@ -1842,6 +1883,7 @@ export namespace reviewsession {
 	    createdAt: string;
 	    updatedAt: string;
 	    closedAt: string;
+	    confluencePageId: string;
 	    itemCount: number;
 	    decidedCount: number;
 	    items: Item[];
@@ -1868,6 +1910,7 @@ export namespace reviewsession {
 	        this.createdAt = source["createdAt"];
 	        this.updatedAt = source["updatedAt"];
 	        this.closedAt = source["closedAt"];
+	        this.confluencePageId = source["confluencePageId"];
 	        this.itemCount = source["itemCount"];
 	        this.decidedCount = source["decidedCount"];
 	        this.items = this.convertValues(source["items"], Item);

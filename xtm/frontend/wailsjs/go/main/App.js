@@ -166,6 +166,10 @@ export function ComputeBridgeGap(arg1, arg2) {
   return window['go']['main']['App']['ComputeBridgeGap'](arg1, arg2);
 }
 
+export function ConfluenceSettings(arg1) {
+  return window['go']['main']['App']['ConfluenceSettings'](arg1);
+}
+
 export function ContainerTestsMatching(arg1, arg2, arg3) {
   return window['go']['main']['App']['ContainerTestsMatching'](arg1, arg2, arg3);
 }
@@ -866,6 +870,14 @@ export function PublishCoverageGroups(arg1, arg2) {
   return window['go']['main']['App']['PublishCoverageGroups'](arg1, arg2);
 }
 
+export function PublishReviewIndex(arg1, arg2, arg3, arg4) {
+  return window['go']['main']['App']['PublishReviewIndex'](arg1, arg2, arg3, arg4);
+}
+
+export function PublishReviewSession(arg1, arg2, arg3) {
+  return window['go']['main']['App']['PublishReviewSession'](arg1, arg2, arg3);
+}
+
 export function PublishToTarget(arg1, arg2, arg3) {
   return window['go']['main']['App']['PublishToTarget'](arg1, arg2, arg3);
 }
@@ -1004,6 +1016,10 @@ export function SetCRDecision(arg1, arg2, arg3, arg4, arg5) {
 
 export function SetCanonicalMembers(arg1, arg2, arg3) {
   return window['go']['main']['App']['SetCanonicalMembers'](arg1, arg2, arg3);
+}
+
+export function SetConfluenceSettings(arg1, arg2, arg3) {
+  return window['go']['main']['App']['SetConfluenceSettings'](arg1, arg2, arg3);
 }
 
 export function SetContainerEnvironments(arg1, arg2, arg3) {

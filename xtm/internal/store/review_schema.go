@@ -48,3 +48,24 @@ CREATE TABLE IF NOT EXISTS review_item (
 	PRIMARY KEY (profile_id, session_id, test_key)
 );
 `
+
+// reviewPageColumns record the Confluence page a closed session was published
+// to and the version XTM wrote, so the next publish updates that page and
+// notices an edit made in Confluence (#697 Phase 2).
+var reviewPageColumns = []string{
+	`ALTER TABLE review_session ADD COLUMN confluence_page_id TEXT NOT NULL DEFAULT ''`,
+	`ALTER TABLE review_session ADD COLUMN confluence_version INTEGER NOT NULL DEFAULT 0`,
+}
+
+// reviewIndexSchema records each index page a collection of sessions was
+// published to, by its title, for the same reason.
+const reviewIndexSchema = `
+CREATE TABLE IF NOT EXISTS review_index_page (
+	profile_id   TEXT NOT NULL,
+	title        TEXT NOT NULL,
+	page_id      TEXT NOT NULL,
+	version      INTEGER NOT NULL,
+	published_at TEXT NOT NULL,
+	PRIMARY KEY (profile_id, title)
+);
+`
