@@ -299,6 +299,12 @@ jobs for TAM. The instruction gate fails when an app carrying a `wails.json`
 has no matching prefix, so a new app cannot be left unreleasable without
 anything saying so. See README for the artifact table.
 
+After the tag is pushed, roll `docs/roadmap.md` forward for that app: move the
+items that shipped out, set its heading to the next version, and keep what did
+not make it. Close the released GitHub milestone, open one for the next version
+under the same name, and move the unshipped issues to it. The roadmap gate (`instruction-gate.roadmap.test.ts`) fails once
+the release stamps `wails.json` with the version the roadmap still names.
+
 ## Current status
 
 **1.9.0 released; 1.10.0 in development.** Feature-complete for Xray on Jira DC
