@@ -5,8 +5,8 @@ Issue: [#697](https://github.com/veenone/task-activity-manager/issues/697)
 XTM could record one test's review verdict (`test_review`, committed as a Jira
 comment) but had nothing around it: no scope, no walk-through, and no record
 of the meeting. A review session adds those. This document covers Phase 1:
-sessions, the run view, close, and the Excel export. Confluence publishing
-(Phase 2) and series (Phase 3) are described in the issue.
+sessions, the run view, close, and the Excel export, and Phase 2, Confluence
+publishing. Series (Phase 3) are described in the issue.
 
 ## Goals
 
@@ -84,6 +84,37 @@ would need a repository-level transaction that does not exist today.
 `EditTestField` accepts `fix_versions` for this (a JSON array), and
 `jira.FieldsForJira` sends it as `fixVersions` on commit.
 
+## Confluence (Phase 2)
+
+Three pieces moved to core so that PIE and XTM run one copy:
+
+- `confluence.Publish` is PIE's one-way publisher. The app passes a
+  `Publication` with the `Record` it stored, or none, and gets back the
+  `Record` to store. It asks rather than writes when a page with the title
+  exists that the app did not write, or the recorded page's version moved
+  since the app wrote it. A recorded page that Confluence no longer has is
+  written again. PIE's `report.Publish` delegates to it, and PIE's publish
+  tests pass unchanged.
+- `Manager.SaveConfluence` holds the settings rules from PIE's
+  `SetConfluenceSettings`. A new URL needs its own token and calls the app's
+  `forgetPages`, since recorded page ids mean nothing on another Confluence.
+- `confluence.Escape` is PIE's storage-format escape.
+
+`confluence.MemorySpace` is an in-memory space for tests and for XTM's demo
+mode, where `App.reviewPages` keeps one per demo profile.
+
+XTM records a session's page in `review_session.confluence_page_id` and
+`confluence_version`, and an index page in `review_index_page` by title (schema
+v60, in the purge list). `Service.Publish` refuses a session that is not
+closed. Its page title carries the close date, so the sessions of a recurring
+review do not collide. `Service.PublishIndex` links each session's page by title
+with an `ac:link`, and refuses while any of them is unpublished.
+`Service.ForgetPages` clears both records.
+
+The settings are core's `confluence_profile` row, shared with TAM. The form
+saves the whole row, so TAM's reports space survives an edit made in XTM.
+XTM's `DeleteProfile` now deletes the Confluence token too.
+
 ## Tests
 
 - `xtm/internal/reviewsession/*_test.go` use a real store and repository:
@@ -94,4 +125,9 @@ would need a repository-level transaction that does not exist today.
   schema file in `xtm/internal/store`, not only `store.go`.
 - `xtm/frontend/src/components/reviews/reviews.test.tsx` covers the decision
   defaults, the close confirmation, the closed record, the export, and
-  adding from Browse.
+  adding from Browse, and publishing with and without the user's yes.
+- Phase 2: `core/confluence/publish_test.go`, `escape_test.go`,
+  `core/profile/confluence_settings_test.go`,
+  `xtm/internal/reviewsession/publish_test.go`,
+  `xtm/app_review_confluence_test.go` (the token goes with the profile), and
+  `ProfileForm.confluence.test.tsx`.

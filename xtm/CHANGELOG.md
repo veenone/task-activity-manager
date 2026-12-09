@@ -10,6 +10,14 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 
 ### Added
 
+- Review sessions publish to Confluence (#697). A closed session has
+  **Publish to Confluence**, and ticked sessions publish as an index page that
+  links each one. Publishing is one way: XTM asks before it takes over a page
+  it did not write or replaces an edit made in Confluence. The Confluence URL,
+  space, parent page and token are set in the profile form and are the same
+  settings TAM uses for the profile. Deleting a profile now also deletes its
+  Confluence token.
+
 - **Reviews**, a new view for review sessions (#697). A test leader prepares a
   session with the statuses it reviews, a Test Plan, and what approve and
   rework do (status, labels, fix versions); adds tests from Browse with

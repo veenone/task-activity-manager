@@ -9,6 +9,8 @@ import {
   AddTestsToReviewSession as addBinding,
   DecideReviewItem as decideBinding,
   CloseReviewSession as closeBinding,
+  PublishReviewSession as publishBinding,
+  PublishReviewIndex as publishIndexBinding,
 } from "../../wailsjs/go/main/App";
 import { reviewsession } from "../../wailsjs/go/models";
 
@@ -17,6 +19,8 @@ export {
   RemoveTestFromReviewSession,
   StartReviewSession,
   ExportReviewSessions,
+  ConfluenceSettings,
+  SetConfluenceSettings,
 } from "../../wailsjs/go/main/App";
 
 // Decision on a review item; "" is undecided, which closes like defer.
@@ -57,6 +61,8 @@ export interface ReviewSession {
   createdAt: string;
   updatedAt: string;
   closedAt: string;
+  // The Confluence page a closed session was published to, or "".
+  confluencePageId: string;
   itemCount: number;
   decidedCount: number;
   items: ReviewItem[];
@@ -85,6 +91,22 @@ export interface ReviewAddResult {
 export interface ReviewCloseResult {
   applied: string[];
   skipped: ReviewRefusal[];
+}
+
+// PublishOutcome mirrors confluence.Outcome: a publish that wrote pageId, or
+// one that stopped at ask and wrote nothing.
+export interface PublishOutcome {
+  title: string;
+  pageId: string;
+  ask: string;
+}
+
+export function PublishReviewSession(profileId: string, id: string, confirmed: boolean): Promise<PublishOutcome> {
+  return publishBinding(profileId, id, confirmed);
+}
+
+export function PublishReviewIndex(profileId: string, title: string, ids: string[], confirmed: boolean): Promise<PublishOutcome> {
+  return publishIndexBinding(profileId, title, ids, confirmed);
 }
 
 export function ListReviewSessions(profileId: string): Promise<ReviewSession[]> {
@@ -142,6 +164,7 @@ export const emptySession: ReviewSession = {
   createdAt: "",
   updatedAt: "",
   closedAt: "",
+  confluencePageId: "",
   itemCount: 0,
   decidedCount: 0,
   items: [],

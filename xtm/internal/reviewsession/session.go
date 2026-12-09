@@ -45,9 +45,11 @@ type Session struct {
 	CreatedAt          string   `json:"createdAt"`
 	UpdatedAt          string   `json:"updatedAt"`
 	ClosedAt           string   `json:"closedAt"`
-	ItemCount          int      `json:"itemCount"`
-	DecidedCount       int      `json:"decidedCount"`
-	Items              []Item   `json:"items"`
+	// ConfluencePageID is the page a closed session was published to, or "".
+	ConfluencePageID string `json:"confluencePageId"`
+	ItemCount        int    `json:"itemCount"`
+	DecidedCount     int    `json:"decidedCount"`
+	Items            []Item `json:"items"`
 }
 
 // Service reads and writes review sessions for every profile.
@@ -81,14 +83,14 @@ func decodeList(s string) []string {
 
 const sessionColumns = `id, title, state, facilitator, participants, eligible_statuses,
 	target_plan, approve_status, approve_labels, approve_fix_versions, rework_status,
-	rework_label, notes, created_at, updated_at, closed_at`
+	rework_label, notes, created_at, updated_at, closed_at, confluence_page_id`
 
 func scanSession(row interface{ Scan(...any) error }) (Session, error) {
 	var s Session
 	var eligible, labels, fixVersions string
 	err := row.Scan(&s.ID, &s.Title, &s.State, &s.Facilitator, &s.Participants, &eligible,
 		&s.TargetPlan, &s.ApproveStatus, &labels, &fixVersions, &s.ReworkStatus,
-		&s.ReworkLabel, &s.Notes, &s.CreatedAt, &s.UpdatedAt, &s.ClosedAt)
+		&s.ReworkLabel, &s.Notes, &s.CreatedAt, &s.UpdatedAt, &s.ClosedAt, &s.ConfluencePageID)
 	s.EligibleStatuses, s.ApproveLabels, s.ApproveFixVersions =
 		decodeList(eligible), decodeList(labels), decodeList(fixVersions)
 	s.Items = []Item{}
@@ -109,7 +111,7 @@ func (s *Service) Defaults(profileID string) (Session, error) {
 		return Session{}, fmt.Errorf("read review defaults: %w", err)
 	}
 	latest.ID, latest.Title, latest.State, latest.Notes = "", "", "", ""
-	latest.CreatedAt, latest.UpdatedAt, latest.ClosedAt = "", "", ""
+	latest.CreatedAt, latest.UpdatedAt, latest.ClosedAt, latest.ConfluencePageID = "", "", "", ""
 	return latest, nil
 }
 
@@ -121,7 +123,7 @@ func (s *Service) Create(profileID string, in Session) (Session, error) {
 	}
 	in.ID, in.State, in.CreatedAt = uuid.NewString(), StateDraft, now()
 	_, err := s.db.Exec(`INSERT INTO review_session (profile_id, `+sessionColumns+`)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', '')`,
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', '', '')`,
 		profileID, in.ID, in.Title, in.State, in.Facilitator, in.Participants,
 		encodeList(in.EligibleStatuses), in.TargetPlan, in.ApproveStatus,
 		encodeList(in.ApproveLabels), encodeList(in.ApproveFixVersions),
