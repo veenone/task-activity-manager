@@ -1,21 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent, MouseEvent } from "react";
-import { RowLead, toPlainText } from "@agile-suite/core";
 import type { RowPlace } from "@agile-suite/core";
 import type { Issue, SprintDetail } from "../api";
-import { MAX_CARDS_PER_VIEW, UNASSIGNED_SPRINT_STATE } from "../api";
-import { UNASSIGNED_LABEL, groupByAssignee } from "../lib/sprintGroups";
-import { rowIdOf, visibleRows } from "../lib/sprintRows";
+import { UNASSIGNED_SPRINT_STATE } from "../api";
+import { drawnIssues, rowIdOf, visibleRows } from "../lib/sprintRows";
 import type { TreeRow } from "../lib/sprintRows";
-import { plural, points } from "../lib/format";
+import { sprintNotes } from "../lib/sprintProgress";
 import { keyColumnWidth } from "../lib/keyColumn";
 import { typeChipLabel } from "../lib/typeChip";
 import { typeColumnWidth } from "../lib/typeColumn";
-import { JiraStatus } from "@agile-suite/core";
 import { MOVED_FLASH_MS } from "../lib/flash";
-import { TypeChip } from "./TypeChip";
-import { SubtaskToggle } from "./SubtaskToggle";
-import { drawnParents, familyPlace, subtaskCounts, visibleFamilyIssues } from "../lib/issueFamilies";
+import { drawnParents, familyPlace, subtaskCounts } from "../lib/issueFamilies";
+import { SprintIssueRow } from "./SprintIssueRow";
 import { SprintRow } from "./SprintRow";
 import { CARD_MENU_CLASS } from "./CardMoveMenu";
 
@@ -24,8 +20,8 @@ interface Props {
   onCollapsedIssuesChange?: (updater: (prev: Set<string>) => Set<string>) => void;
   details: SprintDetail[];
   // drawn is how many cards each sprint held before the view filtered it,
-  // by row id. Only the "more cards are in this list than the view draws"
-  // line reads it: that line is about the read stopping at its card budget,
+  // by row id. Only the "more cards are in this sprint than the view draws"
+  // note reads it: that note is about the read stopping at its card budget,
   // so counting the rows a filter removed into it would blame the cap for
   // the user's own choice. Absent, every detail is taken as unfiltered.
   drawn?: ReadonlyMap<string, number>;
@@ -244,119 +240,42 @@ export function SprintList({
   }
 
   function issueRow(issue: Issue, scope: string, place: RowPlace) {
-    const nested = place !== "root";
     const row: TreeRow = { id: issue.key, kind: "issue", scope, parentKey: place === "child" ? issue.parentKey : undefined };
-    const isChecked = checked.has(issue.key);
-    const summary = toPlainText(issue.summary, "summary");
     return (
-      <div
+      <SprintIssueRow
         key={issue.key}
-        role="treeitem"
-        aria-selected={issue.key === selectedKey}
-        aria-label={`${issue.key} ${summary}`}
-        aria-level={nested ? 3 : 2}
-        aria-expanded={counts.has(issue.key) ? !collapsed.has(issue.key) : undefined}
-        tabIndex={focusId === issue.key ? 0 : -1}
-        data-tree-index={indexOf.get(issue.key)}
-        data-tree-key={issue.key}
-        className={`folder-item sprint-issue-row${issue.key === selectedKey ? " folder-selected" : ""}`}
+        issue={issue}
+        place={place}
+        index={indexOf.get(issue.key)}
+        selected={issue.key === selectedKey}
+        checked={checked.has(issue.key)}
+        focused={focusId === issue.key}
+        subtasks={counts.get(issue.key) ?? 0}
+        expanded={!collapsed.has(issue.key)}
+        onToggleChildren={() => toggleChildren(issue.key)}
+        onCheck={() => onCheck(issue.key)}
         onClick={(e) => clickIssue(e, row)}
         onKeyDown={(e) => onKeyDown(e, row)}
-      >
-        <input
-          type="checkbox"
-          className="sprint-check"
-          // Out of the tab order: the tree is one tab stop, and a checkbox
-          // per card would make it one stop per card. Space on the row is
-          // what checks it from the keyboard.
-          tabIndex={-1}
-          checked={isChecked}
-          aria-label={`Check ${issue.key}`}
-          onClick={(e) => e.stopPropagation()}
-          onChange={() => onCheck(issue.key)}
-        />
-        <TypeChip type={issue.type} />
-        <span className="sprint-cell epic-cell-key accent-text" title={issue.key}>{issue.key}</span>
-        <span className="sprint-cell epic-cell-summary row-summary">
-          <RowLead
-            place={place}
-            toggle={<SubtaskToggle issueKey={issue.key} count={counts.get(issue.key) ?? 0} expanded={!collapsed.has(issue.key)} onToggle={() => toggleChildren(issue.key)} />}
-          />
-          <span className="row-summary-text" title={summary}>{summary}</span>
-          {/* The band above names one person and a subtask lands in its
-              parent's band whoever owns it, so this is the one row whose
-              owner the band gets wrong. It sits outside the text now: the
-              summary is the only part that clips. */}
-          {nested && <small className="subtask-assignee">{issue.assignee || UNASSIGNED_LABEL}</small>}
-        </span>
-        <span className="sprint-cell">
-          <JiraStatus status={issue.status} category={issue.statusCategory} />
-        </span>
-        <span className="sprint-cell epic-cell-points">{issue.storyPoints ?? "-"}</span>
-        {issue.pending && <span className="pending-dot" role="img" aria-label="Pending changes" />}
+      />
+    );
+  }
+
+  // body is an open sprint's cards, in board order, and one short line when
+  // it has none. The caveats on its figures are in the notes under the tree.
+  function body(detail: SprintDetail, id: string) {
+    const parents = drawnParents(detail.issues);
+    return (
+      <div className="folder-children" role="group">
+        {drawnIssues(detail, collapsed).map((issue) => issueRow(issue, id, familyPlace(issue, parents)))}
+        {detail.total === 0 && <p className="muted small sprint-empty">{emptyLine(detail)}</p>}
       </div>
     );
   }
 
-  function body(detail: SprintDetail, id: string) {
-    const isSprint = detail.state !== UNASSIGNED_SPRINT_STATE;
-    // The gap between what this node holds and what the view drew of it,
-    // which is the one thing issues.length is the right number for: the
-    // read spends one card budget across every sprint and the unassigned
-    // node together, so a node whose share ran out draws fewer cards than
-    // it counted. Every other number on this screen comes from total.
-    const notDrawn = detail.total - (drawn?.get(id) ?? detail.issues.length);
-    return (
-      <div className="folder-children sprint-children" role="group">
-        {isSprint && (
-          <p className="muted small sprint-goal">
-            {detail.goal || "No goal recorded yet; refresh the board."}
-          </p>
-        )}
-        {groupByAssignee(detail.issues).map((group) => {
-          const parents = drawnParents(group.issues);
-          return (
-          <div key={group.id || "sprint-unassigned"}>
-            {/* A band heading, and not a tree item: it labels the cards
-                under it and does nothing when clicked, so putting it in the
-                tree would give the keyboard a stop that leads nowhere. */}
-            <div className="sprint-group" role="presentation">
-              <span className="sprint-group-name">{group.label}</span>
-              <span className="muted small">
-                {plural(group.issues.length, "card", "cards")}
-                {group.points > 0 ? `, ${points(group.points)} pts` : ""}
-              </span>
-            </div>
-            {visibleFamilyIssues(group.issues, collapsed).map((issue) => issueRow(issue, id, familyPlace(issue, parents)))}
-          </div>
-          );
-        })}
-        {detail.total === 0 && (
-          <p className="muted small">
-            {detail.notSynced > 0
-              ? `Nothing here has been synced. ${plural(detail.notSynced, "card is", "cards are")} in it but not in this cache.`
-              : !isSprint
-                ? "Every card on this board is in a sprint."
-                : detail.membershipCached
-                  ? "Nothing is in this sprint."
-                  : "This sprint's cards have not been read yet. A closed sprint's membership is read once and kept, and a board with a long history is filled in over several syncs."}
-          </p>
-        )}
-        {notDrawn > 0 && (
-          <p className="muted small">
-            {`${plural(notDrawn, "card", "cards")} more ${notDrawn === 1 ? "is" : "are"} in this list than the view draws: the read stops at ${MAX_CARDS_PER_VIEW.toLocaleString()} cards across every sprint together.`}
-          </p>
-        )}
-        {detail.total > 0 && detail.notSynced > 0 && (
-          <p className="muted small">
-            {`${plural(detail.notSynced, "card", "cards")} in this list ${detail.notSynced === 1 ? "has" : "have"} not been synced, so ${detail.notSynced === 1 ? "it is" : "they are"} counted nowhere above.`}
-          </p>
-        )}
-      </div>
-    );
-  }
+  const notes = sprintNotes(details, drawn);
 
   return (
+    <>
     <div
       className="folder-tree sprint-tree"
       aria-label="Sprints"
@@ -394,5 +313,19 @@ export function SprintList({
         );
       })}
     </div>
+    {notes.length > 0 && (
+      <ul className="sprint-notes muted small" aria-label="Notes on these figures">
+        {notes.map((note) => <li key={note}>{note}</li>)}
+      </ul>
+    )}
+    </>
   );
+}
+
+// emptyLine is what an open sprint with no cards says, in one short line.
+function emptyLine(detail: SprintDetail): string {
+  if (detail.notSynced > 0) return "Nothing here has been synced yet.";
+  if (detail.state === UNASSIGNED_SPRINT_STATE) return "Every card on this board is in a sprint.";
+  if (detail.membershipCached) return "Nothing is in this sprint.";
+  return "This sprint's cards have not been read yet. A later sync fills them in.";
 }

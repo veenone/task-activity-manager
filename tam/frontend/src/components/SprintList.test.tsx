@@ -75,7 +75,9 @@ describe("SprintList", () => {
     await user.keyboard("{ArrowLeft}");
     expect(screen.queryByRole("treeitem", { name: "TAM-NEW-1 Wire input" })).not.toBeInTheDocument();
     expect(parent).toHaveAttribute("aria-expanded", "false");
-    await user.keyboard("{ArrowDown}");
+    // Board order puts PLAT-409 above the parent, and the collapsed subtask
+    // is no longer a stop between them.
+    await user.keyboard("{ArrowUp}");
     expect(screen.getByRole("treeitem", { name: `${KEYS.key} ${KEYS.summary}` })).toHaveFocus();
     await user.click(screen.getByRole("button", { name: `Expand subtasks of ${PROMO.key}` }));
     expect(screen.getByRole("treeitem", { name: "TAM-NEW-1 Wire input" })).toBeInTheDocument();
@@ -129,42 +131,31 @@ describe("SprintList", () => {
     expect(await screen.findByText("Apply promo code")).toBeInTheDocument();
   });
 
-  it("renders the goal under the sprint, and says so when the column is still empty", async () => {
-    const user = userEvent.setup();
+  it("draws an open sprint's goal once, on its row, and not again above its cards", async () => {
     renderList();
-    // The goal is on the row as well as under the expanded sprint now, so
-    // an unscoped query finds it twice once a sprint is open. The row's
-    // copy is the clipped one; the group's is the one with a line to
-    // itself and with wording for a sprint that has no goal at all.
     const group = await screen.findByRole("group");
-    expect(within(group).getByText("Ship checkout")).toBeInTheDocument();
-    await user.click(screen.getByRole("treeitem", { name: /^Sprint 13, Future/ }));
-    // A sprint cached before the goal column existed reads as having no
-    // goal, and a refresh is what tells the two apart.
-    expect(screen.getByText("No goal recorded yet; refresh the board.")).toBeInTheDocument();
+    expect(screen.getAllByText("Ship checkout")).toHaveLength(1);
+    expect(within(group).queryByText("Ship checkout")).not.toBeInTheDocument();
   });
 
-  it("bands the cards by assignee without making a band something to land on", async () => {
+  it("gives every card its own owner and draws no band headings or per-person counts", async () => {
     renderList();
-    const band = await screen.findByText("R. Anand");
-    expect(band.closest("[role='presentation']")).not.toBeNull();
-    // The cards are the only tree items under a sprint, so the tree stays
-    // two levels deep and nothing lands focus on a heading that does
-    // nothing when it is activated.
-    expect(screen.queryByRole("treeitem", { name: /R. Anand/ })).not.toBeInTheDocument();
-    expect(screen.getByRole("treeitem", { name: "PLAT-412 Apply promo code" })).toBeInTheDocument();
+    const group = await screen.findByRole("group");
+    // The assignee bands made the tree three levels deep under a sprint and
+    // printed a count per person beside the sprint's own. Each card says who
+    // owns it instead, the way a Backlog row does, "-" for nobody.
+    expect(within(screen.getByRole("treeitem", { name: "PLAT-412 Apply promo code" })).getByText("R. Anand")).toBeInTheDocument();
+    expect(screen.getByRole("treeitem", { name: "PLAT-347 Write retro notes" }).querySelector(".sprint-cell-assignee")).toHaveTextContent(/^-$/);
+    expect(group.querySelector(".sprint-group")).toBeNull();
+    expect(within(group).queryByText(/\d+ cards?\b/)).not.toBeInTheDocument();
   });
 
-  it("orders the bands by points and puts the cards nobody owns last", async () => {
-    renderList();
-    await screen.findByText("Apply promo code");
-    const bands = screen
-      .getAllByRole("presentation")
-      .filter((b) => b.classList.contains("sprint-group"))
-      .map((b) => b.textContent);
-    expect(bands[0]).toContain("R. Anand");
-    expect(bands[1]).toContain("M. Ortiz");
-    expect(bands[2]).toContain("Unassigned");
+  it("draws the cards in board order rather than regrouped by owner", async () => {
+    renderList([detail({ issues: [RETRO, KEYS, PROMO] })]);
+    const group = await screen.findByRole("group");
+    expect(within(group).getAllByRole("treeitem").map((r) => r.getAttribute("data-tree-key"))).toEqual([
+      "PLAT-347", "PLAT-409", "PLAT-412",
+    ]);
   });
 
   it("checks a card with Space and selects one with Enter", async () => {
@@ -196,13 +187,17 @@ describe("SprintList", () => {
   it("says how much of a sprint it did not draw, counting what the sprint holds", async () => {
     // The read spends one card budget across every sprint together, so a
     // sprint whose share ran out draws fewer cards than it counted.
+    // The note sits under the tree, not inside it: a caveat is not a card,
+    // and the tree is what the keyboard walks.
     renderList([detail({ issues: [PROMO], total: 40, truncated: true })]);
-    expect(await screen.findByText(/39 cards more are in this list than the view draws/)).toBeInTheDocument();
+    const note = await screen.findByText(/Sprint 12: 39 more cards are in this sprint than the view draws/);
+    expect(note.closest("[role='tree']")).toBeNull();
   });
 
   it("says when a sprint holds keys the cache does not, which is a different gap", async () => {
     renderList([detail({ issues: [PROMO], notSynced: 3 })]);
-    expect(await screen.findByText(/3 cards in this list have not been synced/)).toBeInTheDocument();
+    const note = await screen.findByText(/Sprint 12: 3 cards in this sprint have not been synced/);
+    expect(note.closest("[role='tree']")).toBeNull();
   });
 
   it("says a closed sprint has not been read yet rather than calling it empty", async () => {
