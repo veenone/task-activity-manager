@@ -12,6 +12,13 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 
 - **Start from** offers a **Copy of** any PIE profile, with its Confluence settings, field names and saved queries. The token is reused only on the same Jira server (#698).
 
+### Changed
+
+- Publishing a cycle runs through the shared one-way publisher in core, which
+  XTM uses too (#697). Nothing changes in how PIE publishes. The message for a
+  Confluence URL without a space key now reads "enter the space key the pages
+  go to".
+
 ## [0.2.0] - 2026-12-06
 
 ### Added

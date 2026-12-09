@@ -78,6 +78,12 @@ export function BulkToolbar({ s }: { s: AppState }) {
               Requirements…
             </button>
           )}
+          <button
+            className="btn btn-primary"
+            onClick={() => openModal("addToReview")}
+          >
+            Add to review…
+          </button>
           {REVIEW_ENABLED && (
             <button
               className="btn btn-primary"

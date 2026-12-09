@@ -27,6 +27,7 @@ export type ModalId =
   | "bulkPreconditions"
   | "bulkRequirements"
   | "bulkReview"
+  | "addToReview"
   | "diagnostics"
   | "about"
   | "syncHistory"

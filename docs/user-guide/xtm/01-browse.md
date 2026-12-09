@@ -145,6 +145,7 @@ The new test gets a temporary key such as `NEW-5`, and a banner says it has not 
    - **Replace step text…** finds and replaces text in the steps.
    - **Bulk transition…** moves every selected test through a workflow transition.
    - **Allocate…** adds the tests to a Test Set, Plan or Execution.
+   - **Add to review…** adds them to a review session (see [Reviews](14-reviews.md)).
    - **Move to folder…** moves them to another folder.
    - **Preconditions…** and **Requirements…** link or unlink in bulk.
 

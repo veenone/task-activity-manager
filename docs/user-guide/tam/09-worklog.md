@@ -59,6 +59,10 @@ Every entry in the day panel has **Edit**. For an entry that is still pending, y
 
 An entry Jira already holds has **Edit** and **Delete**. Editing changes its time, start and comment; Jira cannot move an entry to another issue. Deleting asks first and names the entry. Both are pending changes: the day totals and **Days to fill** count them straight away, **Discard** takes them back, and they reach Jira when you commit. An entry waiting to be deleted says **To be deleted on Commit**.
 
+![The day panel, with Edit and Delete on an entry and one waiting to be deleted](images/worklog-04-entries.png)
+
+![Editing an entry's time and comment](images/worklog-05-edit.png)
+
 Before sending a change, Commit reads the entry again. If its time, start or comment changed in Jira since you read it, or the entry is gone, nothing is written and the commit reports a conflict. Discard the change, then make it again on the entry as it now stands.
 
 **Edit** and **Delete** need the Jira permissions Edit Own Worklogs and Delete Own Worklogs. Without one, its button is disabled and says why.

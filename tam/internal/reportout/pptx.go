@@ -43,7 +43,6 @@ const (
 	tableTop    = 2286000
 	tableWidth  = 10820400
 	tableBottom = 5486400
-	rowHeight   = 274320
 	cellSize    = 1200
 )
 
@@ -283,24 +282,10 @@ type page struct{ body, image string }
 // continuation slide, which is that a figure away from its qualification
 // looks more certain than it is.
 func sectionSlides(s Section, pics map[string]string) []page {
-	// One row of the budget is the column names, which every slide repeats.
-	perSlide := (tableBottom-tableTop)/rowHeight - 1
-	if perSlide < 1 {
-		perSlide = 1
-	}
 	table := withBars(s.Table)
-	rows := table.Rows
 	var out []page
-	for first := true; first || len(rows) > 0; first = false {
-		take := rows
-		if len(take) > perSlide {
-			take = take[:perSlide]
-		}
-		rows = rows[len(take):]
-		out = append(out, page{body: sectionSlide(s, Table{Columns: table.Columns, Rows: take}, "")})
-		if len(rows) == 0 {
-			break
-		}
+	for _, rows := range fitRows(table) {
+		out = append(out, page{body: sectionSlide(s, Table{Columns: table.Columns, Rows: rows}, "")})
 	}
 	for _, im := range s.Images {
 		out = append(out, page{sectionSlide(s, Table{}, pics[im.Name]), im.Name})
@@ -360,11 +345,12 @@ func tableFrame(id int, t Table) string {
 		fmt.Fprintf(&grid, `<a:gridCol w="%d"/>`, width)
 	}
 	var body strings.Builder
-	body.WriteString(tableRow(t.Columns))
-	for _, r := range t.Rows {
-		body.WriteString(tableRow(r))
+	height := 0
+	for _, r := range append([][]string{t.Columns}, t.Rows...) {
+		h := measureRow(r, width)
+		body.WriteString(tableRow(r, h))
+		height += h
 	}
-	height := rowHeight * (len(t.Rows) + 1)
 	return fmt.Sprintf(`<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="%d" name="Table %d"/>`+
 		`<p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr>`+
 		`<p:xfrm><a:off x="%d" y="%d"/><a:ext cx="%d" cy="%d"/></p:xfrm>`+
@@ -375,9 +361,9 @@ func tableFrame(id int, t Table) string {
 		id, id, tableLeft, tableTop, width*len(t.Columns), height, tableStyleID, grid.String(), body.String())
 }
 
-func tableRow(cells []string) string {
+func tableRow(cells []string, h int) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, `<a:tr h="%d">`, rowHeight)
+	fmt.Fprintf(&b, `<a:tr h="%d">`, h)
 	for _, c := range cells {
 		b.WriteString(`<a:tc><a:txBody><a:bodyPr/><a:lstStyle/>` + paragraph(c, cellSize) +
 			`</a:txBody><a:tcPr marT="45720" marB="45720" anchor="ctr"/></a:tc>`)
