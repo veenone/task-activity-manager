@@ -324,7 +324,7 @@ func TestAClosedSprintsSeriesIsStored(t *testing.T) {
 	}
 }
 
-func TestALiveSprintsSeriesIsNeitherStoredNorServedFromTheStore(t *testing.T) {
+func TestALiveSprintsSeriesIsFetchedAndStoredForTheNextOpen(t *testing.T) {
 	history := newHistory()
 	history.issues[1] = held(1, 3, 1, points(2))
 	store := newStore(columns(), liveSprint(1))
@@ -339,10 +339,12 @@ func TestALiveSprintsSeriesIsNeitherStoredNorServedFromTheStore(t *testing.T) {
 		t.Fatalf("Build: %v", err)
 	}
 	if got.Series.Committed != 6 {
-		t.Errorf("committed = %v, want 6 from the fetch: a live sprint is never served from the store", got.Series.Committed)
+		t.Errorf("committed = %v, want 6 from the fetch: Build never serves a live sprint from the store", got.Series.Committed)
 	}
-	if len(store.saved) != 0 {
-		t.Errorf("stored %v, want nothing: a live sprint's series is out of date the moment a card moves", store.saved)
+	// Build runs from a sync or a rebuild, and what it fetched is what the
+	// view opens on until the next one (#689).
+	if len(store.saved) != 1 || store.saved[0] != 1 {
+		t.Errorf("stored %v, want sprint 1: the view reads the live sprint the last sync built", store.saved)
 	}
 }
 

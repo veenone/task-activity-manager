@@ -155,18 +155,6 @@ func TestDeletingAProfileRemovesItsDashboards(t *testing.T) {
 	}
 }
 
-// The saved filters come from Jira, and a connection that cannot read
-// them says so rather than answering with an empty list, which would read
-// as a person who has starred nothing.
-func TestListJiraFiltersReportsAConnectionThatCannotAnswer(t *testing.T) {
-	a := newTestApp(t)
-	p := newTestProfile(t, a)
-	a.backends[p.ID] = &stubIssueBackend{}
-	if _, err := a.ListJiraFilters(p.ID); err == nil {
-		t.Error("a backend with no filters must refuse rather than answer with none")
-	}
-}
-
 // A filter the picker cannot offer is reached by its id, and the name and
 // the JQL come from Jira rather than being typed beside it.
 func TestAddDashboardByFilterIDTakesTheNameAndJQLFromJira(t *testing.T) {
@@ -215,31 +203,5 @@ func TestAddDashboardByFilterIDRefusesAnEmptyID(t *testing.T) {
 	}
 	if len(b.jql) != 0 {
 		t.Errorf("searched %v, want nothing sent", b.jql)
-	}
-}
-
-// The Jira dashboards are a signpost: a name and the URL that opens it.
-// TAM renders none of their gadgets, which Data Center cannot enumerate.
-func TestListJiraDashboardsAnswersWithNamesAndURLs(t *testing.T) {
-	a, profileID, _ := seedDashboardApp(t)
-	boards, err := a.ListJiraDashboards(profileID)
-	if err != nil {
-		t.Fatalf("dashboards: %v", err)
-	}
-	if len(boards) != 1 || boards[0].Name != "PR Management - IST R&D" {
-		t.Fatalf("dashboards = %+v", boards)
-	}
-	if boards[0].URL == "" {
-		t.Error("want the URL that opens the dashboard")
-	}
-}
-
-// A connection that cannot read them says so, the same way the filters do.
-func TestListJiraDashboardsReportsAConnectionThatCannotAnswer(t *testing.T) {
-	a := newTestApp(t)
-	p := newTestProfile(t, a)
-	a.backends[p.ID] = &stubIssueBackend{}
-	if _, err := a.ListJiraDashboards(p.ID); err == nil {
-		t.Error("a backend with no dashboards must refuse rather than answer with none")
 	}
 }

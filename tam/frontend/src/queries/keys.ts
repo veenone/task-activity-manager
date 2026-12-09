@@ -42,6 +42,10 @@ export const keys = {
   // because the dialog that shows them spans every issue with pending work.
   unpushableEdits: (profileId: string) => [profileId, "unpushableEdits"] as const,
   linkTypes: (profileId: string) => [profileId, "linkTypes"] as const,
+  // The saved filters and Jira dashboards the Dashboards view picks from,
+  // which a sync stores (#689) and so a sync refreshes.
+  jiraFilters: (profileId: string) => [profileId, "jiraFilters"] as const,
+  jiraDashboards: (profileId: string) => [profileId, "jiraDashboards"] as const,
   // The Dependencies view's graph (#612): a sync stores the links it draws
   // and a local link edit journals them, so both refresh it.
   dependencies: (profileId: string) => [profileId, "dependencies"] as const,

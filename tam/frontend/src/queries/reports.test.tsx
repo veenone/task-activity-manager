@@ -148,16 +148,33 @@ describe("useSprintReport's one retry", () => {
   });
 });
 
-describe("live report freshness", () => {
-  it("reads an active sprint again when the view is reopened", async () => {
+// #689: the view opens on what the last sync stored. Opening it is a local
+// read, so it takes no lock and raises no banner; only Rebuild goes to Jira.
+describe("opening on the stored report", () => {
+  it("reads without the lock, and rebuilds through it", async () => {
+    vi.mocked(api.GetSprintReport).mockResolvedValue(report());
+    let held = 0;
+    const locked = async <T,>(action: () => Promise<T>) => { held++; return action(); };
+    const { result } = renderHook(() => useSprintReport("p1", 1, 12, locked), { wrapper: wrapper() });
+    await waitFor(() => expect(result.current.report.isSuccess).toBe(true));
+    expect(api.GetSprintReport).toHaveBeenCalledWith("p1", 1, 12, false);
+    expect(held).toBe(0);
+
+    await act(async () => { await result.current.rebuild(); });
+    expect(api.GetSprintReport).toHaveBeenLastCalledWith("p1", 1, 12, true);
+    expect(held).toBe(1);
+  });
+
+  it("does not read an active sprint again on reopen: a sync is what refreshes it", async () => {
     vi.mocked(api.GetSprintReport).mockResolvedValue(report());
     const qc = createQueryClient();
-    const first = renderHook(() => useSprintReport("p1", 1, 12, run, true), { wrapper: wrapper(qc) });
+    const first = renderHook(() => useSprintReport("p1", 1, 12, run), { wrapper: wrapper(qc) });
     await waitFor(() => expect(first.result.current.report.isSuccess).toBe(true));
     first.unmount();
 
-    const second = renderHook(() => useSprintReport("p1", 1, 12, run, true), { wrapper: wrapper(qc) });
-    await waitFor(() => expect(api.GetSprintReport).toHaveBeenCalledTimes(2));
+    const second = renderHook(() => useSprintReport("p1", 1, 12, run), { wrapper: wrapper(qc) });
+    await waitFor(() => expect(second.result.current.report.isSuccess).toBe(true));
+    expect(api.GetSprintReport).toHaveBeenCalledTimes(1);
     second.unmount();
   });
 });

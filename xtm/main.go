@@ -100,6 +100,7 @@ var menuViews = []struct{ id, label string }{
 	{"components", "Components"},
 	{"coverage", "Coverage"},
 	{"misspellings", "Spellcheck"},
+	{"reviews", "Reviews"},
 }
 
 // appMenu builds the native menu bar. Most items emit an event the React

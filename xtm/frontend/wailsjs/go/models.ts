@@ -484,6 +484,27 @@ export namespace componentadmin {
 
 }
 
+export namespace confluence {
+	
+	export class Outcome {
+	    title: string;
+	    pageId: string;
+	    ask: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Outcome(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.title = source["title"];
+	        this.pageId = source["pageId"];
+	        this.ask = source["ask"];
+	    }
+	}
+
+}
+
 export namespace connection {
 	
 	export class Connection {
@@ -1627,11 +1648,63 @@ export namespace main {
 	        this.allBlank = source["allBlank"];
 	    }
 	}
+	export class SeriesStart {
+	    session: reviewsession.Session;
+	    refused: reviewsession.Refusal[];
+	
+	    static createFrom(source: any = {}) {
+	        return new SeriesStart(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.session = this.convertValues(source["session"], reviewsession.Session);
+	        this.refused = this.convertValues(source["refused"], reviewsession.Refusal);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
 
 }
 
 export namespace profile {
 	
+	export class ConfluenceConfig {
+	    baseURL: string;
+	    spaceKey: string;
+	    rootPageID: string;
+	    reportsSpaceKey: string;
+	    reportsRootPageID: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new ConfluenceConfig(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.baseURL = source["baseURL"];
+	        this.spaceKey = source["spaceKey"];
+	        this.rootPageID = source["rootPageID"];
+	        this.reportsSpaceKey = source["reportsSpaceKey"];
+	        this.reportsRootPageID = source["reportsRootPageID"];
+	    }
+	}
 	export class Profile {
 	    id: string;
 	    name: string;
@@ -1667,6 +1740,307 @@ export namespace profile {
 	        this.allowUntrustedTls = source["allowUntrustedTls"];
 	        this.backend = source["backend"];
 	        this.createdAt = this.convertValues(source["createdAt"], null);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+
+}
+
+export namespace reviewsession {
+	
+	export class Refusal {
+	    key: string;
+	    reason: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Refusal(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.key = source["key"];
+	        this.reason = source["reason"];
+	    }
+	}
+	export class AddResult {
+	    added: string[];
+	    refused: Refusal[];
+	
+	    static createFrom(source: any = {}) {
+	        return new AddResult(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.added = source["added"];
+	        this.refused = this.convertValues(source["refused"], Refusal);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class CloseResult {
+	    applied: string[];
+	    skipped: Refusal[];
+	
+	    static createFrom(source: any = {}) {
+	        return new CloseResult(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.applied = source["applied"];
+	        this.skipped = this.convertValues(source["skipped"], Refusal);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class Decision {
+	    decision: string;
+	    targetStatus: string;
+	    labels: string[];
+	    fixVersions: string[];
+	    remarks: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Decision(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.decision = source["decision"];
+	        this.targetStatus = source["targetStatus"];
+	        this.labels = source["labels"];
+	        this.fixVersions = source["fixVersions"];
+	        this.remarks = source["remarks"];
+	    }
+	}
+	export class Item {
+	    testKey: string;
+	    rank: number;
+	    summary: string;
+	    status: string;
+	    decision: string;
+	    targetStatus: string;
+	    labels: string[];
+	    fixVersions: string[];
+	    remarks: string;
+	    decidedAt: string;
+	    appliedAt: string;
+	    applyError: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Item(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.testKey = source["testKey"];
+	        this.rank = source["rank"];
+	        this.summary = source["summary"];
+	        this.status = source["status"];
+	        this.decision = source["decision"];
+	        this.targetStatus = source["targetStatus"];
+	        this.labels = source["labels"];
+	        this.fixVersions = source["fixVersions"];
+	        this.remarks = source["remarks"];
+	        this.decidedAt = source["decidedAt"];
+	        this.appliedAt = source["appliedAt"];
+	        this.applyError = source["applyError"];
+	    }
+	}
+	
+	export class SeriesSession {
+	    id: string;
+	    title: string;
+	    state: string;
+	    createdAt: string;
+	    closedAt: string;
+	    items: number;
+	    approved: number;
+	    rework: number;
+	    deferred: number;
+	    undecided: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new SeriesSession(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.title = source["title"];
+	        this.state = source["state"];
+	        this.createdAt = source["createdAt"];
+	        this.closedAt = source["closedAt"];
+	        this.items = source["items"];
+	        this.approved = source["approved"];
+	        this.rework = source["rework"];
+	        this.deferred = source["deferred"];
+	        this.undecided = source["undecided"];
+	    }
+	}
+	export class Series {
+	    id: string;
+	    title: string;
+	    cadence: string;
+	    filter: string;
+	    facilitator: string;
+	    participants: string;
+	    eligibleStatuses: string[];
+	    targetPlan: string;
+	    approveStatus: string;
+	    approveLabels: string[];
+	    approveFixVersions: string[];
+	    reworkStatus: string;
+	    reworkLabel: string;
+	    createdAt: string;
+	    updatedAt: string;
+	    sessionCount: number;
+	    sessions: SeriesSession[];
+	
+	    static createFrom(source: any = {}) {
+	        return new Series(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.title = source["title"];
+	        this.cadence = source["cadence"];
+	        this.filter = source["filter"];
+	        this.facilitator = source["facilitator"];
+	        this.participants = source["participants"];
+	        this.eligibleStatuses = source["eligibleStatuses"];
+	        this.targetPlan = source["targetPlan"];
+	        this.approveStatus = source["approveStatus"];
+	        this.approveLabels = source["approveLabels"];
+	        this.approveFixVersions = source["approveFixVersions"];
+	        this.reworkStatus = source["reworkStatus"];
+	        this.reworkLabel = source["reworkLabel"];
+	        this.createdAt = source["createdAt"];
+	        this.updatedAt = source["updatedAt"];
+	        this.sessionCount = source["sessionCount"];
+	        this.sessions = this.convertValues(source["sessions"], SeriesSession);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	
+	export class Session {
+	    id: string;
+	    title: string;
+	    state: string;
+	    facilitator: string;
+	    participants: string;
+	    eligibleStatuses: string[];
+	    targetPlan: string;
+	    approveStatus: string;
+	    approveLabels: string[];
+	    approveFixVersions: string[];
+	    reworkStatus: string;
+	    reworkLabel: string;
+	    notes: string;
+	    createdAt: string;
+	    updatedAt: string;
+	    closedAt: string;
+	    confluencePageId: string;
+	    seriesId: string;
+	    itemCount: number;
+	    decidedCount: number;
+	    items: Item[];
+	
+	    static createFrom(source: any = {}) {
+	        return new Session(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.title = source["title"];
+	        this.state = source["state"];
+	        this.facilitator = source["facilitator"];
+	        this.participants = source["participants"];
+	        this.eligibleStatuses = source["eligibleStatuses"];
+	        this.targetPlan = source["targetPlan"];
+	        this.approveStatus = source["approveStatus"];
+	        this.approveLabels = source["approveLabels"];
+	        this.approveFixVersions = source["approveFixVersions"];
+	        this.reworkStatus = source["reworkStatus"];
+	        this.reworkLabel = source["reworkLabel"];
+	        this.notes = source["notes"];
+	        this.createdAt = source["createdAt"];
+	        this.updatedAt = source["updatedAt"];
+	        this.closedAt = source["closedAt"];
+	        this.confluencePageId = source["confluencePageId"];
+	        this.seriesId = source["seriesId"];
+	        this.itemCount = source["itemCount"];
+	        this.decidedCount = source["decidedCount"];
+	        this.items = this.convertValues(source["items"], Item);
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {

@@ -18,7 +18,7 @@ import (
 )
 
 // schemaVersion is bumped whenever the schema changes.
-const schemaVersion = 58
+const schemaVersion = 61
 
 // SchemaVersion returns the schema version this build writes — surfaced in the
 // diagnostics view (FR-12.4).
@@ -1545,6 +1545,35 @@ func applyMigrations(db *sql.DB) error {
 			`ALTER TABLE sync_state ADD COLUMN last_error TEXT NOT NULL DEFAULT ''`,
 		); err != nil && !strings.Contains(err.Error(), "duplicate column") {
 			return fmt.Errorf("v58 add sync_state.last_error: %w", err)
+		}
+	}
+	// v59: review sessions and their items (#697). Fresh installs run this
+	// too, since every migration runs from version 0.
+	if current < 59 {
+		if _, err := db.Exec(reviewSchema); err != nil {
+			return fmt.Errorf("v59 create review sessions: %w", err)
+		}
+	}
+	// v60: the Confluence page each review session and index page was
+	// published to (#697 Phase 2).
+	if current < 60 {
+		for _, q := range reviewPageColumns {
+			if _, err := db.Exec(q); err != nil && !strings.Contains(err.Error(), "duplicate column") {
+				return fmt.Errorf("v60 add review page columns: %w", err)
+			}
+		}
+		if _, err := db.Exec(reviewIndexSchema); err != nil {
+			return fmt.Errorf("v60 create review index pages: %w", err)
+		}
+	}
+	// v61: review series, and the series a session was started from
+	// (#697 Phase 3).
+	if current < 61 {
+		if _, err := db.Exec(reviewSeriesColumn); err != nil && !strings.Contains(err.Error(), "duplicate column") {
+			return fmt.Errorf("v61 add review series id: %w", err)
+		}
+		if _, err := db.Exec(reviewSeriesSchema); err != nil {
+			return fmt.Errorf("v61 create review series: %w", err)
 		}
 	}
 	return nil

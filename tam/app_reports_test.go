@@ -88,9 +88,27 @@ func TestGetSprintReportIsRefusedWhileASyncHoldsTheLock(t *testing.T) {
 	}
 	defer a.release(p.ID)
 
-	_, err := a.GetSprintReport(p.ID, reportBoard, 11, false)
+	_, err := a.GetSprintReport(p.ID, reportBoard, 11, true)
 	if err == nil || !strings.Contains(err.Error(), "sync") {
 		t.Errorf("GetSprintReport err = %v, want it to name the operation that is running", err)
+	}
+}
+
+// The read the view opens with is a local one (#689), so a sync running on
+// the profile neither refuses it nor holds it up.
+func TestTheStoredReportAnswersWhileASyncHoldsTheLock(t *testing.T) {
+	a := newTestApp(t)
+	p := newTestProfile(t, a)
+	a.backends[p.ID] = blockingHistory()
+	seedReportBoard(t, a, p.ID)
+	if err := a.acquire(p.ID, "sync"); err != nil {
+		t.Fatalf("acquire: %v", err)
+	}
+	defer a.release(p.ID)
+
+	got, err := a.GetSprintReport(p.ID, reportBoard, 11, false)
+	if err != nil || got.Unavailable != sprintreport.ReasonNotSynced {
+		t.Errorf("GetSprintReport = %q, %v, want the not synced reason and no refusal", got.Unavailable, err)
 	}
 }
 
@@ -104,7 +122,7 @@ func TestAConnectionThatCannotReadAChangelogIsRefused(t *testing.T) {
 	a.backends[p.ID] = twoBoards("PLAT Scrum", "PLAT Kanban", "To Do")
 	seedReportBoard(t, a, p.ID)
 
-	_, err := a.GetSprintReport(p.ID, reportBoard, 11, false)
+	_, err := a.GetSprintReport(p.ID, reportBoard, 11, true)
 	if err == nil || !strings.Contains(err.Error(), "history") {
 		t.Errorf("GetSprintReport err = %v, want it to say the connection cannot read an issue's history", err)
 	}
@@ -144,7 +162,7 @@ func TestACancelledReportReleasesTheProfileLock(t *testing.T) {
 
 	done := make(chan error, 1)
 	go func() {
-		_, err := a.GetSprintReport(p.ID, reportBoard, 11, false)
+		_, err := a.GetSprintReport(p.ID, reportBoard, 11, true)
 		done <- err
 	}()
 
@@ -219,7 +237,7 @@ func TestAReportRunsWithNoWailsRuntimeBehindIt(t *testing.T) {
 	a.backends[p.ID] = quietHistory()
 	seedReportBoard(t, a, p.ID)
 
-	got, err := a.GetSprintReport(p.ID, reportBoard, 11, false)
+	got, err := a.GetSprintReport(p.ID, reportBoard, 11, true)
 	if err != nil {
 		t.Fatalf("GetSprintReport: %v", err)
 	}
@@ -289,7 +307,7 @@ func TestTheReportCarriesTheBoardsColumnCapacity(t *testing.T) {
 		t.Fatalf("seed the board's limits: %v", err)
 	}
 
-	got, err := a.GetSprintReport(p.ID, reportBoard, 11, false)
+	got, err := a.GetSprintReport(p.ID, reportBoard, 11, true)
 	if err != nil {
 		t.Fatalf("GetSprintReport: %v", err)
 	}

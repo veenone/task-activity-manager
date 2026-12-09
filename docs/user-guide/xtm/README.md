@@ -20,6 +20,7 @@ There is one guide for each entry in the **View** menu. Start with Getting start
 | [Components](10-components.md) | Managing the project's Jira components |
 | [Coverage](11-coverage.md) | Parameter-level coverage for functional requirements |
 | [Spellcheck](12-spellcheck.md) | Finding and fixing typos in test text |
+| [Reviews](14-reviews.md) | Review sessions: scoping tests, deciding, closing into pending changes, Excel export |
 
 ## Switching views
 

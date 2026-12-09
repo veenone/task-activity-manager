@@ -315,6 +315,8 @@ var editableFields = map[string]string{
 	"cucumber_scenario":  "cucumber_scenario",
 	"cucumber_type":      "cucumber_type",
 	"generic_definition": "generic_definition",
+	// A JSON array of version names, as sync stores it (#697).
+	"fix_versions": "fix_versions",
 }
 
 // columnForField returns the test_case column corresponding to a field

@@ -21,3 +21,5 @@ export * from "./api/coverage";
 export * from "./api/quality";
 export * from "./api/imports";
 export * from "./api/bugs";
+export * from "./api/reviews";
+export * from "./api/reviewSeries";

@@ -2,9 +2,10 @@ package report
 
 import (
 	"fmt"
-	"html"
 	"slices"
 	"strings"
+
+	"agile-suite/core/confluence"
 
 	"agile-suite/pie/internal/cases"
 	"agile-suite/pie/internal/cycles"
@@ -109,14 +110,5 @@ func day(stamp string) string {
 	return stamp
 }
 
-// esc escapes text for the storage format and drops the control characters
-// XML 1.0 cannot hold, which reasons pasted from elsewhere sometimes carry.
-// Confluence refuses a body containing one.
-func esc(s string) string {
-	return html.EscapeString(strings.Map(func(r rune) rune {
-		if r < 0x20 && r != '\t' && r != '\n' && r != '\r' {
-			return -1
-		}
-		return r
-	}, s))
-}
+// esc escapes text for the storage format; reasons are free text.
+func esc(s string) string { return confluence.Escape(s) }

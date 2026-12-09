@@ -305,4 +305,12 @@ describe("WorklogView", () => {
     renderView();
     expect(await screen.findByRole("alert")).toHaveTextContent("TAM does not know your Jira user yet");
   });
+
+  // #689: the entries come from the last sync, which reads this week and the
+  // two before it. A week outside that says so rather than drawing as empty.
+  it("points at Sync for a week the last sync did not read", async () => {
+    vi.mocked(api.WorklogWeek).mockResolvedValue({ rows: [], entries: [], notSynced: true });
+    renderView();
+    expect(await screen.findByText("These days are not synced yet. Sync in the topbar reads this week and the two before it.")).toBeInTheDocument();
+  });
 });

@@ -71,6 +71,7 @@ export const VIEWS: ViewDef[] = [
     shown: (c) => c.showCoverage,
   },
   { id: "misspellings", label: "Spellcheck", tour: "tab-misspellings" },
+  { id: "reviews", label: "Reviews", tour: "tab-reviews" },
 ];
 
 // GroupingContext is what decides which dimensions Browse can group tests by:

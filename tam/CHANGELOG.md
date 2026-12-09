@@ -11,6 +11,22 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 ### Added
 
 - The Dependencies view groups issues by project, shows the status of a linked issue in another project, and can show only cross-project links. The export gains project columns (#700).
+- A Release timeline view lays the project's releases out by date on a graph,
+  marks each one released, due or overdue, and lists the same releases as a
+  table. Picking one shows its finished issues by type and how many are still
+  open (#691).
+
+### Changed
+- Opening a view no longer asks Jira for its data. Sync stores the sub-task
+  type name, the link types, your saved filters and Jira dashboards, your
+  worklog for this week and the two before it, and each scrum board's current
+  sprint report, and the Backlog, Assigned to me, Epics, Dependencies,
+  Dashboards, Worklog and Reports views read that. Each one refreshes when a
+  sync finishes, and data no sync has stored yet says so and points at Sync.
+  Rebuild from Jira, a dashboard's Refresh, Boards' Refresh and Sync rituals
+  still go to Jira when pressed (#689).
+- The Rituals view picks up a board or sprint a sync brings in without being
+  reopened (#689).
 
 ## [1.2.0] - 2026-12-06
 

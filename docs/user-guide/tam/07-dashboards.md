@@ -8,6 +8,8 @@ A dashboard is one of your saved Jira filters, counted and kept. The view holds 
 
 Pick a filter from **Saved filter** and add it. The list holds the filters you have starred in Jira, under two headings: **Your filters** for the ones you wrote and **Shared with you** for the rest. A heading with nothing under it is not drawn, so a list of filters you all wrote yourself shows **Your filters** alone. TAM does not create or edit them.
 
+The list, and the Jira dashboards below it, are the ones the last **Sync** read, so opening the view asks Jira nothing. Until a sync has read them the view says **Saved filters are not synced yet**, and a filter you star in Jira appears after the next sync.
+
 Starring a filter in Jira is what puts it in this list. Jira Data Center has no way to list the filters you own, so one you wrote and never starred is in no list TAM can read.
 
 If TAM cannot tell who you are in Jira, or your Jira names its users in a way that cannot be matched against a filter's owner, the list is a single ungrouped one of your starred filters.

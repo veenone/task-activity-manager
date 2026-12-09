@@ -13,6 +13,7 @@ import { BulkComponentsModal } from "../components/BulkComponentsModal";
 import { BulkRenameModal } from "../components/BulkRenameModal";
 import { BulkTransitionModal } from "../components/BulkTransitionModal";
 import { BulkAllocateModal } from "../components/BulkAllocateModal";
+import { AddToReviewModal } from "../components/reviews/AddToReviewModal";
 import { BulkMoveModal } from "../components/BulkMoveModal";
 import { BulkPreconditionsModal } from "../components/BulkPreconditionsModal";
 import { BulkRequirementsModal } from "../components/BulkRequirementsModal";
@@ -150,6 +151,14 @@ export function DialogHost({ s, a }: { s: AppState; a: AppActions }) {
 
       {isOpen("bulkAllocate") && (
         <BulkAllocateModal
+          testKeys={[...selectedSet]}
+          onComplete={() => afterMutation({ clearSelection: true })}
+          onCancel={() => afterMutation()}
+        />
+      )}
+
+      {isOpen("addToReview") && (
+        <AddToReviewModal
           testKeys={[...selectedSet]}
           onComplete={() => afterMutation({ clearSelection: true })}
           onCancel={() => afterMutation()}

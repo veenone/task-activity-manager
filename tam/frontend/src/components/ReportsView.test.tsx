@@ -430,6 +430,17 @@ describe("ReportsView's eight states", () => {
     expect(await screen.findByText(/no closed sprint a report can be built from/)).toBeInTheDocument();
   });
 
+  // #689: the view opens on what a sync stored, so a sprint no sync has built
+  // points at Sync, and Rebuild is still there to build it now.
+  it("a report no sync has built points at Sync and still offers Rebuild", async () => {
+    const user = userEvent.setup();
+    vi.mocked(api.GetSprintReport).mockResolvedValue(unavailable("notSynced"));
+    renderView();
+    expect(await screen.findByText("This report is not synced yet. Use Sync in the topbar, or Rebuild from Jira to build it now.")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Rebuild from Jira" }));
+    await waitFor(() => expect(api.GetSprintReport).toHaveBeenCalledWith("p1", 1, 0, true));
+  });
+
   it("state 5: a failed read keeps the previous report on screen, correct, and offers a retry", async () => {
     const user = userEvent.setup();
     renderView();

@@ -7,6 +7,8 @@ import { useBugTracker } from "./profile-form/useBugTracker";
 import { connectionAdapter, profileAdapter } from "./profile-form/adapters";
 import { BackendFields, KiwiCredentialFields, XrayFields } from "./profile-form/XtmFields";
 import { BugTrackerFieldset } from "./profile-form/BugTrackerFieldset";
+import { useConfluence } from "./profile-form/useConfluence";
+import { ConfluenceFieldset } from "./profile-form/ConfluenceFieldset";
 
 export interface ProfileFormProps {
   // Fires when a profile is created or updated ("profile" mode).
@@ -46,6 +48,7 @@ export function ProfileForm(p: ProfileFormProps) {
   const seed = profile ?? connection;
   const x = useXtmProfileExtras(profile, connection);
   const b = useBugTracker(profile?.id, x.isKiwi && !isConnection);
+  const c = useConfluence(profile?.id, !isConnection);
   const others = (profiles ?? []).filter((o) => o.id !== profile?.id);
   const f = useProfileForm<Profile>({
     isDemoUrl: isXtmDemoUrl,
@@ -60,13 +63,13 @@ export function ProfileForm(p: ProfileFormProps) {
     // A Jira token and a Kiwi login are not interchangeable.
     reuseCandidates: isConnection ? [] : others.filter((o) => (o.backend === "kiwi") === x.isKiwi),
     credential: x.credential,
-    extraValid: b.valid,
+    extraValid: b.valid && c.valid,
     cacheBaseline: !isConnection && profile ? { key: profile.projectKey, url: profile.jiraUrl } : undefined,
     clearsCacheToo: !isConnection && !!profile && x.backend !== profile.backend,
     onDirtyChange: p.onDirtyChange,
     adapter: isConnection
       ? connectionAdapter(x, connection, p.workspaceId, p.onSaved)
-      : profileAdapter(x, b, profile, p.onCreated),
+      : profileAdapter(x, b, c, profile, p.onCreated),
   });
 
   // Starting from another profile copies its settings, not only its
@@ -103,6 +106,7 @@ export function ProfileForm(p: ProfileFormProps) {
       {!x.isKiwi && <ScopeField f={f} placeholder="e.g. labels = smoke (narrows which tests sync)" />}
       <XrayFields x={x} isConnection={isConnection} />
       <BugTrackerFieldset b={b} active={x.isKiwi && !isConnection} />
+      <ConfluenceFieldset c={c} active={!isConnection} />
       <TokenFields
         f={f}
         reuse={{
