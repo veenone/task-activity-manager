@@ -435,6 +435,21 @@ and ships a hidden data table, except where a visible table already carries
 the same rows: the velocity chart drops its table beside `VelocityTable` so
 a screen reader reads the figures once.
 
+**G2 replaced the hand-built SVG (#703).** The three charts now hand an AntV
+G2 spec to `ChartCanvas` in `frontend/core/src/g2/`, which XTM's dashboard
+is meant to reuse. The spec is a function of a token reader, so the wrapper
+reads the colours again on a theme change and in the light palette for an
+export. G2 paints a canvas, so the wrapper lays an SVG of invisible hit
+targets over it, one per point the chart lists, and `usePointFocus` (moved
+to core with it) gives them the hover, the focus and the arrow keys they had
+before. Each chart gives G2 fixed margins and the same domains and tick lists
+it places its hit targets with, so the targets land on the marks.
+`chartPicture` draws a chart again off screen in the light palette on the
+surface colour and returns the PNG's base64, which `lib/chartImage` files
+under each chart's `data-chart` section. G2 is reached only through
+`g2/engine.ts`, which every test setup swaps for `g2/fakeG2.ts`; jsdom has no
+canvas, so the chart suites assert on the spec the fake recorded.
+
 ## Rituals, local first
 
 Ritual page live in `tam.db` (`ritual_document`), edited in TAM, reach
