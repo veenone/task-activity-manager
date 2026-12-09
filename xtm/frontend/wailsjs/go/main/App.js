@@ -222,6 +222,10 @@ export function CreateRequirement(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8
   return window['go']['main']['App']['CreateRequirement'](arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9);
 }
 
+export function CreateReviewSeries(arg1, arg2) {
+  return window['go']['main']['App']['CreateReviewSeries'](arg1, arg2);
+}
+
 export function CreateReviewSession(arg1, arg2) {
   return window['go']['main']['App']['CreateReviewSession'](arg1, arg2);
 }
@@ -296,6 +300,10 @@ export function DeleteProfile(arg1) {
 
 export function DeleteRequirement(arg1, arg2) {
   return window['go']['main']['App']['DeleteRequirement'](arg1, arg2);
+}
+
+export function DeleteReviewSeries(arg1, arg2) {
+  return window['go']['main']['App']['DeleteReviewSeries'](arg1, arg2);
 }
 
 export function DeleteReviewSession(arg1, arg2) {
@@ -558,6 +566,10 @@ export function GetRequirementTraceability(arg1, arg2) {
   return window['go']['main']['App']['GetRequirementTraceability'](arg1, arg2);
 }
 
+export function GetReviewSeries(arg1, arg2) {
+  return window['go']['main']['App']['GetReviewSeries'](arg1, arg2);
+}
+
 export function GetReviewSession(arg1, arg2) {
   return window['go']['main']['App']['GetReviewSession'](arg1, arg2);
 }
@@ -800,6 +812,10 @@ export function ListRequirementSources(arg1) {
 
 export function ListRequirementsWithCoverage(arg1) {
   return window['go']['main']['App']['ListRequirementsWithCoverage'](arg1);
+}
+
+export function ListReviewSeries(arg1) {
+  return window['go']['main']['App']['ListReviewSeries'](arg1);
 }
 
 export function ListReviewSessions(arg1) {
@@ -1114,6 +1130,10 @@ export function SetVersionStatus(arg1, arg2, arg3) {
   return window['go']['main']['App']['SetVersionStatus'](arg1, arg2, arg3);
 }
 
+export function StartReviewFromSeries(arg1, arg2, arg3) {
+  return window['go']['main']['App']['StartReviewFromSeries'](arg1, arg2, arg3);
+}
+
 export function StartReviewSession(arg1, arg2) {
   return window['go']['main']['App']['StartReviewSession'](arg1, arg2);
 }
@@ -1200,6 +1220,10 @@ export function UpdateProfileScope(arg1, arg2) {
 
 export function UpdateProfileToken(arg1, arg2) {
   return window['go']['main']['App']['UpdateProfileToken'](arg1, arg2);
+}
+
+export function UpdateReviewSeries(arg1, arg2) {
+  return window['go']['main']['App']['UpdateReviewSeries'](arg1, arg2);
 }
 
 export function UpdateReviewSession(arg1, arg2) {

@@ -69,3 +69,32 @@ CREATE TABLE IF NOT EXISTS review_index_page (
 	PRIMARY KEY (profile_id, title)
 );
 `
+
+// reviewSeriesColumn ties a session to the series it was started from. A
+// session outlives its series, so this is a plain id, not a constraint.
+const reviewSeriesColumn = `ALTER TABLE review_session ADD COLUMN series_id TEXT NOT NULL DEFAULT ''`
+
+// reviewSeriesSchema is a template that review sessions are started from, for
+// reviews that recur (#697 Phase 3). filter is a JSON testrepo.Query: the
+// tests a session starts with. The other columns are the session defaults.
+const reviewSeriesSchema = `
+CREATE TABLE IF NOT EXISTS review_series (
+	profile_id           TEXT NOT NULL,
+	id                   TEXT NOT NULL,
+	title                TEXT NOT NULL,
+	cadence              TEXT NOT NULL DEFAULT '',
+	filter               TEXT NOT NULL DEFAULT '',
+	facilitator          TEXT NOT NULL DEFAULT '',
+	participants         TEXT NOT NULL DEFAULT '',
+	eligible_statuses    TEXT NOT NULL DEFAULT '[]',
+	target_plan          TEXT NOT NULL DEFAULT '',
+	approve_status       TEXT NOT NULL DEFAULT '',
+	approve_labels       TEXT NOT NULL DEFAULT '[]',
+	approve_fix_versions TEXT NOT NULL DEFAULT '[]',
+	rework_status        TEXT NOT NULL DEFAULT '',
+	rework_label         TEXT NOT NULL DEFAULT '',
+	created_at           TEXT NOT NULL,
+	updated_at           TEXT NOT NULL DEFAULT '',
+	PRIMARY KEY (profile_id, id)
+);
+`

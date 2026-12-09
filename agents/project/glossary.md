@@ -69,6 +69,12 @@ One test in a review session, with the summary and status it had when it
 was scoped and the decision recorded on it.
 _Avoid_: review row, session test
 
+**Review series**:
+A template that review sessions are started from, for a review that recurs
+(#697): a scope filter, the session defaults and a cadence label. It is a
+template and a history, not a timer: nothing starts a session on a schedule.
+_Avoid_: review template, recurring review
+
 **Profile**:
 One connection to one Jira project, holding its URL, scope, and the ids its
 credentials are stored under. Everything local is keyed by profile.

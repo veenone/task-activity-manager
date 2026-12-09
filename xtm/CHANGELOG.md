@@ -10,6 +10,12 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 
 ### Added
 
+- Review series (#697). A series is a template for a review that recurs: a
+  scope filter picked from the saved Browse filters, the session defaults and a
+  cadence label. **Start a session** from it fills the new session's tests from
+  the filter and names the ones it left out. A series lists its sessions with
+  approved, rework, deferred and undecided counts.
+
 - Review sessions publish to Confluence (#697). A closed session has
   **Publish to Confluence**, and ticked sessions publish as an index page that
   links each one. Publishing is one way: XTM asks before it takes over a page

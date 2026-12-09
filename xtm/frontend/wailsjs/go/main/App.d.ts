@@ -127,6 +127,8 @@ export function CreateProfileReusingToken(arg1:string,arg2:string,arg3:string,ar
 
 export function CreateRequirement(arg1:string,arg2:string,arg3:string,arg4:string,arg5:string,arg6:string,arg7:string,arg8:string,arg9:Record<string, any>):Promise<string>;
 
+export function CreateReviewSeries(arg1:string,arg2:reviewsession.Series):Promise<reviewsession.Series>;
+
 export function CreateReviewSession(arg1:string,arg2:reviewsession.Session):Promise<reviewsession.Session>;
 
 export function CreateSavedView(arg1:string,arg2:string,arg3:string):Promise<testrepo.SavedView>;
@@ -164,6 +166,8 @@ export function DeletePrecondition(arg1:string,arg2:string):Promise<void>;
 export function DeleteProfile(arg1:string):Promise<void>;
 
 export function DeleteRequirement(arg1:string,arg2:string):Promise<void>;
+
+export function DeleteReviewSeries(arg1:string,arg2:string):Promise<void>;
 
 export function DeleteReviewSession(arg1:string,arg2:string):Promise<void>;
 
@@ -295,6 +299,8 @@ export function GetRequirementLinks(arg1:string,arg2:string):Promise<Array<testr
 
 export function GetRequirementTraceability(arg1:string,arg2:Array<string>):Promise<testrepo.Sankey>;
 
+export function GetReviewSeries(arg1:string,arg2:string):Promise<reviewsession.Series>;
+
 export function GetReviewSession(arg1:string,arg2:string):Promise<reviewsession.Session>;
 
 export function GetRunIterations(arg1:string,arg2:string,arg3:string):Promise<Array<backend.RunIteration>>;
@@ -416,6 +422,8 @@ export function ListRequirementLinkTypeDetails(arg1:string):Promise<Array<backen
 export function ListRequirementSources(arg1:string):Promise<Array<testrepo.RequirementSource>>;
 
 export function ListRequirementsWithCoverage(arg1:string):Promise<Array<testrepo.RequirementCoverage>>;
+
+export function ListReviewSeries(arg1:string):Promise<Array<reviewsession.Series>>;
 
 export function ListReviewSessions(arg1:string):Promise<Array<reviewsession.Session>>;
 
@@ -573,6 +581,8 @@ export function SetValueTests(arg1:string,arg2:string,arg3:Array<string>):Promis
 
 export function SetVersionStatus(arg1:string,arg2:string,arg3:string):Promise<void>;
 
+export function StartReviewFromSeries(arg1:string,arg2:string,arg3:string):Promise<main.SeriesStart>;
+
 export function StartReviewSession(arg1:string,arg2:string):Promise<void>;
 
 export function SyncBugs(arg1:string):Promise<void>;
@@ -616,6 +626,8 @@ export function UpdateProfile(arg1:string,arg2:string,arg3:string,arg4:string,ar
 export function UpdateProfileScope(arg1:string,arg2:string):Promise<void>;
 
 export function UpdateProfileToken(arg1:string,arg2:string):Promise<void>;
+
+export function UpdateReviewSeries(arg1:string,arg2:reviewsession.Series):Promise<void>;
 
 export function UpdateReviewSession(arg1:string,arg2:reviewsession.Session):Promise<void>;
 

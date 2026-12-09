@@ -75,6 +75,35 @@ A closed session is read only. It shows who took part, the Test Plan and when it
 
 ![A closed session's record](images/reviews-06-closed.png)
 
+## Review series
+
+A review that recurs, such as a sprint review, can be a series. A series holds the settings a session starts with, so a new session needs no setup, and it lists every session started from it.
+
+### Create a series
+
+Open the **Series** tab in Reviews and click **New series**. The form is the session form with two more fields:
+
+- **Cadence** is a label for people, such as "every sprint". Nothing is scheduled from it.
+- **Tests a session starts with** is a filter. It lists **All tests** and the filters you saved in Browse with **Save view**. Pick one and a new session starts with the tests that filter matches. The series keeps its own copy of the filter, so changing or deleting the saved view later does not change the series.
+
+The status, Test Plan and outcome settings are the defaults for each new session.
+
+![The series form](images/reviews-11-series-form.png)
+
+### Start a session from a series
+
+Select the series and click **Start a session**, then give the session a title or leave it empty to use the series title and today's date. XTM creates the draft, adds the tests the filter matches, and opens the session. A test in a status the series does not review is left out, and a note above the list names each one with the reason.
+
+Changing a series affects the sessions started after it. Sessions already started keep the settings they had. Deleting a series keeps its sessions, as sessions of no series.
+
+![Naming a session started from a series](images/reviews-12-start-from-series.png)
+
+### Read a series over time
+
+A series' page lists its sessions, oldest first, with the number of tests approved, sent to rework, deferred and not decided, a bar per session, and the totals. Click a session's title to open it.
+
+![A series and its sessions](images/reviews-10-series.png)
+
 ## Publish to Confluence
 
 A closed session can be published to Confluence as a page of its own, and a set of sessions as an index page that links them. XTM writes these pages one way: it never reads an edit back.

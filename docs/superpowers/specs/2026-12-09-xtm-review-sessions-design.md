@@ -6,7 +6,7 @@ XTM could record one test's review verdict (`test_review`, committed as a Jira
 comment) but had nothing around it: no scope, no walk-through, and no record
 of the meeting. A review session adds those. This document covers Phase 1:
 sessions, the run view, close, and the Excel export, and Phase 2, Confluence
-publishing. Series (Phase 3) are described in the issue.
+publishing, and Phase 3, series.
 
 ## Goals
 
@@ -115,6 +115,32 @@ The settings are core's `confluence_profile` row, shared with TAM. The form
 saves the whole row, so TAM's reports space survives an edit made in XTM.
 XTM's `DeleteProfile` now deletes the Confluence token too.
 
+## Series (Phase 3)
+
+`review_series` holds a template: title, cadence, a `filter` column with a JSON
+`testrepo.Query`, and the same default columns as `review_session`.
+`review_session.series_id` is a plain id and not a constraint, so a session
+outlives its series (schema v61, `review_series` in the purge list).
+
+`Service.StartFromSeries` reads the series, resolves the filter through
+`Repository.ListMatchingKeys`, creates a draft session from the defaults with
+`series_id` set, and passes the keys to `AddTests`, which already refuses a
+test the session does not review. The refusals come back with the session so
+the UI can name them. An empty title becomes the series title and the date.
+
+The filter is a copy of a saved view's query, not a reference to the view. A
+saved view can be renamed or deleted, and a series that followed it would
+change or break without being edited. The form offers a filter that is no
+longer saved as its own option, so editing a series does not drop it.
+
+`GetSeries` counts decisions per session in one query over `review_item`.
+Undecided counts items with no decision, so a running session shows how far it
+has got. Updating a series does not touch its sessions, and deleting one clears
+`series_id` on them in the same transaction.
+
+Not built: a series cannot schedule or remind (the issue's out-of-scope list),
+and a session cannot be moved between series.
+
 ## Tests
 
 - `xtm/internal/reviewsession/*_test.go` use a real store and repository:
@@ -131,3 +157,5 @@ XTM's `DeleteProfile` now deletes the Confluence token too.
   `xtm/internal/reviewsession/publish_test.go`,
   `xtm/app_review_confluence_test.go` (the token goes with the profile), and
   `ProfileForm.confluence.test.tsx`.
+- Phase 3: `xtm/internal/reviewsession/series_test.go` and
+  `xtm/frontend/src/components/reviews/series.test.tsx`.
