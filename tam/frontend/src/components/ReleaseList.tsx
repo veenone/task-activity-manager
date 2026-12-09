@@ -1,4 +1,5 @@
 import { ProgressBar, StatusBadge } from "@agile-suite/core";
+import type { BadgeTone } from "@agile-suite/core";
 import type { VersionSummary } from "../api";
 import { releaseDates, releaseStatus } from "../lib/releases";
 
@@ -8,13 +9,15 @@ interface Props {
   onSelect: (id: number) => void;
   // waiting maps a release id to what Commit will do to it.
   waiting: Map<number, string>;
+  // status overrides the badge, for the timeline's Overdue (#691).
+  status?: (v: VersionSummary) => { label: string; tone: BadgeTone };
 }
 
 // ReleaseList is the project's releases as a table: name, status, dates,
 // and how many of its cached issues are finished. Picking a row shows its
 // issues under the table. The name is a button so the row can be picked
 // from the keyboard; the rest of the row repeats the click for a pointer.
-export function ReleaseList({ releases, selectedId, onSelect, waiting }: Props) {
+export function ReleaseList({ releases, selectedId, onSelect, waiting, status: statusOf = releaseStatus }: Props) {
   return (
     <table className="release-table" aria-label="Releases">
       <thead>
@@ -27,7 +30,7 @@ export function ReleaseList({ releases, selectedId, onSelect, waiting }: Props) 
       </thead>
       <tbody>
         {releases.map((v) => {
-          const status = releaseStatus(v);
+          const status = statusOf(v);
           const chip = waiting.get(v.id);
           const selected = v.id === selectedId;
           const progress = v.total > 0 ? `${v.done} of ${v.total} done` : "No issues";

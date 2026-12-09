@@ -2,7 +2,7 @@
 // version; every write is journaled and Commit sends it.
 
 import * as App from "../../wailsjs/go/main/App";
-import { issuerepo } from "../../wailsjs/go/models";
+import { issuerepo, releaseexport } from "../../wailsjs/go/models";
 import type { Issue } from "./issues";
 import type { Version } from "./catalog";
 
@@ -78,3 +78,12 @@ export function ReleaseVersion(profileId: string, id: number, date: string, move
 export const ArchiveVersion: (profileId: string, id: number, archived: boolean) => Promise<void> = App.ArchiveVersion;
 
 export const DeleteVersion: (profileId: string, id: number, moveTo: number) => Promise<void> = App.DeleteVersion;
+
+export interface ReleaseContentsExportRow {
+  name: string;
+  state: string;
+  groups: { status: string; issues: { key: string; summary: string }[] }[];
+}
+
+export const ExportReleaseContents = (profileId: string, releases: ReleaseContentsExportRow[]): Promise<string> =>
+  App.ExportReleaseContents(profileId, releases.map((release) => releaseexport.Release.createFrom(release)));

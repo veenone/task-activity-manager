@@ -1,6 +1,6 @@
 import { createViewContext } from "@agile-suite/core";
 
-export type View = "backlog" | "assigned" | "worklog" | "epics" | "boards" | "sprints" | "releases" | "components" | "reports" | "dashboards" | "rituals" | "dependencies";
+export type View = "backlog" | "assigned" | "worklog" | "epics" | "boards" | "sprints" | "releases" | "components" | "reports" | "dashboards" | "rituals" | "dependencies" | "timeline";
 
 export interface ViewInfo {
   id: View;
@@ -23,6 +23,7 @@ export const VIEWS: ViewInfo[] = [
   { id: "dashboards", label: "Dashboards" },
   { id: "rituals", label: "Rituals" },
   { id: "dependencies", label: "Dependencies", gated: true },
+  { id: "timeline", label: "Release timeline" },
 ];
 
 export const { ViewProvider, useView } = createViewContext<View>("backlog");

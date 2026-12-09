@@ -144,6 +144,17 @@ describe("IssueTable", () => {
   });
 });
 
+// #691: the Release timeline draws one table per issue type and says the
+// order once, above the first, rather than over every table.
+describe("IssueTable order line", () => {
+  it("says the order unless told not to", () => {
+    const { rerender } = render(<IssueTable issues={[LONER]} selectedKey="" onSelect={vi.fn()} sort="" desc={false} onSort={vi.fn()} />);
+    expect(screen.getByRole("status")).toHaveTextContent("In Jira rank order");
+    rerender(<IssueTable issues={[LONER]} selectedKey="" onSelect={vi.fn()} sort="" desc={false} onSort={vi.fn()} hideOrder />);
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+});
+
 // #605: the Backlog checks rows for its selection bar. A check is its own
 // gesture and does not open the issue.
 describe("IssueTable checkboxes", () => {

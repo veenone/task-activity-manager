@@ -8,6 +8,13 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 
 ## [Unreleased]
 
+### Added
+
+- A Release timeline view lays the project's releases out by date on a graph,
+  marks each one released, due or overdue, and lists the same releases as a
+  table. Picking one shows its finished issues by type and how many are still
+  open (#691).
+
 ### Changed
 - Opening a view no longer asks Jira for its data. Sync stores the sub-task
   type name, the link types, your saved filters and Jira dashboards, your

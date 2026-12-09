@@ -86,6 +86,8 @@ var menuViews = []struct{ id, label, accelerator string }{
 	{"dashboards", "Dashboards", "8"},
 	{"rituals", "Rituals", "9"},
 	{"dependencies", "Dependencies", "0"},
+	// Appended, so no shortcut moves; the numbers are all taken (#691).
+	{"timeline", "Release timeline", ""},
 }
 
 // appMenu is the native menu bar, and TAM's primary navigation: the View menu
