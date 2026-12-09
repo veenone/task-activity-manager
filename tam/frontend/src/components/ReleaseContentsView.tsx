@@ -1,7 +1,7 @@
 import { lazy, Suspense, useLayoutEffect, useRef, useState } from "react";
 import type { CanvasEdge, CanvasNode } from "@agile-suite/core";
 import type { Issue, VersionSummary } from "../api";
-import { releaseDateLabel, releaseState } from "../lib/releaseTimeline";
+import { groupReleaseIssues, orderReleaseContents, releaseContentsState } from "../lib/releaseContents";
 import { useVersionIssues } from "../queries/releases";
 
 const G6Canvas = lazy(() => import("@agile-suite/core/src/g6/G6Canvas"));
@@ -48,19 +48,9 @@ function ReleaseIssues({ profileId, id, onIssue }: {
     </p>
   );
   if (query.isPending) return <p className="muted">Loading release issues</p>;
-  const groups = new Map<string, Issue[]>();
-  for (const issue of query.data) {
-    const status = issue.status || "Unknown status";
-    const group = groups.get(status);
-    if (group) group.push(issue);
-    else groups.set(status, [issue]);
-  }
-  if (!groups.size) return <p className="muted">No issues are linked to this release.</p>;
-  const ordered = [...groups].sort(([, a], [, b]) =>
-    Number(a.every((issue) => issue.statusCategory === "done")) -
-    Number(b.every((issue) => issue.statusCategory === "done")),
-  );
-  return ordered.map(([status, issues]) => <StatusGroup key={status} status={status} issues={issues} onIssue={onIssue} />);
+  const groups = groupReleaseIssues(query.data);
+  if (!groups.length) return <p className="muted">No issues are linked to this release.</p>;
+  return groups.map(([status, issues]) => <StatusGroup key={status} status={status} issues={issues} onIssue={onIssue} />);
 }
 
 function ReleaseCard({ release, profileId, today, initiallyExpanded, onIssue }: {
@@ -71,7 +61,6 @@ function ReleaseCard({ release, profileId, today, initiallyExpanded, onIssue }: 
   onIssue: (issue: Issue) => void;
 }) {
   const [expanded, setExpanded] = useState(initiallyExpanded);
-  const state = releaseState(release, today);
   const count = release.total === 1 ? "1 issue" : `${release.total} issues`;
   return (
     <article className="release-contents-card" aria-label={release.name}>
@@ -79,9 +68,7 @@ function ReleaseCard({ release, profileId, today, initiallyExpanded, onIssue }: 
         <span>
           <strong>{release.name}</strong>
           <span className="muted release-contents-date">
-            {releaseDateLabel(release, state)}
-            {release.draft && " · Draft"}
-            {release.archived && " · Archived"}
+            {releaseContentsState(release, today)}
           </span>
         </span>
         <span>{count}</span>
@@ -98,7 +85,7 @@ export function ReleaseContentsView({ releases, profileId, today, onIssue }: {
   today: string;
   onIssue: (versionId: number, key: string) => void;
 }) {
-  const ordered = [...releases].sort((a, b) => b.releaseDate.localeCompare(a.releaseDate) || a.name.localeCompare(b.name));
+  const ordered = orderReleaseContents(releases);
   const firstDated = ordered.find((release) => release.releaseDate)?.id;
   const cards = useRef<HTMLDivElement>(null);
   const [positions, setPositions] = useState<number[]>([]);

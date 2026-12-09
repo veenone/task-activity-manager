@@ -21,6 +21,7 @@ vi.mock("../api", async () => {
     SetDefaultProfile: vi.fn(),
     ListVersionSummaries: vi.fn(),
     VersionIssues: vi.fn(),
+    ExportReleaseContents: vi.fn().mockResolvedValue("C:/exports/releases.xlsx"),
     GetIssueDetail: vi.fn(),
     ListLinkedTests: vi.fn(),
     ListActivity: vi.fn(),
@@ -160,4 +161,14 @@ it("shows release contents grouped by Jira status with expandable issue rows", a
   expect(within(release).queryByRole("button", { name: /PLAT-1/ })).toBeNull();
   await userEvent.click(within(release).getByText("Done (3)"));
   expect(within(release).getByRole("button", { name: "PLAT-1 Summary of PLAT-1" })).toBeVisible();
+  await userEvent.click(screen.getByRole("button", { name: "Export to Excel" }));
+  await screen.findByText("C:/exports/releases.xlsx", { exact: false });
+  const [, document] = vi.mocked(api.ExportReleaseContents).mock.calls[0];
+  expect(document.map((row) => row.name)).toEqual(["v2.4", "v2.3", "v3.0"]);
+  expect(document[0].groups.map((group) => [group.status, group.issues.map((issue) => issue.key)])).toEqual([
+    ["To Do", ["PLAT-4"]],
+    ["Done", ["PLAT-1", "PLAT-2", "PLAT-3"]],
+  ]);
+  expect(vi.mocked(api.VersionIssues).mock.calls.map(([, id]) => id)).toEqual(expect.arrayContaining([9, 10, 11]));
+
 });
