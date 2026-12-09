@@ -147,3 +147,17 @@ describe("ReleaseTimelineView (#691)", () => {
     expect(screen.queryByTestId("canvas")).toBeNull();
   });
 });
+
+it("shows release contents grouped by Jira status with expandable issue rows", async () => {
+  renderView();
+  await userEvent.click(screen.getByRole("button", { name: "Release contents" }));
+  const release = await screen.findByRole("article", { name: "v2.4" });
+  expect(screen.getAllByRole("article").map((card) => card.getAttribute("aria-label"))).toEqual(["v2.4", "v2.3", "v3.0"]);
+  const older = screen.getByRole("article", { name: "v2.3" });
+  expect(within(older).getByRole("button", { name: /v2.3/ })).toHaveAttribute("aria-expanded", "false");
+  expect(await within(release).findByText("To Do (1)")).toBeVisible();
+  expect(within(release).getByRole("button", { name: "PLAT-4 Summary of PLAT-4" })).toBeVisible();
+  expect(within(release).queryByRole("button", { name: /PLAT-1/ })).toBeNull();
+  await userEvent.click(within(release).getByText("Done (3)"));
+  expect(within(release).getByRole("button", { name: "PLAT-1 Summary of PLAT-1" })).toBeVisible();
+});

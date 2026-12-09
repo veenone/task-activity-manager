@@ -43,3 +43,16 @@ Pick a release on the graph or in the list. The section under the list shows:
 - how many of its issues are still open, next to the release name
 
 An issue counts as finished when its status is in Jira's Done category, the same rule the Releases view's progress uses. Click an issue to open it in the issue panel. When the profile has a scope JQL, a line at the top says the counts can be short, since the scope keeps some issues out of the cache.
+
+## Release contents
+
+Choose **Release contents** in the Release timeline header. The cards run
+from the latest release date to the earliest, with undated releases at
+the end. Each card shows the release date or state and the number of
+linked issues in the local cache.
+
+The latest dated release opens with its open status groups expanded.
+Select a release header to show or hide its Jira status groups, then
+select a status to show its issue keys and summaries. Each status shows
+its issue count while collapsed. Select an issue to open the issue panel.
+Choose **Timeline** to return to the date chart.

@@ -29,7 +29,7 @@ export function releaseState(v: VersionSummary, today: string): ReleaseState {
 
 const dayNumber = (ymd: string) => Date.UTC(+ymd.slice(0, 4), +ymd.slice(5, 7) - 1, +ymd.slice(8, 10)) / 86_400_000;
 
-function sub(v: VersionSummary, state: ReleaseState): string {
+export function releaseDateLabel(v: VersionSummary, state: ReleaseState): string {
   if (!v.releaseDate) return "No release date";
   if (state === "released") return `Released ${v.releaseDate}`;
   if (state === "overdue") return `Overdue, due ${v.releaseDate}`;
@@ -137,7 +137,7 @@ function releaseBoxes(list: VersionSummary[], today: string): CanvasNode[] {
     return {
       id: String(v.id),
       label: v.name,
-      sub: sub(v, state),
+      sub: releaseDateLabel(v, state),
       ...place,
       status: state === "released" ? "done" : undefined,
       lit: state === "overdue",
