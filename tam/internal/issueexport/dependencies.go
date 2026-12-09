@@ -107,6 +107,7 @@ const (
 var (
 	depIssueColumns = []column{
 		{head: "Key", width: 14},
+		{head: "Project", width: 11},
 		{head: "Type", width: 14},
 		{head: "Summary", width: 52},
 		{head: "Status", width: 18},
@@ -120,15 +121,18 @@ var (
 	chainColumn    = column{head: "In the chain", width: 14}
 	depLinkColumns = []column{
 		{head: "From", width: 14},
+		{head: "From project", width: 13},
 		{head: "From summary", width: 44},
 		{head: "Type", width: 16},
 		{head: "To", width: 14},
+		{head: "To project", width: 13},
 		{head: "To summary", width: 44},
 		{head: "State", width: 16},
 	}
 )
 
-// notCached is the status of a far end the profile does not cache.
+// notCached is the status of a far end the profile does not cache and whose
+// link carried no status, such as one synced before schema 29.
 const notCached = "Not in this profile"
 
 // DependencyWorkbook writes the export.
@@ -179,7 +183,7 @@ func DependencyWorkbook(d Dependencies) ([]byte, error) {
 // pointing the way the link reads, so "Blocks → B" is "this blocks B".
 func issueRows(d Dependencies) [][]any {
 	role := chainRoles(d)
-	row := func(key, typ, summary, status, assignee, sprint string) []any {
+	row := func(key, project, typ, summary, status, assignee, sprint string) []any {
 		var blockedBy, blocks, other int
 		var named []string
 		for _, l := range d.Links {
@@ -205,7 +209,7 @@ func issueRows(d Dependencies) [][]any {
 		if linked == "" {
 			linked = "No dependencies"
 		}
-		r := []any{key, typ, summary, status, assignee, sprint, blockedBy, blocks, other, linked}
+		r := []any{key, project, typ, summary, status, assignee, sprint, blockedBy, blocks, other, linked}
 		if d.Focus != "" {
 			r = append(r, role[key])
 		}
@@ -213,10 +217,14 @@ func issueRows(d Dependencies) [][]any {
 	}
 	rows := make([][]any, 0, len(d.Issues)+len(d.External))
 	for _, i := range d.Issues {
-		rows = append(rows, row(i.Key, i.Type, i.Summary, i.Status, i.Assignee, i.SprintName))
+		rows = append(rows, row(i.Key, i.Project, i.Type, i.Summary, i.Status, i.Assignee, i.SprintName))
 	}
 	for _, e := range d.External {
-		rows = append(rows, row(e.Key, e.IssueType, e.Summary, notCached, "", ""))
+		status := e.Status
+		if status == "" {
+			status = notCached
+		}
+		rows = append(rows, row(e.Key, e.Project, e.IssueType, e.Summary, status, "", ""))
 	}
 	return rows
 }
@@ -248,16 +256,16 @@ func chainRoles(d Dependencies) map[string]string {
 }
 
 func linkRows(d Dependencies) [][]any {
-	summary := map[string]string{}
+	summary, project := map[string]string{}, map[string]string{}
 	for _, i := range d.Issues {
-		summary[i.Key] = i.Summary
+		summary[i.Key], project[i.Key] = i.Summary, i.Project
 	}
 	for _, e := range d.External {
-		summary[e.Key] = e.Summary
+		summary[e.Key], project[e.Key] = e.Summary, e.Project
 	}
 	rows := make([][]any, 0, len(d.Links))
 	for _, l := range d.Links {
-		rows = append(rows, []any{l.Outward, summary[l.Outward], l.Type, l.Inward, summary[l.Inward], linkState(l)})
+		rows = append(rows, []any{l.Outward, project[l.Outward], summary[l.Outward], l.Type, l.Inward, project[l.Inward], summary[l.Inward], linkState(l)})
 	}
 	return rows
 }

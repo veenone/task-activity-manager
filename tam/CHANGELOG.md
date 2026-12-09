@@ -10,6 +10,7 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 
 ### Added
 
+- The Dependencies view groups issues by project, shows the status of a linked issue in another project, and can show only cross-project links. The export gains project columns (#700).
 - A Release timeline view lays the project's releases out by date on a graph,
   marks each one released, due or overdue, and lists the same releases as a
   table. Picking one shows its finished issues by type and how many are still

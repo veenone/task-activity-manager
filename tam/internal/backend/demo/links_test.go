@@ -59,6 +59,17 @@ func TestDemoSearchCarriesEachLinkOnBothEnds(t *testing.T) {
 	}
 }
 
+// The demo has a Blocks link to an issue in another project, with the status
+// Jira's link payload carries, so the Dependencies view draws a second
+// project group in demo mode (#700).
+func TestDemoHasACrossProjectBlocksLinkWithItsStatus(t *testing.T) {
+	b := demobackend.New("DEMO")
+	l, ok := find(linksOf(t, b, "DEMO-409"), "Blocks", "inward", "OPS-77")
+	if !ok || l.ID == "" || l.Summary == "" || l.Status != "In Progress" || l.StatusCategory != "indeterminate" {
+		t.Errorf("DEMO-409 is blocked by OPS-77 with its status: %+v %v", l, ok)
+	}
+}
+
 // GetIssue carries the links too, as Jira's issue read does once it asks
 // for issuelinks, so Commit's read-back caches a link it just created.
 func TestDemoGetIssueCarriesTheLinks(t *testing.T) {

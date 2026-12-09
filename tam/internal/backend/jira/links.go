@@ -70,12 +70,29 @@ func parseLinks(raw json.RawMessage) []backend.Link {
 	if len(raw) == 0 {
 		return out
 	}
+	// Jira sends the far end's status with the link, so an issue TAM does not
+	// cache still has one to show (#700).
 	type linked struct {
 		Key    string `json:"key"`
 		Fields struct {
 			Summary   string `json:"summary"`
 			IssueType named  `json:"issuetype"`
+			Status    struct {
+				Name           string `json:"name"`
+				StatusCategory struct {
+					Key string `json:"key"`
+				} `json:"statusCategory"`
+			} `json:"status"`
 		} `json:"fields"`
+	}
+	link := func(id, direction, typ string, l *linked) backend.Link {
+		out := backend.Link{ID: id, Direction: direction, Type: typ, Key: l.Key, Summary: l.Fields.Summary, IssueType: l.Fields.IssueType.Name, Status: l.Fields.Status.Name}
+		// I1: only the three category keys Jira defines, as parseIssue keeps.
+		switch c := l.Fields.Status.StatusCategory.Key; c {
+		case "new", "indeterminate", "done":
+			out.StatusCategory = c
+		}
+		return out
 	}
 	var entries []struct {
 		ID      string  `json:"id"`
@@ -88,10 +105,10 @@ func parseLinks(raw json.RawMessage) []backend.Link {
 	}
 	for _, e := range entries {
 		if e.Inward != nil {
-			out = append(out, backend.Link{ID: e.ID, Direction: "inward", Type: e.Type.Name, Key: e.Inward.Key, Summary: e.Inward.Fields.Summary, IssueType: e.Inward.Fields.IssueType.Name})
+			out = append(out, link(e.ID, "inward", e.Type.Name, e.Inward))
 		}
 		if e.Outward != nil {
-			out = append(out, backend.Link{ID: e.ID, Direction: "outward", Type: e.Type.Name, Key: e.Outward.Key, Summary: e.Outward.Fields.Summary, IssueType: e.Outward.Fields.IssueType.Name})
+			out = append(out, link(e.ID, "outward", e.Type.Name, e.Outward))
 		}
 	}
 	return out

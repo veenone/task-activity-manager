@@ -37,6 +37,7 @@ export function DependenciesView() {
   const [sprintId, setSprintId] = useViewState(activeId, "dependencies", "sprintId", "");
   const [status, setStatus] = useViewState(activeId, "dependencies", "status", "");
   const [assignee, setAssignee] = useViewState(activeId, "dependencies", "assignee", "");
+  const [crossProject, setCrossProject] = useViewState(activeId, "dependencies", "crossProject", false);
   const [selectedKey, setSelectedKey] = useViewState(activeId, "dependencies", "selectedKey", "");
   const [selectedLink, setSelectedLink] = useState("");
   const selectIssue = useGuardedSelect(selectedKey, setSelectedKey);
@@ -57,13 +58,14 @@ export function DependenciesView() {
   }, [linkTypes.data, graph.data]);
   const chosenTypes = types ?? defaultTypes(typeNames);
   const visible = useMemo(
-    () => (graph.data ? visibleGraph(graph.data, { types: chosenTypes, sprintId, status, assignee }) : null),
-    [graph.data, chosenTypes, sprintId, status, assignee],
+    () => (graph.data ? visibleGraph(graph.data, { types: chosenTypes, sprintId, status, assignee, crossProject }) : null),
+    [graph.data, chosenTypes, sprintId, status, assignee, crossProject],
   );
   const focus = visible?.keys.has(selectedKey) ? selectedKey : null;
+  const ownProject = activeProfile?.projectKey ?? "";
   const drawn = useMemo(
-    () => (graph.data && visible ? canvasData(graph.data, visible, focus, selectedLink) : { nodes: [], edges: [] }),
-    [graph.data, visible, focus, selectedLink],
+    () => (graph.data && visible ? canvasData(graph.data, visible, focus, selectedLink, ownProject) : { nodes: [], edges: [], combos: [] }),
+    [graph.data, visible, focus, selectedLink, ownProject],
   );
   const link = visible?.links.find((l) => edgeId(l) === selectedLink);
   const selected = graph.data?.issues.find((i) => i.key === selectedKey);
@@ -107,12 +109,16 @@ export function DependenciesView() {
           selected={chosenTypes}
           onChange={setTypes}
         />
+        <label className="check-row" htmlFor="deps-cross-project">
+          <input id="deps-cross-project" type="checkbox" checked={crossProject} onChange={(e) => setCrossProject(e.target.checked)} />
+          Cross-project links only
+        </label>
         <button
           type="button"
           className="btn filter-export"
           title="Export the selected issue and its dependencies"
           disabled={!focus || !graph.data || !visible || exporter.busy}
-          onClick={() => graph.data && visible && focus && void exporter.run(chainExport(graph.data, visible, focus, chosenTypes))}
+          onClick={() => graph.data && visible && focus && void exporter.run(chainExport(graph.data, visible, focus, chosenTypes, ownProject))}
         >
           Export chain
         </button>
@@ -121,7 +127,7 @@ export function DependenciesView() {
           className="btn filter-export"
           title="Export every issue in the profile and how they are linked, whatever the filters"
           disabled={!graph.data || exporter.busy}
-          onClick={() => graph.data && void exporter.run(wholeExport(graph.data))}
+          onClick={() => graph.data && void exporter.run(wholeExport(graph.data, ownProject))}
         >
           Export all
         </button>
@@ -149,6 +155,7 @@ export function DependenciesView() {
               <G6Canvas
                 nodes={drawn.nodes}
                 edges={drawn.edges}
+                combos={drawn.combos}
                 focus={focus}
                 layout={DEP_LAYOUT}
                 onSelect={pickIssue}

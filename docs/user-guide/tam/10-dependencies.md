@@ -8,7 +8,9 @@ A graph of how the project's issues wait on each other. Each issue is a box and 
 
 Every cached issue that has at least one link of the types chosen in the filter bar. The sync reads each issue's links along with the rest of it, so the graph covers the whole cached project, not only the issues whose panel you opened. A project synced before this view existed shows its links after the next sync.
 
-An issue at the far end of a link that TAM has not synced, such as one in another project, is drawn with a dashed border and shows the summary the link carries.
+Issues are grouped by project. Each project is a box labelled with its key, and the profile's own project has an accent border so it stands out from the others.
+
+An issue at the far end of a link that TAM has not synced, such as one in another project, is drawn with a dashed border. It shows its status and summary, and its border takes the status colour. Jira sends the status with the link, so the view asks Jira nothing when it opens. A link synced before TAM stored that status shows it after the next sync.
 
 A link waiting for Commit is drawn dashed and labelled **pending**. A link you removed stays on the graph, dashed and labelled **removal pending**, until Commit deletes it in Jira.
 
@@ -20,8 +22,9 @@ A link waiting for Commit is drawn dashed and labelled **pending**. A link you r
 | Status | Keeps the links that touch an issue in that status. |
 | Assignee | Keeps the links that touch an issue assigned to that person, or to nobody. |
 | Link types | Which link types are drawn. It starts on **Blocks**, Jira's dependency type; pick others to see them too. |
+| Cross-project links only | Keeps only the links whose two issues are in different projects. |
 
-A link stays when either of its issues matches, so a sprint's issues still show what they wait on outside the sprint. The line under the filters counts the issues and links left.
+The sprint, status and assignee filters keep a link when either of its issues matches, so a sprint's issues still show what they wait on outside the sprint. The line under the filters counts the issues and links left.
 
 ## Picking an issue
 
@@ -57,8 +60,8 @@ The workbook has three sheets:
 
 | Sheet | What it holds |
 |---|---|
-| Issues | One row per issue: its key, type, summary, status, assignee and sprint, how many issues block it, how many it blocks, how many other links it has, and the linked issues by name, such as `Blocks → PLAT-7; Relates ← PLAT-2`. An issue with no links says **No dependencies**. A chain export adds **In the chain**, which marks the picked issue **Selected** and every other row **Upstream** or **Downstream**. An issue that is not synced to this profile is listed last, with the status **Not in this profile**. |
-| Links | One row per link: the issue it comes from, its type, the issue it goes to, both summaries, and whether it is **Committed**, **Pending** or **Removal pending**. |
+| Issues | One row per issue: its key, project, type, summary, status, assignee and sprint, how many issues block it, how many it blocks, how many other links it has, and the linked issues by name, such as `Blocks → PLAT-7; Relates ← PLAT-2`. An issue with no links says **No dependencies**. A chain export adds **In the chain**, which marks the picked issue **Selected** and every other row **Upstream** or **Downstream**. An issue that is not synced to this profile is listed last, with the status its link carried, or **Not in this profile** when the link carried none. |
+| Links | One row per link: the issue it comes from, its type, the issue it goes to, both projects, both summaries, and whether it is **Committed**, **Pending** or **Removal pending**. |
 | Graph | A picture of the graph. For a chain it shows the chain alone; for the whole profile it shows every linked issue. Issues with no links are in the Issues sheet but not in the picture. |
 
 Pending changes are exported as they stand, so a report taken before Commit says which links are still waiting. If the picture cannot be drawn, the workbook is still written without the Graph sheet, and the message under the filter bar says so.
