@@ -184,18 +184,21 @@ export function ProfilesDialog<P extends { id: string; name: string; projectKey:
                   onClick={() => open(p.id)}
                 >
                   <span className="profiles-row-name">{p.name}</span>
+                </button>
+                {/* Under the name, so the name keeps the first line to itself. */}
+                <div className="profiles-row-meta">
                   {/* PIE's profiles have no project key. */}
                   {p.projectKey && <span className="profiles-row-key muted">({p.projectKey})</span>}
-                </button>
-                {p.id === activeId && <span className="profiles-badge-active">Active</span>}
-                <button
-                  className="btn btn-ghost profiles-row-copy"
-                  aria-label={`Copy profile ${p.name}`}
-                  title="Start a new profile as a copy of this one"
-                  onClick={() => startCreate(p.id)}
-                >
-                  Copy
-                </button>
+                  {p.id === activeId && <span className="profiles-badge-active">Active</span>}
+                  <button
+                    className="btn btn-ghost profiles-row-copy"
+                    aria-label={`Copy profile ${p.name}`}
+                    title="Start a new profile as a copy of this one"
+                    onClick={() => startCreate(p.id)}
+                  >
+                    Copy
+                  </button>
+                </div>
               </li>
             ))}
             {profiles.length === 0 && <li className="muted">No profiles yet.</li>}

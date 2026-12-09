@@ -771,10 +771,13 @@
   overflow-y: auto;
   max-height: 60vh;
 }
+/* Two lines: the star and the name, then the key, the Active badge and Copy
+   under the name. The name never shares its line, so it shows in full (#698). */
 .profiles-list-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 4px 6px;
   padding: 7px 8px;
   border-radius: 6px;
   cursor: pointer;
@@ -788,9 +791,18 @@
 }
 .profiles-row-name {
   flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+}
+.profiles-row-meta {
+  flex-basis: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  /* Lines up under the name, past the star. */
+  padding-left: 24px;
+}
+.profiles-row-meta .profiles-row-copy {
+  margin-left: auto;
 }
 .profiles-row-key {
   font-size: var(--fs-sm);

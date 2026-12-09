@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -73,6 +75,20 @@ describe("ProfilesDialog", () => {
     expect(screen.getByText("form for a new profile")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Save" }));
     expect(props.onSaved).toHaveBeenCalledWith({ id: "p9", name: "Fresh", projectKey: "NEW" });
+  });
+
+  // The name has the row's first line to itself and wraps rather than being
+  // cut short; the key, the Active badge and Copy go on the line under it.
+  it("shows a profile's name in full, with the key, badge and Copy under it", () => {
+    const css = fs.readFileSync(path.resolve(__dirname, "../../../styles/primitives.css"), "utf8");
+    const rule = /\.profiles-row-name\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(rule).not.toMatch(/nowrap|ellipsis/);
+    setup();
+    const name = screen.getByRole("button", { name: "Acme" });
+    expect(name).not.toHaveTextContent("PLAT");
+    const meta = within(name.closest("li")!).getByText("(PLAT)").parentElement!;
+    expect(meta).toContainElement(within(meta).getByText("Active"));
+    expect(meta).toContainElement(within(meta).getByRole("button", { name: "Copy profile Acme" }));
   });
 
   // The copy is offered on every row, so nobody has to find Start from (#698).
