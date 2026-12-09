@@ -27,6 +27,7 @@ export type CanvasNode = {
   width?: number;
   // tick is bare text with no box, such as a date on a timeline's axis.
   tick?: boolean;
+  marker?: boolean;
 };
 // width and label, when given, size a line by what it counts and say the count.
 export type CanvasEdge = {
@@ -99,6 +100,7 @@ function data(nodes: CanvasNode[], edges: CanvasEdge[], combos: CanvasCombo[], f
         badge: !!n.badge,
         badges: n.badge ? [{ text: n.badge, placement: "right-top" as const }] : [],
         cursor: "pointer",
+        ...(n.marker ? { size: [10, 10] as [number, number], radius: 5, cursor: "default" as const } : {}),
         // A tick is its label alone: no box, muted, not something to pick.
         ...(n.tick
           ? { size: [n.width ?? 72, 20] as [number, number], fillOpacity: 0, lineWidth: 0, labelFill: css("--text-muted"), labelFontSize: 11, cursor: "default" as const }
@@ -188,6 +190,7 @@ export default function G6Canvas({
   layout = COMBINED,
   follow = true,
   minimap = true,
+  fixedViewport = false,
   onSelect,
   onSelectEdge,
   onConnect,
@@ -203,6 +206,8 @@ export default function G6Canvas({
   follow?: boolean;
   // minimap draws the overview corner; a short graph that fits has no use for it.
   minimap?: boolean;
+  // With a fixed viewport, graph coordinates match the surrounding HTML.
+  fixedViewport?: boolean;
   onSelect: (id: string) => void;
   // onSelectEdge reports a click on an edge by its id.
   onSelectEdge?: (id: string) => void;
@@ -234,6 +239,7 @@ export default function G6Canvas({
   const connectable = useRef(!!onConnect);
   // Fixed like the first layout: the graph is made once.
   const withMinimap = useRef(minimap);
+  const fixed = useRef(fixedViewport);
   // The colours come from tokens read at draw time, so a theme switch has to
   // draw again; the boxes stay where they are.
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme);
@@ -252,11 +258,11 @@ export default function G6Canvas({
     laidOut.current = null;
     const g = new Graph({
       container: box.current,
-      animation: true,
+      animation: !fixed.current,
       node: { type: "rect" },
       combo: { type: "rect" },
       layout: still(firstLayout.current),
-      behaviors: [
+      behaviors: fixed.current ? [] : [
         "drag-canvas",
         "zoom-canvas",
         connectable.current
@@ -280,7 +286,15 @@ export default function G6Canvas({
     g.on(NodeEvent.CLICK, (e: IElementEvent) => pick.current(e.target.id));
     g.on(EdgeEvent.CLICK, (e: IElementEvent) => pickEdge.current?.(e.target.id));
     graph.current = g;
+    const host = box.current;
+    const resize = fixed.current && typeof ResizeObserver !== "undefined"
+      ? new ResizeObserver(() => {
+          if (graph.current === g) g.setSize(host.clientWidth, host.clientHeight);
+        })
+      : null;
+    resize?.observe(host);
     return () => {
+      resize?.disconnect();
       graph.current = null;
       g.destroy();
     };
@@ -307,7 +321,7 @@ export default function G6Canvas({
     // Fit shrinks a graph that overflows either way and centres it, but never
     // enlarges a small one past its real size. G6's own "overflow" fit waits
     // for the graph to overflow both ways.
-    const drawn = moved
+    const drawn = fixed.current ? g.render() : moved
       ? g
           .render()
           .then(() => (live() ? g.fitView() : undefined))
@@ -343,14 +357,14 @@ export default function G6Canvas({
         </p>
       )}
       <div ref={box} className="g6-canvas" role="img" aria-label={label} />
-      <div className="g6-zoom-controls" role="group" aria-label="Graph zoom">
+      {!fixedViewport && <div className="g6-zoom-controls" role="group" aria-label="Graph zoom">
         <button type="button" className="btn btn-ghost" aria-label="Zoom in" onClick={() => zoom(1.25)}>
           +
         </button>
         <button type="button" className="btn btn-ghost" aria-label="Zoom out" onClick={() => zoom(0.8)}>
           −
         </button>
-      </div>
+      </div>}
     </>
   );
 }

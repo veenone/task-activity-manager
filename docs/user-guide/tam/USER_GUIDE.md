@@ -729,6 +729,10 @@ count in the heading, and how many of its issues are still open. The view
 reads the local cache only, and a sync refreshes it. See
 [Release timeline](13-release-timeline.md) for the details.
 
+Choose **Release contents** in the header to see versions vertically, with
+linked issues grouped and counted by Jira status. Open a version, then
+open any status group to see its issue keys and summaries.
+
 ## 19. Syncing
 
 **Sync** at the right of the top bar pulls what changed since the last sync in

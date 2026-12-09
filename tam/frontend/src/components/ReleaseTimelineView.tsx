@@ -3,10 +3,11 @@ import { useProfile, useViewState } from "@agile-suite/core";
 import type { Profile, Settings, VersionSummary } from "../api";
 import { releaseState, timelineGraph } from "../lib/releaseTimeline";
 import { releaseStatus } from "../lib/releases";
-import { useGuardedSelect } from "../lib/unsavedEdit";
+import { useGuarded, useGuardedSelect } from "../lib/unsavedEdit";
 import { dayOf } from "../lib/worklogWeek";
 import { useVersionIssues, useVersionSummaries } from "../queries/releases";
 import { IssueDetailPanel } from "./IssueDetailPanel";
+import { ReleaseContentsView } from "./ReleaseContentsView";
 import { ReleaseImplemented } from "./ReleaseImplemented";
 import { ReleaseList } from "./ReleaseList";
 import "./releases.css";
@@ -25,6 +26,14 @@ export function ReleaseTimelineView() {
   const { activeId, activeProfile } = useProfile<Profile, Settings>();
   const [selectedId, setSelectedId] = useViewState(activeId, "timeline", "selectedId", 0);
   const [selectedKey, setSelectedKey] = useViewState(activeId, "timeline", "selectedKey", "");
+  const [mode, setMode] = useViewState<"timeline" | "contents">(activeId, "timeline", "mode", "timeline");
+  const [contentsIssue, setContentsIssue] = useViewState<{ versionId: number; key: string } | null>(activeId, "timeline", "contentsIssue", null);
+  const pickContentsIssue = useGuarded(setContentsIssue);
+  const changeMode = useGuarded((next: "timeline" | "contents") => {
+    setSelectedKey("");
+    setContentsIssue(null);
+    setMode(next);
+  });
   const selectIssue = useGuardedSelect(selectedKey, setSelectedKey);
   const summaries = useVersionSummaries(activeId);
   const all = useMemo(() => summaries.data ?? [], [summaries.data]);
@@ -33,8 +42,8 @@ export function ReleaseTimelineView() {
   const graph = useMemo(() => timelineGraph(all, today), [all, today]);
   const selected = all.find((v) => v.id === selectedId);
   // The same query ReleaseImplemented reads, so one fetch serves both.
-  const issues = useVersionIssues(activeId, selected?.id ?? 0);
-  const openIssue = issues.data?.find((i) => i.key === selectedKey);
+  const issues = useVersionIssues(activeId, (mode === "contents" ? contentsIssue?.versionId : selected?.id) ?? 0);
+  const openIssue = issues.data?.find((issue) => issue.key === (mode === "contents" ? contentsIssue?.key : selectedKey));
   const scoped = !!activeProfile?.scopeJql?.trim();
 
   const status = (v: VersionSummary) => (releaseState(v, today) === "overdue" ? { label: "Overdue", tone: "active" as const } : releaseStatus(v));
@@ -55,6 +64,11 @@ export function ReleaseTimelineView() {
     }
     if (summaries.isLoading) return <p className="muted">Loading the releases</p>;
     if (all.length === 0) return <p className="muted">No releases cached yet. Use Sync in the topbar.</p>;
+    if (mode === "contents") {
+      return <ReleaseContentsView key={activeId} releases={all} profileId={activeId} today={today} onIssue={(versionId, key) => {
+        if (contentsIssue?.key !== key) pickContentsIssue({ versionId, key });
+      }} />;
+    }
     // Wrapped, so the pane's centring of a lone message leaves these alone.
     return (
       <div className="timeline-content">
@@ -91,12 +105,16 @@ export function ReleaseTimelineView() {
     <section className="backlog" aria-label="Release timeline" data-tour="timeline-body">
       <div className="board-head">
         <h2 className="board-head-name">Release timeline</h2>
+        <div className="release-view-switch" role="group" aria-label="Release view">
+          <button type="button" className="btn" aria-pressed={mode === "timeline"} onClick={() => mode !== "timeline" && changeMode("timeline")}>Timeline</button>
+          <button type="button" className="btn" aria-pressed={mode === "contents"} onClick={() => mode !== "contents" && changeMode("contents")}>Release contents</button>
+        </div>
       </div>
       {scoped && <p className="muted small">Counts are of the issues TAM has synced. The profile's scope JQL may leave some of a release's issues out.</p>}
       <div className="epics-body">
         <div className="epics-tree-pane release-pane">{body()}</div>
         {openIssue && (
-          <IssueDetailPanel key={openIssue.key} profileId={activeId} issue={openIssue} jiraUrl={activeProfile?.jiraUrl} onClose={() => setSelectedKey("")} />
+          <IssueDetailPanel key={openIssue.key} profileId={activeId} issue={openIssue} jiraUrl={activeProfile?.jiraUrl} onClose={() => { setSelectedKey(""); setContentsIssue(null); }} />
         )}
       </div>
     </section>
