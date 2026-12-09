@@ -212,30 +212,30 @@ describe("SprintsView", () => {
     renderView();
     expect(await screen.findByRole("treeitem", { name: /^Sprint 12, Active/ })).toBeInTheDocument();
     expect(screen.getByRole("treeitem", { name: /^Sprint 13, Future/ })).toBeInTheDocument();
-    expect(screen.getByText("1 of 3 done, 3 of 13 pts")).toBeInTheDocument();
+    expect(screen.getByText("3 of 13 pts done · 10 pts left · 1 of 3 cards")).toBeInTheDocument();
     // Closed sprints are behind the toggle, and the board's own work is not
     // a sprint and is never behind it.
     expect(screen.queryByRole("treeitem", { name: /Sprint 11/ })).not.toBeInTheDocument();
     expect(screen.getByRole("treeitem", { name: /^Board backlog/ })).toBeInTheDocument();
   });
 
-  it("orients the reader with one line about the sprint that is running", async () => {
+  it("prints the running sprint's figures once, on its row, with no summary line repeating them", async () => {
     renderView();
     // The clock is pinned, so the day number is asserted rather than
     // wildcarded: an off-by-one in the day count is exactly what a \d+
-    // would have waved through, and it is the bug this line had.
-    expect(await screen.findByText("Sprint 12, Day 6 of 15, 1 of 3 done, 3 of 13 pts")).toBeInTheDocument();
+    // would have waved through.
+    expect(await screen.findByText(/· Day 6 of 15 · 9 days left$/)).toBeInTheDocument();
+    expect(screen.getAllByText(/3 of 13 pts/)).toHaveLength(1);
   });
 
-  it("says in the summary line what the running sprint's progress does not count", async () => {
+  it("says under the tree what the running sprint's figures do not count", async () => {
     vi.mocked(api.ListBoardSprintDetails).mockResolvedValue([
       detail({ issues: [PROMO, KEYS, RETRO], notSynced: 2 }), BACKLOG,
     ]);
     renderView();
-    // Neither half of the progress counts a key the cache does not hold, and
-    // the line is always on screen, so it says so rather than reading as a
-    // complete count of the sprint.
-    expect(await screen.findByText(/plus 2 cards this cache does not hold$/)).toBeInTheDocument();
+    // Neither half of the progress counts a key the cache does not hold, so
+    // the view says so rather than letting the row read as a complete count.
+    expect(await screen.findByText(/^Sprint 12: 2 cards in this sprint have not been synced/)).toBeInTheDocument();
   });
 
   it("names the board instead of offering a picker when there is one scrum board", async () => {

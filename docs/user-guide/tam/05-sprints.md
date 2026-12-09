@@ -8,7 +8,11 @@ The Boards view answers where a card is. This one answers what is in a sprint an
 
 Pick a **Board** and the sprints appear as a tree: a sprint, and the issues in it beneath. The board's unassigned work is folded in as a row of its own, so nothing on the board is missing from this page. Boards, Sprints and Reports share one board choice, so the board picked in one is the board the others open on.
 
-Each sprint row carries its name, its state, its dates and a line saying what it holds: how many of its issues are done, and how many points have landed. A closed sprint whose figures have not been rebuilt yet says so rather than drawing a bar at zero, which would claim the sprint held nothing.
+Each sprint takes two lines. The first has its name, its state, its dates and, while it runs, the day it is on and the days left. The second has its goal and a bar of the work done, with the figures written beside it: points done out of the sprint's points, points left, and cards done out of its cards. When nothing in the sprint is estimated, the figures count cards. A thin line on the bar marks today, so a fill that reaches past the line is ahead of the calendar.
+
+A planned sprint says what it holds and draws no bar. A closed sprint shows what is done but not what is left, because its cards' statuses have moved on since it closed; the sprint report has the figures as they stood at the close. A closed sprint whose cards have not been read yet says so instead of drawing a bar at zero.
+
+Open a sprint and its issues are listed in board order, each subtask under its parent, with the same columns as the Backlog: type, key, summary, status, assignee and points. When a sprint's figures leave something out, because some of its cards are not in the cache or the view stopped short of drawing them all, a note under the list says which sprint and how many.
 
 **Show closed** brings closed sprints back into the list. They are hidden by default.
 

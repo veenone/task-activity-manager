@@ -1,0 +1,105 @@
+/* The Sprints view (#704): a sprint's two-line header, the cards under an
+   open sprint, and the notes under the tree. The tree reuses the Epics
+   view's pane and the shared folder-tree classes. Colours and sizes come
+   from the tokens. */
+
+/* The header. Row one: caret, name and state, dates, actions. Row two: the
+   goal, which wraps, and the bar with its figures. The dates and the bar
+   share a column of one width on every sprint, so the eye runs straight
+   down the list comparing them. */
+.sprint-row {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) minmax(240px, 320px) 76px;
+  grid-template-areas:
+    "caret title when actions"
+    ". goal progress .";
+  column-gap: 16px;
+  row-gap: 4px;
+  align-items: center;
+  width: 100%;
+  padding-block: 8px;
+  white-space: normal;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.sprint-row > .folder-caret { grid-area: caret; }
+.sprint-row-title { grid-area: title; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.sprint-row-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  color: var(--text-strong);
+}
+.sprint-row-when {
+  grid-area: when;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+.sprint-row-goal {
+  grid-area: goal;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+}
+.sprint-row-progress { grid-area: progress; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.sprint-row-progress .progress-bar { height: 8px; }
+.sprint-row-figures {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: normal;
+}
+.sprint-row-actions { grid-area: actions; display: flex; justify-content: flex-end; }
+
+/* A card. Every track is fixed except the summary, which takes the slack
+   and clips. Every row is its own grid container, so the key and type
+   widths are measured once for the tree and set on it, which keeps the
+   columns lining up down the list. The order is the Backlog's: summary,
+   status, assignee, points. */
+.sprint-issue-row {
+  display: grid;
+  grid-template-columns: 16px var(--type-col-w, 44px) var(--sprint-key-w, 92px) minmax(120px, 1fr) 132px 120px 44px 12px;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+}
+.sprint-cell { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sprint-cell-assignee { color: var(--text-muted); }
+.sprint-check { margin: 0; cursor: pointer; }
+.sprint-empty { padding: 4px 0; }
+
+/* The caveats on the figures, under the tree rather than inside it: they
+   are not cards and the keyboard should not walk past them. */
+.sprint-notes {
+  margin: 8px 0 0;
+  padding: 8px 12px 0;
+  border-top: 1px solid var(--border-subtle);
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Below 900px the dates and the bar stack under the name and goal rather
+   than keeping a column too narrow for either. The breakpoint is the one
+   the report charts already use. */
+@media (max-width: 900px) {
+  .sprint-row {
+    grid-template-columns: 12px minmax(0, 1fr) 76px;
+    grid-template-areas:
+      "caret title actions"
+      ". when when"
+      ". goal goal"
+      ". progress progress";
+  }
+}

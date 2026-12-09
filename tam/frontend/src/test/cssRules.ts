@@ -8,7 +8,9 @@ import path from "node:path";
 const here = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
 
 export const appCss = (): string => fs.readFileSync(path.join(here, "..", "App.css"), "utf8");
-export const coreStyle = (name: string): string =>
+/** A view's own stylesheet beside its components, such as sprints.css. */
+export const componentCss = (name: string): string => fs.readFileSync(path.join(here, "..", "components", name), "utf8");
+export const coreStyle =(name: string): string =>
   fs.readFileSync(path.join(here, "..", "..", "..", "..", "frontend", "core", "styles", name), "utf8");
 
 /** Comments out, whitespace collapsed: the shape the matchers below expect. */

@@ -1,12 +1,11 @@
 import type { KeyboardEvent } from "react";
-import { Menu, StatusBadge } from "@agile-suite/core";
+import { Menu, ProgressBar, StatusBadge } from "@agile-suite/core";
 import type { BadgeTone, MenuItem } from "@agile-suite/core";
 import type { SprintDetail } from "../api";
 import { UNASSIGNED_SPRINT_STATE } from "../api";
-import { sprintDates } from "../lib/format";
 import { DRAFT_SPRINT_HINT } from "../lib/sprintOptions";
+import { sprintProgress, sprintWhen } from "../lib/sprintProgress";
 import { CARD_MENU_CLASS } from "./CardMoveMenu";
-import { SprintTimeline, sprintTimelineText } from "./SprintTimeline";
 
 // The four things a sprint row can open, each of them a dialog. The row
 // itself performs none of them.
@@ -63,25 +62,17 @@ function badgeTone(state: string): BadgeTone {
   return "future";
 }
 
-// SprintRow is one sprint's header: a caret, its name and goal, its state
-// over its dates, where it is in its calendar and how much of it has landed,
-// and the menu its actions live in.
+// SprintRow is one sprint's header, on two lines. The first carries the
+// caret, the name and state, the dates with the days left, and the menu; the
+// second the goal, which wraps, and one bar of work done with its figures
+// beside it. The dates sit over the bar in one column, so a reader runs an
+// eye down the list and compares sprints.
 //
-// There is no separate cell counting what the sprint holds. It printed the
-// same two numbers the timeline's own line prints, an inch away, and its
-// second line called total - done "carried over" while done came from each
-// card's status today, so work that was unfinished at close and got
-// finished afterwards read as done and the figure came out 0 for almost
-// every closed sprint. The close-time answer is the sprint report's, which
-// is built from the sprint's own history rather than from the cache as it
-// stands now.
-//
-// The goal is drawn here as well as under an expanded sprint. The name
-// column has the widest track and the goal clips with a title attribute the
-// way the name already does, which is the answer to the objection that kept
-// it off the row: a reader can see what a sprint is for without opening it,
-// and the copy for a sprint with no goal at all still belongs under the
-// expanded sprint, where a sentence has a line to itself.
+// The goal is drawn here and nowhere else: the open sprint used to repeat it
+// above its cards. There is no separate count of what the sprint holds
+// either. An earlier cell called total - done "carried over" while done came
+// from each card's status today, so it read 0 for almost every closed
+// sprint; the close-time answer is the sprint report's.
 export function SprintRow({
   detail, rowId, index, open, focused, flashed, busy, waiting, denied = "", onToggle, onKeyDown, actions,
 }: Props) {
@@ -89,7 +80,8 @@ export function SprintRow({
   // same shape, and is not a sprint: it has no state to badge, no dates to
   // print, and nothing that can be started, edited or deleted.
   const isSprint = detail.state !== UNASSIGNED_SPRINT_STATE;
-  const dates = isSprint ? sprintDates(detail) || "no dates" : "no dates";
+  const when = sprintWhen(detail);
+  const progress = sprintProgress(detail);
 
   // A draft is local until Commit, so it can still be rewritten or thrown
   // away by an account Jira would not let manage sprints.
@@ -117,7 +109,7 @@ export function SprintRow({
   // nothing else, so everything the row draws about where the sprint is and
   // how much of it is done has to be in the name or it is decoration for
   // sighted readers only (I3).
-  const name = [detail.name, isSprint ? label : "", sprintTimelineText(detail)].filter(Boolean).join(", ");
+  const name = [detail.name, isSprint ? label : "", ...when, ...progress.figures].filter(Boolean).join(", ");
 
   return (
     <div
@@ -139,23 +131,27 @@ export function SprintRow({
       >
         {open ? "▾" : "▸"}
       </span>
-      <span className="sprint-cell sprint-cell-stack">
-        <span className="sprint-cell-title" title={detail.name}>{detail.name}</span>
-        {isSprint && goal && <span className="sprint-goal-line" title={goal}>{goal}</span>}
+      <span className="sprint-row-title">
+        <span className="sprint-row-name" title={detail.name}>{detail.name}</span>
+        {isSprint && <StatusBadge tone={detail.draft ? "draft" : badgeTone(detail.state)} label={label} />}
+        {waiting && <span className="chip chip-draft">{waiting}</span>}
       </span>
-      <span className="sprint-cell sprint-cell-stack">
-        {isSprint && (
-          <span className="sprint-cell-badges">
-            <StatusBadge tone={detail.draft ? "draft" : badgeTone(detail.state)} label={label} />
-            {waiting && <span className="chip chip-draft">{waiting}</span>}
-          </span>
+      <span className="sprint-row-when">{when.join(" · ")}</span>
+      {isSprint && goal && <span className="sprint-row-goal">{goal}</span>}
+      <span className="sprint-row-progress">
+        {progress.bar && (
+          <ProgressBar
+            value={progress.bar.value}
+            max={progress.bar.max}
+            label={`Work done in ${detail.name}`}
+            valueText={progress.figures[0]}
+            marker={progress.bar.marker}
+            tone={progress.bar.tone}
+          />
         )}
-        <span className="sprint-cell-dates">{dates}</span>
+        <span className="sprint-row-figures">{progress.figures.join(" · ")}</span>
       </span>
-      <span className="sprint-cell sprint-cell-timeline">
-        <SprintTimeline detail={detail} />
-      </span>
-      <span className="sprint-cell sprint-cell-actions">
+      <span className="sprint-row-actions">
         {isSprint && (
           // The row answers its own keys and toggles on click, so the menu
           // stops both before either reaches it, exactly as the board card's
