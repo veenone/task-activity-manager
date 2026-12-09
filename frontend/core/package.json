@@ -7,7 +7,10 @@
     ".": "./src/index.ts",
     "./styles/tokens.css": "./styles/tokens.css",
     "./styles/primitives.css": "./styles/primitives.css",
-    "./src/g6/G6Canvas": "./src/g6/G6Canvas.tsx"
+    "./src/g6/G6Canvas": "./src/g6/G6Canvas.tsx",
+    "./src/g2/ChartCanvas": "./src/g2/ChartCanvas.tsx",
+    "./src/g2/engine": "./src/g2/engine.ts",
+    "./src/g2/fakeG2": "./src/g2/fakeG2.ts"
   },
   "scripts": {
     "test": "vitest run",
@@ -15,6 +18,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@antv/g2": "5.4.8",
     "@antv/g6": "5.1.1",
     "driver.js": "^1.14.0",
     "marked": "18.3.0"

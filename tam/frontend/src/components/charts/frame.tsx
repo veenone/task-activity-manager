@@ -1,15 +1,15 @@
 import { useId, useRef } from "react";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { ChartKey } from "../../lib/chartImage";
 import type { TableSpec } from "../../lib/reportTables";
 import { useChartWidth } from "./useChartWidth";
 
 // ChartFrame is what the three report charts share: a figure with a caption
-// that names it, the box the SVG is measured against, a legend in HTML so it
-// wraps, and a visually hidden table of the same data for a screen reader,
+// that names it, the box the chart is measured against, a legend in HTML so
+// it wraps, and a visually hidden table of the same data for a screen reader,
 // which reads the table and never the marks.
 //
-// The SVG itself is the chart's own, drawn through children with the width
+// The chart itself is the chart's own, drawn through children with the width
 // it has to fill and the id of the caption it takes its name from.
 
 export interface LegendItem {
@@ -22,7 +22,7 @@ interface Props {
   title: string;
   // exported names the document section this chart's picture belongs to, and
   // it is what lib/chartImage looks for. A chart that names none is not
-  // exported, and one with nothing to draw renders no SVG and so no picture.
+  // exported, and one with nothing to draw renders no chart and so no picture.
   exported?: ChartKey;
   legend?: LegendItem[];
   table?: TableSpec;
@@ -87,12 +87,4 @@ function HiddenTable({ table }: { table: TableSpec }) {
       </tbody>
     </table>
   );
-}
-
-// Tooltip is the sentence over a hovered or focused point. It is HTML,
-// positioned over the SVG at the point's own coordinates, so it can wrap
-// and is read by a live region rather than being part of the picture.
-export function Tooltip({ x, y, text }: { x: number; y: number; text: string }) {
-  const at: CSSProperties = { left: x, top: y };
-  return <div className="chart-tooltip" role="status" style={at}>{text}</div>;
 }
