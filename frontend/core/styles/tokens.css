@@ -228,6 +228,7 @@
   --indigo-fg: #4338ca;
   --indigo-solid: #6366f1;
   --cyan-fg: #0e7490;
+  --cyan-fg-strong: #155e75;
   --violet-fg: #7c3aed;
   --violet-fg-strong: #6d28d9;
   --violet-solid: #a855f7;
@@ -427,6 +428,7 @@
   --indigo-fg: #a5b4fc;
   --indigo-solid: #818cf8;
   --cyan-fg: #67e8f9;
+  --cyan-fg-strong: #a5f3fc;
   --violet-fg: #c4b5fd;
   --violet-fg-strong: #ddd6fe;
   --violet-solid: #a855f7;
