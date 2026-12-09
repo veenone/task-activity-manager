@@ -1796,7 +1796,7 @@ A review session is a meeting where a test leader goes through a set of tests an
 
 1. Click **New session**. The form starts with the settings of your last session in this profile, so a recurring review only needs a new title.
 2. Fill in the title, the facilitator and the participants. The facilitator's name is the reviewer on each test's review comment.
-3. Tick the statuses the session reviews, for example **Open** and **To Do**. A test in any other status cannot be added.
+3. Tick the statuses the session reviews, for example **Open** and **To Do**. A test in any other status cannot be added. With no status ticked, a test in any status can be added.
 4. Pick the **Test Plan** that approved tests are added to, or leave it at **None**. The field is there only on a backend with Test Plans.
 5. Set what each outcome does:
    - **When a test is approved**: the status to move it to, labels to add and fix versions to add. Separate fix versions with commas, since a version name can contain spaces.
@@ -1805,6 +1805,8 @@ A review session is a meeting where a test leader goes through a set of tests an
    Leave a status at **Keep the current status** to change only the labels.
 6. Click **Create session**. It is saved as a draft.
 
+![A draft session with its settings](images/reviews-03-draft.png)
+
 ### Add tests
 
 There are two ways to add tests to a draft or running session:
@@ -1812,7 +1814,11 @@ There are two ways to add tests to a draft or running session:
 - In **Browse**, tick the tests and click **Add to review…** in the bulk toolbar. Pick an open session, or **New session…** to start one with the settings of the last.
 - In the draft session, type or paste keys into **Add tests by key** and click **Add**.
 
+![Adding a Browse selection to a review](images/reviews-01-add-from-browse.png)
+
 A test is refused if it is not in your synced tests or its status is not one the session reviews. The refused tests are listed with the reason, and the rest are added. Each added test keeps the summary and status it had when it was added.
+
+![One test refused because of its status](images/reviews-02-added.png)
 
 Click **Remove** on a row to take a test out again. When the list is ready, click **Start review**.
 
@@ -1828,9 +1834,15 @@ For each test:
 
 Click a test in the list to go back to it. A decision can be changed until the session is closed. The footer counts how many tests are decided.
 
+![Deciding on a test with its detail beside it](images/reviews-04-run.png)
+
 ### Close the session
 
-Click **Close session…** and confirm. For each test:
+Click **Close session…** and confirm.
+
+![The close confirmation](images/reviews-05-close-confirm.png)
+
+For each test:
 
 | Decision | What is queued |
 |---|---|
@@ -1850,6 +1862,8 @@ The queued changes are in the **Pending** list. Commit them as usual.
 ### Closed sessions
 
 A closed session is read only. It shows who took part, the Test Plan and when it closed, and a row per test with the decision, the outcome, and **Queued**, **No change** or the reason the test was skipped. Closed sessions stay in the list as the history of your reviews and cannot be deleted. A draft or running session can be deleted with **Delete**.
+
+![A closed session's record](images/reviews-06-closed.png)
 
 ### Export to Excel
 
