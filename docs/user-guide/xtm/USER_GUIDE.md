@@ -478,8 +478,9 @@ Manager, never in the local database or logs.*
 The PAT field has a **show/hide** toggle so you can reveal what you typed while
 pasting or checking it.
 
-When you already have profiles, **Start from** starts the new one as a copy:
-pick **Copy of: <profile>** and the form fills in its URL, project key, scope,
+To start a profile from one you already have, click **Copy** on its row in
+Manage Profiles, or pick it under **Start from** at the top of the new-profile
+form. The form opens with the name **Copy of <profile>** and fills in its URL, project key, scope,
 TLS and bug filing settings, which you can change before saving. Saving also
 copies its cross-project sources, saved views, a Kiwi profile's bug tracker
 connection and TAM's Confluence settings. Custom field definitions are not

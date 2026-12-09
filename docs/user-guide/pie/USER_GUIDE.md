@@ -84,7 +84,8 @@ PIE profile and enter the new one there too. Kiwi profiles and demo profiles
 are not in the list, as they hold no Jira token.
 
 The same list has a **PIE profiles** group for starting a new profile as a
-**Copy of** one you already have. The copy takes its Jira URL, Confluence
+**Copy of** one you already have; **Copy** on a profile's row in Manage
+Profiles opens the form with that choice made and the name **Copy of <name>**. The copy takes its Jira URL, Confluence
 settings, custom field names and saved queries, with their Keep links for
 offline choice. A saved query's last run is not copied, because it came from
 the source's Jira. The stored token is reused only while the copy's Jira URL
