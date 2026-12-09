@@ -14,7 +14,7 @@ export { Pager } from "./components/Pager";
 export { ProfilesDialog } from "./components/profile/ProfilesDialog";
 export { useProfileCloseGuard } from "./components/profile/useProfileCloseGuard";
 export type { ProfileFormSlot } from "./components/profile/ProfilesDialog";
-export { jiraUrlError, normalizeJiraUrl, projectKeyError } from "./components/profile/profileValidation";
+export { jiraUrlError, normalizeJiraUrl, projectKeyError, sameHost } from "./components/profile/profileValidation";
 export { useProfileForm } from "./components/profile/form/useProfileForm";
 export type { ProfileFormAdapter, ProfileFormApi, ProfileFormFields, ProfileFormOptions, ReuseCandidate, CredentialOverride } from "./components/profile/form/useProfileForm";
 export { NameField, UrlField, KeyField, ScopeField } from "./components/profile/form/fields";

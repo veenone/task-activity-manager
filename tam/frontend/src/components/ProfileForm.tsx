@@ -1,6 +1,6 @@
 import { useEffect, type ReactNode } from "react";
 import { KeyField, NameField, ProfileFormFooter, ScopeField, TlsDetails, TokenFields, UrlField, useProfileForm } from "@agile-suite/core";
-import { CreateProfile, CreateProfileReusingToken, UpdateProfile, TestConnection, TestProfileConnection, isDemoUrl } from "../api";
+import { CreateProfile, CreateProfileCopy, UpdateProfile, TestConnection, TestProfileConnection, isDemoUrl } from "../api";
 import type { Profile } from "../api";
 import { ROOT_FIX_BEFORE_SAVE } from "../lib/confluenceRoot";
 import { useTamProfileExtras } from "./profile-form/useTamProfileExtras";
@@ -33,6 +33,7 @@ interface Props {
 export function ProfileForm({ onSaved, onCancel, profile, profiles, extraActions, onDirtyChange }: Props) {
   const isEdit = !!profile;
   const x = useTamProfileExtras(profile);
+  const others = (profiles ?? []).filter((p) => p.id !== profile?.id);
   const f = useProfileForm<Profile>({
     isDemoUrl,
     isEdit,
@@ -42,7 +43,7 @@ export function ProfileForm({ onSaved, onCancel, profile, profiles, extraActions
     },
     checkKeyPattern: x.checkKeyPattern,
     demoNeedsNoToken: true,
-    reuseCandidates: (profiles ?? []).filter((p) => p.id !== profile?.id),
+    reuseCandidates: others,
     extraValid: x.valid,
     cacheBaseline: profile && { key: profile.projectKey, url: profile.jiraUrl },
     onDirtyChange,
@@ -55,13 +56,27 @@ export function ProfileForm({ onSaved, onCancel, profile, profiles, extraActions
         const p = isEdit
           ? await UpdateProfile(profile!.id, i.name, i.url, i.key, i.scope, i.token, i.caCert, i.allowTls)
           : i.reuseFrom !== ""
-            ? await CreateProfileReusingToken(i.name, i.url, i.key, i.scope, i.reuseFrom)
+            ? await CreateProfileCopy(i.name, i.url, i.key, i.scope, i.token, i.caCert, i.allowTls, i.reuseFrom)
             : await CreateProfile(i.name, i.url, i.key, i.scope, i.token, i.caCert, i.allowTls);
         await x.saveFor(p.id, isEdit, isDemoUrl(i.url));
         onSaved(p);
       },
     },
   });
+
+  // Starting from another profile copies its settings, as XTM's form does
+  // (#698); the name stays blank, since it must be new. TLS travels with the
+  // URL it was set up for.
+  function copyFrom(id: string) {
+    const src = others.find((o) => o.id === id);
+    if (!src) return;
+    f.setUrl(src.jiraUrl ?? "");
+    f.setKey(src.projectKey ?? "");
+    f.setScope(src.scopeJql ?? "");
+    f.setCaCert(src.caCert ?? "");
+    f.setAllowTls(src.allowUntrustedTls ?? false);
+    void x.copyFrom(id);
+  }
 
   // A new demo profile gets the sample Confluence settings.
   const { fillDemo } = x;
@@ -80,10 +95,12 @@ export function ProfileForm({ onSaved, onCancel, profile, profiles, extraActions
       <TokenFields
         f={f}
         reuse={{
-          label: "Personal Access Token",
-          blank: "Enter a new token…",
-          option: (p) => `Reuse token from: ${p.name} (${p.projectKey})`,
+          label: "Start from",
+          blank: "A blank profile",
+          option: (p) => `Copy of: ${p.name} (${p.projectKey})`,
+          hint: "Copies the settings below and reuses the stored token on the same Jira. Everything stays editable.",
         }}
+        onReuse={copyFrom}
       />
       <TlsDetails
         f={f}

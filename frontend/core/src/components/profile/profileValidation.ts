@@ -31,6 +31,22 @@ export function jiraUrlError(url: string, isDemo: (url: string) => boolean): str
   return "";
 }
 
+// sameHost mirrors profile.SameHost in core/profile/copy.go: the same scheme,
+// host and port, ignoring case, a default port and the path. A copy reuses
+// its source's token only then (#698). "demo" has no host and matches nothing.
+export function sameHost(a: string, b: string): boolean {
+  const key = (u: string) => {
+    try {
+      const p = new URL(u.trim());
+      return p.hostname ? `${p.protocol}//${p.hostname}:${p.port}` : "";
+    } catch {
+      return "";
+    }
+  };
+  const ka = key(a);
+  return ka !== "" && ka === key(b);
+}
+
 // projectKeyError checks a Jira project key against the shape Jira documents:
 // a letter first, then letters, digits and underscores (e.g. RND_P_4TFINT_05);
 // any case is accepted and upper-cased on input. That shape is a convention of

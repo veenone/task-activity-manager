@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { errMsg } from "../../../lib/errMsg";
-import { jiraUrlError, normalizeJiraUrl, projectKeyError } from "../profileValidation";
+import { jiraUrlError, normalizeJiraUrl, projectKeyError, sameHost } from "../profileValidation";
 
 // What the form hands the app's adapter: every shared field, cleaned. url is
 // normalised, key is upper-cased in "jira" key mode, and token is the
@@ -32,6 +32,8 @@ export interface ReuseCandidate {
   id: string;
   name: string;
   projectKey: string;
+  // Its server. The stored token is only reused on the same host.
+  jiraUrl?: string;
 }
 
 // An app that does not use the token field (XTM's Kiwi login) reports its own
@@ -102,7 +104,12 @@ export function useProfileForm<C extends ReuseCandidate = ReuseCandidate>(o: Pro
 
   const cred = o.credential ?? { value: token.trim(), entered: token.trim() !== "", invalid: false };
   const demoFree = !!o.demoNeedsNoToken && demo;
-  const tokenSatisfied = isEdit || demoFree || reuseFrom !== "" || cred.entered;
+  // A picked profile's token is reused only on its own host; anywhere else
+  // the copy needs a token of its own, as the backend insists (#698).
+  const source = reusable.find((c) => c.id === reuseFrom);
+  const reusesToken = !!source && sameHost(normalizeJiraUrl(url), source.jiraUrl ?? "");
+  const needsNewToken = !!source && !reusesToken && !demoFree;
+  const tokenSatisfied = isEdit || demoFree || reusesToken || cred.entered;
   const canTest =
     url.trim() !== "" && urlError === "" && !cred.invalid &&
     (cred.entered || demoFree || (isEdit && (o.canTestStored ?? true)));
@@ -130,7 +137,9 @@ export function useProfileForm<C extends ReuseCandidate = ReuseCandidate>(o: Pro
       url: normalizeJiraUrl(url),
       key: keyMode === "jira" ? key.trim().toUpperCase() : key.trim(),
       scope: scope.trim(),
-      token: cred.value,
+      // A hidden field sends nothing: a token typed before the URL came back
+      // to the source's host is not this profile's.
+      token: reusesToken ? "" : cred.value,
       caCert: caCert.trim(),
       allowTls,
       reuseFrom,
@@ -170,7 +179,7 @@ export function useProfileForm<C extends ReuseCandidate = ReuseCandidate>(o: Pro
 
   return {
     name, setName, url, setUrl, key, setKey, scope, setScope, token, setToken, showToken, setShowToken,
-    reuseFrom, setReuseFrom, caCert, setCaCert, allowTls, setAllowTls,
+    reuseFrom, setReuseFrom, needsNewToken, caCert, setCaCert, allowTls, setAllowTls,
     testing, testResult, testOk, saving, error, setError,
     isEdit, demo, demoFree, keyMode, urlError, keyError, urlErrorId, keyErrorId, reusable,
     canTest, canSave, willClearCache, fields, test, save,

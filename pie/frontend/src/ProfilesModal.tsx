@@ -52,7 +52,7 @@ export function ProfilesModal({
         await reload();
       }}
       onClose={onClose}
-      renderForm={(slot) => <ProfileForm {...slot} />}
+      renderForm={(slot) => <ProfileForm {...slot} profiles={profiles} />}
     />
   );
 }

@@ -3,14 +3,14 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ProfileForm } from "./ProfileForm";
 import type { Profile } from "../api";
-import { AddConnection, CreateProfile, CreateProfileReusingToken, SetProfileCrossProjectSources, TestConnection } from "../api";
+import { AddConnection, CreateProfile, CreateProfileCopy, SetProfileCrossProjectSources, TestConnection } from "../api";
 
 // ProfileForm's profile and connection paths. The Kiwi bug tracker section has
 // its own tests in ProfileForm.test.tsx.
 
 vi.mock("../api", () => ({
   CreateProfile: vi.fn(),
-  CreateProfileReusingToken: vi.fn(),
+  CreateProfileCopy: vi.fn(),
   UpdateProfile: vi.fn(),
   SetProfileCrossProjectSources: vi.fn(async () => {}),
   AddConnection: vi.fn(),
@@ -104,7 +104,7 @@ describe("ProfileForm profile and connection", () => {
   });
 
   it("starts from a copy of another profile and reuses its token", async () => {
-    mockFn(CreateProfileReusingToken).mockResolvedValue({ ...xrayProfile, id: "copy" });
+    mockFn(CreateProfileCopy).mockResolvedValue({ ...xrayProfile, id: "copy" });
     render(<ProfileForm onCreated={() => {}} profiles={[xrayProfile, kiwiProfile]} />);
     expect(screen.queryByRole("option", { name: /Kiwi profile/ })).toBeNull();
     await userEvent.selectOptions(screen.getByLabelText(/Start from/), "p2");
@@ -112,8 +112,26 @@ describe("ProfileForm profile and connection", () => {
     expect(screen.queryByPlaceholderText(/Jira PAT/)).toBeNull();
     await userEvent.type(screen.getByLabelText("Profile name"), "QA copy");
     await userEvent.click(screen.getByRole("button", { name: "Create profile" }));
-    expect(CreateProfileReusingToken).toHaveBeenCalledWith(
-      "QA copy", "https://jira.example.com", "QA", "labels = smoke", "", "test", "", "p2", "xray", "PEM", false,
+    expect(CreateProfileCopy).toHaveBeenCalledWith(
+      "QA copy", "https://jira.example.com", "QA", "labels = smoke", "", "test", "", "", "PEM", false, "xray", "p2",
+    );
+  });
+
+  it("asks for a token of its own when the copy points at another Jira", async () => {
+    mockFn(CreateProfileCopy).mockResolvedValue({ ...xrayProfile, id: "copy" });
+    render(<ProfileForm onCreated={() => {}} profiles={[xrayProfile]} />);
+    await userEvent.selectOptions(screen.getByLabelText(/Start from/), "p2");
+    await userEvent.type(screen.getByLabelText("Profile name"), "Staging");
+    const url = screen.getByLabelText("Jira base URL");
+    await userEvent.clear(url);
+    await userEvent.type(url, "https://jira-staging.example.com");
+    expect(screen.getByText(/needs its own token/)).toBeInTheDocument();
+    const save = screen.getByRole("button", { name: "Create profile" });
+    expect(save).toBeDisabled();
+    await userEvent.type(screen.getByLabelText("New token"), "staging-pat");
+    await userEvent.click(save);
+    expect(CreateProfileCopy).toHaveBeenCalledWith(
+      "Staging", "https://jira-staging.example.com", "QA", "labels = smoke", "", "test", "", "staging-pat", "PEM", false, "xray", "p2",
     );
   });
 

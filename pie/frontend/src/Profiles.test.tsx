@@ -10,6 +10,7 @@ vi.mock("../wailsjs/go/main/App", () => ({
   ListProfiles: vi.fn(),
   CreateProfile: vi.fn(),
   CreateProfileFromShared: vi.fn(),
+  CreateProfileCopy: vi.fn(),
   SharedConnections: vi.fn(),
   UpdateProfile: vi.fn(),
   DeleteProfile: vi.fn(),
@@ -93,7 +94,7 @@ it("creates a profile from a TAM or XTM connection, without a token of its own",
   const dialog = await openManager(user);
   await user.click(within(dialog).getAllByRole("button", { name: /Create new profile/ })[0]);
   await user.type(within(dialog).getByLabelText("Name"), "Mine");
-  await user.selectOptions(await within(dialog).findByLabelText("Reuse connection from"), "Platform (PLAT), https://jira.example.com");
+  await user.selectOptions(await within(dialog).findByLabelText("Start from"), "Platform (PLAT), https://jira.example.com");
   expect(within(dialog).getByLabelText("Jira URL")).toHaveValue("https://jira.example.com");
   expect(within(dialog).getByLabelText("Jira URL")).toHaveAttribute("readonly");
   expect(within(dialog).queryByLabelText("Personal access token")).not.toBeInTheDocument();
@@ -107,8 +108,8 @@ it("gives the URL and token fields back when no connection is reused", async () 
   const user = show();
   const dialog = await openManager(user);
   await user.click(within(dialog).getAllByRole("button", { name: /Create new profile/ })[0]);
-  const reuse = await within(dialog).findByLabelText("Reuse connection from");
-  await user.selectOptions(reuse, "s1");
+  const reuse = await within(dialog).findByLabelText("Start from");
+  await user.selectOptions(reuse, "shared:s1");
   await user.selectOptions(reuse, "");
   expect(within(dialog).getByLabelText("Jira URL")).not.toHaveAttribute("readonly");
   expect(within(dialog).getByLabelText("Personal access token")).toBeVisible();
@@ -120,10 +121,44 @@ it("offers no connection to reuse on an edit, or when the shared profiles cannot
   const dialog = await openManager(user);
   await user.click(within(dialog).getAllByRole("button", { name: /Create new profile/ })[0]);
   expect(within(dialog).getByLabelText("Personal access token")).toBeVisible();
-  expect(within(dialog).queryByLabelText("Reuse connection from")).not.toBeInTheDocument();
+  expect(within(dialog).queryByRole("group", { name: "TAM and XTM connections" })).not.toBeInTheDocument();
   await user.click(within(dialog).getByRole("button", { name: /Quality/ }));
   expect(await within(dialog).findByLabelText("Confluence URL")).toBeVisible();
-  expect(within(dialog).queryByLabelText("Reuse connection from")).not.toBeInTheDocument();
+  expect(within(dialog).queryByLabelText("Start from")).not.toBeInTheDocument();
+});
+
+it("starts a profile as a copy of another, reusing its token on the same Jira", async () => {
+  const wiki = { ...noConfluence, baseURL: "https://wiki.example.com", spaceKey: "REL" };
+  vi.mocked(api.ConfluenceSettings).mockResolvedValue(wiki as never);
+  vi.mocked(api.CreateProfileCopy).mockResolvedValue(mine as never);
+  vi.mocked(api.SetConfluenceSettings).mockResolvedValue();
+  const user = show();
+  const dialog = await openManager(user);
+  await user.click(within(dialog).getAllByRole("button", { name: /Create new profile/ })[0]);
+  await user.selectOptions(await within(dialog).findByLabelText("Start from"), "Copy of: Quality");
+  expect(within(dialog).getByLabelText("Jira URL")).toHaveValue("https://jira.example.com");
+  expect(await within(dialog).findByLabelText("Space key")).toHaveValue("REL");
+  expect(within(dialog).queryByLabelText("Personal access token")).not.toBeInTheDocument();
+  await user.type(within(dialog).getByLabelText("Name"), "Mine");
+  await user.click(within(dialog).getByRole("button", { name: "Save" }));
+  expect(api.CreateProfileCopy).toHaveBeenCalledWith("Mine", "https://jira.example.com", "", "p1");
+  expect(api.SetConfluenceSettings).toHaveBeenCalledWith("p2", wiki, "");
+});
+
+it("asks a copy on another Jira for a token of its own", async () => {
+  vi.mocked(api.CreateProfileCopy).mockResolvedValue(mine as never);
+  const user = show();
+  const dialog = await openManager(user);
+  await user.click(within(dialog).getAllByRole("button", { name: /Create new profile/ })[0]);
+  await user.selectOptions(await within(dialog).findByLabelText("Start from"), "Copy of: Quality");
+  await user.type(within(dialog).getByLabelText("Name"), "Mine");
+  const url = within(dialog).getByLabelText("Jira URL");
+  await user.clear(url);
+  await user.type(url, "https://jira2.example.com");
+  expect(within(dialog).getByText(/needs its own token/)).toBeVisible();
+  await user.type(within(dialog).getByLabelText("Personal access token"), "pat2");
+  await user.click(within(dialog).getByRole("button", { name: "Save" }));
+  expect(api.CreateProfileCopy).toHaveBeenCalledWith("Mine", "https://jira2.example.com", "pat2", "p1");
 });
 
 it("keeps the form open and shows why when a profile cannot be saved", async () => {

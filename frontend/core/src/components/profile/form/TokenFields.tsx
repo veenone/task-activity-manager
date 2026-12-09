@@ -23,7 +23,8 @@ interface Props<C extends ReuseCandidate> {
 
 // TokenFields is the choice to reuse another profile's credential (create
 // only, when there is one to reuse) and the personal access token with its
-// show and hide toggle. The token field goes away once a profile is reused.
+// show and hide toggle. The token field goes away once a profile is reused,
+// and comes back when the URL leaves that profile's host (#698).
 export function TokenFields<C extends ReuseCandidate>({ f, reuse, onReuse, credential }: Props<C>) {
   const offerReuse = !f.isEdit && f.reusable.length > 0;
   const placeholder = f.isEdit
@@ -52,7 +53,12 @@ export function TokenFields<C extends ReuseCandidate>({ f, reuse, onReuse, crede
         </label>
       )}
 
-      {(f.isEdit || f.reuseFrom === "") && (credential ?? (
+      {f.needsNewToken && (
+        <p className="field-hint muted">
+          This copy points at another server than the profile it starts from, so it needs its own token.
+        </p>
+      )}
+      {(f.isEdit || f.reuseFrom === "" || f.needsNewToken) && (credential ?? (
         <label>
           {offerReuse ? "New token" : "Personal Access Token"}
           <div className="pat-field">

@@ -109,7 +109,7 @@ export function ProfileForm(p: ProfileFormProps) {
           label: "Start from",
           blank: "A blank profile",
           option: (o) => `Copy of: ${o.name} (${o.projectKey})`,
-          hint: `Copies the settings below and reuses the stored ${x.isKiwi ? "credential" : "token"}. Everything stays editable.`,
+          hint: `Copies the settings below and reuses the stored ${x.isKiwi ? "credential" : "token"} on the same server. Everything stays editable.`,
         }}
         onReuse={copyFrom}
         credential={x.isKiwi ? <KiwiCredentialFields x={x} isEdit={isEdit} /> : undefined}

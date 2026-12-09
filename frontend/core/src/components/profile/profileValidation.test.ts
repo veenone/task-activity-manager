@@ -1,7 +1,25 @@
 import { describe, it, expect } from "vitest";
-import { jiraUrlError, normalizeJiraUrl, projectKeyError } from "./profileValidation";
+import { jiraUrlError, normalizeJiraUrl, projectKeyError, sameHost } from "./profileValidation";
 
 const isDemo = (u: string) => /^demo(\b|[-:])/i.test(u);
+
+// The same table as SameHost in core/profile/copy_test.go: the form and the
+// backend must agree on when a token may be reused (#698).
+describe("sameHost", () => {
+  it.each([
+    ["https://jira.example.com", "https://jira.example.com/", true],
+    ["https://Jira.Example.com", "HTTPS://jira.example.com/jira", true],
+    ["https://jira.example.com", "https://jira.example.com:443", true],
+    ["http://jira.example.com:80", "http://jira.example.com", true],
+    ["https://jira.example.com", "http://jira.example.com", false],
+    ["https://jira.example.com", "https://jira.example.com:8443", false],
+    ["https://jira.example.com", "https://jira.other.com", false],
+    ["demo", "demo", false],
+    ["", "", false],
+  ])("%s and %s: %s", (a, b, want) => {
+    expect(sameHost(a, b)).toBe(want);
+  });
+});
 
 describe("normalizeJiraUrl", () => {
   it("trims space and trailing slashes", () => {

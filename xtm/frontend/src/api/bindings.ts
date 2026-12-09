@@ -16,7 +16,7 @@ export {
   SetTourSeenVersion,
   ListProfiles,
   CreateProfile,
-  CreateProfileReusingToken,
+  CreateProfileCopy,
   UpdateProfile,
   SyncProfileFull,
   UpdateProfileScope,
