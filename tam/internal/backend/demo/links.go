@@ -32,7 +32,15 @@ func seedLinks() []demoLink {
 		{id: "20001", typ: "Blocks", outward: "PLAT-409", inward: "PLAT-412"},
 		{id: "20002", typ: "Blocks", outward: "PLAT-412", inward: "PLAT-398"},
 		{id: "20003", typ: "Blocks", outward: "PLAT-401", inward: "PLAT-398"},
+		// A link into another project, so the view draws a second group (#700).
+		{id: "20004", typ: "Blocks", outward: "OPS-77", inward: "PLAT-409"},
 	}
+}
+
+// otherProject is what a link payload says about the demo's issues outside
+// the dataset: Jira sends the far end's summary, type and status with it.
+var otherProject = map[string]backend.Link{
+	"OPS-77": {Summary: "Open the firewall to the new gateway sandbox", IssueType: "Task", Status: "In Progress", StatusCategory: "indeterminate"},
 }
 
 func (b *Backend) LinkTypes(context.Context) ([]backend.LinkType, error) {
@@ -91,6 +99,9 @@ func (b *Backend) dependencyLinks(key string) []backend.Link {
 		link := backend.Link{ID: l.id, Direction: direction, Type: l.typ, Key: b.profileKey(other)}
 		if iss, ok := b.find(link.Key); ok {
 			link.Summary, link.IssueType = iss.Summary, jiraTypeName(iss.Type)
+			link.Status, link.StatusCategory = iss.Status, iss.StatusCategory
+		} else if far, ok := otherProject[other]; ok {
+			link.Summary, link.IssueType, link.Status, link.StatusCategory = far.Summary, far.IssueType, far.Status, far.StatusCategory
 		}
 		out = append(out, link)
 	}

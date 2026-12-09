@@ -207,6 +207,8 @@ export namespace backend {
 	    key: string;
 	    summary: string;
 	    issueType: string;
+	    status: string;
+	    statusCategory: string;
 	    pending: boolean;
 	    pendingId: number;
 	    removal: boolean;
@@ -223,6 +225,8 @@ export namespace backend {
 	        this.key = source["key"];
 	        this.summary = source["summary"];
 	        this.issueType = source["issueType"];
+	        this.status = source["status"];
+	        this.statusCategory = source["statusCategory"];
 	        this.pending = source["pending"];
 	        this.pendingId = source["pendingId"];
 	        this.removal = source["removal"];
@@ -1439,8 +1443,11 @@ export namespace issuerepo {
 	}
 	export class ExternalIssue {
 	    key: string;
+	    project: string;
 	    summary: string;
 	    issueType: string;
+	    status: string;
+	    statusCategory: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new ExternalIssue(source);
@@ -1449,8 +1456,11 @@ export namespace issuerepo {
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.key = source["key"];
+	        this.project = source["project"];
 	        this.summary = source["summary"];
 	        this.issueType = source["issueType"];
+	        this.status = source["status"];
+	        this.statusCategory = source["statusCategory"];
 	    }
 	}
 	export class DependencyGraph {

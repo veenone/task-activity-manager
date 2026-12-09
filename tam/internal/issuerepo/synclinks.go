@@ -17,8 +17,8 @@ func replaceLinks(ctx context.Context, tx *sql.Tx, profileID, key string, links 
 	}
 	for _, l := range links {
 		if _, err := tx.ExecContext(ctx,
-			`INSERT OR REPLACE INTO issue_link (profile_id, from_key, to_key, link_type, direction, to_summary, to_type, link_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-			profileID, key, l.Key, l.Type, l.Direction, l.Summary, l.IssueType, l.ID); err != nil {
+			`INSERT OR REPLACE INTO issue_link (profile_id, from_key, to_key, link_type, direction, to_summary, to_type, link_id, to_status, to_status_category) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			profileID, key, l.Key, l.Type, l.Direction, l.Summary, l.IssueType, l.ID, l.Status, l.StatusCategory); err != nil {
 			return fmt.Errorf("write link %s -> %s: %w", key, l.Key, err)
 		}
 	}

@@ -314,6 +314,10 @@ type Link struct {
 	Key       string `json:"key"`       // the other issue
 	Summary   string `json:"summary"`
 	IssueType string `json:"issueType"` // the other issue's Jira type name
+	// Status and StatusCategory are the other issue's, as the link payload
+	// carries them, so a far end TAM does not cache still shows one (#700).
+	Status         string `json:"status"`
+	StatusCategory string `json:"statusCategory"`
 	// Pending marks a link the journal holds and Commit has not pushed;
 	// PendingID is its journal row, for Discard.
 	Pending   bool  `json:"pending"`

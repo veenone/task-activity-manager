@@ -106,8 +106,8 @@ import (
 // It is idempotent, so nothing broke, but the stamp has to move with the
 // migrations it gates.
 var Schema = store.Schema{
-	Version: 28,
-	Base:    baseDDL + sprintDDL + sprintReportDDL + ritualDocumentDDL + editScreenDDL + columnLimitDDL + doneTickDDL + catalogDDL + journal.DDL,
+	Version: 29,
+	Base:   baseDDL + sprintDDL + sprintReportDDL + ritualDocumentDDL + editScreenDDL + columnLimitDDL + doneTickDDL + catalogDDL + journal.DDL,
 	Migrations: []store.Migration{{
 		Version: 5,
 		// SQLite has no ADD COLUMN IF NOT EXISTS, and a database created
@@ -457,6 +457,23 @@ var Schema = store.Schema{
 			_, err := db.Exec(`UPDATE sync_state SET last_synced = ''`)
 			return err
 		},
+	}, {
+		Version: 29,
+		// The linked issue's status on issue_link (#700), so a far end in
+		// another project shows one. Version 27's shape: column adds and a
+		// watermark clear, so the next sync refills every issue's links.
+		Apply: func(db *sql.DB) error {
+			for _, col := range []string{
+				"to_status TEXT NOT NULL DEFAULT ''",
+				"to_status_category TEXT NOT NULL DEFAULT ''",
+			} {
+				if err := store.AddColumnIfMissing(db, "issue_link", col); err != nil {
+					return err
+				}
+			}
+			_, err := db.Exec(`UPDATE sync_state SET last_synced = ''`)
+			return err
+		},
 	}},
 	Indexes: indexDDL,
 }
@@ -605,6 +622,10 @@ CREATE TABLE IF NOT EXISTS issue_link (
 	to_type    TEXT NOT NULL DEFAULT '',
 	-- Jira's id for the link, which a removal deletes by (#612).
 	link_id    TEXT NOT NULL DEFAULT '',
+	-- The far end's status as the link carries it, for an issue TAM does not
+	-- cache (#700).
+	to_status          TEXT NOT NULL DEFAULT '',
+	to_status_category TEXT NOT NULL DEFAULT '',
 	PRIMARY KEY (profile_id, from_key, to_key, link_type, direction)
 );
 CREATE TABLE IF NOT EXISTS sync_state (
