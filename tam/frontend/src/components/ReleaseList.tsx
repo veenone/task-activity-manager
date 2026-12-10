@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { ProgressBar, StatusBadge } from "@agile-suite/core";
 import type { BadgeTone } from "@agile-suite/core";
 import type { VersionSummary } from "../api";
@@ -18,6 +19,11 @@ interface Props {
 // issues under the table. The name is a button so the row can be picked
 // from the keyboard; the rest of the row repeats the click for a pointer.
 export function ReleaseList({ releases, selectedId, onSelect, waiting, status: statusOf = releaseStatus }: Props) {
+  const body = useRef<HTMLTableSectionElement>(null);
+  // The list scrolls on its own, so the picked row is kept in view.
+  useEffect(() => {
+    body.current?.querySelector<HTMLElement>(".release-row-selected")?.scrollIntoView({ block: "nearest" });
+  }, [selectedId]);
   return (
     <table className="release-table" aria-label="Releases">
       <thead>
@@ -28,7 +34,7 @@ export function ReleaseList({ releases, selectedId, onSelect, waiting, status: s
           <th scope="col">Progress</th>
         </tr>
       </thead>
-      <tbody>
+      <tbody ref={body}>
         {releases.map((v) => {
           const status = statusOf(v);
           const chip = waiting.get(v.id);
