@@ -11,6 +11,7 @@ import { ReleaseContentsExport } from "./ReleaseContentsExport";
 import { ReleaseContentsView } from "./ReleaseContentsView";
 import { ReleaseImplemented } from "./ReleaseImplemented";
 import { ReleaseList } from "./ReleaseList";
+import { ReleaseTimelineOutputs } from "./ReleaseTimelineOutputs";
 import "./releases.css";
 
 // G6 is loaded with the view, not with the app, as the Dependencies view does.
@@ -112,6 +113,9 @@ export function ReleaseTimelineView() {
         </div>
         {mode === "contents" && <ReleaseContentsExport key={activeId} profileId={activeId} releases={all} today={today} />}
       </div>
+      {mode === "timeline" && (
+        <ReleaseTimelineOutputs profileId={activeId} name={activeProfile?.name ?? "Project"} releases={all} nodes={graph.nodes} edges={graph.edges} />
+      )}
       {scoped && <p className="muted small">Counts are of the issues TAM has synced. The profile's scope JQL may leave some of a release's issues out.</p>}
       <div className="epics-body">
         <div className="epics-tree-pane release-pane">{body()}</div>
