@@ -76,11 +76,12 @@ func (a *App) CreateProfile(name, jiraURL, projectKey, scopeJQL, token, caCert s
 
 // UpdateProfile edits a profile's name, URL, project key, scope, and TLS
 // settings, and replaces its token when one is given (a blank token keeps the
-// stored one). The bug-filing fields and the backend are carried over from the
+// stored one). A URL on another host needs a new token unless keepToken is
+// set (profile.CheckTokenMove, #714). The bug-filing fields and the backend are carried over from the
 // saved row: TAM's form does not show them, so an edit here leaves XTM's
 // settings alone. Changing the project key or the URL purges the rows TAM
 // cached for the old project, so the next sync starts clean.
-func (a *App) UpdateProfile(id, name, jiraURL, projectKey, scopeJQL, token, caCert string, allowUntrustedTLS bool) (profile.Profile, error) {
+func (a *App) UpdateProfile(id, name, jiraURL, projectKey, scopeJQL, token, caCert string, allowUntrustedTLS, keepToken bool) (profile.Profile, error) {
 	if err := a.requireStore(); err != nil {
 		return profile.Profile{}, err
 	}
@@ -93,6 +94,9 @@ func (a *App) UpdateProfile(id, name, jiraURL, projectKey, scopeJQL, token, caCe
 	}
 	name, jiraURL = strings.TrimSpace(name), strings.TrimSpace(jiraURL)
 	projectKey, scopeJQL = strings.TrimSpace(projectKey), strings.TrimSpace(scopeJQL)
+	if err := profile.CheckTokenMove(old.JiraURL, jiraURL, token, keepToken); err != nil {
+		return profile.Profile{}, err
+	}
 	if err := a.profiles.Update(
 		id, name, jiraURL, projectKey, scopeJQL,
 		old.BugIssueType, old.BugProjectMode, old.BugProjectKey,
@@ -177,14 +181,21 @@ func (a *App) TestConnection(jiraURL, token, caCert string, allowUntrustedTLS bo
 // TestProfileConnection verifies a saved profile with its stored token, so the
 // Test button works while editing, where the token field is blank on purpose.
 // The URL and TLS settings come from the form, not the saved row, so an
-// unsaved edit is what gets tested.
-func (a *App) TestProfileConnection(profileID, jiraURL, caCert string, allowUntrustedTLS bool) (string, error) {
+// unsaved edit is what gets tested; a URL on another host gets the stored
+// token only with keepToken, as UpdateProfile would save it (#714).
+func (a *App) TestProfileConnection(profileID, jiraURL, caCert string, allowUntrustedTLS, keepToken bool) (string, error) {
 	if err := a.requireStore(); err != nil {
 		return "", err
 	}
 	token := ""
 	if !suiteprofiles.IsDemoURL(jiraURL) {
-		var err error
+		saved, err := a.profiles.Get(profileID)
+		if err != nil {
+			return "", err
+		}
+		if err := profile.CheckTokenMove(saved.JiraURL, jiraURL, "", keepToken); err != nil {
+			return "", err
+		}
 		if token, err = a.creds.Load(profileID); err != nil {
 			return "", fmt.Errorf("read the stored token: %w", err)
 		}

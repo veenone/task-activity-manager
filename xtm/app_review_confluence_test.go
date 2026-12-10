@@ -10,7 +10,7 @@ import (
 func TestDeleteProfileRemovesTheConfluenceToken(t *testing.T) {
 	a, profileID := newTestAppWithKiwiProfile(t)
 	cfg := profile.ConfluenceConfig{BaseURL: "https://wiki.example.com", SpaceKey: "QA"}
-	if err := a.SetConfluenceSettings(profileID, cfg, "wiki-token"); err != nil {
+	if err := a.SetConfluenceSettings(profileID, cfg, "wiki-token", false); err != nil {
 		t.Fatalf("save settings: %v", err)
 	}
 	if tok, err := a.creds.Load(profile.ConfluenceCredentialID(profileID)); err != nil || tok != "wiki-token" {

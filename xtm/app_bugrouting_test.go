@@ -18,7 +18,7 @@ import (
 func TestBugBackendForCarriesTheConnectionSettings(t *testing.T) {
 	a, profileID := newTestAppWithKiwiProfile(t)
 
-	if _, err := a.SaveBugConnection(profileID, "https://jira.example.com", "DEF", "Bug", "tok", "", false); err != nil {
+	if _, err := a.SaveBugConnection(profileID, "https://jira.example.com", "DEF", "Bug", "tok", "", false, false); err != nil {
 		t.Fatalf("save bug connection: %v", err)
 	}
 	b, err := a.bugBackendFor(profileID)
@@ -42,7 +42,7 @@ func TestBugBackendForCarriesTheConnectionSettings(t *testing.T) {
 func TestBugBrowseBaseForReturnsTheConnectionURLPlusBrowse(t *testing.T) {
 	a, profileID := newTestAppWithKiwiProfile(t)
 
-	if _, err := a.SaveBugConnection(profileID, "https://jira.example.com", "DEF", "Bug", "tok", "", false); err != nil {
+	if _, err := a.SaveBugConnection(profileID, "https://jira.example.com", "DEF", "Bug", "tok", "", false, false); err != nil {
 		t.Fatalf("save bug connection: %v", err)
 	}
 	base, err := a.bugBrowseBaseFor(profileID)
@@ -68,7 +68,7 @@ func TestBugBrowseBaseForTrimsExactlyOneTrailingSlash(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.url, func(t *testing.T) {
 			a, profileID := newTestAppWithKiwiProfile(t)
-			if _, err := a.SaveBugConnection(profileID, tc.url, "DEF", "Bug", "tok", "", false); err != nil {
+			if _, err := a.SaveBugConnection(profileID, tc.url, "DEF", "Bug", "tok", "", false, false); err != nil {
 				t.Fatalf("save bug connection: %v", err)
 			}
 			got, err := a.bugBrowseBaseFor(profileID)
@@ -102,7 +102,7 @@ func (f *fakePrimaryWithBrowseBase) SetBugBrowseBase(base string) { f.gotBase = 
 func TestBugRoutingOptionsWiresTheBugBackendAndBrowseBaseIntoThePrimary(t *testing.T) {
 	a, profileID := newTestAppWithKiwiProfile(t)
 
-	if _, err := a.SaveBugConnection(profileID, "https://jira.example.com", "DEF", "Bug", "tok", "", false); err != nil {
+	if _, err := a.SaveBugConnection(profileID, "https://jira.example.com", "DEF", "Bug", "tok", "", false, false); err != nil {
 		t.Fatalf("save bug connection: %v", err)
 	}
 
@@ -124,7 +124,7 @@ func TestBugRoutingOptionsWiresTheBugBackendAndBrowseBaseIntoThePrimary(t *testi
 func TestCreateBugForTestRoutesToTheBugConnectionsProjectAndIssueType(t *testing.T) {
 	a, profileID := newTestAppWithKiwiProfile(t)
 
-	if _, err := a.SaveBugConnection(profileID, "https://jira.example.com", "DEF", "Defect", "tok", "", false); err != nil {
+	if _, err := a.SaveBugConnection(profileID, "https://jira.example.com", "DEF", "Defect", "tok", "", false, false); err != nil {
 		t.Fatalf("save bug connection: %v", err)
 	}
 
@@ -180,7 +180,7 @@ func TestCreateBugForTestUsesTheProfileWhenUnrouted(t *testing.T) {
 func TestGetFieldDefsAsksTheBugConnectionsBackendWhenRouted(t *testing.T) {
 	a, profileID := newTestAppWithKiwiProfile(t)
 
-	if _, err := a.SaveBugConnection(profileID, "demo", "DEF", "Bug", "tok", "", false); err != nil {
+	if _, err := a.SaveBugConnection(profileID, "demo", "DEF", "Bug", "tok", "", false, false); err != nil {
 		t.Fatalf("save bug connection: %v", err)
 	}
 
@@ -204,7 +204,7 @@ func TestGetFieldDefsAsksTheBugConnectionsBackendWhenRouted(t *testing.T) {
 func TestCreateBugForTestSucceedsWithoutAReadableCredential(t *testing.T) {
 	a, profileID := newTestAppWithKiwiProfile(t)
 
-	if _, err := a.SaveBugConnection(profileID, "https://jira.example.com", "DEF", "Defect", "tok", "", false); err != nil {
+	if _, err := a.SaveBugConnection(profileID, "https://jira.example.com", "DEF", "Defect", "tok", "", false, false); err != nil {
 		t.Fatalf("save bug connection: %v", err)
 	}
 
@@ -239,7 +239,7 @@ func TestCreateBugForTestSucceedsWithoutAReadableCredential(t *testing.T) {
 func TestGetBugDetailAsksTheBugConnectionsBackendWhenRouted(t *testing.T) {
 	a, profileID := newTestAppWithKiwiProfile(t)
 
-	if _, err := a.SaveBugConnection(profileID, "demo", "DEF", "Bug", "tok", "", false); err != nil {
+	if _, err := a.SaveBugConnection(profileID, "demo", "DEF", "Bug", "tok", "", false, false); err != nil {
 		t.Fatalf("save bug connection: %v", err)
 	}
 
@@ -273,7 +273,7 @@ func TestGetBugBrowseBaseIsEmptyWhenUnrouted(t *testing.T) {
 func TestGetBugBrowseBaseNamesTheBugTracker(t *testing.T) {
 	a, profileID := newTestAppWithKiwiProfile(t)
 
-	if _, err := a.SaveBugConnection(profileID, "https://jira.example.com", "DEF", "Bug", "tok", "", false); err != nil {
+	if _, err := a.SaveBugConnection(profileID, "https://jira.example.com", "DEF", "Bug", "tok", "", false, false); err != nil {
 		t.Fatalf("save bug connection: %v", err)
 	}
 	base, err := a.GetBugBrowseBase(profileID)

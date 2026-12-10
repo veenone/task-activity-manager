@@ -14,7 +14,7 @@ func TestProfileConnectionStoresJiraUserSettings(t *testing.T) {
 	a := newTestApp(t)
 	p := newTestProfile(t, a)
 
-	name, err := a.TestProfileConnection(p.ID, "demo", "", false)
+	name, err := a.TestProfileConnection(p.ID, "demo", "", false, false)
 	if err != nil {
 		t.Fatalf("test connection: %v", err)
 	}
@@ -53,7 +53,7 @@ func TestChangingTheProjectKeyClearsTheBoardCacheToo(t *testing.T) {
 		t.Fatalf("seed the board cache: %v", err)
 	}
 
-	if _, err := a.UpdateProfile(p.ID, "Test", p.JiraURL, "OTHER", "", "", "", false); err != nil {
+	if _, err := a.UpdateProfile(p.ID, "Test", p.JiraURL, "OTHER", "", "", "", false, false); err != nil {
 		t.Fatalf("update profile: %v", err)
 	}
 
