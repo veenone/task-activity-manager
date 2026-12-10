@@ -1,23 +1,22 @@
 import { useQuery } from "@tanstack/react-query";
 import {
   GetExecutionsForPlans,
-  GetRequirementTraceability,
   GetStatistics,
-  GetSubTaskTraceability,
-  GetTraceabilitySankey,
+  GetTraceGraph,
   ListBugsWithTests,
   ListContainers,
   ListRequirementsWithCoverage,
+  type TraceFilter,
 } from "../api";
 import { call } from "../lib/apiCall";
 import { keys } from "./keys";
 
-// TraceabilityTabs' read-only loads (Phase 4c). All keys sit under the
+// TraceabilityView's read-only loads (Phase 4c). All keys sit under the
 // [profileId, "traceability"] prefix so invalidateProfileData refreshes the
-// whole view; the selection-dependent Sankeys re-key on their filter arrays.
+// whole view; the graph re-keys on its filters.
 
-// useTraceabilityStats loads the unfiltered profile statistics shown above the
-// Sankeys.
+// useTraceabilityStats loads the unfiltered profile statistics the view checks
+// before drawing.
 export function useTraceabilityStats(profileId: string) {
   return useQuery({
     queryKey: keys.traceabilityStats(profileId),
@@ -35,44 +34,12 @@ export function useTraceabilityReqOptions(profileId: string) {
   });
 }
 
-// useRequirementSankey loads the requirement-coverage Sankey for the selected
-// requirements.
-export function useRequirementSankey(profileId: string, reqSel: string[]) {
+// useTraceGraph loads the traceability graph (#711) for the current filters;
+// it re-keys on every one of them.
+export function useTraceGraph(profileId: string, filter: TraceFilter) {
   return useQuery({
-    queryKey: keys.requirementSankey(profileId, reqSel),
-    queryFn: () => call(() => GetRequirementTraceability(profileId, reqSel)),
-    enabled: !!profileId,
-  });
-}
-
-// usePlanExecSankey loads the plan -> execution -> status Sankey for the
-// selected plans/executions and the cross-project toggle.
-export function usePlanExecSankey(
-  profileId: string,
-  planSel: string[],
-  execSel: string[],
-  crossProject: boolean,
-) {
-  return useQuery({
-    queryKey: keys.planExecSankey(profileId, planSel, execSel, crossProject),
-    queryFn: () =>
-      call(() =>
-        GetTraceabilitySankey(profileId, planSel, execSel, crossProject),
-      ),
-    enabled: !!profileId,
-  });
-}
-
-// useSubTaskSankey loads the sub-task parent -> execution -> status Sankey.
-export function useSubTaskSankey(
-  profileId: string,
-  parentSel: string[],
-  crossMembers: boolean,
-) {
-  return useQuery({
-    queryKey: keys.subTaskSankey(profileId, parentSel, crossMembers),
-    queryFn: () =>
-      call(() => GetSubTaskTraceability(profileId, parentSel, crossMembers)),
+    queryKey: keys.traceGraph(profileId, filter),
+    queryFn: () => call(() => GetTraceGraph(profileId, filter)),
     enabled: !!profileId,
   });
 }

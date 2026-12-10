@@ -1,47 +1,6 @@
-/* The traceability Sankey chart and its legend (#644). */
+/* The Sankey chart and its legend (#644), now drawn only by the Coverage Map. */
 
-/* Traceability Sankey (FR-9) */
-/* ===== Traceability Sankey ===== */
-.sankey-panel {
-  overflow: hidden;
-}
-.sankey-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.sankey-filters {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  flex-shrink: 0;
-  flex-wrap: wrap;
-}
-.sankey-crossproject {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: var(--fs-sm);
-  white-space: nowrap;
-  cursor: pointer;
-}
-.sankey-hint {
-  margin: 2px 0 8px;
-  font-size: var(--fs-sm);
-  line-height: 1.45;
-  max-width: 640px;
-}
-.sankey-filters select {
-  max-width: 220px;
-  padding: 4px 7px;
-  font-size: var(--fs-sm);
-  border: 1px solid var(--border-strong);
-  border-radius: 5px;
-  background: var(--surface);
-  color: var(--text);
-}
+/* The Sankey chart the Coverage Map's relation panel draws. */
 .sankey-clear {
   font-size: var(--fs-sm);
   color: var(--text-muted);
@@ -159,20 +118,6 @@ i.sankey-node-l2 {
 }
 .sankey-links.has-hover .sankey-link.dim {
   fill-opacity: 0.07;
-}
-
-/* Requirement Sankey filter dropdown (#3). */
-.sankey-filter { display: flex; align-items: center; gap: 6px; font-size: var(--fs-sm); }
-.sankey-filter select {
-  max-width: 340px;
-  padding: 3px 6px;
-  border: 1px solid var(--border-strong);
-  border-radius: 4px;
-  background: var(--surface);
-  color: var(--text);
-}
-.trace-tabs {
-  margin-bottom: 14px;
 }
 
 /* Motion off for readers who ask for it (#221). */

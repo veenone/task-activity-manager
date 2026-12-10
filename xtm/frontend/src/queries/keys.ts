@@ -139,34 +139,14 @@ export const keys = {
     ["parameterized-run", profileId, execKey, testKey] as const,
   runStepResults: (profileId: string, execKey: string, testKey: string) =>
     ["run-step-results", profileId, execKey, testKey] as const,
-  // TraceabilityTabs' reads, all under one prefix so invalidateProfileData
+  // TraceabilityView's reads, all under one prefix so invalidateProfileData
   // refreshes the whole view.
   traceabilityStats: (profileId: string) =>
     [profileId, "traceability", "stats"] as const,
   traceabilityReqOptions: (profileId: string) =>
     [profileId, "traceability", "reqOptions"] as const,
-  requirementSankey: (profileId: string, reqSel: readonly string[]) =>
-    [profileId, "traceability", "reqSankey", reqSel] as const,
-  planExecSankey: (
-    profileId: string,
-    planSel: readonly string[],
-    execSel: readonly string[],
-    crossProject: boolean,
-  ) =>
-    [
-      profileId,
-      "traceability",
-      "sankey",
-      planSel,
-      execSel,
-      crossProject,
-    ] as const,
-  subTaskSankey: (
-    profileId: string,
-    parentSel: readonly string[],
-    crossMembers: boolean,
-  ) =>
-    [profileId, "traceability", "subSankey", parentSel, crossMembers] as const,
+  traceGraph: (profileId: string, filter: object) =>
+    [profileId, "traceability", "graph", filter] as const,
   traceabilityPlanContainers: (profileId: string) =>
     [profileId, "traceability", "planContainers"] as const,
   traceabilityExecContainers: (profileId: string) =>

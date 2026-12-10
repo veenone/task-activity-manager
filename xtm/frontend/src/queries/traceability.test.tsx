@@ -5,9 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   useTraceabilityStats,
   useTraceabilityReqOptions,
-  useRequirementSankey,
-  usePlanExecSankey,
-  useSubTaskSankey,
+  useTraceGraph,
   useTraceabilityPlanContainers,
   useTraceabilityExecContainers,
   useTraceabilityExecutions,
@@ -18,9 +16,7 @@ import * as api from "../api";
 vi.mock("../api", () => ({
   GetStatistics: vi.fn(),
   ListRequirementsWithCoverage: vi.fn(),
-  GetRequirementTraceability: vi.fn(),
-  GetTraceabilitySankey: vi.fn(),
-  GetSubTaskTraceability: vi.fn(),
+  GetTraceGraph: vi.fn(),
   ListContainers: vi.fn(),
   GetExecutionsForPlans: vi.fn(),
   ListBugsWithTests: vi.fn(),
@@ -74,65 +70,32 @@ describe("useTraceabilityReqOptions", () => {
   });
 });
 
-describe("useRequirementSankey", () => {
+describe("useTraceGraph", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it("passes the requirement selection", async () => {
-    (api.GetRequirementTraceability as ReturnType<typeof vi.fn>).mockResolvedValue(
-      { nodes: [], links: [] },
-    );
-    const { result } = renderHook(
-      () => useRequirementSankey("p1", ["REQ-1"]),
-      { wrapper: makeWrapper() },
-    );
+  const filter = {
+    requirements: ["REQ-1"],
+    plans: ["PLAN-1"],
+    executions: ["EXEC-1"],
+    parents: ["S-1"],
+    crossProjectOnly: true,
+    crossMembers: false,
+  };
+
+  it("passes every filter through to the graph", async () => {
+    (api.GetTraceGraph as ReturnType<typeof vi.fn>).mockResolvedValue({ nodes: [{ id: "req:REQ-1" }], edges: [] });
+    const { result } = renderHook(() => useTraceGraph("p1", filter), { wrapper: makeWrapper() });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(api.GetRequirementTraceability).toHaveBeenCalledWith("p1", ["REQ-1"]);
+    expect(api.GetTraceGraph).toHaveBeenCalledWith("p1", filter);
+    expect(result.current.data?.nodes[0].id).toBe("req:REQ-1");
+  });
+
+  it("does not fetch without a profile", () => {
+    const { result } = renderHook(() => useTraceGraph("", filter), { wrapper: makeWrapper() });
+    expect(result.current.fetchStatus).toBe("idle");
+    expect(api.GetTraceGraph).not.toHaveBeenCalled();
   });
 });
-
-describe("usePlanExecSankey", () => {
-  beforeEach(() => vi.clearAllMocks());
-
-  it("passes plan/exec selections and the cross-project flag", async () => {
-    (api.GetTraceabilitySankey as ReturnType<typeof vi.fn>).mockResolvedValue({
-      nodes: [],
-      links: [],
-    });
-    const { result } = renderHook(
-      () => usePlanExecSankey("p1", ["PLAN-1"], ["EXEC-1"], true),
-      { wrapper: makeWrapper() },
-    );
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(api.GetTraceabilitySankey).toHaveBeenCalledWith(
-      "p1",
-      ["PLAN-1"],
-      ["EXEC-1"],
-      true,
-    );
-  });
-});
-
-describe("useSubTaskSankey", () => {
-  beforeEach(() => vi.clearAllMocks());
-
-  it("passes the parent selection and cross-members flag", async () => {
-    (api.GetSubTaskTraceability as ReturnType<typeof vi.fn>).mockResolvedValue({
-      nodes: [],
-      links: [],
-    });
-    const { result } = renderHook(
-      () => useSubTaskSankey("p1", ["PARENT-1"], false),
-      { wrapper: makeWrapper() },
-    );
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(api.GetSubTaskTraceability).toHaveBeenCalledWith(
-      "p1",
-      ["PARENT-1"],
-      false,
-    );
-  });
-});
-
 describe("useTraceabilityPlanContainers / ExecContainers", () => {
   beforeEach(() => vi.clearAllMocks());
 

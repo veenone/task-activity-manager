@@ -236,8 +236,8 @@ export const TOURS: Record<string, TourStep[]> = {
     title: "Traceability",
     purpose:
       "Follow the thread from requirements to tests to executions across the project.",
-    body: "Sankey diagrams tracing coverage render in this panel.",
-    tools: "Switch between the Requirement, Execution and Sub-task views, and export to XLSX, here.",
+    body: "A graph of requirements, their tests, the executions they ran in and what holds those executions renders in this panel.",
+    tools: "Filter the graph, show only the gaps, and export a flow to XLSX here.",
   }),
   plans: CONTAINERS_STEPS,
   coverage: viewTour({
