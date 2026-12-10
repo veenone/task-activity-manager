@@ -1037,15 +1037,18 @@
   font-size: var(--fs-xs);
   line-height: 1.45;
 }
-/* The unticked choice to carry a stored token to another host (#714). */
-.keep-token-option {
-  display: flex;
+/* The unticked choice to carry a stored token to another host (#714). The
+   .profile-form prefix outranks the column layout every form label gets. */
+.profile-form .keep-token-option {
+  flex-direction: row;
   align-items: flex-start;
   gap: 8px;
   margin: 6px 0;
 }
-.keep-token-option input {
-  margin-top: 3px;
+.profile-form .keep-token-option input {
+  width: auto;
+  padding: 0;
+  margin-top: 2px;
 }
 .field-hint-warn {
   color: var(--warn-text);
