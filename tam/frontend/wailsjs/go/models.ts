@@ -371,6 +371,7 @@ export namespace backend {
 		}
 	}
 	export class IssueDraft {
+	    project?: string;
 	    type: string;
 	    summary: string;
 	    description: string;
@@ -394,6 +395,7 @@ export namespace backend {
 	
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.project = source["project"];
 	        this.type = source["type"];
 	        this.summary = source["summary"];
 	        this.description = source["description"];
@@ -1671,6 +1673,7 @@ export namespace issuerepo {
 	    lastError: string;
 	    issueCount: number;
 	    projectTotal: number;
+	    projectTotals: Record<string, number>;
 	
 	    static createFrom(source: any = {}) {
 	        return new SyncState(source);
@@ -1683,6 +1686,7 @@ export namespace issuerepo {
 	        this.lastError = source["lastError"];
 	        this.issueCount = source["issueCount"];
 	        this.projectTotal = source["projectTotal"];
+	        this.projectTotals = source["projectTotals"];
 	    }
 	}
 	export class Tree {

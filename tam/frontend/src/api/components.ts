@@ -40,8 +40,9 @@ export const ListComponentSummaries: (profileId: string) => Promise<ComponentSum
 export const ComponentIssues: (profileId: string, id: number) => Promise<Issue[]> =
   App.ComponentIssues as unknown as (profileId: string, id: number) => Promise<Issue[]>;
 
-export function CreateComponent(profileId: string, f: ComponentFields): Promise<Component> {
-  return App.CreateComponent(profileId, main.ComponentForm.createFrom(f)) as unknown as Promise<Component>;
+// project is the project the component is drafted in, "" for the profile's own.
+export function CreateComponent(profileId: string, f: ComponentFields, project = ""): Promise<Component> {
+  return App.CreateComponent(profileId, project, main.ComponentForm.createFrom(f)) as unknown as Promise<Component>;
 }
 
 export function EditComponent(profileId: string, id: number, f: ComponentFields): Promise<void> {

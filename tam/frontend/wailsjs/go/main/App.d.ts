@@ -50,7 +50,7 @@ export function CompleteSprint(arg1:string,arg2:number,arg3:number,arg4:string):
 
 export function ComponentIssues(arg1:string,arg2:number):Promise<Array<backend.Issue>>;
 
-export function CreateComponent(arg1:string,arg2:main.ComponentForm):Promise<backend.Component>;
+export function CreateComponent(arg1:string,arg2:string,arg3:main.ComponentForm):Promise<backend.Component>;
 
 export function CreateDashboard(arg1:string,arg2:string,arg3:string,arg4:string):Promise<dashboardrepo.Dashboard>;
 
@@ -70,7 +70,7 @@ export function CreateRitualRoot(arg1:string,arg2:number,arg3:string,arg4:boolea
 
 export function CreateSprint(arg1:string,arg2:number,arg3:string,arg4:string,arg5:string,arg6:string):Promise<main.SprintCreated>;
 
-export function CreateVersion(arg1:string,arg2:string,arg3:string,arg4:string,arg5:string):Promise<backend.Version>;
+export function CreateVersion(arg1:string,arg2:string,arg3:string,arg4:string,arg5:string,arg6:string):Promise<backend.Version>;
 
 export function DeleteComponent(arg1:string,arg2:number,arg3:number):Promise<void>;
 
@@ -130,7 +130,7 @@ export function GetComponents(arg1:string):Promise<Array<backend.Component>>;
 
 export function GetConfluenceConfig(arg1:string):Promise<profile.ConfluenceConfig>;
 
-export function GetCreateFields(arg1:string,arg2:string):Promise<backend.CreateFieldSet>;
+export function GetCreateFields(arg1:string,arg2:string,arg3:string):Promise<backend.CreateFieldSet>;
 
 export function GetDependencyGraph(arg1:string):Promise<issuerepo.DependencyGraph>;
 
@@ -145,6 +145,8 @@ export function GetIssueDetail(arg1:string,arg2:string):Promise<backend.IssueDet
 export function GetLinkTypes(arg1:string):Promise<Array<backend.LinkType>>;
 
 export function GetPermissions(arg1:string):Promise<main.PermissionView>;
+
+export function GetProfileProjects(arg1:string):Promise<Array<string>>;
 
 export function GetProfileSetting(arg1:string,arg2:string):Promise<string>;
 
@@ -202,7 +204,7 @@ export function ListPriorities(arg1:string):Promise<Array<string>>;
 
 export function ListProfiles():Promise<Array<profile.Profile>>;
 
-export function ListProjectTypes(arg1:string):Promise<Array<backend.IssueType>>;
+export function ListProjectTypes(arg1:string,arg2:string):Promise<Array<backend.IssueType>>;
 
 export function ListRitualDocuments(arg1:string,arg2:number,arg3:number):Promise<Array<ritualrepo.Document>>;
 
@@ -267,6 +269,8 @@ export function SetConfluenceConfig(arg1:string,arg2:profile.ConfluenceConfig,ar
 export function SetDefaultProfile(arg1:string):Promise<void>;
 
 export function SetDoneAgreementTick(arg1:string,arg2:number,arg3:string,arg4:string,arg5:boolean):Promise<void>;
+
+export function SetExtraProjects(arg1:string,arg2:Array<string>):Promise<Array<string>>;
 
 export function SetIssuesCatalog(arg1:string,arg2:Array<string>,arg3:string,arg4:Array<number>,arg5:boolean):Promise<issuerepo.CatalogSetResult>;
 
