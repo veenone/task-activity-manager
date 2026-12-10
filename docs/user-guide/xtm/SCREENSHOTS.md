@@ -90,8 +90,8 @@ after **Scan datasets**).
 | 23 | `23-execution-runstatus.png` | Containers → kind **Test Execution** | A run-result dropdown open (or the bulk "set result" bar) |
 | 24 | `24-pytest.png` | Containers → Actions → **Generate pytest…** | The menu open, or the generated file/path confirmation |
 | 25 | `25-dashboard.png` | **Dashboard** tab | Summary cards + breakdowns near the top |
-| 26 | `26-requirement-sankey.png` | **Traceability** tab → **Requirement** | The 4-column Sankey with the requirement filter visible |
-| 27 | `27-execution-sankey.png` | **Traceability** tab → **Execution** | The Plan → Execution → status Sankey |
+| 26 | `traceability-01-graph.png` | **Traceability** tab | The graph: requirements, tests, executions and Held by, with run results on the lines (#711) |
+| 27 | (retired) | | The Execution Sankey, replaced by the graph in #711 |
 | 28 | `28-pending-changes.png` | Make an edit, then click the **N pending** badge | The Pending Changes dialog listing queued edits |
 | 30 | `30-sync-progress.png` | Click **Sync** | Capture mid-sync so the status bar shows a phase + counts |
 | 31 | `31-sync-history.png` | **More → Sync history** | The sync history list |
@@ -101,7 +101,7 @@ after **Scan datasets**).
 | 35 | `35-about.png` | **About** (native menu / More) | The About dialog showing the version |
 | 36 | `36-clone-steps.png` | Test detail → Steps → **Clone from…** | The clone-steps picker with a source test selected |
 | 37 | `37-bugs-panel.png` | **Containers** tab → **Bugs** toggle | The Bugs master list + a selected bug's detail and the tests it affects |
-| 38 | `38-subtask-sankey.png` | **Traceability** tab → **Sub-task** | The Parent → Execution → run-result Sankey with the Parent filter |
+| 38 | (retired) | | The Sub-task Sankey, replaced by the graph in #711 |
 | 39 | `39-gap-analysis.png` | **Gap Analysis** tab | The setup form: Reference (project / file), Target file, Compare by, Three-way, and Download template |
 | 40 | `40-gap-analysis-result.png` | Gap Analysis → fill a target → **Run** | The result: missing-from-reference and missing-from-target lists with select-and-**Add tests** and **Export report** |
 | 41 | `41-execution-environments.png` | **Containers** → kind **Test Execution**, select an execution | The execution detail showing editable **Test Environments** chips and read-only **Fix Version(s)** |

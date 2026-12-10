@@ -1,6 +1,6 @@
 # XTM traceability view on G6: design proposal
 
-Issue: #706. Status: proposal, waiting for the maintainer to pick an option. Nothing here is built yet; the implementation gets its own issue once an option is approved.
+Issue: #706. Status: option A approved and built in #711. The "Built" section at the end records what the implementation does differently from this proposal.
 
 Mockup: [2026-12-09-xtm-traceability-mockup.html](2026-12-09-xtm-traceability-mockup.html). Open it in a browser. It loads G6 5.1.1 from jsDelivr (`dist/g6.min.js`, checked to exist for that version) and uses the token values from `frontend/core/styles/tokens.css` for both themes.
 
@@ -158,3 +158,30 @@ The canvas is `role="img"` with a label, so it is not keyboard reachable. The le
 - Data is demo-shaped, not read from the demo profile: keys and summaries follow the demo seed (DEMO-TE-n "Cycle n execution", "Sub-execution for story n") and the PKCS#11 and eUICC requirement themes. The parent executions are invented.
 - Hover or click a node, or a row in the left tree, to light its chain. "Gaps only" applies the gap filter. The tab bar switches to option B, where clicking a node re-centres the graph. The theme button switches token sets.
 - Verified in Edge through Playwright at 1440 by 900: both options render with no console errors, page errors or failed requests.
+
+## Built (#711)
+
+### Node limit
+
+Measured on the demo profile (5,000 tests, every requirement, plan and execution the demo seeds) through `wails dev` in Chromium at 1920 by 1080, three runs each. The whole profile draws 244 boxes (24 requirements, 204 Tests, 14 executions, 2 stories) and 338 lines, plus 2 "No test" placeholders.
+
+| Step | Time |
+|---|---|
+| `GetTraceGraph` store read | 170 to 505 ms |
+| Click on the tab to the graph's data on screen | 1.1 to 1.3 s |
+| Data to the first canvas, G6's chunk loaded on demand | 3.1 to 4.2 s |
+| Choosing a box: chain lit, styles redrawn, camera moved | 2.7 s, of which 0.5 s is the camera's move |
+
+These are development-build numbers (unbundled modules, React's development checks), so a release build is faster. The store read is not the limit; the redraw on every selection is, and it grows with boxes and lines. The view keeps the 300-box budget: above it, it says how many boxes the filters match and asks for a filter, Gaps only, or Focus on this from the list, which still lists every box. The demo stays under the budget, so it draws whole.
+
+Readability limits before draw time does. 204 Tests in one column fitted whole are too small to read, so the canvas fits the graph to its width and starts at its top (`fit="top"` on `G6Canvas`) and the analyst pans down.
+
+### Differences from the proposal
+
+- Folding past the budget (rule 1 under Scaling) is not built. The view asks for a filter instead, which is what the acceptance asked for.
+- "Focus on this" draws the chosen box's chain alone, without the extra step around it.
+- Hover does not light a chain; G6Canvas reports clicks only. Click, or Enter on a list item, does.
+- The parent filter lists stories. The backend matches an execution above the run's as well, but the view has no list of holding executions to offer yet.
+- "Gaps only" is one switch covering all three kinds; the three checkboxes are not built.
+- XLSX export keeps the three existing kinds, picked next to the button. The merged kind and the PNG export are not built.
+- The minimap is off: on a tall column it was a white strip in the dark theme.

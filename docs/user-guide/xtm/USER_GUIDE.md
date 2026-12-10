@@ -1600,43 +1600,24 @@ their own [Traceability](#traceability) tab.
 
 ## 15. Traceability
 
-The **Traceability** tab holds three Sankey diagrams behind a tab bar; each keeps
-its own filters and only one shows at a time. Hover any node to trace its
-threads.
+The **Traceability** tab draws one graph in columns: requirements (grouped
+under their epic), the tests covering them, the executions they ran in, and a
+**Held by** column for the story a sub-task execution belongs to and the
+execution that holds another one. Each run's result sits on the line from a
+test to its execution, by colour and dash pattern together. Uncovered
+requirements and tests never run show as dashed **No test** and **Not run**
+boxes, and **Gaps only** hides the rest. Clicking a box, or an item in the list
+on the left, lights its whole chain; **Focus on this** draws that chain alone.
 
-- **Execution** (default) — flows **Test Plan → Test Execution → run status**.
-  The plan and execution filters are multi-select (the execution list narrows to
-  the chosen plans), and a **Cross-project only** toggle keeps just the runs
-  whose Test Execution lives in a *different* Jira project than the current
-  profile; while it's on, a **cross-project bugs** list appears beside the
-  diagram.
-- **Requirement** — flows **Requirement → Epic → Coverage → Test plan → Test →
-  Test result** (the covering test case is shown explicitly), with a multi-select
-  requirement filter. The **Epic** layer appears when a requirement has an epic
-  and is skipped otherwise, falling back to the direct Requirement → Coverage
-  flow.
-- **Sub-task** — flows **Parent issue → Test Execution → run result** over
-  sub-task Test Executions, with a **Parent** filter (each parent is shown as
-  *key — summary*). Use it to see, per parent
-  issue, which sub-task executions ran its tests and how they turned out.
+The filters cover requirements, plans, executions, parents, **Cross-project
+only** (with the cross-project bugs list) and **include cross-project members**.
+**Export XLSX** writes the chosen flow (requirement, execution or sub-task) as a
+flow sheet plus a flat table, with the same filters. See
+[Traceability](08-traceability.md) for the details.
 
-Each tab's toolbar offers **Export XLSX**, which writes the current diagram as a
-flow sheet plus a flat table of the same data. The **include cross-project
-members** toggle controls whether member tests that live in other Jira projects
-are drawn in the flow.
-
-![Figure 27: Execution traceability](images/27-execution-sankey.png)
-*Figure 27 — The Execution tab: Test Plan → Test Execution → run status.*
-
-![Figure 26: Requirement traceability](images/26-requirement-sankey.png)
-*Figure 26 — The Requirement tab: requirement → coverage → Test plan → test →
-run result. The **Test** column shows the covering test case between its plan and
-its result.*
-
-![Figure 38: Sub-task traceability](images/38-subtask-sankey.png)
-*Figure 38 — The Sub-task tab: parent issue (key — summary) → execution → run
-result, with the
-Parent filter.*
+![Figure 27: The traceability graph](images/traceability-01-graph.png)
+*Figure 27: requirements, tests, executions and what holds them, with each
+run's result on its line.*
 
 ---
 
