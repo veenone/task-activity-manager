@@ -1043,7 +1043,7 @@
   flex-direction: row;
   align-items: flex-start;
   gap: 8px;
-  margin: 6px 0;
+  margin: 4px 0;
 }
 .profile-form .keep-token-option input {
   width: auto;
