@@ -25,7 +25,9 @@ Until there is a profile, TAM shows a first-run screen in place of the views. Pr
 
 To start a profile from one you already have, click **Copy** on its row in Manage Profiles, or pick it under **Start from** at the top of the new-profile form. The form opens with the name **Copy of <profile>** and fills in its Jira URL, project key, scope JQL, TLS settings, requirement issue type, detail freshness and Confluence settings, all of which you can change before saving. The copy also takes the settings the form does not show: the bug filing fields and cross-project sources XTM uses, the board and transition choices, and the Confluence token. Things a sync fills in, such as the Jira user, are not copied; the first sync fetches them.
 
-The stored token is reused only while the copy points at the same Jira server, meaning the same scheme, host and port. Change the URL to another server and a **New token** field appears with a note that the copy needs its own token, and TAM refuses to save without one. The same goes for Confluence: change the Confluence URL to another host and the copied Confluence token is dropped, so enter one for the new host.
+The stored token is reused only while the copy points at the same Jira server, meaning the same scheme, host and port. Change the URL to another server and a **New token** field appears with a note that the copy needs its own token, and TAM refuses to save without one. If the other server is a mirror where your account and token are the same, tick **Keep the current token for the new server** instead. The option is off until you tick it. The Confluence URL and its token work the same way.
+
+Editing a profile follows the same rule. Point its Jira or Confluence URL at another server and the form asks for a new token, and Save stays off until you enter one or tick the keep option. **Test connection** does not send the stored token to the new server either. Moving to another path on the same server keeps the token.
 
 The rest are optional:
 

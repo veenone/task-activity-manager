@@ -90,8 +90,11 @@ settings, custom field names and saved queries, with their Keep links for
 offline choice. A saved query's last run is not copied, because it came from
 the source's Jira. The stored token is reused only while the copy's Jira URL
 points at the same server, meaning the same scheme, host and port. Type
-another server's URL and the form asks for a token of its own. If you change
-the Confluence URL to another host, enter a Confluence token for it as well.
+another server's URL and the form asks for a token of its own. If the other
+server is a mirror where your account is the same, tick **Keep the current
+token for the new server** instead; it is off until you tick it. If you change
+the Confluence URL to another host, the same goes for the Confluence token.
+Editing a profile follows the same rule for both URLs.
 
 ![A new profile reusing the connection of a TAM profile](images/getting-started-03-reuse-connection.png)
 
@@ -655,8 +658,9 @@ The Confluence part of the profile's form in **Manage profiles** takes the Confl
 key and the id of the page the reports go under. Leave the page id empty to put
 them at the top of the space. The token goes to the operating system's
 credential store, never to PIE's database. Leave the token field empty to keep
-the token you saved before. A new URL needs its own token, and PIE
-forgets the pages it wrote on the old one.
+the token you saved before. A URL on another server needs its own token, or
+the **Keep the current Confluence token for the new server** option, and any
+new URL makes PIE forget the pages it wrote on the old one.
 
 **Publish** writes the cycle to a page called "Impact report:" followed by the
 cycle's name. The page has the change counts, the cases by project grid, and

@@ -44,6 +44,10 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 - A test's fix versions can be edited as a pending change, which a review
   session's approve outcome uses.
 
+### Security
+
+- Editing a profile, its bug tracker or its Confluence settings so the URL points at another server now asks for a new token (or Kiwi login), and Save waits for it. The stored one used to stay and be sent to the new server. A **Keep the current token for the new server** option, off by default, keeps it for a mirror where the account is the same. Copying a profile to another server offers the same option, and the backend refuses a move with neither (#714).
+
 ### Changed
 
 - **Start from: Copy of** also copies saved views, the Confluence settings and a Kiwi profile's bug tracker connection (#698).
