@@ -9,6 +9,7 @@ import type { Issue, VersionSummary } from "../api";
 import { profileBackend } from "../profileBackend";
 import { ModalProvider } from "../modals";
 import { ReleasesView } from "./ReleasesView";
+import { componentCss, declarationsOf, valueOf } from "../test/cssRules";
 
 vi.mock("../api", async () => {
   const actual = await vi.importActual<typeof import("../api")>("../api");
@@ -209,5 +210,31 @@ describe("ReleasesView", () => {
     await within(list).findByText("Releasing on Commit");
     await screen.findByText("SSO login");
     expect(screen.getByRole("button", { name: "Release…" })).toBeDisabled();
+  });
+
+  // jsdom applies no stylesheet, so the layout is pinned from the CSS text.
+  it("gives the release list a scroller of its own and the issues the rest of the height", () => {
+    const css = componentCss("releases.css");
+    const list = declarationsOf(css, ".release-list-scroll");
+    expect(valueOf(list, "overflow-y")).toBe("auto");
+    expect(list).toMatch(/max-height:\s*\d+%|flex:\s*0 1 \d+%/);
+    expect(list).toMatch(/min-height:\s*[\d.]+rem/);
+    const detail = declarationsOf(css, ".release-section");
+    expect(detail).toMatch(/flex:\s*1 1 0/);
+    expect(detail).toMatch(/min-height:\s*[\d.]+rem/);
+    expect(valueOf(detail, "overflow")).toBe("auto");
+  });
+
+  it("selects a release from the keyboard and scrolls its row into view", async () => {
+    const scrolled: string[] = [];
+    Element.prototype.scrollIntoView = function (this: Element) { scrolled.push(this.textContent ?? ""); };
+    const user = userEvent.setup({ advanceTimers: () => undefined });
+    renderView();
+    const list = await screen.findByRole("table", { name: "Releases" });
+    const next = await within(list).findByRole("button", { name: /v2\.5/ });
+    next.focus();
+    await user.keyboard("{Enter}");
+    expect(next).toHaveAttribute("aria-pressed", "true");
+    await waitFor(() => expect(scrolled.at(-1)).toMatch(/v2\.5/));
   });
 });

@@ -162,7 +162,9 @@ export function ReleasesView() {
     if (shown.length === 0) return <p className="muted">No release matches this filter.</p>;
     return (
       <>
-        <ReleaseList releases={shown} selectedId={selected?.id ?? 0} onSelect={pick} waiting={waiting} />
+        <div className="release-list-scroll">
+          <ReleaseList releases={shown} selectedId={selected?.id ?? 0} onSelect={pick} waiting={waiting} />
+        </div>
         {selected && section(selected)}
       </>
     );

@@ -8,6 +8,10 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 
 ## [Unreleased]
 
+### Fixed
+
+- The Releases view keeps the release list in a pane that scrolls on its own, so the picked release's issues keep a usable height however many releases there are (#701).
+
 ### Added
 
 - The Releases and Sprints views publish to Confluence and save as a spreadsheet or a deck, one section per release or sprint. They go through new generic report bindings that the Release timeline export will share (#702).
