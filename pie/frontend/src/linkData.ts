@@ -1,5 +1,5 @@
 import type { query } from "../wailsjs/go/models";
-import type { FlowPath } from "./flowLayers";
+import type { FlowPath } from "@agile-suite/core";
 
 // An edge is one Jira link, from its outward end to its inward end.
 export type Edge = { from: string; to: string; type: string };

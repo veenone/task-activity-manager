@@ -87,4 +87,9 @@ export type { RichFormat, Block, Inline } from "./richtext/ast";
 // Types only: the canvas itself is imported lazily by path,
 // "@agile-suite/core/src/g6/G6Canvas", so G6 stays out of an app's first chunk.
 export type { CanvasApi, CanvasCombo, CanvasEdge, CanvasLayout, CanvasNode } from "./g6/G6Canvas";
+// The layered layout PIE's flows and XTM's traceability view share (#711).
+export { layered, placeColumns } from "./g6/flowLayers";
+export type { FlowBox, FlowLine, FlowPath } from "./g6/flowLayers";
+export { RUN_KINDS, runKind, runStyle } from "./g6/runStatus";
+export type { RunKind, RunStyle } from "./g6/runStatus";
 export { ASSIGNEE_TYPES, assigneeLabel } from "./lib/assigneeTypes";

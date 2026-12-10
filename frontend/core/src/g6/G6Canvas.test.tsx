@@ -360,3 +360,23 @@ it("reports a click on an edge, and draws a dashed edge with its arrow", async (
   // A solid edge carries an empty dash, so one that was pending turns solid.
   expect(g.edges[1].style).toMatchObject({ endArrow: true, lineDash: [] });
 });
+
+// XTM's traceability view puts a run's result on the edge from a Test to the
+// execution it ran in (#711): the status token and a dash per result.
+it("draws a run status on an edge by colour and dash, and on a node's border", async () => {
+  const root = document.documentElement;
+  root.style.setProperty("--danger-solid", "red");
+  root.style.setProperty("--warn-solid", "amber");
+  const edges = [
+    { id: "f", source: "A-1", target: "B-1", type: "", directed: true, status: "FAIL" },
+    { id: "b", source: "B-1", target: "A-1", type: "", directed: true, status: "BLOCKED" },
+  ];
+  render(<G6Canvas nodes={[{ id: "A-1", label: "A-1", status: "FAIL" }, nodes[1]]} edges={edges} focus={null} onSelect={() => {}} label="Graph" />);
+  await settle();
+  const g = made[0];
+  expect(g.edges[0].style).toMatchObject({ stroke: "red", lineDash: [], lineWidth: 3 });
+  expect(g.edges[1].style).toMatchObject({ stroke: "amber", lineDash: [2, 3], lineWidth: 1.5 });
+  expect(g.nodes[0].style).toMatchObject({ stroke: "red" });
+  root.style.removeProperty("--danger-solid");
+  root.style.removeProperty("--warn-solid");
+});
