@@ -32,7 +32,7 @@ export const keys = {
   syncState: (profileId: string) => [profileId, "syncState"] as const,
   pending: (profileId: string) => [profileId, "pending"] as const,
   activity: (profileId: string, key: string) => [profileId, "issue", key, "activity"] as const,
-  createFields: (profileId: string, type: string) => [profileId, "createFields", type] as const,
+  createFields: (profileId: string, type: string, project = "") => [profileId, "createFields", type, project] as const,
   // The fields Jira lets an issue of this type be edited with. Jira decides
   // that per project and issue type, and a profile has one project, so the
   // type is the whole key: every issue of it shares the answer and asking
@@ -90,6 +90,8 @@ export const keys = {
   // range sits under one prefix, so a local write refreshes the week on
   // screen and the fortnight behind it together.
   worklogWeeks: (profileId: string) => [profileId, "worklogWeek"] as const,
+  // The Jira projects a profile covers (#699).
+  profileProjects: (profileId: string) => [profileId, "profileProjects"] as const,
   // What the last sync learned the token may do, per project.
   permissions: (profileId: string) => [profileId, "permissions"] as const,
   // The project's releases and components, which a sync rewrites and so do

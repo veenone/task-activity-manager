@@ -10,6 +10,9 @@ import { useCreateFields } from "../queries/pending";
 import { useEpics } from "../queries/tree";
 import { useOpenSprints } from "../queries/boards";
 import { useProjectTypes, useSubtaskType } from "../queries/people";
+import { useProfileProjects } from "../queries/projects";
+import { projectOf } from "../lib/permissions";
+import { ProjectField } from "./ProjectField";
 import { AssigneePicker } from "./AssigneePicker";
 import { PriorityPicker } from "./PriorityPicker";
 import { invalidateWrites } from "../queries/invalidate";
@@ -139,7 +142,14 @@ export function NewIssueModal({
   // anchored to a field instead of only sitting in the footer.
   const [invalidField, setInvalidField] = useState("");
   const [saving, setSaving] = useState(false);
-  const projectTypes = useProjectTypes(activeId);
+  // Which project the draft is for. "" is the profile's own, which is what a
+  // profile with one project always means. A sub-task goes where its parent
+  // is, so only a draft with no parent asks (#699).
+  const profileProjects = useProfileProjects(activeId).data ?? [];
+  const [pickedProject, setPickedProject] = useState("");
+  const parentProject = profileProjects.includes(projectOf(parentKey ?? "")) ? projectOf(parentKey ?? "") : "";
+  const project = parentProject || pickedProject;
+  const projectTypes = useProjectTypes(activeId, project);
   const offered = offeredTypes(projectTypes.data);
   // fromProject says the list above is the project's own rather than TAM's
   // fixed one, which is what the note under the select turns on.
@@ -152,7 +162,7 @@ export function NewIssueModal({
   const type: DraftType = lockType || offered.some((o) => o.value === chosen)
     ? chosen
     : offered[0]?.value ?? chosen;
-  const meta = useCreateFields(activeId, type);
+  const meta = useCreateFields(activeId, type, project);
   const epics = useEpics(activeId);
   const openSprints = useOpenSprints(activeId);
   const subtaskType = useSubtaskType(activeId);
@@ -304,6 +314,7 @@ export function NewIssueModal({
       // create screen did not carry without asking Jira again. A failed read
       // offered nothing, which is what an empty list says.
       screenFields: meta.isSuccess ? specs.map((s) => s.id) : [],
+      project: project || undefined,
       components: parseIds(catalog.components),
       fixVersions: parseIds(catalog.fixVersions),
     };
@@ -375,6 +386,7 @@ export function NewIssueModal({
       </div>
 
       <form id="new-issue-form" ref={formRef} className="bulk-body edit-form" onSubmit={(e) => void onSubmit(e)}>
+        {!parentProject && <ProjectField profileId={activeId} id="new-project" value={pickedProject} onChange={(k) => { setPickedProject(k); setCatalog({ components: "", fixVersions: "" }); }} />}
         {!lockType && (
           // A real label rather than a wrapping one, so the note under the
           // select does not become part of the field's label text.
@@ -495,7 +507,7 @@ export function NewIssueModal({
           <div className="edit-row" key={f.id}>
             <label className="muted small" htmlFor={`new-${f.id}`}>{f.label}</label>
             <CatalogField
-              profileId={activeId} issueKey="" project="" field={f.id} id={`new-${f.id}`} label={f.label}
+              profileId={activeId} issueKey="" project={project} field={f.id} id={`new-${f.id}`} label={f.label}
               value={catalog[f.id]} onChange={(v) => setCatalog((cur) => ({ ...cur, [f.id]: v }))} disabled={saving}
             />
           </div>

@@ -14,3 +14,7 @@ The sprint report already leaves the app as a Confluence page, a spreadsheet and
 ## Not done
 
 The Release timeline image and sections are #692. `releaseSections` is exported for it.
+
+## Release timeline (#692)
+
+`timelineDocument` puts the timeline picture in a first section and reuses `releaseSections` for the rest. The picture comes from `graphImage`, the same off-screen G6 render the dependency export uses. If it cannot be drawn, the document says so in that section and still carries every release.

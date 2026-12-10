@@ -62,10 +62,10 @@ describe("filterBoard", () => {
   // subtask is drawn without matching (#353).
   it("narrows a family by the bar while the text box still selects one", () => {
     const v = view();
-    const child = card({ key: "PLAT-2", type: "subtask", parentKey: anand.key, assignee: "S. Kim" });
-    const sibling = card({ key: "PLAT-3", type: "subtask", parentKey: anand.key, assignee: "R. Anand" });
+    const child = card({ key: "PLAT-2", type: "subtask", parentKey: anand.key, assignee: "S. Kim", project: "" });
+    const sibling = card({ key: "PLAT-3", type: "subtask", parentKey: anand.key, assignee: "R. Anand", project: "" });
     v.lanes[0].cells = [[anand, child, sibling], [draft]];
-    const byBar = filterBoard(v, "", { ...NO_FILTER, assignee: "S. Kim" });
+    const byBar = filterBoard(v, "", { ...NO_FILTER, assignee: "S. Kim", project: "" });
     expect(byBar.lanes[0].cells[0].map((i) => i.key)).toEqual([anand.key, child.key]);
     expect(byBar.columns[0].total).toBe(2);
     const byBox = filterBoard(v, child.key);
@@ -110,21 +110,21 @@ describe("filterBoard's type, status and assignee bar", () => {
   // narrowing it in SQL would mean refetching the whole board to answer a
   // question the cards on screen already carry.
   it("narrows the cards the same way the store narrows a query", () => {
-    const out = filterBoard(view(), "", { types: ["bug"], status: "", assignee: "" });
+    const out = filterBoard(view(), "", { types: ["bug"], status: "", assignee: "", project: "" });
     expect(out.lanes[0].cells.flat().map((c) => c.key)).toEqual(["PLAT-401"]);
     expect(out.columns.map((c) => c.total)).toEqual([1, 0]);
   });
 
   it("asks for unassigned cards as its own choice", () => {
-    const out = filterBoard(view(), "", { types: [], status: "", assignee: ASSIGNEE_NONE });
+    const out = filterBoard(view(), "", { types: [], status: "", assignee: ASSIGNEE_NONE, project: "" });
     expect(out.lanes[0].cells.flat().map((c) => c.key)).toEqual(["TAM-NEW-1"]);
   });
 
   // The text box and the bar narrow together, so a standup can type a key and
   // still have the bar's choice applied rather than silently replaced.
   it("ANDs the text box with the bar", () => {
-    expect(filterBoard(view(), "PLAT-401", { types: ["bug"], status: "", assignee: "" }).lanes[0].count).toBe(1);
-    expect(filterBoard(view(), "PLAT-401", { types: ["story"], status: "", assignee: "" }).lanes[0].count).toBe(0);
+    expect(filterBoard(view(), "PLAT-401", { types: ["bug"], status: "", assignee: "", project: "" }).lanes[0].count).toBe(1);
+    expect(filterBoard(view(), "PLAT-401", { types: ["story"], status: "", assignee: "", project: "" }).lanes[0].count).toBe(0);
   });
 
   // The untouched board is returned by identity, which is what keeps a render

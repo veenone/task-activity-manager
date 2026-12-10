@@ -14,7 +14,10 @@ export const peopleKeys = {
   users: (profileId: string, query: string) => ["users", profileId, query] as const,
   priorities: (profileId: string) => ["priorities", profileId] as const,
   subtaskType: (profileId: string) => ["subtaskType", profileId] as const,
-  projectTypes: (profileId: string) => ["projectTypes", profileId] as const,
+  // A project of "" is the profile's own, and leaves the key as it always
+  // was, so invalidating the profile's types still reaches every project's.
+  projectTypes: (profileId: string, project = "") =>
+    (project === "" ? ["projectTypes", profileId] : ["projectTypes", profileId, project]) as readonly string[],
 };
 
 // useUserSearch backs the assignee picker. The query is already debounced by
@@ -57,10 +60,10 @@ export function useSubtaskType(profileId: string) {
 // store. It is held for the session for the same reason the sub-task name
 // is: it comes from the project's configuration, and a sync is what changes
 // it.
-export function useProjectTypes(profileId: string) {
+export function useProjectTypes(profileId: string, project = "") {
   return useQuery({
-    queryKey: peopleKeys.projectTypes(profileId),
-    queryFn: () => call(() => ListProjectTypes(profileId)),
+    queryKey: peopleKeys.projectTypes(profileId, project),
+    queryFn: () => call(() => ListProjectTypes(profileId, project)),
     enabled: !!profileId,
     staleTime: PRIORITIES_FRESH_FOR,
     retry: false,

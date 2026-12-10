@@ -1654,6 +1654,7 @@ export namespace issuerepo {
 	    sprintId: string;
 	    statuses: string[];
 	    assignees: string[];
+	    projects: string[];
 	    noEpic: boolean;
 	    offset: number;
 	    limit: number;
@@ -1674,6 +1675,7 @@ export namespace issuerepo {
 	        this.sprintId = source["sprintId"];
 	        this.statuses = source["statuses"];
 	        this.assignees = source["assignees"];
+	        this.projects = source["projects"];
 	        this.noEpic = source["noEpic"];
 	        this.offset = source["offset"];
 	        this.limit = source["limit"];
@@ -1793,6 +1795,7 @@ export namespace issuerepo {
 	    types: string[];
 	    statuses: string[];
 	    assignees: string[];
+	    projects: string[];
 	
 	    static createFrom(source: any = {}) {
 	        return new TreeQuery(source);
@@ -1806,6 +1809,7 @@ export namespace issuerepo {
 	        this.types = source["types"];
 	        this.statuses = source["statuses"];
 	        this.assignees = source["assignees"];
+	        this.projects = source["projects"];
 	    }
 	}
 	export class UnpushableEdit {

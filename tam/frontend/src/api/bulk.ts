@@ -30,6 +30,3 @@ export const CreateIssuesBulk = (profileId: string, project: string, batch: Bulk
 export const ListTaskPresets: (profileId: string) => Promise<TaskPreset[]> = App.ListTaskPresets;
 export const SaveTaskPreset: (profileId: string, name: string, text: string) => Promise<TaskPreset[]> = App.SaveTaskPreset;
 export const DeleteTaskPreset: (profileId: string, name: string) => Promise<TaskPreset[]> = App.DeleteTaskPreset;
-// The projects the profile covers, its own first. One entry means the
-// dialogs draw no project control.
-export const GetProfileProjects: (profileId: string) => Promise<string[]> = App.GetProfileProjects;
