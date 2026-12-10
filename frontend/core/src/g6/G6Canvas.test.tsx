@@ -54,8 +54,19 @@ vi.mock("@antv/g6", () => ({
       this.calls.push("draw");
       return Promise.resolve();
     }
-    fitView() {
-      this.calls.push("fit");
+    fitView(o?: { direction?: string }) {
+      this.calls.push(o?.direction ? `fit:${o.direction}` : "fit");
+      return Promise.resolve();
+    }
+    // The drawn graph's top sits 300px down the viewport.
+    getCanvas() {
+      return { getBounds: () => ({ min: [0, -40], max: [500, 4000] }) };
+    }
+    getViewportByCanvas(p: number[]) {
+      return [p[0], p[1] + 340];
+    }
+    translateBy(by: number[]) {
+      this.calls.push(`translate:${by.join(",")}`);
       return Promise.resolve();
     }
     // As if the fit had enlarged a small graph.
@@ -361,6 +372,13 @@ it("reports a click on an edge, and draws a dashed edge with its arrow", async (
   expect(g.edges[1].style).toMatchObject({ endArrow: true, lineDash: [] });
 });
 
+// A tall layered graph fitted whole is too small to read (#711).
+it("fits a tall graph to its width and moves to its top when asked", async () => {
+  render(<G6Canvas nodes={nodes} edges={none} focus={null} layout={null} fit="top" onSelect={() => {}} label="Graph" />);
+  await settle();
+  expect(made[0].calls).toEqual(["render", "fit:x", "zoom:1", "centre", "translate:0,-284"]);
+});
+
 // XTM's traceability view puts a run's result on the edge from a Test to the
 // execution it ran in (#711): the status token and a dash per result.
 it("draws a run status on an edge by colour and dash, and on a node's border", async () => {
@@ -377,6 +395,5 @@ it("draws a run status on an edge by colour and dash, and on a node's border", a
   expect(g.edges[0].style).toMatchObject({ stroke: "red", lineDash: [], lineWidth: 3 });
   expect(g.edges[1].style).toMatchObject({ stroke: "amber", lineDash: [2, 3], lineWidth: 1.5 });
   expect(g.nodes[0].style).toMatchObject({ stroke: "red" });
-  root.style.removeProperty("--danger-solid");
-  root.style.removeProperty("--warn-solid");
+  for (const t of ["--danger-solid", "--warn-solid"]) root.style.removeProperty(t);
 });

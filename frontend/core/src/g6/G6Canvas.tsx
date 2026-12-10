@@ -199,6 +199,7 @@ export default function G6Canvas({
   follow = true,
   minimap = true,
   fixedViewport = false,
+  fit = "all",
   onSelect,
   onSelectEdge,
   onConnect,
@@ -216,6 +217,9 @@ export default function G6Canvas({
   minimap?: boolean;
   // With a fixed viewport, graph coordinates match the surrounding HTML.
   fixedViewport?: boolean;
+  // fit "top" fits a tall graph to its width and starts at its top, since a
+  // long column fitted whole is too small to read (#711).
+  fit?: "all" | "top";
   onSelect: (id: string) => void;
   // onSelectEdge reports a click on an edge by its id.
   onSelectEdge?: (id: string) => void;
@@ -332,9 +336,10 @@ export default function G6Canvas({
     const drawn = fixed.current ? g.render() : moved
       ? g
           .render()
-          .then(() => (live() ? g.fitView() : undefined))
+          .then(() => (live() ? g.fitView(fit === "top" ? { when: "always", direction: "x" } : undefined) : undefined))
           // zoomTo does not keep the graph centred, so centre it again.
           .then(() => (live() && g.getZoom() > 1 ? g.zoomTo(1).then(() => g.fitCenter()) : undefined))
+          .then(() => (live() && fit === "top" ? g.translateBy([0, 16 - g.getViewportByCanvas([0, g.getCanvas().getBounds().min[1]])[1]], false) : undefined))
       : g.draw();
     drawn
       .then(() => {
@@ -349,7 +354,7 @@ export default function G6Canvas({
       .catch((e: unknown) => {
         if (graph.current === g) setFailed(e instanceof Error ? e.message : String(e));
       });
-  }, [nodes, edges, combos, focus, layout, follow, theme]);
+  }, [nodes, edges, combos, focus, layout, follow, theme, fit]);
 
   useImperativeHandle(apiRef, () => ({
     fit: () => void graph.current?.fitView({ when: "always" }, { duration: 400 }),
