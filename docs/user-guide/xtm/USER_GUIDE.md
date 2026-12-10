@@ -490,7 +490,16 @@ copied; the first sync reads them from the new project.
 The stored token (or Kiwi login) is reused only while the copy points at the
 same server, meaning the same scheme, host and port. Change the URL to another
 server and a **New token** field appears with a note that the copy needs its
-own token. XTM refuses to save the copy without one.
+own token. XTM refuses to save the copy without one. Under the field, **Keep
+the current token for the new host** is unticked. Tick it for a mirrored server
+where the same account and token work, and the copy takes the source's token
+instead.
+
+Editing a profile follows the same rule. When you change the Jira or Kiwi URL,
+the bug tracker URL or the Confluence URL to another host, Save stays off until
+you enter a token for it or tick **Keep the current token for the new host**. A
+different path on the same host is not a move, and XTM refuses a save that does
+neither.
 
 Deleting a profile from **Manage Profiles** removes its token and everything
 cached for it, including changes you have not committed yet. When there are
