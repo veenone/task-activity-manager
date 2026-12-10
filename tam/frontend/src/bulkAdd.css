@@ -6,6 +6,7 @@
 .bulk-text { font-family: var(--font-mono); font-size: var(--fs-md); resize: vertical; }
 .bulk-count { margin: 0; font-weight: 600; }
 .bulk-errors { margin: 0; padding-left: 16px; }
+.bulk-add-modal .bulk-body > * { flex-shrink: 0; }
 .bulk-preview { margin: 0; padding-left: 24px; max-height: 140px; overflow: auto; }
 .bulk-preview-sub { margin-left: 16px; }
 .bulk-fields { display: flex; flex-direction: column; gap: 8px; }

@@ -115,7 +115,7 @@ export function BulkAddModal({ onClose, onCreated }: Props) {
           <textarea
             id="bulk-text"
             className="detail-input bulk-text"
-            rows={9}
+            rows={6}
             spellCheck={false}
             placeholder={"Write the spec\n  Outline\n  Review\n[bug] Fix the login crash"}
             value={text}
