@@ -10,6 +10,7 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 
 ### Added
 
+- Moving a profile's Jira or Kiwi URL, its bug tracker URL, its Confluence URL or a workspace connection's URL to another host asks for a token for it, and Save waits until you type one. **Keep the current token for the new host**, unticked by default, carries the stored token to a mirrored server instead. Copying a profile to another host has the same option. The backend refuses a save that does neither (#714).
 - A Test Execution can hold other Test Executions on an Xray profile. Pick the
   Jira link type that means "contains" in the profile; each child is saved as
   an issue link from the parent on commit and read back on sync. The parent's

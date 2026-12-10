@@ -90,8 +90,14 @@ settings, custom field names and saved queries, with their Keep links for
 offline choice. A saved query's last run is not copied, because it came from
 the source's Jira. The stored token is reused only while the copy's Jira URL
 points at the same server, meaning the same scheme, host and port. Type
-another server's URL and the form asks for a token of its own. If you change
-the Confluence URL to another host, enter a Confluence token for it as well.
+another server's URL and the form asks for a token of its own; **Keep the
+current token for the new host** is unticked, and ticking it takes the source's
+token for a mirrored server where the same account works.
+
+Editing a profile follows the same rule. Change the Jira URL or the Confluence
+URL to another host and Save stays off until you enter a token for it or tick
+**Keep the current token for the new host**. A different path on the same host
+is not a move, and PIE refuses a save that does neither.
 
 ![A new profile reusing the connection of a TAM profile](images/getting-started-03-reuse-connection.png)
 

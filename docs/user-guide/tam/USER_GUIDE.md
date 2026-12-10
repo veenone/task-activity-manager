@@ -137,7 +137,9 @@ first when the form holds something you have not saved.
 
 To start a profile from one you already have, click **Copy** on its row in Manage Profiles, or pick it under **Start from** at the top of the new-profile form. The form opens with the name **Copy of <profile>** and fills in its Jira URL, project key, scope JQL, TLS settings, requirement issue type, detail freshness and Confluence settings, all of which you can change before saving. The copy also takes the settings the form does not show: the bug filing fields and cross-project sources XTM uses, the board and transition choices, and the Confluence token. Things a sync fills in, such as the Jira user, are not copied; the first sync fetches them.
 
-The stored token is reused only while the copy points at the same Jira server, meaning the same scheme, host and port. Change the URL to another server and a **New token** field appears with a note that the copy needs its own token, and TAM refuses to save without one. The same goes for Confluence: change the Confluence URL to another host and the copied Confluence token is dropped, so enter one for the new host.
+The stored token is reused only while the copy points at the same Jira server, meaning the same scheme, host and port. Change the URL to another server and a **New token** field appears with a note that the copy needs its own token, and TAM refuses to save without one. Under it, **Keep the current token for the new host** is unticked; tick it for a mirrored server where the same account and token work, and the copy takes the source's token instead.
+
+Editing a profile follows the same rule. When you change the Jira URL, or the Confluence URL under Confluence Rituals, to another host, the token field asks for a token for it and Save stays off until you type one or tick **Keep the current token for the new host**. A different path or case on the same host is not a move. The backend refuses a save that does neither.
 
 The rest are optional:
 

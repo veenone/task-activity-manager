@@ -10,6 +10,7 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 
 ### Added
 
+- Moving a profile's Jira URL or its Confluence URL to another host asks for a token for it, and Save waits until you type one. **Keep the current token for the new host**, unticked by default, carries the stored token to a mirrored server instead. Copying a profile to another host has the same option. The backend refuses a save that does neither (#714).
 - **Start from** offers a **Copy of** any PIE profile, with its Confluence settings, field names and saved queries. The token is reused only on the same Jira server (#698).
 
 ### Changed

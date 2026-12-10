@@ -118,7 +118,8 @@ Open **⚙ Manage → Manage Profiles…** to see every profile you have created
 
 ![The Manage menu](images/getting-started-13-manage-menu.png)
 
-- **Create new profile** opens the same form as on first launch. **Copy** on a profile's row, or **Start from** at the top of the form, copies one: its settings, saved views and stored token. The token is only reused while the copy points at the same server; change the URL to another one and the form asks for a new token.
+- **Create new profile** opens the same form as on first launch. **Copy** on a profile's row, or **Start from** at the top of the form, copies one: its settings, saved views and stored token. The token is only reused while the copy points at the same server; change the URL to another one and the form asks for a new token. **Keep the current token for the new host** is unticked; tick it for a mirrored server where the same account and token work.
+- Editing follows the same rule. When you change the Jira or Kiwi URL, the bug tracker URL or the Confluence URL to another host, Save stays off until you enter a token for it or tick **Keep the current token for the new host**. A different path on the same host is not a move, and XTM refuses a save that does neither.
 - Click a profile to edit it. **Save changes** keeps the edits, **Export** saves the profile to a file, and **Delete** removes it after you confirm.
 - The star sets the profile XTM opens on launch.
 - **Import from file…** loads a profile someone exported.
