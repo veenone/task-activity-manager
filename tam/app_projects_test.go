@@ -212,7 +212,7 @@ func TestProjectTypesAreAskedPerProject(t *testing.T) {
 
 func TestChangingTheMainProjectKeepsTheExtraProjects(t *testing.T) {
 	a, id := twoProjectApp(t, nil)
-	if _, err := a.UpdateProfile(id, "Test", "https://jira.example.com", "NEWP", "", "", "", false); err != nil {
+	if _, err := a.UpdateProfile(id, "Test", "https://jira.example.com", "NEWP", "", "", "", false, false); err != nil {
 		t.Fatal(err)
 	}
 	got, _ := a.GetProfileProjects(id)
@@ -258,7 +258,7 @@ func TestSyncSearchesTheMainProjectAndTheExtrasTogether(t *testing.T) {
 
 func TestACopyOfAProfileCarriesItsExtraProjects(t *testing.T) {
 	a, id := twoProjectApp(t, nil)
-	created, err := a.CreateProfileCopy("Copy", "https://jira.example.com", "PLAT", "", "tok", "", false, id)
+	created, err := a.CreateProfileCopy("Copy", "https://jira.example.com", "PLAT", "", "tok", "", false, id, false)
 	if err != nil {
 		t.Fatal(err)
 	}

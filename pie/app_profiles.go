@@ -18,8 +18,9 @@ import (
 // The bindings behind Manage Profiles (#453), shaped like TAM's and XTM's.
 
 // UpdateProfile changes a profile's name and Jira URL in place, so its saved
-// queries, cases and cycles stay. An empty token keeps the stored one.
-func (a *App) UpdateProfile(id, name, jiraURL, token string) (profile.Profile, error) {
+// queries, cases and cycles stay. An empty token keeps the stored one, which
+// on another host needs keepToken (#714).
+func (a *App) UpdateProfile(id, name, jiraURL, token string, keepToken bool) (profile.Profile, error) {
 	if err := a.requireStore(); err != nil {
 		return profile.Profile{}, err
 	}
@@ -28,12 +29,11 @@ func (a *App) UpdateProfile(id, name, jiraURL, token string) (profile.Profile, e
 	if err != nil {
 		return profile.Profile{}, err
 	}
-	// The stored token belongs to the stored Jira, so a new Jira needs its own
-	// and the old one is never sent there. A profile moving off the demo has
+	// The stored token belongs to the stored Jira, so a new host needs its
+	// own token or the keep option (#714). A profile moving off the demo has
 	// no stored token at all.
-	moved := !strings.EqualFold(strings.TrimRight(jiraURL, "/"), strings.TrimRight(was.JiraURL, "/"))
-	if moved && token == "" && !demo.Is(jiraURL) {
-		return profile.Profile{}, errors.New("enter the personal access token for the new Jira URL")
+	if err := profile.CheckHostChange(was.JiraURL, jiraURL, token, keepToken); err != nil {
+		return profile.Profile{}, err
 	}
 	have := token
 	if have == "" {
@@ -189,7 +189,7 @@ func (a *App) CreateProfileFromShared(name, sourceID string) (profile.Profile, e
 		if src.ID != sourceID {
 			continue
 		}
-		token, err := profile.TokenToReuse(a.creds, src, src.JiraURL)
+		token, err := profile.TokenToReuse(a.creds, src, src.JiraURL, false)
 		if err != nil {
 			return profile.Profile{}, err
 		}

@@ -80,8 +80,9 @@ func (a *App) CreateProfile(name, jiraURL, projectKey, scopeJQL, token, caCert s
 // saved row: TAM's form does not show them, so an edit here leaves XTM's
 // settings alone. Changing the project key or the URL purges the rows TAM
 // cached for the old project, so the next sync starts clean; the extra
-// projects stay.
-func (a *App) UpdateProfile(id, name, jiraURL, projectKey, scopeJQL, token, caCert string, allowUntrustedTLS bool) (profile.Profile, error) {
+// projects stay. A URL on another host needs a new token, or keepToken to
+// carry the stored one to a mirrored server (#714); otherwise the save is refused.
+func (a *App) UpdateProfile(id, name, jiraURL, projectKey, scopeJQL, token, caCert string, allowUntrustedTLS, keepToken bool) (profile.Profile, error) {
 	if err := a.requireStore(); err != nil {
 		return profile.Profile{}, err
 	}
@@ -94,6 +95,9 @@ func (a *App) UpdateProfile(id, name, jiraURL, projectKey, scopeJQL, token, caCe
 	}
 	name, jiraURL = strings.TrimSpace(name), strings.TrimSpace(jiraURL)
 	projectKey, scopeJQL = strings.TrimSpace(projectKey), strings.TrimSpace(scopeJQL)
+	if err := profile.CheckHostChange(old.JiraURL, jiraURL, token, keepToken); err != nil {
+		return profile.Profile{}, err
+	}
 	if err := a.profiles.Update(
 		id, name, jiraURL, projectKey, scopeJQL,
 		old.BugIssueType, old.BugProjectMode, old.BugProjectKey,

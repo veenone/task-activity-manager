@@ -14,9 +14,10 @@ import (
 // fields, the cross-project sources, the Confluence settings, the saved views
 // and a Kiwi profile's bug tracker connection. A blank token reuses the
 // source's, which core only allows on the source's host; a copy pointed at
-// another server needs its own. Custom field definitions are not copied: a
+// another server needs its own, or keepToken to carry the source's to a
+// mirrored server (#714). Custom field definitions are not copied: a
 // sync fills them from the new project.
-func (a *App) CreateProfileCopy(name, jiraURL, projectKey, scopeJQL, bugIssueType, bugProjectMode, bugProjectKey, token, caCert string, allowUntrustedTLS bool, backendType, sourceProfileID string) (profile.Profile, error) {
+func (a *App) CreateProfileCopy(name, jiraURL, projectKey, scopeJQL, bugIssueType, bugProjectMode, bugProjectKey, token, caCert string, allowUntrustedTLS bool, backendType, sourceProfileID string, keepToken bool) (profile.Profile, error) {
 	if err := a.requireStore(); err != nil {
 		return profile.Profile{}, err
 	}
@@ -28,7 +29,7 @@ func (a *App) CreateProfileCopy(name, jiraURL, projectKey, scopeJQL, bugIssueTyp
 	p.Name, p.JiraURL, p.ProjectKey, p.ScopeJQL = name, jiraURL, projectKey, scopeJQL
 	p.BugIssueType, p.BugProjectMode, p.BugProjectKey = bugIssueType, bugProjectMode, bugProjectKey
 	p.CACert, p.AllowUntrustedTLS, p.Backend = caCert, allowUntrustedTLS, backendType
-	created, err := a.profiles.Copy(a.creds, src, p, token, true)
+	created, err := a.profiles.Copy(a.creds, src, p, token, true, keepToken)
 	if err != nil {
 		return profile.Profile{}, err
 	}

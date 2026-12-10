@@ -32,7 +32,7 @@ func TestCreateProfileCopyBringsQueriesAndFieldsButNotRuns(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	got, err := a.CreateProfileCopy("Platform 2", "https://jira.example.com/", "", src.ID)
+	got, err := a.CreateProfileCopy("Platform 2", "https://jira.example.com/", "", src.ID, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -57,13 +57,13 @@ func TestPieCopyOnAnotherHostNeedsItsOwnToken(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := a.CreateProfileCopy("Other", "https://jira.other.com", "", src.ID); err == nil {
+	if _, err := a.CreateProfileCopy("Other", "https://jira.other.com", "", src.ID, false); err == nil {
 		t.Fatal("a copy on another Jira host reused the source token")
 	}
 	if all, _ := a.ListProfiles(); len(all) != 1 {
 		t.Errorf("a refused copy left %d profiles, want 1", len(all))
 	}
-	got, err := a.CreateProfileCopy("Other", "https://jira.other.com", "other-pat", src.ID)
+	got, err := a.CreateProfileCopy("Other", "https://jira.other.com", "other-pat", src.ID, false)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -35,14 +35,14 @@ func hostKey(raw string) string {
 // Copy creates p as a copy of src: the profile row with p's fields (which
 // start as src's and carry the form's edits), its cross-project sources, and
 // src's Confluence settings with their token. The Jira token is the typed one
-// or, when it is blank, src's, which is only reused on src's own host.
+// or, when it is blank, src's, which is only reused on src's own host unless keep is set.
 // needsToken is false for a demo URL, which has no server to sign in to. On
 // any failure nothing is left behind.
-func (m *Manager) Copy(store CredentialStore, src, p Profile, token string, needsToken bool) (Profile, error) {
+func (m *Manager) Copy(store CredentialStore, src, p Profile, token string, needsToken, keep bool) (Profile, error) {
 	token = strings.TrimSpace(token)
 	if token == "" && needsToken {
 		var err error
-		if token, err = TokenToReuse(store, src, p.JiraURL); err != nil {
+		if token, err = TokenToReuse(store, src, p.JiraURL, keep); err != nil {
 			return Profile{}, err
 		}
 	}

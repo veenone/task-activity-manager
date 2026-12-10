@@ -45,7 +45,7 @@ func TestUpdateProfileKeepsTheTokenAndQueriesUnlessANewTokenIsTyped(t *testing.T
 	if _, err := a.SaveQuery(p.ID, "Open bugs", "type = Bug"); err != nil {
 		t.Fatal(err)
 	}
-	got, err := a.UpdateProfile(p.ID, " Renamed ", "https://jira.example.com", "")
+	got, err := a.UpdateProfile(p.ID, " Renamed ", "https://jira.example.com", "", false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -58,13 +58,13 @@ func TestUpdateProfileKeepsTheTokenAndQueriesUnlessANewTokenIsTyped(t *testing.T
 	if qs, _ := a.ListQueries(p.ID); len(qs) != 1 {
 		t.Fatalf("queries after an edit: %d", len(qs))
 	}
-	if _, err := a.UpdateProfile(p.ID, "Renamed", "https://jira2.example.com", " second "); err != nil {
+	if _, err := a.UpdateProfile(p.ID, "Renamed", "https://jira2.example.com", " second ", false); err != nil {
 		t.Fatal(err)
 	}
 	if creds[p.ID] != "second" {
 		t.Fatalf("token after typing one = %q", creds[p.ID])
 	}
-	if _, err := a.UpdateProfile(p.ID, "", "https://jira2.example.com", ""); err == nil {
+	if _, err := a.UpdateProfile(p.ID, "", "https://jira2.example.com", "", false); err == nil {
 		t.Fatal("a profile was renamed to nothing")
 	}
 }
@@ -75,7 +75,7 @@ func TestUpdateProfileAsksForATokenWhenNoneIsStored(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := a.UpdateProfile(p.ID, "Demo", "https://jira.example.com", ""); err == nil {
+	if _, err := a.UpdateProfile(p.ID, "Demo", "https://jira.example.com", "", false); err == nil {
 		t.Fatal("a demo profile moved to a real Jira without a token")
 	}
 }
@@ -121,14 +121,23 @@ func TestUpdateProfileWillNotSendTheOldTokenToANewJira(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := a.UpdateProfile(p.ID, "Old Jira", "https://elsewhere.example.com", ""); err == nil {
+	if _, err := a.UpdateProfile(p.ID, "Old Jira", "https://elsewhere.example.com", "", false); err == nil {
 		t.Fatal("the URL moved without a new token")
 	}
 	if got, _ := a.profiles.Get(p.ID); got.JiraURL != "https://jira.example.com" || creds[p.ID] != "first" {
 		t.Fatalf("a refused edit changed the profile: %+v, token %q", got, creds[p.ID])
 	}
+	if _, err := a.UpdateProfile(p.ID, "Old Jira", "https://elsewhere.example.com", "", true); err != nil || creds[p.ID] != "first" {
+		t.Fatalf("keep option: %v, token %q", err, creds[p.ID])
+	}
+	if _, err := a.UpdateProfile(p.ID, "Old Jira", "https://third.example.com", "fresh", false); err != nil || creds[p.ID] != "fresh" {
+		t.Fatalf("new token: %v, token %q", err, creds[p.ID])
+	}
+	if _, err := a.UpdateProfile(p.ID, "Old Jira", "https://third.example.com/jira", "", false); err != nil {
+		t.Fatalf("a path on the same host is not a move: %v", err)
+	}
 	// The same URL written differently is not a move.
-	if _, err := a.UpdateProfile(p.ID, "Old Jira", "https://jira.example.com/", ""); err != nil {
+	if _, err := a.UpdateProfile(p.ID, "Old Jira", "https://third.example.com/", "", false); err != nil {
 		t.Fatal(err)
 	}
 }

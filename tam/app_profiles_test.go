@@ -53,7 +53,7 @@ func TestChangingTheProjectKeyClearsTheBoardCacheToo(t *testing.T) {
 		t.Fatalf("seed the board cache: %v", err)
 	}
 
-	if _, err := a.UpdateProfile(p.ID, "Test", p.JiraURL, "OTHER", "", "", "", false); err != nil {
+	if _, err := a.UpdateProfile(p.ID, "Test", p.JiraURL, "OTHER", "", "", "", false, false); err != nil {
 		t.Fatalf("update profile: %v", err)
 	}
 

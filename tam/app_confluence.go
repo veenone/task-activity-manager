@@ -27,7 +27,7 @@ func (a *App) GetConfluenceConfig(profileID string) (profile.ConfluenceConfig, e
 	return c, nil
 }
 
-func (a *App) SetConfluenceConfig(profileID string, config profile.ConfluenceConfig, token string) error {
+func (a *App) SetConfluenceConfig(profileID string, config profile.ConfluenceConfig, token string, keepToken bool) error {
 	if err := a.requireStore(); err != nil {
 		return err
 	}
@@ -45,16 +45,13 @@ func (a *App) SetConfluenceConfig(profileID string, config profile.ConfluenceCon
 	if err != nil {
 		return err
 	}
-	if err := a.profiles.SetConfluenceConfig(profileID, config); err != nil {
+	// A stored token belongs to the Confluence it was made for (#698, #714):
+	// another host needs a new token or the keep option, else nothing is saved.
+	if err := profile.CheckHostChange(was.BaseURL, config.BaseURL, token, keepToken); err != nil {
 		return err
 	}
-	// A stored token belongs to the Confluence it was made for (#698). A new
-	// host without a new token drops it, so it is never sent there.
-	if strings.TrimSpace(token) == "" && was.BaseURL != "" && !profile.SameHost(was.BaseURL, config.BaseURL) {
-		id := profile.ConfluenceCredentialID(profileID)
-		if old, err := a.creds.Load(id); err == nil && old != "" {
-			return a.creds.Delete(id)
-		}
+	if err := a.profiles.SetConfluenceConfig(profileID, config); err != nil {
+		return err
 	}
 	if strings.TrimSpace(token) != "" {
 		return a.creds.Save(profile.ConfluenceCredentialID(profileID), strings.TrimSpace(token))

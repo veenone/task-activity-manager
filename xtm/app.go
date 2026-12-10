@@ -347,12 +347,17 @@ func (a *App) CreateProfile(name, jiraURL, projectKey, scopeJQL, bugIssueType, b
 // ProfileForm seeds its selector from the saved profile but lets it be
 // changed, so an edit can switch a profile between backends (the caller is
 // then responsible for entering a matching credential/URL/Product).
-func (a *App) UpdateProfile(id, name, jiraURL, projectKey, scopeJQL, bugIssueType, bugProjectMode, bugProjectKey, token, caCert string, allowUntrustedTLS bool, backendType string) (profile.Profile, error) {
+// A URL on another host needs a new token, or keepToken to carry the stored
+// one to a mirrored server (#714); otherwise the save is refused.
+func (a *App) UpdateProfile(id, name, jiraURL, projectKey, scopeJQL, bugIssueType, bugProjectMode, bugProjectKey, token, caCert string, allowUntrustedTLS bool, backendType string, keepToken bool) (profile.Profile, error) {
 	if err := a.requireStore(); err != nil {
 		return profile.Profile{}, err
 	}
 	old, err := a.profiles.Get(id)
 	if err != nil {
+		return profile.Profile{}, err
+	}
+	if err := profile.CheckHostChange(old.JiraURL, jiraURL, token, keepToken); err != nil {
 		return profile.Profile{}, err
 	}
 	if err := a.profiles.Update(id, name, jiraURL, projectKey, scopeJQL, bugIssueType, bugProjectMode, bugProjectKey, caCert, allowUntrustedTLS, backendType); err != nil {
@@ -792,8 +797,9 @@ func (a *App) GetBugBrowseBase(profileID string) (base string, err error) {
 // SaveBugConnection creates or updates the profile's bug connection and stores
 // its token in the OS credential manager under the connection's own id. A
 // blank token on an update keeps the stored one, so the form can round-trip
-// without re-showing or re-sending the secret.
-func (a *App) SaveBugConnection(profileID, url, projectKey, issueType, token, caCert string, allowUntrustedTLS bool) (c connection.Connection, err error) {
+// without re-showing or re-sending the secret. A URL on another host than the
+// saved one needs a new token, or keepToken (#714); otherwise it is refused.
+func (a *App) SaveBugConnection(profileID, url, projectKey, issueType, token, caCert string, allowUntrustedTLS, keepToken bool) (c connection.Connection, err error) {
 	defer recoverToError("SaveBugConnection", &err)
 	if err := a.requireStore(); err != nil {
 		return connection.Connection{}, err
@@ -811,6 +817,9 @@ func (a *App) SaveBugConnection(profileID, url, projectKey, issueType, token, ca
 	switch {
 	case err == nil:
 		id = existing.ID
+		if err := profile.CheckHostChange(existing.URL, url, token, keepToken); err != nil {
+			return connection.Connection{}, err
+		}
 	case errors.Is(err, connection.ErrNotFound):
 		id = connection.NewID()
 		created = true
