@@ -3,6 +3,7 @@ package issuerepo
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strings"
 
 	"agile-suite/tam/internal/backend"
@@ -24,6 +25,7 @@ type TreeQuery struct {
 	Types     []string `json:"types"`
 	Statuses  []string `json:"statuses"`
 	Assignees []string `json:"assignees"`
+	Projects  []string `json:"projects"`
 }
 
 // EpicNode is one epic with the children the filter kept and the progress
@@ -152,6 +154,12 @@ func (r *Repository) EpicTree(ctx context.Context, profileID string, q TreeQuery
 	if err != nil {
 		return Tree{}, err
 	}
+	// Epics are not narrowed by type, status or assignee, but they belong to a
+	// project, and a project filter that left another project's epics in the
+	// tree would not be one.
+	if len(q.Projects) > 0 {
+		epics = slices.DeleteFunc(epics, func(e backend.Issue) bool { return !slices.Contains(q.Projects, e.Project) })
+	}
 	where := []string{"profile_id = ?", "type <> ?"}
 	args := []any{profileID, backend.TypeEpic}
 	if q.SprintID != "" {
@@ -164,7 +172,7 @@ func (r *Repository) EpicTree(ctx context.Context, profileID string, q TreeQuery
 	// sprint clause and for the same reason: the reads below stop at
 	// treeCap, so a Go-side filter would narrow whichever rows the cap let
 	// through and the counts would describe a different set than the tree.
-	if narrow, narrowArgs := narrowRows(q.Types, q.Statuses, q.Assignees); narrow != "" {
+	if narrow, narrowArgs := narrowRows(q.Types, q.Statuses, q.Assignees, q.Projects); narrow != "" {
 		// A row that matched, or the parent of a subtask that matched. The
 		// parent is read as context so that the match is drawn at all:
 		// family below hangs the kept children off their parent, and with

@@ -276,7 +276,7 @@ func (r *Repository) withSubtasks(ctx context.Context, profileID string, parents
 		return parents, nil
 	}
 	marks := strings.TrimSuffix(strings.Repeat("?,", len(args)-1), ",")
-	narrow, narrowArgs := narrowRows(q.Types, q.Statuses, q.Assignees)
+	narrow, narrowArgs := narrowRows(q.Types, q.Statuses, q.Assignees, q.Projects)
 	if narrow != "" {
 		narrow = " AND " + narrow
 		args = append(args, narrowArgs...)
@@ -488,7 +488,7 @@ func scanIssuesInto(ctx context.Context, q dbtx.Querier, into map[string]backend
 	return rows.Err()
 }
 
-// narrowRows is the type, status and assignee conditions: an OR inside each
+// narrowRows is the type, status, assignee and project conditions: an OR inside each
 // field and an AND between them, which is what a filter bar means by
 // narrowing.
 //
@@ -502,7 +502,7 @@ func scanIssuesInto(ctx context.Context, q dbtx.Querier, into map[string]backend
 // a whole family: a search is how a subtask is found in context, and Jira
 // puts no sprint on a subtask, so narrowing either one row at a time would
 // answer a question nobody asked.
-func narrowRows(types, statuses, assignees []string) (string, []any) {
+func narrowRows(types, statuses, assignees, projects []string) (string, []any) {
 	var where []string
 	var args []any
 	for _, f := range []struct {
@@ -512,6 +512,7 @@ func narrowRows(types, statuses, assignees []string) (string, []any) {
 		{"type", types},
 		{"status", statuses},
 		{"assignee", assignees},
+		{"project", projects},
 	} {
 		if clause, in := inClause(f.column, f.values); clause != "" {
 			where = append(where, clause)
@@ -526,7 +527,7 @@ func narrowRows(types, statuses, assignees []string) (string, []any) {
 func issueFilter(profileID string, q IssueQuery) (string, []any) {
 	where := []string{"profile_id = ?"}
 	args := []any{profileID}
-	if clause, in := narrowRows(q.Types, q.Statuses, q.Assignees); clause != "" {
+	if clause, in := narrowRows(q.Types, q.Statuses, q.Assignees, q.Projects); clause != "" {
 		where = append(where, clause)
 		args = append(args, in...)
 	}

@@ -12,6 +12,9 @@ vi.mock("../api", async () => {
   return { ...actual, CreateComponent: vi.fn(), EditComponent: vi.fn(), SearchUsers: vi.fn() };
 });
 
+const projects = vi.hoisted(() => ({ list: ["PLAT"] as string[] }));
+vi.mock("../queries/projects", () => ({ useProfileProjects: () => ({ data: projects.list }) }));
+
 vi.mock("../contexts/SyncContext", () => ({
   useSync: () => ({ status: "idle", runQuietLock: async <T,>(action: () => Promise<T>) => action() }),
 }));
@@ -33,6 +36,7 @@ function show(component?: ComponentSummary, onSaved = vi.fn()) {
 }
 
 beforeEach(() => {
+  projects.list = ["PLAT"];
   vi.mocked(api.SearchUsers).mockResolvedValue([{ name: "alee", displayName: "A. Lee" }]);
   vi.mocked(api.CreateComponent).mockResolvedValue({ ...AUTH, id: -1, name: "Reports", draft: true });
   vi.mocked(api.EditComponent).mockResolvedValue(undefined);
@@ -72,5 +76,32 @@ describe("ComponentFormModal", () => {
     await waitFor(() => expect(api.EditComponent).toHaveBeenCalled());
     expect(vi.mocked(api.EditComponent).mock.calls[0].slice(1)).toEqual([10000, { name: "Login", description: "", leadName: "", leadDisplayName: "", assigneeType: "PROJECT_DEFAULT" }]);
     expect(onSaved).toHaveBeenCalledWith(10000, "Login was saved locally. Commit sends the change to Jira.");
+  });
+});
+
+describe("ComponentFormModal project prompt (#699)", () => {
+  it("asks which project when the profile has several, and drafts in the one picked", async () => {
+    projects.list = ["PLAT", "OPS"];
+    show();
+    await userEvent.type(screen.getByLabelText("Name"), "Reports");
+    await userEvent.selectOptions(screen.getByLabelText("Project"), "OPS");
+    await userEvent.click(screen.getByRole("button", { name: "Create" }));
+    await waitFor(() => expect(api.CreateComponent).toHaveBeenCalled());
+    expect(vi.mocked(api.CreateComponent).mock.lastCall?.[2]).toBe("OPS");
+  });
+
+  it("does not ask when the profile has one project, and leaves the project to the backend", async () => {
+    show();
+    expect(screen.queryByLabelText("Project")).toBeNull();
+    await userEvent.type(screen.getByLabelText("Name"), "Reports");
+    await userEvent.click(screen.getByRole("button", { name: "Create" }));
+    await waitFor(() => expect(api.CreateComponent).toHaveBeenCalled());
+    expect(vi.mocked(api.CreateComponent).mock.lastCall?.[2]).toBe("");
+  });
+
+  it("does not offer a project change when editing", () => {
+    projects.list = ["PLAT", "OPS"];
+    show(AUTH);
+    expect(screen.queryByLabelText("Project")).toBeNull();
   });
 });

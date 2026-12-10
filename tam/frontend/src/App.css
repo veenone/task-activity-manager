@@ -120,6 +120,7 @@ input, button, select { font-family: inherit; font-size: inherit; }
    relayout on a sync. Assignee is the wider of the two because a display
    name is longer than a status name. */
 .filter-status { width: 130px; }
+.filter-project { width: 130px; }
 .filter-assignee { width: 150px; }
 /* The type filter's panel anchors left. MultiSelect anchors right by default,
    which suits a control at the right end of a row; this one sits second from

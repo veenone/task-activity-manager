@@ -13,17 +13,20 @@ export interface IssueFilter {
   types: string[];
   status: string;
   assignee: string;
+  // The Jira project key, "" for every project. The bar offers it only for a
+  // profile that covers more than one (#699).
+  project: string;
 }
 
 // NO_FILTER is the bar showing everything. It is also what a profile switch
 // resets to, so it is frozen: a view that mutated a shared default would carry
 // one profile's filter into the next.
-export const NO_FILTER: Readonly<IssueFilter> = Object.freeze({ types: [], status: "", assignee: "" });
+export const NO_FILTER: Readonly<IssueFilter> = Object.freeze({ types: [], status: "", assignee: "", project: "" });
 
 // isFiltered says whether the user has narrowed anything, which is what lets an
 // empty view say "nothing matches this filter" rather than "nothing is cached".
 export function isFiltered(f: IssueFilter): boolean {
-  return f.types.length > 0 || f.status !== "" || f.assignee !== "";
+  return f.types.length > 0 || f.status !== "" || f.assignee !== "" || f.project !== "";
 }
 
 // queryFields is the bar's state as IssueQuery and TreeQuery carry it. Both
@@ -33,11 +36,12 @@ export function isFiltered(f: IssueFilter): boolean {
 // The assignee mapping is the one place ASSIGNEE_NONE is read: the store knows
 // only that an empty name means unassigned, and the select needed a value for
 // that which was not the empty string its All option already uses.
-export function queryFields(f: IssueFilter): { types: string[]; statuses: string[]; assignees: string[] } {
+export function queryFields(f: IssueFilter): { types: string[]; statuses: string[]; assignees: string[]; projects: string[] } {
   return {
     types: f.types,
     statuses: f.status === "" ? [] : [f.status],
     assignees: f.assignee === "" ? [] : [f.assignee === ASSIGNEE_NONE ? "" : f.assignee],
+    projects: f.project === "" ? [] : [f.project],
   };
 }
 
@@ -52,6 +56,7 @@ export function queryFields(f: IssueFilter): { types: string[]; statuses: string
 export function matchesFilter(issue: Issue, f: IssueFilter): boolean {
   if (f.types.length > 0 && !f.types.includes(issue.type)) return false;
   if (f.status !== "" && issue.status !== f.status) return false;
+  if (f.project !== "" && issue.project !== f.project) return false;
   if (f.assignee === "") return true;
   return issue.assignee === (f.assignee === ASSIGNEE_NONE ? "" : f.assignee);
 }

@@ -44,6 +44,8 @@ export interface IssueDraft {
   // backend and the repository validate it; only the form was missing it, so
   // a story could not be born under its epic.
   parentKey: string;
+  // The Jira project the draft is created in. Absent is the profile's own.
+  project?: string;
   // Where a drag has put the draft on the board, or where the New issue
   // dialog's Sprint picker or the importer's Sprint column said it belongs.
   // A draft has no Jira state to journal a move against, so a board drag

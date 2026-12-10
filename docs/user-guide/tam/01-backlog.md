@@ -13,6 +13,7 @@ The filter bar sits above the grid, and every control in it narrows the same que
 - **Status** narrows to one workflow status. The list is the statuses this project's cached issues actually carry, so it never offers one the grid has nothing for.
 - **Assignee** narrows to one person, read from the cache the same way. **Unassigned** is its own choice, for the work nobody has picked up.
 - **Sprint** narrows to one sprint, or stays on **All sprints**.
+- **Project** appears only when the profile covers more than one Jira project (see **Extra projects** in [Getting started](00-getting-started.md)). It narrows to one of them, or stays on **All projects**. The Epics, Boards and Sprints views have the same control.
 
 Changing any of them goes back to page one, so a filter never lands you on a page that no longer exists.
 
@@ -79,6 +80,8 @@ Removing an attachment that is already in Jira is done in Jira.
 **+ New** opens the dialog. **Type** and **Summary** are required; **Description**, **Priority**, **Labels** (a comma list), **Components**, **Fix versions**, **Story points**, **Assignee**, **Epic**, **Parent** and **Sprint** are optional. TAM checks which fields your Jira project requires and says so while the dialog is open. If your project requires components, the dialog won't create the draft until you pick one.
 
 ![The New task dialog with the Components list open](images/backlog-06-new-issue-catalog.png)
+
+When the profile covers several projects, the dialog also asks **Project**, which decides the types, required fields, components and fix versions it offers. A sub-task goes in its parent's project.
 
 The new issue appears in the grid straight away, marked **Draft**, with a temporary key. Commit creates it in Jira and the real key replaces the temporary one.
 
