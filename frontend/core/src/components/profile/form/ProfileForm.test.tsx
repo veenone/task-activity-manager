@@ -63,7 +63,7 @@ describe("core ProfileForm", () => {
     await waitFor(() => expect(a.save).toHaveBeenCalledTimes(1));
     expect(a.save).toHaveBeenCalledWith({
       name: "QA", url: "https://jira.example.com", key: "QA", scope: "",
-      token: "pat", caCert: "", allowTls: false, reuseFrom: "",
+      token: "pat", caCert: "", allowTls: false, reuseFrom: "", keepToken: false,
     });
   });
 

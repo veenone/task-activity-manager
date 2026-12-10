@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { jiraUrlError, normalizeJiraUrl, projectKeyError, sameHost } from "./profileValidation";
+import { jiraUrlError, normalizeJiraUrl, projectKeyError, sameHost, tokenMove } from "./profileValidation";
 
 const isDemo = (u: string) => /^demo(\b|[-:])/i.test(u);
 
@@ -18,6 +18,19 @@ describe("sameHost", () => {
     ["", "", false],
   ])("%s and %s: %s", (a, b, want) => {
     expect(sameHost(a, b)).toBe(want);
+  });
+});
+
+// The same cases as CheckTokenMove in core/profile/host_move_test.go (#714).
+describe("tokenMove", () => {
+  it.each([
+    ["https://jira.example.com", "https://jira.example.com/jira", false, true],
+    ["https://jira.example.com", "https://jira.other.com", true, true],
+    ["https://jira.example.com", "demo", false, true],
+    ["demo", "demo", false, false],
+    ["demo", "https://jira.example.com", true, false],
+  ])("%s to %s: moved %s, canKeep %s", (from, to, moved, canKeep) => {
+    expect(tokenMove(from, to)).toEqual({ moved, canKeep });
   });
 });
 

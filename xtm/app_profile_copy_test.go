@@ -20,7 +20,7 @@ func xtmCopySource(t *testing.T, a *App) profile.Profile {
 	if _, err := a.repo.CreateSavedView(p.ID, "Smoke", `{"labels":["smoke"]}`); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := a.SaveBugConnection(p.ID, "https://bugs.example.com", "BUG", "Defect", "bug-pat", "", false); err != nil {
+	if _, err := a.SaveBugConnection(p.ID, "https://bugs.example.com", "BUG", "Defect", "bug-pat", "", false, false); err != nil {
 		t.Fatal(err)
 	}
 	return p
@@ -30,7 +30,7 @@ func TestCreateProfileCopyBringsSavedViewsAndTheBugTracker(t *testing.T) {
 	a := newTestApp(t)
 	src := xtmCopySource(t, a)
 
-	got, err := a.CreateProfileCopy("Platform 2", "https://jira.example.com", "PLAT2", "", "Defect", "dedicated", "BUGS", "", "PEM", true, "xray", src.ID)
+	got, err := a.CreateProfileCopy("Platform 2", "https://jira.example.com", "PLAT2", "", "Defect", "dedicated", "BUGS", "", "PEM", true, "xray", src.ID, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -59,13 +59,13 @@ func TestCreateProfileCopyOnAnotherHostNeedsItsOwnToken(t *testing.T) {
 	a := newTestApp(t)
 	src := xtmCopySource(t, a)
 
-	if _, err := a.CreateProfileCopy("Staging", "https://jira-staging.example.com", "PLAT", "", "", "", "", "", "", false, "xray", src.ID); err == nil {
+	if _, err := a.CreateProfileCopy("Staging", "https://jira-staging.example.com", "PLAT", "", "", "", "", "", "", false, "xray", src.ID, false); err == nil {
 		t.Fatal("a copy on another Jira host reused the source token")
 	}
 	if all, _ := a.profiles.List(); len(all) != 1 {
 		t.Errorf("a refused copy left %d profiles, want 1", len(all))
 	}
-	got, err := a.CreateProfileCopy("Staging", "https://jira-staging.example.com", "PLAT", "", "", "", "", "staging-pat", "", false, "xray", src.ID)
+	got, err := a.CreateProfileCopy("Staging", "https://jira-staging.example.com", "PLAT", "", "", "", "", "staging-pat", "", false, "xray", src.ID, false)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -48,7 +48,7 @@ func TestPresetsAreListedPerProfileAndCopiedWithIt(t *testing.T) {
 	if err != nil || len(got) != 1 || got[0].Name != "Kickoff" {
 		t.Fatalf("list = %+v, %v", got, err)
 	}
-	created, err := a.CreateProfileCopy("Copy", "https://jira.example.com", "PLAT", "", "tok", "", false, id)
+	created, err := a.CreateProfileCopy("Copy", "https://jira.example.com", "PLAT", "", "tok", "", false, id, false)
 	if err != nil {
 		t.Fatal(err)
 	}

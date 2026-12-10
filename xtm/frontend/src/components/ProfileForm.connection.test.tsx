@@ -119,7 +119,7 @@ describe("ProfileForm profile and connection", () => {
     await userEvent.type(screen.getByLabelText("Profile name"), "QA copy");
     await userEvent.click(screen.getByRole("button", { name: "Create profile" }));
     expect(CreateProfileCopy).toHaveBeenCalledWith(
-      "QA copy", "https://jira.example.com", "QA", "labels = smoke", "", "test", "", "", "PEM", false, "xray", "p2",
+      "QA copy", "https://jira.example.com", "QA", "labels = smoke", "", "test", "", "", "PEM", false, "xray", "p2", false,
     );
   });
 
@@ -147,7 +147,7 @@ describe("ProfileForm profile and connection", () => {
     await userEvent.type(screen.getByLabelText("New token"), "staging-pat");
     await userEvent.click(save);
     expect(CreateProfileCopy).toHaveBeenCalledWith(
-      "Staging", "https://jira-staging.example.com", "QA", "labels = smoke", "", "test", "", "staging-pat", "PEM", false, "xray", "p2",
+      "Staging", "https://jira-staging.example.com", "QA", "labels = smoke", "", "test", "", "staging-pat", "PEM", false, "xray", "p2", false,
     );
   });
 

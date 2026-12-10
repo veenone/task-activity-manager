@@ -12,6 +12,10 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 
 - **Start from** offers a **Copy of** any PIE profile, with its Confluence settings, field names and saved queries. The token is reused only on the same Jira server (#698).
 
+### Security
+
+- Editing a profile so its Jira or Confluence URL points at another server asks for a new token unless you tick **Keep the current token for the new server**, which is off by default and meant for a mirror where the account is the same. A path change on the same server no longer asks for one. Copying a profile offers the same option (#714).
+
 ### Changed
 
 - Publishing a cycle runs through the shared one-way publisher in core, which

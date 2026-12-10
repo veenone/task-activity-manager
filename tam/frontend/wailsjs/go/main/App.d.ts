@@ -66,7 +66,7 @@ export function CreateIssuesBulk(arg1:string,arg2:string,arg3:bulkissues.Batch):
 
 export function CreateProfile(arg1:string,arg2:string,arg3:string,arg4:string,arg5:string,arg6:string,arg7:boolean):Promise<profile.Profile>;
 
-export function CreateProfileCopy(arg1:string,arg2:string,arg3:string,arg4:string,arg5:string,arg6:string,arg7:boolean,arg8:string):Promise<profile.Profile>;
+export function CreateProfileCopy(arg1:string,arg2:string,arg3:string,arg4:string,arg5:string,arg6:string,arg7:boolean,arg8:string,arg9:boolean):Promise<profile.Profile>;
 
 export function CreateReportRoot(arg1:string,arg2:string,arg3:string,arg4:boolean):Promise<ritualsync.Root>;
 
@@ -280,7 +280,7 @@ export function SearchUsers(arg1:string,arg2:string):Promise<Array<backend.User>
 
 export function SetColumnLimit(arg1:string,arg2:number,arg3:string,arg4:string):Promise<void>;
 
-export function SetConfluenceConfig(arg1:string,arg2:profile.ConfluenceConfig,arg3:string):Promise<void>;
+export function SetConfluenceConfig(arg1:string,arg2:profile.ConfluenceConfig,arg3:string,arg4:boolean):Promise<void>;
 
 export function SetDefaultProfile(arg1:string):Promise<void>;
 
@@ -316,9 +316,9 @@ export function SyncRituals(arg1:string,arg2:number):Promise<ritualsync.Result>;
 
 export function TestConnection(arg1:string,arg2:string,arg3:string,arg4:boolean):Promise<string>;
 
-export function TestProfileConnection(arg1:string,arg2:string,arg3:string,arg4:boolean):Promise<string>;
+export function TestProfileConnection(arg1:string,arg2:string,arg3:string,arg4:boolean,arg5:boolean):Promise<string>;
 
-export function UpdateProfile(arg1:string,arg2:string,arg3:string,arg4:string,arg5:string,arg6:string,arg7:string,arg8:boolean):Promise<profile.Profile>;
+export function UpdateProfile(arg1:string,arg2:string,arg3:string,arg4:string,arg5:string,arg6:string,arg7:string,arg8:boolean,arg9:boolean):Promise<profile.Profile>;
 
 export function VersionIssues(arg1:string,arg2:number):Promise<Array<backend.Issue>>;
 

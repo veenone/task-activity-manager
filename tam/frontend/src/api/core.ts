@@ -105,6 +105,7 @@ export const CreateProfileCopy: (
   caCert: string,
   allowUntrustedTls: boolean,
   sourceProfileId: string,
+  keepToken: boolean,
 ) => Promise<Profile> = App.CreateProfileCopy;
 export const UpdateProfile: (
   id: string,
@@ -115,6 +116,7 @@ export const UpdateProfile: (
   token: string,
   caCert: string,
   allowUntrustedTls: boolean,
+  keepToken: boolean,
 ) => Promise<Profile> = App.UpdateProfile;
 export const DeleteProfile: (id: string) => Promise<void> = App.DeleteProfile;
 export const TestConnection: (
@@ -128,6 +130,7 @@ export const TestProfileConnection: (
   jiraUrl: string,
   caCert: string,
   allowUntrustedTls: boolean,
+  keepToken: boolean,
 ) => Promise<string> = App.TestProfileConnection;
 // ExportProfile resolves to the path written, or "" when the save dialog was
 // cancelled. ImportProfile resolves to a profile with an empty id on cancel.

@@ -25,6 +25,10 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
   table. Picking one shows its finished issues by type and how many are still
   open (#691).
 
+### Security
+
+- Editing a profile so its Jira or Confluence URL points at another server now asks for a new token, and Save waits for it. The stored token used to stay and be sent to the new server. A **Keep the current token for the new server** option, off by default, keeps it for a mirror where the account is the same. Copying a profile to another server offers the same option, and the backend refuses a move with neither (#714).
+
 ### Changed
 - Opening a view no longer asks Jira for its data. Sync stores the sub-task
   type name, the link types, your saved filters and Jira dashboards, your

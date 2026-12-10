@@ -1,4 +1,4 @@
-import { normalizeJiraUrl } from "@agile-suite/core";
+import { KeepToken, normalizeJiraUrl } from "@agile-suite/core";
 import type { BugTracker } from "./useBugTracker";
 
 // BugTrackerFieldset is the Jira connection a Kiwi profile files bugs into.
@@ -60,20 +60,33 @@ export function BugTrackerFieldset({ b, active }: { b: BugTracker; active: boole
               spellCheck={false}
             />
           </label>
-          <label>
-            Bug tracker token
-            <input
-              type="password"
-              autoComplete="new-password"
-              value={bugTrackerToken}
-              onChange={(e) => setBugTrackerToken(e.target.value)}
-              placeholder={
-                hasStored
-                  ? "Leave blank to keep the current token"
-                  : "Personal access token"
-              }
+          {b.move.moved && (
+            <KeepToken
+              hint="This bug tracker URL points at another server than the saved one, so it needs a new token."
+              canKeep={b.move.canKeep}
+              keep={b.move.keep}
+              onKeepChange={b.move.setKeep}
+              what="bug tracker token"
             />
-          </label>
+          )}
+          {!b.move.keeps && (
+            <label>
+              Bug tracker token
+              <input
+                type="password"
+                autoComplete="new-password"
+                value={bugTrackerToken}
+                onChange={(e) => setBugTrackerToken(e.target.value)}
+                placeholder={
+                  b.move.moved
+                    ? "Token for the new server"
+                    : hasStored
+                      ? "Leave blank to keep the current token"
+                      : "Personal access token"
+                }
+              />
+            </label>
+          )}
           <span className="field-hint">
             Stored in Windows Credential Manager, never in the database.
             Leave it blank to keep the one already saved.

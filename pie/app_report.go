@@ -21,15 +21,16 @@ func (a *App) ConfluenceSettings(profileID string) (profile.ConfluenceConfig, er
 }
 
 // SetConfluenceSettings stores the settings, and the token when one is given.
-// An empty token keeps the stored one.
-func (a *App) SetConfluenceSettings(profileID string, c profile.ConfluenceConfig, token string) error {
+// An empty token keeps the stored one, on another host only with keepToken
+// (#714).
+func (a *App) SetConfluenceSettings(profileID string, c profile.ConfluenceConfig, token string, keepToken bool) error {
 	if err := a.requireStore(); err != nil {
 		return err
 	}
 	if _, err := a.profiles.Get(profileID); err != nil {
 		return err
 	}
-	return a.profiles.SaveConfluence(a.creds, profileID, c, token, func() error { return a.cycles.ForgetPages(profileID) })
+	return a.profiles.SaveConfluence(a.creds, profileID, c, token, keepToken, func() error { return a.cycles.ForgetPages(profileID) })
 }
 
 // PublishCycle writes the cycle to Confluence. An Outcome with Ask set wrote

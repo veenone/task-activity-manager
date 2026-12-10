@@ -7,11 +7,12 @@ import (
 )
 
 // SaveConfluence stores a profile's Confluence settings and, when one is given,
-// its token; an empty token keeps the stored one. A token and page ids belong
-// to one Confluence, so moving to a new URL needs the new URL's token and
-// calls forgetPages, which drops the pages the app recorded there. Clearing
-// the URL forgets the pages and deletes the token too.
-func (m *Manager) SaveConfluence(creds CredentialStore, profileID string, c ConfluenceConfig, token string, forgetPages func() error) error {
+// its token; an empty token keeps the stored one. A token belongs to its
+// server, so moving to another host needs a new token unless keep is set
+// (CheckTokenMove, #714). Page ids belong to one URL, so any new URL calls
+// forgetPages, which drops the pages the app recorded there. Clearing the URL
+// forgets the pages and deletes the token too.
+func (m *Manager) SaveConfluence(creds CredentialStore, profileID string, c ConfluenceConfig, token string, keep bool, forgetPages func() error) error {
 	c.BaseURL, c.SpaceKey, token = strings.TrimSpace(c.BaseURL), strings.TrimSpace(c.SpaceKey), strings.TrimSpace(token)
 	if c.BaseURL != "" && c.SpaceKey == "" {
 		return errors.New("enter the space key the pages go to")
@@ -24,8 +25,10 @@ func (m *Manager) SaveConfluence(creds CredentialStore, profileID string, c Conf
 		return err
 	}
 	moved := was.BaseURL != "" && strings.TrimRight(c.BaseURL, "/") != was.BaseURL
-	if moved && c.BaseURL != "" && token == "" {
-		return errors.New("enter the token for the new Confluence URL")
+	if moved && c.BaseURL != "" {
+		if err := CheckTokenMove(was.BaseURL, c.BaseURL, token, keep); err != nil {
+			return err
+		}
 	}
 	if err := m.SetConfluenceConfig(profileID, c); err != nil {
 		return err

@@ -1,3 +1,4 @@
+import { KeepToken } from "@agile-suite/core";
 import type { ConfluenceSettingsState } from "./useConfluence";
 
 // ConfluenceFieldset is where the profile's review sessions are published.
@@ -34,16 +35,27 @@ export function ConfluenceFieldset({ c, active }: { c: ConfluenceSettingsState; 
         Parent page id
         <input value={c.parent} onChange={(e) => c.setParent(e.target.value)} spellCheck={false} />
       </label>
-      <label>
-        Confluence token
-        <input
-          type="password"
-          autoComplete="off"
-          value={c.token}
-          placeholder={c.hasToken ? "Leave empty to keep the stored token" : ""}
-          onChange={(e) => c.setToken(e.target.value)}
+      {c.move.moved && (
+        <KeepToken
+          hint="This Confluence URL points at another server than the saved one, so it needs a new token."
+          canKeep={c.move.canKeep}
+          keep={c.move.keep}
+          onKeepChange={c.move.setKeep}
+          what="Confluence token"
         />
-      </label>
+      )}
+      {!c.move.keeps && (
+        <label>
+          Confluence token
+          <input
+            type="password"
+            autoComplete="off"
+            value={c.token}
+            placeholder={c.move.moved ? "Token for the new server" : c.hasToken ? "Leave empty to keep the stored token" : ""}
+            onChange={(e) => c.setToken(e.target.value)}
+          />
+        </label>
+      )}
     </fieldset>
   );
 }

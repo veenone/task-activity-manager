@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useTokenMove } from "@agile-suite/core";
 import { GetConfluenceConfig, GetProfileProjects, GetProfileSetting, GetSettings, SetConfluenceConfig, SetExtraProjects, SetProfileSetting } from "../../api";
 import type { Profile } from "../../api";
 import { readRootPageInput } from "../../lib/confluenceRoot";
@@ -43,6 +44,10 @@ export function useTamProfileExtras(profile: Profile | undefined, copyFromId?: s
   const [confluenceRootPageID, setConfluenceRootPageID] = useState("");
   const [confluenceToken, setConfluenceToken] = useState("");
   const [confluenceLoaded, setConfluenceLoaded] = useState(false);
+  // The URL the stored Confluence token was made for, and the keep option
+  // when the URL moves to another host (#714).
+  const [storedConfluenceURL, setStoredConfluenceURL] = useState("");
+  const confluenceMove = useTokenMove(storedConfluenceURL, confluenceURL, confluenceToken);
   // Where sprint reports are published. Both blank is what every profile had
   // before these existed, and it publishes where it always did: the rituals
   // space, under the sprint's own page or the rituals root.
@@ -106,6 +111,7 @@ export function useTamProfileExtras(profile: Profile | undefined, copyFromId?: s
       .then((c) => {
         if (!live) return;
         setConfluenceURL(c.baseURL);
+        setStoredConfluenceURL(c.baseURL);
         setConfluenceSpace(c.spaceKey);
         setConfluenceRootPageID(c.rootPageID);
         setReportsSpace(c.reportsSpaceKey ?? "");
@@ -122,7 +128,7 @@ export function useTamProfileExtras(profile: Profile | undefined, copyFromId?: s
   const rootInput = readRootPageInput(confluenceRootPageID, confluenceURL);
   const extraBad = parseExtraProjects(extraProjects).bad;
   const extraProjectsError = extraBad.length > 0 ? EXTRA_PROJECTS_NOT_KEYS : "";
-  const valid = rootInput.error === "" && minutesError === "" && extraProjectsError === "" && copying === "";
+  const valid = rootInput.error === "" && minutesError === "" && extraProjectsError === "" && copying === "" && !confluenceMove.blocks;
 
   // copyFrom fills the fields from the profile a new one starts from. The
   // Confluence token stays out of the form: the backend copies it.
@@ -135,6 +141,8 @@ export function useTamProfileExtras(profile: Profile | undefined, copyFromId?: s
           .then(() => GetConfluenceConfig(id))
           .then((c) => {
             setConfluenceURL(c.baseURL);
+            // The copy gets these settings and their token on the server.
+            setStoredConfluenceURL(c.baseURL);
             setConfluenceSpace(c.spaceKey);
             setConfluenceRootPageID(c.rootPageID);
             setReportsSpace(c.reportsSpaceKey ?? "");
@@ -174,8 +182,11 @@ export function useTamProfileExtras(profile: Profile | undefined, copyFromId?: s
         rootPageID: rootInput.id,
         reportsSpaceKey: reportsSpace.trim(),
         reportsRootPageID: reportsRootPageID.trim(),
-      }, confluenceToken.trim());
+      }, confluenceMove.keeps ? "" : confluenceToken.trim(), confluenceMove.keeps);
       setConfluenceURL(confluenceURL.trim().replace(/\/+$/, ""));
+      setStoredConfluenceURL(confluenceURL.trim().replace(/\/+$/, ""));
+      setConfluenceToken("");
+      confluenceMove.setKeep(false);
       setConfluenceSpace(confluenceSpace.trim());
       setConfluenceRootPageID(rootInput.id);
       setReportsSpace(reportsSpace.trim());
@@ -188,6 +199,7 @@ export function useTamProfileExtras(profile: Profile | undefined, copyFromId?: s
     extraProjects, setExtraProjects, extraProjectsError,
     confluenceURL, setConfluenceURL, confluenceSpace, setConfluenceSpace,
     confluenceRootPageID, setConfluenceRootPageID, confluenceToken, setConfluenceToken, confluenceLoaded,
+    confluenceMove,
     reportsSpace, setReportsSpace, reportsRootPageID, setReportsRootPageID,
     rootInput, checkKeyPattern, valid, fillDemo, saveFor, copyFrom,
   };
