@@ -51,6 +51,14 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 ### Changed
 
 - **Start from: Copy of** also copies saved views, the Confluence settings and a Kiwi profile's bug tracker connection (#698).
+- The Dashboard is laid out again and its charts are drawn with AntV G2, the same
+  way TAM's report charts are (#705). It opens with four figures (tests,
+  executed, requirements passed, pending changes), then groups the charts under
+  Progress, Quality and Coverage. Every tile and panel opens the list behind it.
+  Each chart is named for a screen reader, carries a hidden table of its
+  numbers, and reads a bar out on hover or focus; Left and Right step through
+  the bars. The Statuses and Distinct labels tiles are gone; the By status and
+  Top labels charts say the same.
 
 ### Fixed
 

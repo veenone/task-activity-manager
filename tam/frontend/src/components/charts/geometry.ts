@@ -2,10 +2,6 @@
 // literal of its own. Widths are measured from the pane; everything else is
 // fixed here.
 
-// FALLBACK_WIDTH is drawn with before the box has been measured, and under
-// a test runner that has no ResizeObserver to measure it with.
-export const FALLBACK_WIDTH = 480;
-
 // LINE_HEIGHT is the burndown's height and BAR_HEIGHT the velocity chart's.
 // The outcome chart is as tall as its rows.
 export const LINE_HEIGHT = 220;
@@ -34,10 +30,6 @@ export const BAR_PADDING = 0.3;
 // and VALUE_GAP the least two end labels may be apart vertically.
 export const LABEL_OFFSET = 6;
 export const VALUE_GAP = 13;
-
-// LABEL_FONT is the size of the numbers and names a chart writes, in the
-// canvas pixels G2 takes: a canvas has no stylesheet to read an em from.
-export const LABEL_FONT = 11;
 
 // The line widths and dash of the burndown's three lines.
 export const LINE_WIDTH = { remaining: 2.5, guide: 1.5 };

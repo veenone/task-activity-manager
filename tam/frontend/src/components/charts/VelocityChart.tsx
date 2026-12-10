@@ -7,7 +7,7 @@ import { points } from "../../lib/format";
 import { mixedUnitsLine, singleSprintLine, velocityLine } from "../../lib/reportText";
 import { velocityTable } from "../../lib/reportTables";
 import { ChartFrame } from "./frame";
-import { baseAxis, inset, text, valueAxis, valueScale } from "./g2Style";
+import { baseAxis, inset, text, valueAxis, valueScale } from "@agile-suite/core/src/g2/style";
 import { BAR_HEIGHT, BAR_PADDING, LABEL_OFFSET, MARGIN, TICKS } from "./geometry";
 
 // VelocityChart draws the velocity rows as a committed and a completed bar
