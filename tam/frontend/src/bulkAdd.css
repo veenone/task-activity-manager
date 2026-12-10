@@ -1,0 +1,13 @@
+/* Bulk add: the button beside + New, and the dialog's own parts. */
+.filter-bulk { margin-left: auto; }
+.filter-import + .filter-bulk, .filter-export + .filter-bulk, .filter-bulk + .filter-new { margin-left: 8px; }
+.bulk-add-modal { width: min(680px, 92vw); }
+.bulk-add-modal .bulk-body { display: flex; flex-direction: column; gap: 12px; }
+.bulk-text { font-family: var(--font-mono); font-size: var(--fs-md); resize: vertical; }
+.bulk-count { margin: 0; font-weight: 600; }
+.bulk-errors { margin: 0; padding-left: 16px; }
+.bulk-preview { margin: 0; padding-left: 24px; max-height: 140px; overflow: auto; }
+.bulk-preview-sub { margin-left: 16px; }
+.bulk-fields { display: flex; flex-direction: column; gap: 8px; }
+.bulk-presets { border: 1px solid var(--border); padding: 8px 12px; display: flex; flex-direction: column; gap: 8px; }
+.bulk-presets-row { display: grid; grid-template-columns: 96px 1fr auto; gap: 8px; align-items: center; }
