@@ -5,6 +5,7 @@ import type { ComponentSummary } from "../api";
 import { useSync } from "../contexts/SyncContext";
 import { useCreateComponent, useEditComponent } from "../queries/components";
 import { AssigneePicker } from "./AssigneePicker";
+import { ProjectField } from "./ProjectField";
 
 interface Props {
   profileId: string;
@@ -28,6 +29,7 @@ export function ComponentFormModal({ profileId, component, takenNames, onClose, 
   const [description, setDescription] = useState(component?.description ?? "");
   const [lead, setLead] = useState({ name: component?.leadName ?? "", display: component?.leadDisplayName ?? "" });
   const [assigneeType, setAssigneeType] = useState(component?.assigneeType || "PROJECT_DEFAULT");
+  const [project, setProject] = useState("");
   const [error, setError] = useState("");
   const busy = create.isPending || edit.isPending;
 
@@ -50,7 +52,7 @@ export function ComponentFormModal({ profileId, component, takenNames, onClose, 
       onClose();
     };
     if (!component) {
-      create.mutate(fields, {
+      create.mutate({ ...fields, project }, {
         onSuccess: (made) => done(made.id, `${made.name || trimmed} was drafted. Commit creates it in Jira.`),
         onError: (err) => setError(errMsg(err)),
       });
@@ -73,6 +75,7 @@ export function ComponentFormModal({ profileId, component, takenNames, onClose, 
       </div>
 
       <form id="component-form" className="bulk-body edit-form" onSubmit={onSubmit}>
+        {!component && <ProjectField profileId={profileId} id="component-project" value={project} onChange={setProject} />}
         <label className="edit-row" htmlFor="component-name">
           <span className="muted small">Name</span>
           <input id="component-name" className="detail-input" value={name} onChange={(e) => setName(e.target.value)} />

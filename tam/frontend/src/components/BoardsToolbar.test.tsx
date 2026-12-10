@@ -31,7 +31,7 @@ function renderToolbar(sprint: Sprint, over: { boards?: Board[]; board?: Board; 
       swimlane="none" onSwimlane={vi.fn()}
       refreshing={false} canRefresh onRefresh={vi.fn()}
       filter="" onFilter={vi.fn()}
-      issueFilter={{ types: [], status: "", assignee: "" }} onIssueFilter={vi.fn()}
+      issueFilter={{ types: [], status: "", assignee: "", project: "" }} onIssueFilter={vi.fn()}
       onStart={vi.fn()} onComplete={vi.fn()} onCreate={vi.fn()}
       onNewBoard={over.onNewBoard ?? vi.fn()} onAddIssues={over.onAddIssues ?? vi.fn()}
     />,
@@ -67,7 +67,7 @@ describe("BoardsToolbar", () => {
         swimlane="none" onSwimlane={vi.fn()}
         refreshing={false} canRefresh onRefresh={vi.fn()}
         filter="" onFilter={vi.fn()}
-        issueFilter={{ types: [], status: "", assignee: "" }} onIssueFilter={vi.fn()}
+        issueFilter={{ types: [], status: "", assignee: "", project: "" }} onIssueFilter={vi.fn()}
         onStart={vi.fn()} onComplete={vi.fn()} onCreate={vi.fn()}
         onNewBoard={vi.fn()} onAddIssues={vi.fn()}
       />,

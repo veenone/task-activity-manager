@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Pager, assigneeLabel, useProfile, useViewState } from "@agile-suite/core";
 import type { ComponentSummary, Profile, Settings, SortColumn } from "../api";
 import { PERM_ADMINISTER_PROJECTS } from "../api/permissions";
+import { inProject } from "../lib/extraProjects";
 import { COMPONENT_SORTS, componentWaiting, filterComponents } from "../lib/components";
 import type { ComponentSort } from "../lib/components";
 import { plural } from "../lib/format";
@@ -11,6 +12,7 @@ import { useComponentIssues, useComponentSummaries } from "../queries/components
 import { usePendingChanges } from "../queries/pending";
 import { useDenial } from "../queries/permissions";
 import { ComponentFormModal } from "./ComponentFormModal";
+import { ProjectFilter } from "./ProjectField";
 import { DeleteComponentModal } from "./DeleteComponentModal";
 import { IssueDetailPanel } from "./IssueDetailPanel";
 import { IssueTable } from "./IssueTable";
@@ -27,6 +29,7 @@ export function ComponentsView() {
   const { activeId, activeProfile } = useProfile<Profile, Settings>();
   const denied = useDenial(activeId)(PERM_ADMINISTER_PROJECTS);
   const [filter, setFilter] = useViewState(activeId, "components", "filter", "");
+  const [project, setProject] = useViewState(activeId, "components", "project", "");
   const [sortBy, setSortBy] = useViewState<ComponentSort>(activeId, "components", "sortBy", "name");
   const [selectedId, setSelectedId] = useViewState(activeId, "components", "selectedId", 0);
   const [selectedKey, setSelectedKey] = useViewState(activeId, "components", "selectedKey", "");
@@ -50,7 +53,7 @@ export function ComponentsView() {
 
   const summaries = useComponentSummaries(activeId);
   const all = useMemo(() => summaries.data ?? [], [summaries.data]);
-  const shown = useMemo(() => filterComponents(all, filter, sortBy), [all, filter, sortBy]);
+  const shown = useMemo(() => filterComponents(inProject(all, project), filter, sortBy), [all, project, filter, sortBy]);
   const pages = Math.max(1, Math.ceil(shown.length / pageSize));
   const safePage = Math.min(page, pages - 1);
   const pageItems = shown.slice(safePage * pageSize, (safePage + 1) * pageSize);
@@ -163,6 +166,7 @@ export function ComponentsView() {
             <div className="components-list-head">
               <input className="components-search" value={filter} placeholder="Filter components…" aria-label="Filter components"
                 onChange={(e) => { setFilter(e.target.value); setPage(0); }} />
+              <ProjectFilter profileId={activeId} value={project} onChange={(k) => { setProject(k); setPage(0); }} />
               <select className="components-sort" aria-label="Sort by" value={sortBy} onChange={(e) => { setSortBy(e.target.value as ComponentSort); setPage(0); }}>
                 {COMPONENT_SORTS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
               </select>

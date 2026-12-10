@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Component, Version } from "../api";
-import { catalogNames, catalogOptions, idsText, parseIds } from "./catalog";
+import { catalogNames, catalogOptions, catalogRows, idsText, isUncovered, parseIds } from "./catalog";
 
 const v = (id: number, name: string, extra: Partial<Version> = {}): Version => ({
   id, project: "PLAT", name, description: "", startDate: "", releaseDate: "", released: false, archived: false, draft: false, ...extra,
@@ -38,5 +38,28 @@ describe("catalog helpers", () => {
   it("names ids, keeping one it does not know", () => {
     expect(catalogNames([c(10, "Auth"), c(11, "Board")], "11, 99")).toBe("Board, 99");
     expect(catalogNames([], "")).toBe("");
+  });
+});
+
+describe("catalogRows and isUncovered (#699)", () => {
+  const rows = [
+    { id: 1, project: "PLAT", name: "a" },
+    { id: 2, project: "OPS", name: "b" },
+  ] as Component[];
+
+  it("keeps the rows of the issue's own project, and the main project's for a new issue", () => {
+    expect(catalogRows(rows, "OPS", ["PLAT", "OPS"]).map((r) => r.id)).toEqual([2]);
+    expect(catalogRows(rows, "", ["PLAT", "OPS"]).map((r) => r.id)).toEqual([1]);
+  });
+
+  it("offers every row while the profile's projects are not known yet", () => {
+    expect(catalogRows(rows, "OPS", []).map((r) => r.id)).toEqual([1, 2]);
+  });
+
+  it("calls a project uncovered only when the profile does not carry it", () => {
+    expect(isUncovered("OPS", ["PLAT", "OPS"])).toBe(false);
+    expect(isUncovered("WEB", ["PLAT", "OPS"])).toBe(true);
+    expect(isUncovered("", ["PLAT"])).toBe(false);
+    expect(isUncovered("WEB", [])).toBe(false);
   });
 });

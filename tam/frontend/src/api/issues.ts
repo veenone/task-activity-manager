@@ -182,6 +182,8 @@ export interface IssueQuery {
   text: string;
   types: string[];
   sprintId: string;
+  // Narrows to these Jira projects, for a profile that covers several.
+  projects?: string[];
   // The filter bar's own two lists. Empty is no filter, several entries
   // are an OR inside the field, and the fields are an AND. Both hold the
   // names the sync stored, which is what the grid shows and what
@@ -261,6 +263,7 @@ export interface TreeQuery {
   types?: string[];
   statuses?: string[];
   assignees?: string[];
+  projects?: string[];
 }
 
 export interface EpicNode {

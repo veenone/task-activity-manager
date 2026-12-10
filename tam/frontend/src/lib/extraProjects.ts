@@ -19,3 +19,8 @@ export function parseExtraProjects(text: string): { keys: string[]; bad: string[
   }
   return { keys, bad };
 }
+
+// inProject keeps the rows of one project, or all of them when none is picked.
+export function inProject<T extends { project: string }>(rows: T[], project: string): T[] {
+  return project === "" ? rows : rows.filter((r) => r.project === project);
+}

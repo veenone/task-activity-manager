@@ -17,7 +17,7 @@ vi.mock("../api", async () => {
     ...actual, GetIssueDetail: vi.fn(), ListLinkedTests: vi.fn(), EditIssue: vi.fn(), ListActivity: vi.fn(), GetLinkTypes: vi.fn(),
     ListEpics: vi.fn(), SearchUsers: vi.fn(), ListPriorities: vi.fn(), GetSubtaskTypeName: vi.fn(), GetEditableFields: vi.fn(),
     ListWorklogs: vi.fn(), ListRitualDocuments: vi.fn(), DoneAgreementTicks: vi.fn(), BrowserOpenURL: vi.fn(),
-    GetVersions: vi.fn(), GetComponents: vi.fn(), GetPermissions: vi.fn(),
+    GetVersions: vi.fn(), GetComponents: vi.fn(), GetPermissions: vi.fn(), GetProfileProjects: vi.fn(),
   };
 });
 vi.mock("../contexts/SyncContext", () => ({ useSync: vi.fn(() => ({ status: "idle" })) }));
@@ -46,6 +46,7 @@ function renderPanel(issue: Issue = story) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.mocked(api.GetProfileProjects).mockResolvedValue(["PLAT"]);
   vi.mocked(api.GetIssueDetail).mockResolvedValue({ key: story.key, description: "", links: [], fields: {}, comments: [], commentTotal: 0, commentsTruncated: false, fetchedAt: "" });
   vi.mocked(api.ListLinkedTests).mockResolvedValue([]);
   vi.mocked(api.EditIssue).mockResolvedValue();
@@ -96,7 +97,16 @@ describe("IssueDetailPanel catalog fields", () => {
 
   it("shows another project's fields read-only", async () => {
     renderPanel({ ...story, key: "OPS-7", project: "OPS" });
-    expect(await screen.findByText("OPS is not this profile's project, so its components are set in Jira.")).toBeInTheDocument();
+    expect(await screen.findByText("OPS is not one of this profile's projects, so its components are set in Jira.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^Components: / })).toBeDisabled();
+  });
+
+  it("lets an issue of an extra project pick from that project's own releases only", async () => {
+    vi.mocked(api.GetProfileProjects).mockResolvedValue(["PLAT", "OPS"]);
+    vi.mocked(api.GetVersions).mockResolvedValue([version(1, "plat-1.0"), { ...version(2, "ops-2.0"), project: "OPS" }]);
+    renderPanel({ ...story, key: "OPS-7", project: "OPS", fixVersions: [] });
+    await userEvent.click(await screen.findByRole("button", { name: "Fix versions: None" }));
+    expect(await screen.findByRole("checkbox", { name: "ops-2.0" })).toBeEnabled();
+    expect(screen.queryByRole("checkbox", { name: "plat-1.0" })).toBeNull();
   });
 });
