@@ -909,6 +909,67 @@ export namespace boardrepo {
 
 }
 
+export namespace bulkissues {
+	
+	export class Item {
+	    type: string;
+	    summary: string;
+	    parent: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new Item(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.type = source["type"];
+	        this.summary = source["summary"];
+	        this.parent = source["parent"];
+	    }
+	}
+	export class Batch {
+	    epic: string;
+	    priority: string;
+	    labels: string[];
+	    sprintId: string;
+	    sprintName: string;
+	    items: Item[];
+	
+	    static createFrom(source: any = {}) {
+	        return new Batch(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.epic = source["epic"];
+	        this.priority = source["priority"];
+	        this.labels = source["labels"];
+	        this.sprintId = source["sprintId"];
+	        this.sprintName = source["sprintName"];
+	        this.items = this.convertValues(source["items"], Item);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+
+}
+
 export namespace committer {
 	
 	export class Attached {
@@ -2073,6 +2134,25 @@ export namespace main {
 	        this.draft = source["draft"];
 	        this.done = source["done"];
 	        this.total = source["total"];
+	    }
+	}
+
+}
+
+export namespace presets {
+	
+	export class Preset {
+	    name: string;
+	    text: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Preset(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.name = source["name"];
+	        this.text = source["text"];
 	    }
 	}
 

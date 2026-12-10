@@ -7,8 +7,10 @@ import {reports} from '../models';
 import {committer} from '../models';
 import {main} from '../models';
 import {ritualrepo} from '../models';
+import {bulkissues} from '../models';
 import {profile} from '../models';
 import {ritualsync} from '../models';
+import {presets} from '../models';
 import {issuerepo} from '../models';
 import {issueexport} from '../models';
 import {releaseexport} from '../models';
@@ -60,6 +62,8 @@ export function CreateDraftBoard(arg1:string,arg2:string,arg3:string,arg4:string
 
 export function CreateIssue(arg1:string,arg2:backend.IssueDraft):Promise<string>;
 
+export function CreateIssuesBulk(arg1:string,arg2:string,arg3:bulkissues.Batch):Promise<Array<string>>;
+
 export function CreateProfile(arg1:string,arg2:string,arg3:string,arg4:string,arg5:string,arg6:string,arg7:boolean):Promise<profile.Profile>;
 
 export function CreateProfileCopy(arg1:string,arg2:string,arg3:string,arg4:string,arg5:string,arg6:string,arg7:boolean,arg8:string):Promise<profile.Profile>;
@@ -81,6 +85,8 @@ export function DeleteProfile(arg1:string):Promise<void>;
 export function DeleteRitualDocument(arg1:string,arg2:number,arg3:number,arg4:string):Promise<void>;
 
 export function DeleteSprint(arg1:string,arg2:number,arg3:number):Promise<void>;
+
+export function DeleteTaskPreset(arg1:string,arg2:string):Promise<Array<presets.Preset>>;
 
 export function DeleteVersion(arg1:string,arg2:number,arg3:number):Promise<void>;
 
@@ -214,6 +220,8 @@ export function ListRitualDocuments(arg1:string,arg2:number,arg3:number):Promise
 
 export function ListSprints(arg1:string):Promise<Array<issuerepo.SprintRef>>;
 
+export function ListTaskPresets(arg1:string):Promise<Array<presets.Preset>>;
+
 export function ListUnpushableEdits(arg1:string):Promise<Array<issuerepo.UnpushableEdit>>;
 
 export function ListVersionSummaries(arg1:string):Promise<Array<main.VersionSummary>>;
@@ -265,6 +273,8 @@ export function SaveAttachment(arg1:string,arg2:string,arg3:string,arg4:string):
 export function SaveImportTemplate(arg1:string):Promise<string>;
 
 export function SaveRitualBody(arg1:string,arg2:number,arg3:number,arg4:string,arg5:string,arg6:number,arg7:string):Promise<ritualrepo.Document>;
+
+export function SaveTaskPreset(arg1:string,arg2:string,arg3:string):Promise<Array<presets.Preset>>;
 
 export function SearchUsers(arg1:string,arg2:string):Promise<Array<backend.User>>;
 
