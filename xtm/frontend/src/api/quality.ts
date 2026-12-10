@@ -1,4 +1,8 @@
-// Dashboard statistics, duplicate reports, and the traceability Sankey.
+// Dashboard statistics, duplicate reports, the coverage Sankey and the
+// traceability graph.
+
+import { GetTraceGraph as getTraceGraphBinding } from "../../wailsjs/go/main/App";
+import { testrepo } from "../../wailsjs/go/models";
 
 // Bucket is one (label, count) pair in a dashboard distribution (FR-9).
 export interface Bucket {
@@ -85,7 +89,7 @@ export interface PreconditionDuplicateReport {
   scannedAt: string;
 }
 
-// Traceability Sankey (FR-9): Plan -> Execution -> run-status flow.
+// Sankey flow, which the Coverage Map's project relation chart draws.
 export interface SankeyNode {
   id: string;
   label: string;
@@ -102,4 +106,42 @@ export interface SankeyLink {
 export interface Sankey {
   nodes: SankeyNode[];
   links: SankeyLink[];
+}
+
+// The traceability graph (#711), as GetTraceGraph returns it. kind is
+// requirement, test, execution or story; an edge's kind is covers, ran (with
+// the run's status), subtask or holds.
+export interface TraceNode {
+  id: string;
+  kind: string;
+  key: string;
+  summary: string;
+  status: string;
+  epic: string;
+}
+
+export interface TraceEdge {
+  source: string;
+  target: string;
+  kind: string;
+  status: string;
+}
+
+export interface TraceGraph {
+  nodes: TraceNode[];
+  edges: TraceEdge[];
+}
+// TraceFilter narrows the graph; empty lists mean all.
+export interface TraceFilter {
+  requirements: string[];
+  plans: string[];
+  executions: string[];
+  parents: string[];
+  crossProjectOnly: boolean;
+  crossMembers: boolean;
+}
+
+// GetTraceGraph converts the plain filter to the model class the binding takes.
+export async function GetTraceGraph(profileId: string, filter: TraceFilter): Promise<TraceGraph> {
+  return getTraceGraphBinding(profileId, testrepo.TraceFilter.createFrom(filter)) as Promise<TraceGraph>;
 }

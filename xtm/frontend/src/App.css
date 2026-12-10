@@ -24,6 +24,7 @@
 @import "./components/select-pickers.css";
 @import "./components/dashboard.css";
 @import "./components/sankey.css";
+@import "./components/traceability/traceability.css";
 @import "./components/test-calls.css";
 @import "./components/bulk-rename.css";
 @import "./components/pending-changes.css";

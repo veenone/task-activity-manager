@@ -314,7 +314,7 @@ and conflict resolution, workflow transitions (single + bulk), all bulk
 operations, Test Sets/Plans/Executions, Test Repository folders, preconditions,
 requirements and coverage, defect tracking, duplicates, test calls,
 misspellings, test review, CSV/XLSX import + export, a pytest scaffold
-generator, a statistics dashboard with traceability Sankeys, Gap Analysis,
+generator, a statistics dashboard, a traceability graph, Gap Analysis,
 diagnostics, sync history, light/dark themes, and profile management.
 
 **Live Xray/Jira REST is wired.** Every call in `internal/jira/` has a real

@@ -56,3 +56,41 @@ export function layered(
     lines: kept,
   };
 }
+
+// placeColumns gives each box an x from its column and a y from its row
+// (#711), for a flow drawn with no layout so its columns stay strict. The
+// first column keeps the order given, with a free row where its group changes;
+// each later column sorts by the mean row of its neighbours already placed and
+// then pushes rows apart, which keeps most lines short and straight. A box
+// with no placed neighbour goes to the end of its column.
+export function placeColumns(
+  boxes: { id: string; column: number; group?: string }[],
+  lines: { source: string; target: string }[],
+  { columnGap, rowGap }: { columnGap: number; rowGap: number },
+) {
+  const placed = new Map<string, { x: number; y: number }>();
+  const near = new Map<string, string[]>();
+  for (const l of lines) {
+    near.set(l.source, [...(near.get(l.source) ?? []), l.target]);
+    near.set(l.target, [...(near.get(l.target) ?? []), l.source]);
+  }
+  const columns = [...new Set(boxes.map((b) => b.column))].sort((a, b) => a - b);
+  columns.forEach((column, i) => {
+    const mine = boxes.filter((b) => b.column === column);
+    const mean = (id: string) => {
+      const ys = (near.get(id) ?? []).flatMap((n) => {
+        const p = placed.get(n);
+        return p ? [p.y] : [];
+      });
+      return ys.length ? ys.reduce((a, b) => a + b, 0) / ys.length : Infinity;
+    };
+    const order = i === 0 ? mine.map((b) => ({ b, want: -Infinity })) : mine.map((b) => ({ b, want: mean(b.id) })).sort((p, q) => p.want - q.want);
+    let y = -rowGap;
+    order.forEach(({ b, want }, row) => {
+      const gap = i === 0 && row > 0 && b.group !== order[row - 1].b.group ? rowGap : 0;
+      y = Math.max(y + rowGap + gap, Number.isFinite(want) ? want : 0);
+      placed.set(b.id, { x: column * columnGap, y });
+    });
+  });
+  return placed;
+}

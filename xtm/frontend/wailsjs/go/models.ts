@@ -4962,6 +4962,101 @@ export namespace testrepo {
 	        this.summary = source["summary"];
 	    }
 	}
+	export class TraceEdge {
+	    source: string;
+	    target: string;
+	    kind: string;
+	    status: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new TraceEdge(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.source = source["source"];
+	        this.target = source["target"];
+	        this.kind = source["kind"];
+	        this.status = source["status"];
+	    }
+	}
+	export class TraceFilter {
+	    requirements: string[];
+	    plans: string[];
+	    executions: string[];
+	    parents: string[];
+	    crossProjectOnly: boolean;
+	    crossMembers: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new TraceFilter(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.requirements = source["requirements"];
+	        this.plans = source["plans"];
+	        this.executions = source["executions"];
+	        this.parents = source["parents"];
+	        this.crossProjectOnly = source["crossProjectOnly"];
+	        this.crossMembers = source["crossMembers"];
+	    }
+	}
+	export class TraceNode {
+	    id: string;
+	    kind: string;
+	    key: string;
+	    summary: string;
+	    status: string;
+	    epic: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new TraceNode(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.kind = source["kind"];
+	        this.key = source["key"];
+	        this.summary = source["summary"];
+	        this.status = source["status"];
+	        this.epic = source["epic"];
+	    }
+	}
+	export class TraceGraph {
+	    nodes: TraceNode[];
+	    edges: TraceEdge[];
+	
+	    static createFrom(source: any = {}) {
+	        return new TraceGraph(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.nodes = this.convertValues(source["nodes"], TraceNode);
+	        this.edges = this.convertValues(source["edges"], TraceEdge);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	
 	export class TypeConversion {
 	    oldType: string;
 	    newType: string;

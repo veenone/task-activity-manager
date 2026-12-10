@@ -303,8 +303,6 @@ export function GetRequirementCreateFields(arg1:string,arg2:string,arg3:string):
 
 export function GetRequirementLinks(arg1:string,arg2:string):Promise<Array<testrepo.ReqReqLink>>;
 
-export function GetRequirementTraceability(arg1:string,arg2:Array<string>):Promise<testrepo.Sankey>;
-
 export function GetReviewSeries(arg1:string,arg2:string):Promise<reviewsession.Series>;
 
 export function GetReviewSession(arg1:string,arg2:string):Promise<reviewsession.Session>;
@@ -320,8 +318,6 @@ export function GetRunStepResults(arg1:string,arg2:string,arg3:string,arg4:boole
 export function GetSettings():Promise<settings.Settings>;
 
 export function GetStatistics(arg1:string,arg2:string,arg3:string,arg4:string):Promise<testrepo.Statistics>;
-
-export function GetSubTaskTraceability(arg1:string,arg2:Array<string>,arg3:boolean):Promise<testrepo.Sankey>;
 
 export function GetSyncState(arg1:string):Promise<testrepo.SyncState>;
 
@@ -353,7 +349,7 @@ export function GetTestSummaries(arg1:string,arg2:Array<string>):Promise<Array<t
 
 export function GetTestTransitions(arg1:string,arg2:string):Promise<Array<jira.Transition>>;
 
-export function GetTraceabilitySankey(arg1:string,arg2:Array<string>,arg3:Array<string>,arg4:boolean):Promise<testrepo.Sankey>;
+export function GetTraceGraph(arg1:string,arg2:testrepo.TraceFilter):Promise<testrepo.TraceGraph>;
 
 export function GetVersionDistribution(arg1:string,arg2:string):Promise<Array<coverage.VersionShare>>;
 

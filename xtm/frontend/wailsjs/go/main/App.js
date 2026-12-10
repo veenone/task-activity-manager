@@ -574,10 +574,6 @@ export function GetRequirementLinks(arg1, arg2) {
   return window['go']['main']['App']['GetRequirementLinks'](arg1, arg2);
 }
 
-export function GetRequirementTraceability(arg1, arg2) {
-  return window['go']['main']['App']['GetRequirementTraceability'](arg1, arg2);
-}
-
 export function GetReviewSeries(arg1, arg2) {
   return window['go']['main']['App']['GetReviewSeries'](arg1, arg2);
 }
@@ -608,10 +604,6 @@ export function GetSettings() {
 
 export function GetStatistics(arg1, arg2, arg3, arg4) {
   return window['go']['main']['App']['GetStatistics'](arg1, arg2, arg3, arg4);
-}
-
-export function GetSubTaskTraceability(arg1, arg2, arg3) {
-  return window['go']['main']['App']['GetSubTaskTraceability'](arg1, arg2, arg3);
 }
 
 export function GetSyncState(arg1) {
@@ -674,8 +666,8 @@ export function GetTestTransitions(arg1, arg2) {
   return window['go']['main']['App']['GetTestTransitions'](arg1, arg2);
 }
 
-export function GetTraceabilitySankey(arg1, arg2, arg3, arg4) {
-  return window['go']['main']['App']['GetTraceabilitySankey'](arg1, arg2, arg3, arg4);
+export function GetTraceGraph(arg1, arg2) {
+  return window['go']['main']['App']['GetTraceGraph'](arg1, arg2);
 }
 
 export function GetVersionDistribution(arg1, arg2) {

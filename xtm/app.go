@@ -1813,17 +1813,6 @@ func (a *App) ListRequirementsWithCoverage(profileID string) ([]testrepo.Require
 	return a.repo.ListRequirementsWithCoverage(profileID)
 }
 
-// GetRequirementTraceability builds the requirement sign-off traceability flow:
-// requirement coverage -> covering Test run result -> Test review sign-off.
-// reqFilter (a requirement key, or "" for all) narrows the flow to one
-// requirement, which then appears as a labelled first node.
-func (a *App) GetRequirementTraceability(profileID string, reqFilters []string) (testrepo.Sankey, error) {
-	if err := a.requireStore(); err != nil {
-		return testrepo.Sankey{Nodes: []testrepo.SankeyNode{}, Links: []testrepo.SankeyLink{}}, err
-	}
-	return a.repo.GetRequirementTraceability(profileID, reqFilters)
-}
-
 // ListTestsForRequirement returns the Tests covering a requirement with each
 // Test's consolidated run status.
 func (a *App) ListTestsForRequirement(profileID, requirementKey string) ([]testrepo.RequirementTest, error) {
@@ -3065,34 +3054,6 @@ func (a *App) CleanSampleData(profileID string) (int, error) {
 		return 0, err
 	}
 	return a.repo.CleanSampleContainers(profileID, p.ProjectKey)
-}
-
-// GetTraceabilitySankey returns the Plan -> Execution -> run-status traceability
-// flow for the dashboard (FR-9), optionally narrowed to one Test Plan and/or one
-// Test Execution (pass "" for either to include all).
-func (a *App) GetTraceabilitySankey(profileID string, planFilters, execFilters []string, crossProjectOnly bool) (testrepo.Sankey, error) {
-	if err := a.requireStore(); err != nil {
-		return testrepo.Sankey{}, err
-	}
-	// The cross-project filter compares each Execution's project key against the
-	// active profile's project.
-	projectKey := ""
-	if p, err := a.profiles.Get(profileID); err == nil {
-		projectKey = p.ProjectKey
-	}
-	return a.repo.GetTraceabilitySankey(profileID, projectKey, planFilters, execFilters, crossProjectOnly)
-}
-
-// GetSubTaskTraceability returns the Parent -> Execution -> run-status flow over
-// sub-task Test Executions (FR-9). parentFilters narrows to chosen parent
-// issues; empty includes all. crossProject controls whether members that live
-// only in another project (cached in external_test, absent from test_case) are
-// drawn (true) or excluded (false); the UI defaults it on.
-func (a *App) GetSubTaskTraceability(profileID string, parentFilters []string, crossProject bool) (testrepo.Sankey, error) {
-	if err := a.requireStore(); err != nil {
-		return testrepo.Sankey{}, err
-	}
-	return a.repo.GetSubTaskTraceability(profileID, parentFilters, crossProject)
 }
 
 // GetExecutionsForPlans returns the Test Executions sharing a Test with the

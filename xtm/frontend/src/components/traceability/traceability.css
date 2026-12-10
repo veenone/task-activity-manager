@@ -1,0 +1,172 @@
+/* The traceability graph view (#711): filters on top, the keyboard list on
+   the left, the G6 canvas in the middle, the chosen chain on the right. */
+
+.trace-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.trace-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.trace-export {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.trace-export select {
+  padding: 4px 8px;
+  font-size: var(--fs-sm);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-1);
+  background: var(--surface);
+  color: var(--text);
+}
+.trace-filters {
+  display: flex;
+  align-items: center;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+}
+.trace-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.trace-hint {
+  margin: 0;
+  font-size: var(--fs-sm);
+  max-width: 72ch;
+}
+.trace-status {
+  margin: 4px 0 0;
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+.trace-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+.trace-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.trace-legend-n {
+  color: var(--text-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.trace-body {
+  display: grid;
+  grid-template-columns: minmax(200px, 260px) minmax(0, 1fr) minmax(200px, 280px);
+  gap: 12px;
+  min-height: 560px;
+}
+.trace-canvas {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.trace-canvas .g6-canvas {
+  min-height: 560px;
+}
+.trace-canvas .g6-zoom-controls {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  flex-direction: column;
+}
+.trace-limit,
+.trace-empty {
+  padding: 24px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--r-2);
+}
+
+.trace-side,
+.trace-details {
+  max-height: 640px;
+  overflow-y: auto;
+  font-size: var(--fs-sm);
+}
+.trace-side h5,
+.trace-details h5 {
+  margin: 12px 0 4px;
+  color: var(--text-muted);
+}
+.trace-list,
+.trace-chain {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.trace-row {
+  display: flex;
+  align-items: flex-start;
+}
+.trace-row-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 1;
+  min-width: 0;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--r-1);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.trace-row-btn:hover {
+  background: var(--surface-2);
+}
+.trace-row-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.trace-row-btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--surface-2);
+}
+.trace-row-summary {
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.trace-chain li {
+  padding: 2px 0;
+}
+.trace-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+/* Below a wide window the list and the chain go under the canvas. */
+@media (max-width: 900px) {
+  .trace-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .trace-canvas {
+    order: -1;
+  }
+}

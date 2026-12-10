@@ -19,7 +19,7 @@ views, configurable columns, local field/step/custom-field editing with
 on-commit sync and conflict resolution, workflow transitions, all bulk
 operations, Test Sets / Plans / Executions, Test Repository folders,
 preconditions, requirements and coverage, defect tracking, duplicates, test
-calls, misspellings, a statistics dashboard with traceability Sankeys, Gap
+calls, misspellings, a statistics dashboard, a traceability graph, Gap
 Analysis, CSV/XLSX import and export, a pytest scaffold generator, diagnostics,
 sync history, light/dark themes, and profile management.
 

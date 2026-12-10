@@ -1,5 +1,6 @@
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { EdgeEvent, Graph, NodeEvent, type EdgeData, type GraphData, type IElementEvent, type LayoutOptions } from "@antv/g6";
+import { runStyle } from "./runStatus";
 
 // G6Canvas is the one place the suite talks to AntV G6 (#464, #465): it draws
 // the nodes, edges and groups it is given and reports a click. It moved here
@@ -42,6 +43,8 @@ export type CanvasEdge = {
   label?: string;
   // dashed draws a directed edge dashed, such as a link still pending a Commit.
   dashed?: boolean;
+  // status is an Xray run's status: its colour, dash and width win over type's.
+  status?: string;
 };
 export type CanvasCombo = { id: string; label: string; parent?: string; tone: "baseline" | "derived" | "external" };
 export type CanvasApi = { fit: () => void; relayout: () => void };
@@ -51,7 +54,8 @@ export type CanvasLayout = LayoutOptions;
 // css reads a theme token when the graph draws, so it follows light and dark.
 const css = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#888";
 
-const statusColour = (s?: string) => css(s === "done" ? "--ok-text" : s === "indeterminate" ? "--info-solid" : "--text-muted");
+// A Jira status category, done or in progress, or else an Xray run status.
+const statusColour = (s?: string) => css(s === "done" ? "--ok-text" : s === "indeterminate" ? "--info-solid" : s ? runStyle(s).colour : "--text-muted");
 
 // edgeColour gives the common link types their own token and any other type
 // a stable one from the rest, so a custom type keeps its colour across runs.
@@ -126,6 +130,8 @@ function data(nodes: CanvasNode[], edges: CanvasEdge[], combos: CanvasCombo[], f
         lineDash: e.directed && !e.dashed ? [] : [5, 4],
         endArrow: e.directed,
         opacity: e.faded ? 0.25 : 1,
+        // A run's result is its colour, dash and width together.
+        ...(e.status ? { stroke: css(runStyle(e.status).colour), lineDash: runStyle(e.status).dash, lineWidth: runStyle(e.status).width + (e.lit ? 1 : 0) } : {}),
       },
     })),
     combos: combos.map((c) => ({
@@ -193,6 +199,7 @@ export default function G6Canvas({
   follow = true,
   minimap = true,
   fixedViewport = false,
+  fit = "all",
   onSelect,
   onSelectEdge,
   onConnect,
@@ -210,6 +217,9 @@ export default function G6Canvas({
   minimap?: boolean;
   // With a fixed viewport, graph coordinates match the surrounding HTML.
   fixedViewport?: boolean;
+  // fit "top" fits a tall graph to its width and starts at its top, since a
+  // long column fitted whole is too small to read (#711).
+  fit?: "all" | "top";
   onSelect: (id: string) => void;
   // onSelectEdge reports a click on an edge by its id.
   onSelectEdge?: (id: string) => void;
@@ -326,9 +336,10 @@ export default function G6Canvas({
     const drawn = fixed.current ? g.render() : moved
       ? g
           .render()
-          .then(() => (live() ? g.fitView() : undefined))
+          .then(() => (live() ? g.fitView(fit === "top" ? { when: "always", direction: "x" } : undefined) : undefined))
           // zoomTo does not keep the graph centred, so centre it again.
           .then(() => (live() && g.getZoom() > 1 ? g.zoomTo(1).then(() => g.fitCenter()) : undefined))
+          .then(() => (live() && fit === "top" ? g.translateBy([0, 16 - g.getViewportByCanvas([0, g.getCanvas().getBounds().min[1]])[1]], false) : undefined))
       : g.draw();
     drawn
       .then(() => {
@@ -343,7 +354,7 @@ export default function G6Canvas({
       .catch((e: unknown) => {
         if (graph.current === g) setFailed(e instanceof Error ? e.message : String(e));
       });
-  }, [nodes, edges, combos, focus, layout, follow, theme]);
+  }, [nodes, edges, combos, focus, layout, follow, theme, fit]);
 
   useImperativeHandle(apiRef, () => ({
     fit: () => void graph.current?.fitView({ when: "always" }, { duration: 400 }),

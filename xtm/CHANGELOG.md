@@ -51,6 +51,15 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 ### Changed
 
 - **Start from: Copy of** also copies saved views, the Confluence settings and a Kiwi profile's bug tracker connection (#698).
+- Traceability is one graph instead of three Sankey tabs (#711). Columns run
+  from requirement (grouped by epic) to test to execution to Held by: the
+  story of a sub-task execution and the executions holding it (#688). Each
+  run's result is on its line by colour and dash. Uncovered requirements and
+  tests never run show as dashed **No test** and **Not run** boxes, and
+  **Gaps only** hides the rest. A chosen box lights its whole chain, a list
+  beside the graph reaches every box by keyboard, and **Focus on this** draws
+  one chain alone. Above 300 boxes the view asks for a filter. **Export XLSX**
+  now asks which flow to write.
 - The Dashboard is laid out again and its charts are drawn with AntV G2, the same
   way TAM's report charts are (#705). It opens with four figures (tests,
   executed, requirements passed, pending changes), then groups the charts under

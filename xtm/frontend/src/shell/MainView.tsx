@@ -5,7 +5,7 @@ import { FolderTree } from "../components/FolderTree";
 import { ContainerList } from "../components/ContainerList";
 import { ComponentList } from "../components/ComponentList";
 import { Dashboard, type DashboardTarget } from "../components/Dashboard";
-import { TraceabilityTabs } from "../components/TraceabilityTabs";
+import { TraceabilityView } from "../components/traceability/TraceabilityView";
 import { ContainersView } from "../components/ContainersView";
 import { DatasetsView } from "../components/datasets/DatasetsView";
 import { ComponentsView } from "../components/components-admin/ComponentsView";
@@ -99,7 +99,7 @@ export function MainView({ s, a }: { s: AppState; a: AppActions }) {
         </main>
       ) : view === "traceability" ? (
         <main className="content content-dashboard">
-          <TraceabilityTabs jiraUrl={activeProfile?.jiraUrl ?? ""} />
+          <TraceabilityView jiraUrl={activeProfile?.jiraUrl ?? ""} />
         </main>
       ) : view === "plans" ? (
         <main className="content content-containers">

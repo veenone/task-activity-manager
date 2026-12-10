@@ -9,7 +9,7 @@ import {
 import type { LayoutOptions } from "@antv/g6";
 import type { CanvasApi, CanvasNode } from "@agile-suite/core/src/g6/G6Canvas";
 import { countWidth } from "./graphModel";
-import { type FlowPath, layered } from "./flowLayers";
+import { type FlowPath, layered } from "@agile-suite/core";
 
 // G6 is loaded with the view, not with the app.
 const G6Canvas = lazy(() => import("@agile-suite/core/src/g6/G6Canvas"));
