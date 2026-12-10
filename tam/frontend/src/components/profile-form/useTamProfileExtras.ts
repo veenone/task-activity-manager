@@ -1,3 +1,4 @@
+import { hostChanged } from "@agile-suite/core";
 import { useCallback, useEffect, useState } from "react";
 import { GetConfluenceConfig, GetProfileProjects, GetProfileSetting, GetSettings, SetConfluenceConfig, SetExtraProjects, SetProfileSetting } from "../../api";
 import type { Profile } from "../../api";
@@ -43,6 +44,10 @@ export function useTamProfileExtras(profile: Profile | undefined, copyFromId?: s
   const [confluenceRootPageID, setConfluenceRootPageID] = useState("");
   const [confluenceToken, setConfluenceToken] = useState("");
   const [confluenceLoaded, setConfluenceLoaded] = useState(false);
+  // The URL the stored Confluence token was made for, and the choice to carry
+  // that token to another one (#714).
+  const [confluenceSavedURL, setConfluenceSavedURL] = useState("");
+  const [confluenceKeepTicked, setConfluenceKeepTicked] = useState(false);
   // Where sprint reports are published. Both blank is what every profile had
   // before these existed, and it publishes where it always did: the rituals
   // space, under the sprint's own page or the rituals root.
@@ -106,6 +111,7 @@ export function useTamProfileExtras(profile: Profile | undefined, copyFromId?: s
       .then((c) => {
         if (!live) return;
         setConfluenceURL(c.baseURL);
+        setConfluenceSavedURL(c.baseURL);
         setConfluenceSpace(c.spaceKey);
         setConfluenceRootPageID(c.rootPageID);
         setReportsSpace(c.reportsSpaceKey ?? "");
@@ -122,7 +128,12 @@ export function useTamProfileExtras(profile: Profile | undefined, copyFromId?: s
   const rootInput = readRootPageInput(confluenceRootPageID, confluenceURL);
   const extraBad = parseExtraProjects(extraProjects).bad;
   const extraProjectsError = extraBad.length > 0 ? EXTRA_PROJECTS_NOT_KEYS : "";
-  const valid = rootInput.error === "" && minutesError === "" && extraProjectsError === "" && copying === "";
+  // Another Confluence host needs its own token or the keep option; the
+  // backend refuses the save otherwise (#714).
+  const confluenceMoved = hostChanged(confluenceSavedURL, confluenceURL.trim());
+  const confluenceKeep = confluenceMoved && confluenceKeepTicked;
+  const confluenceNeedsToken = confluenceMoved && !confluenceKeep && confluenceToken.trim() === "";
+  const valid = rootInput.error === "" && minutesError === "" && extraProjectsError === "" && copying === "" && !confluenceNeedsToken;
 
   // copyFrom fills the fields from the profile a new one starts from. The
   // Confluence token stays out of the form: the backend copies it.
@@ -135,6 +146,7 @@ export function useTamProfileExtras(profile: Profile | undefined, copyFromId?: s
           .then(() => GetConfluenceConfig(id))
           .then((c) => {
             setConfluenceURL(c.baseURL);
+            setConfluenceSavedURL(c.baseURL);
             setConfluenceSpace(c.spaceKey);
             setConfluenceRootPageID(c.rootPageID);
             setReportsSpace(c.reportsSpaceKey ?? "");
@@ -174,7 +186,9 @@ export function useTamProfileExtras(profile: Profile | undefined, copyFromId?: s
         rootPageID: rootInput.id,
         reportsSpaceKey: reportsSpace.trim(),
         reportsRootPageID: reportsRootPageID.trim(),
-      }, confluenceToken.trim());
+      }, confluenceToken.trim(), confluenceKeep);
+      setConfluenceSavedURL(confluenceURL.trim());
+      setConfluenceKeepTicked(false);
       setConfluenceURL(confluenceURL.trim().replace(/\/+$/, ""));
       setConfluenceSpace(confluenceSpace.trim());
       setConfluenceRootPageID(rootInput.id);
@@ -188,6 +202,7 @@ export function useTamProfileExtras(profile: Profile | undefined, copyFromId?: s
     extraProjects, setExtraProjects, extraProjectsError,
     confluenceURL, setConfluenceURL, confluenceSpace, setConfluenceSpace,
     confluenceRootPageID, setConfluenceRootPageID, confluenceToken, setConfluenceToken, confluenceLoaded,
+    confluenceMoved, confluenceKeep, setConfluenceKeep: setConfluenceKeepTicked,
     reportsSpace, setReportsSpace, reportsRootPageID, setReportsRootPageID,
     rootInput, checkKeyPattern, valid, fillDemo, saveFor, copyFrom,
   };

@@ -61,9 +61,9 @@ export function ProfileForm({ onSaved, onCancel, profile, profiles, extraActions
           : TestConnection(i.url, i.token, i.caCert, i.allowTls),
       save: async (i) => {
         const p = isEdit
-          ? await UpdateProfile(profile!.id, i.name, i.url, i.key, i.scope, i.token, i.caCert, i.allowTls)
+          ? await UpdateProfile(profile!.id, i.name, i.url, i.key, i.scope, i.token, i.caCert, i.allowTls, i.keepToken)
           : i.reuseFrom !== ""
-            ? await CreateProfileCopy(i.name, i.url, i.key, i.scope, i.token, i.caCert, i.allowTls, i.reuseFrom)
+            ? await CreateProfileCopy(i.name, i.url, i.key, i.scope, i.token, i.caCert, i.allowTls, i.reuseFrom, i.keepToken)
             : await CreateProfile(i.name, i.url, i.key, i.scope, i.token, i.caCert, i.allowTls);
         await x.saveFor(p.id, isEdit, isDemoUrl(i.url));
         onSaved(p);

@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { KeepTokenOption } from "@agile-suite/core";
 import { CreateReportRoot } from "../../api";
 import type { Profile } from "../../api";
 import { ReportRootDialog } from "../ReportRootDialog";
@@ -47,8 +48,16 @@ export function ConfluenceFieldset({ x, profile, projectKey, demo }: Props) {
         </label>
         <label>
           Confluence personal access token
-          <input type="password" value={x.confluenceToken} onChange={(e) => x.setConfluenceToken(e.target.value)} placeholder={isEdit ? "Leave blank to keep the current token" : "Stored in Windows Credential Manager"} autoComplete="off" />
+          <input type="password" value={x.confluenceToken} onChange={(e) => x.setConfluenceToken(e.target.value)} placeholder={x.confluenceMoved ? "Token for the new Confluence" : isEdit ? "Leave blank to keep the current token" : "Stored in Windows Credential Manager"} autoComplete="off" />
         </label>
+        {x.confluenceMoved && (
+          <>
+            <span className="field-hint">
+              This URL points at another Confluence than the one the saved token was made for, so enter a token for it.
+            </span>
+            <KeepTokenOption checked={x.confluenceKeep} onChange={x.setConfluenceKeep} />
+          </>
+        )}
         {/* Where sprint reports go. A report is not a ritual and may belong in
             another space or under another page, so it has its own pair. Both
             left blank publishes where the profile always did. */}

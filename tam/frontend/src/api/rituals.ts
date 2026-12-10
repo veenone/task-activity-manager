@@ -29,8 +29,8 @@ export const SetDoneAgreementTick: (
 ) => Promise<void> = App.SetDoneAgreementTick;
 
 export const GetConfluenceConfig: (profileId: string) => Promise<ConfluenceConfig> = App.GetConfluenceConfig as any;
-export const SetConfluenceConfig = (profileId: string, config: ConfluenceConfig, token: string): Promise<void> =>
-  App.SetConfluenceConfig(profileId, profile.ConfluenceConfig.createFrom(config), token);
+export const SetConfluenceConfig = (profileId: string, config: ConfluenceConfig, token: string, keepToken: boolean): Promise<void> =>
+  App.SetConfluenceConfig(profileId, profile.ConfluenceConfig.createFrom(config), token, keepToken);
 // A ritual page as tam.db keeps it. body is the local page in Confluence
 // storage format; baseBody the page as of version, the last one synced;
 // conflictBody a newer remote a Sync found while local edits were pending.
