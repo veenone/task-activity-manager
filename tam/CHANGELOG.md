@@ -8,6 +8,10 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 
 ## [Unreleased]
 
+### Fixed
+
+- The Releases view keeps the release list in a pane that scrolls on its own, so the picked release's issues keep a usable height however many releases there are (#701).
+
 ### Added
 
 - **Start from: Copy of** in the profile form starts a new profile from an existing one, with its settings, per-profile choices and Confluence settings (#698).

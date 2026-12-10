@@ -2,7 +2,7 @@
    release's issues. Colours and sizes come from the tokens. */
 .release-pane { overflow: hidden; }
 /* Master and detail: the list is capped and scrolls on its own, the issues take the rest. */
-.release-list-scroll { flex: 0 1 40%; min-height: 8rem; max-height: 40%; overflow-y: auto; }
+.release-list-scroll { flex: 0 1 auto; min-height: 5rem; max-height: 40%; overflow-y: auto; }
 .release-table th { position: sticky; top: 0; background: var(--surface); z-index: 1; }
 .release-table { width: 100%; border-collapse: collapse; }
 .release-table th { text-align: left; font-size: var(--fs-xs); color: var(--text-muted); font-weight: 600; padding: 6px 10px; border-bottom: 1px solid var(--border); }
