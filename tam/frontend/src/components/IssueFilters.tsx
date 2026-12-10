@@ -4,6 +4,7 @@ import { ASSIGNEE_NONE } from "../api";
 import type { Profile, Settings } from "../api";
 import { useFilterOptions } from "../queries/issues";
 import { useProjectTypes } from "../queries/people";
+import { useProfileProjects } from "../queries/projects";
 import { typeChips } from "../lib/issueFilter";
 import type { IssueFilter } from "../lib/issueFilter";
 
@@ -32,6 +33,8 @@ export function IssueFilters({ value, onChange }: Props) {
   // so a second view mounting costs nothing.
   const projectTypes = useProjectTypes(activeId);
   const options = useFilterOptions(activeId);
+  // Offered only when the profile covers several projects (#699).
+  const projects = useProfileProjects(activeId).data ?? [];
   const chips = useMemo(() => typeChips(projectTypes.data), [projectTypes.data]);
   return (
     <>
@@ -46,6 +49,19 @@ export function IssueFilters({ value, onChange }: Props) {
         allLabel="All types"
         title="Filter by issue type"
       />
+      {projects.length > 1 && (
+        <select
+          className="detail-input filter-project"
+          aria-label="Project"
+          value={value.project}
+          onChange={(e) => onChange({ ...value, project: e.target.value })}
+        >
+          <option value="">All projects</option>
+          {projects.map((k) => (
+            <option key={k} value={k}>{k}</option>
+          ))}
+        </select>
+      )}
       <select
         className="detail-input filter-status"
         aria-label="Status"

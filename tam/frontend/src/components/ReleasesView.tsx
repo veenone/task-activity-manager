@@ -6,6 +6,7 @@ import { PERM_ADMINISTER_PROJECTS } from "../api/permissions";
 import { useSync } from "../contexts/SyncContext";
 import { RELEASE_FILTERS, filterReleases, isOpen, releaseWaiting, sortIssues, unfinishedIssues } from "../lib/releases";
 import type { ReleaseFilter } from "../lib/releases";
+import { inProject } from "../lib/extraProjects";
 import { useGuardedSelect } from "../lib/unsavedEdit";
 import { usePendingChanges } from "../queries/pending";
 import { useDenial } from "../queries/permissions";
@@ -15,6 +16,8 @@ import { IssueDetailPanel } from "./IssueDetailPanel";
 import { IssueTable } from "./IssueTable";
 import { ReleaseDialog } from "./ReleaseDialog";
 import { ReleaseFormModal } from "./ReleaseFormModal";
+import { useProfileProjects } from "../queries/projects";
+import { ProjectFilter } from "./ProjectField";
 import { ReleaseList } from "./ReleaseList";
 import "./releases.css";
 
@@ -31,6 +34,7 @@ export function ReleasesView() {
   const { notice } = useNotice();
   const denied = useDenial(activeId)(PERM_ADMINISTER_PROJECTS);
   const [filter, setFilter] = useViewState<ReleaseFilter>(activeId, "releases", "filter", "unreleased");
+  const [project, setProject] = useViewState(activeId, "releases", "project", "");
   const [selectedId, setSelectedId] = useViewState(activeId, "releases", "selectedId", 0);
   const [selectedKey, setSelectedKey] = useViewState(activeId, "releases", "selectedKey", "");
   const [sort, setSort] = useViewState<SortColumn | "">(activeId, "releases", "sort", "");
@@ -51,9 +55,10 @@ export function ReleasesView() {
     setDeleting(null);
   }
 
+  const projects = useProfileProjects(activeId).data ?? [];
   const summaries = useVersionSummaries(activeId);
   const all = useMemo(() => summaries.data ?? [], [summaries.data]);
-  const shown = filterReleases(all, filter);
+  const shown = filterReleases(inProject(all, project), filter);
   const selected = shown.find((v) => v.id === selectedId) ?? shown[0];
   const issuesQuery = useVersionIssues(activeId, selected?.id ?? 0);
   const issues = useMemo(() => sortIssues(issuesQuery.data ?? [], sort, desc), [issuesQuery.data, sort, desc]);
@@ -150,7 +155,7 @@ export function ReleasesView() {
     if (shown.length === 0) return <p className="muted">No release matches this filter.</p>;
     return (
       <>
-        <ReleaseList releases={shown} selectedId={selected?.id ?? 0} onSelect={pick} waiting={waiting} />
+        <ReleaseList releases={shown} selectedId={selected?.id ?? 0} onSelect={pick} waiting={waiting} showProject={projects.length > 1} />
         {selected && section(selected)}
       </>
     );
@@ -166,6 +171,7 @@ export function ReleasesView() {
             {RELEASE_FILTERS.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
           </select>
         </label>
+        <ProjectFilter profileId={activeId} value={project} onChange={(k) => { setProject(k); setSelectedKey(""); }} />
         <div className="board-head-actions">
           <button type="button" className="btn" disabled={!!denied} title={denied || undefined} onClick={() => setForm({})}>New release</button>
         </div>

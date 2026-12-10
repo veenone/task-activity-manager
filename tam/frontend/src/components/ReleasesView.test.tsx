@@ -139,7 +139,7 @@ describe("ReleasesView", () => {
     await user.type(within(dialog).getByLabelText("Name"), "v2.6");
     await user.type(within(dialog).getByLabelText("Release date"), "2026-11-01");
     await user.click(within(dialog).getByRole("button", { name: "Create release" }));
-    await waitFor(() => expect(api.CreateVersion).toHaveBeenCalledWith("p1", "v2.6", "", "", "2026-11-01"));
+    await waitFor(() => expect(api.CreateVersion).toHaveBeenCalledWith("p1", "v2.6", "", "", "2026-11-01", ""));
     expect(banner()).toHaveTextContent("v2.6 was drafted. Commit creates it in Jira.");
   });
 

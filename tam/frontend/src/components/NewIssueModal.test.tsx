@@ -29,6 +29,9 @@ vi.mock("../api", async () => {
   };
 });
 
+const projects = vi.hoisted(() => ({ list: ["PLAT"] as string[] }));
+vi.mock("../queries/projects", () => ({ useProfileProjects: () => ({ data: projects.list }) }));
+
 function Loader() {
   const { reload } = useProfile<api.Profile, api.Settings>();
   React.useEffect(() => { void reload(); }, [reload]);
@@ -86,6 +89,7 @@ const baseDraft = {
 };
 
 beforeEach(() => {
+  projects.list = ["PLAT"];
   vi.clearAllMocks();
   vi.mocked(api.ListProfiles).mockResolvedValue([
     { id: "p1", name: "Acme", jiraUrl: "demo", projectKey: "PLAT", backend: "jira", createdAt: "" },
@@ -146,6 +150,26 @@ async function pickEpic(scope: HTMLElement, key: string) {
 }
 
 describe("NewIssueModal", () => {
+  // #699: a profile that covers several projects asks which one the draft is for.
+  it("asks which project when the profile has several, and creates the draft in it", async () => {
+    projects.list = ["PLAT", "OPS"];
+    const user = userEvent.setup();
+    renderModal();
+    const dialog = await screen.findByRole("dialog", { name: "New task" });
+    await user.selectOptions(within(dialog).getByLabelText("Project"), "OPS");
+    await user.type(within(dialog).getByLabelText("Summary *"), "Rotate the pager");
+    await user.click(await submitButton(dialog));
+    await waitFor(() => expect(api.CreateIssue).toHaveBeenCalledWith("p1", { ...baseDraft, summary: "Rotate the pager", project: "OPS" }));
+    expect(api.ListProjectTypes).toHaveBeenLastCalledWith("p1", "OPS");
+    expect(api.GetCreateFields).toHaveBeenLastCalledWith("p1", "task", "OPS");
+  });
+
+  it("does not ask when the profile has one project", async () => {
+    renderModal();
+    const dialog = await screen.findByRole("dialog", { name: "New task" });
+    expect(within(dialog).queryByLabelText("Project")).toBeNull();
+  });
+
   it("creates a task from the minimal form", async () => {
     const user = userEvent.setup();
     const { onCreated, onClose } = renderModal();

@@ -13,6 +13,8 @@ vi.mock("../api", async () => {
   return {
     ...actual,
     ListProfiles: vi.fn(),
+    GetProfileProjects: vi.fn().mockResolvedValue(["PLAT"]),
+    SetExtraProjects: vi.fn().mockResolvedValue([]),
     CreateProfile: vi.fn(),
     CreateProfileCopy: vi.fn(),
     UpdateProfile: vi.fn(),

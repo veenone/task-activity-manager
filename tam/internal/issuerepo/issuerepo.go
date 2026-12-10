@@ -44,6 +44,10 @@ type IssueQuery struct {
 	// a list rather than a string that would read as no filter at all.
 	Statuses  []string `json:"statuses"`
 	Assignees []string `json:"assignees"`
+	// Projects narrows to the issues of these Jira projects, for a profile
+	// that covers several (#699). Empty is every project. It is compared
+	// with the project column the sync stored, so the keys are Jira's.
+	Projects []string `json:"projects"`
 	// NoEpic keeps only the issues that sit under no epic: the other half
 	// of what EpicTree returns, which is how the Epics view's no-epic tab
 	// pages a group too large for the tree to draw (#341). It is the tree's

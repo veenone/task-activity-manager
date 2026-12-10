@@ -10,6 +10,7 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 
 ### Added
 
+- One profile can cover several Jira projects. **Extra projects** in the profile form lists their keys; a sync reads all of them and keeps issue types, permissions, releases, components, the issue count and boards per project. Removing a key purges that project's cached rows and keeps drafts and uncommitted changes. The list views, Releases and Components gain a **Project** filter, and New issue, New release and New component ask which project when there is more than one (#699).
 - **Start from: Copy of** in the profile form starts a new profile from an existing one, with its settings, per-profile choices and Confluence settings (#698).
 - The Dependencies view groups issues by project, shows the status of a linked issue in another project, and can show only cross-project links. The export gains project columns (#700).
 - A Release timeline view lays the project's releases out by date on a graph,

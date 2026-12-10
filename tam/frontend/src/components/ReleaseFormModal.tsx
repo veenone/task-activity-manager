@@ -4,6 +4,7 @@ import { Modal, announce, errMsg } from "@agile-suite/core";
 import type { VersionSummary } from "../api";
 import { useSync } from "../contexts/SyncContext";
 import { useCreateRelease, useEditRelease } from "../queries/releases";
+import { ProjectField } from "./ProjectField";
 
 interface Props {
   profileId: string;
@@ -25,6 +26,7 @@ export function ReleaseFormModal({ profileId, release, onClose, onSaved }: Props
   const [description, setDescription] = useState(release?.description ?? "");
   const [startDate, setStartDate] = useState(release?.startDate ?? "");
   const [releaseDate, setReleaseDate] = useState(release?.releaseDate ?? "");
+  const [project, setProject] = useState("");
   const [error, setError] = useState("");
   const busy = create.isPending || edit.isPending;
   const title = release ? `Edit ${release.name}` : "New release";
@@ -47,7 +49,7 @@ export function ReleaseFormModal({ profileId, release, onClose, onSaved }: Props
       onClose();
     };
     if (!release) {
-      create.mutate(fields, {
+      create.mutate({ ...fields, project }, {
         onSuccess: (made) => done(made.id, `${made.name || fields.name} was drafted. Commit creates it in Jira.`),
         onError: (err) => setError(errMsg(err)),
       });
@@ -70,6 +72,7 @@ export function ReleaseFormModal({ profileId, release, onClose, onSaved }: Props
       </div>
 
       <form id="release-form" className="bulk-body edit-form" onSubmit={onSubmit}>
+        {!release && <ProjectField profileId={profileId} id="release-project" value={project} onChange={setProject} />}
         <label className="edit-row" htmlFor="release-name">
           <span className="muted small">Name</span>
           <input id="release-name" className="detail-input" value={name} onChange={(e) => setName(e.target.value)} />

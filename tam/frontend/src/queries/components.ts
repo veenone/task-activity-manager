@@ -42,8 +42,8 @@ type Run = <T>(action: () => Promise<T>) => Promise<T>;
 
 export function useCreateComponent(profileId: string, run: Run) {
   const qc = useQueryClient();
-  return useMutation<Component, Error, ComponentFields>({
-    mutationFn: (f) => run(() => call(() => CreateComponent(profileId, f))),
+  return useMutation<Component, Error, ComponentFields & { project: string }>({
+    mutationFn: ({ project, ...f }) => run(() => call(() => CreateComponent(profileId, f, project))),
     onSettled: () => invalidateComponentWrites(qc, profileId),
   });
 }
