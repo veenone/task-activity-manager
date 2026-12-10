@@ -1037,6 +1037,16 @@
   font-size: var(--fs-xs);
   line-height: 1.45;
 }
+/* The unticked choice to carry a stored token to another host (#714). */
+.keep-token-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 6px 0;
+}
+.keep-token-option input {
+  margin-top: 3px;
+}
 .field-hint-warn {
   color: var(--warn-text);
   flex-basis: 100%;

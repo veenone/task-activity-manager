@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { jiraUrlError, normalizeJiraUrl, projectKeyError, sameHost } from "./profileValidation";
+import { jiraUrlError, normalizeJiraUrl, projectKeyError, sameHost, hostChanged } from "./profileValidation";
 
 const isDemo = (u: string) => /^demo(\b|[-:])/i.test(u);
 
@@ -67,5 +67,21 @@ describe("projectKeyError", () => {
 
   it("can leave the shape to Jira", () => {
     expect(projectKeyError("plat-1", false)).toBe("");
+  });
+});
+
+// The same table as CheckHostChange in core/profile/hostchange_test.go: the
+// form asks for a token exactly when the backend would refuse the save (#714).
+describe("hostChanged", () => {
+  it.each([
+    ["https://jira.example.com", "https://jira.example.com/jira", false],
+    ["https://jira.example.com", "https://mirror.example.com", true],
+    ["https://jira.example.com", "http://jira.example.com", true],
+    ["", "https://mirror.example.com", false],
+    ["demo", "https://mirror.example.com", false],
+    ["https://jira.example.com", "demo", false],
+    ["https://jira.example.com", "https://", false],
+  ])("%s to %s: %s", (a, b, want) => {
+    expect(hostChanged(a, b)).toBe(want);
   });
 });

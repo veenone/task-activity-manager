@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { ProfileFormApi, ReuseCandidate } from "./useProfileForm";
+import { KeepTokenOption } from "./KeepTokenOption";
 import { Icon } from "../../EditorToolbar/icons";
 
 export type { ReuseWording } from "./StartFrom";
@@ -17,7 +18,7 @@ interface Props<C extends ReuseCandidate> {
 export function TokenFields<C extends ReuseCandidate>({ f, credential }: Props<C>) {
   const offerReuse = !f.isEdit && f.reusable.length > 0;
   const placeholder = f.isEdit
-    ? "Leave blank to keep the current token"
+    ? f.offerKeep ? "Token for the new server" : "Leave blank to keep the current token"
     : f.demoFree
       ? "not needed for a demo profile"
       : "Jira PAT (stored in Windows Credential Manager)";
@@ -26,6 +27,11 @@ export function TokenFields<C extends ReuseCandidate>({ f, credential }: Props<C
       {f.needsNewToken && (
         <p className="field-hint muted">
           This copy points at another server than the profile it starts from, so it needs its own token.
+        </p>
+      )}
+      {f.isEdit && f.offerKeep && (
+        <p className="field-hint muted">
+          This URL points at another server than the one the saved token was made for, so enter a token for it.
         </p>
       )}
       {(f.isEdit || f.reuseFrom === "" || f.needsNewToken) && (credential ?? (
@@ -51,6 +57,7 @@ export function TokenFields<C extends ReuseCandidate>({ f, credential }: Props<C
           </div>
         </label>
       ))}
+      {f.offerKeep && <KeepTokenOption checked={f.keepToken} onChange={f.setKeepToken} />}
     </>
   );
 }

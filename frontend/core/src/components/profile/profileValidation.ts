@@ -47,6 +47,20 @@ export function sameHost(a: string, b: string): boolean {
   return ka !== "" && ka === key(b);
 }
 
+// hostChanged mirrors the move CheckHostChange in core/profile/hostchange.go
+// refuses without a token: both URLs name a host, and it is not the same one.
+// An empty URL (a new profile) or "demo" is no move (#714).
+export function hostChanged(from: string, to: string): boolean {
+  const hasHost = (u: string) => {
+    try {
+      return new URL(u.trim()).hostname !== "";
+    } catch {
+      return false;
+    }
+  };
+  return hasHost(from) && hasHost(to) && !sameHost(from, to);
+}
+
 // projectKeyError checks a Jira project key against the shape Jira documents:
 // a letter first, then letters, digits and underscores (e.g. RND_P_4TFINT_05);
 // any case is accepted and upper-cased on input. That shape is a convention of
