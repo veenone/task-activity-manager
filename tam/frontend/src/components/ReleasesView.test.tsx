@@ -114,7 +114,7 @@ describe("ReleasesView outputs", () => {
     vi.mocked(api.ExportReportXLSX).mockResolvedValue("/tmp/releases.xlsx");
     renderView();
     await screen.findByText("SSO login");
-    await userEvent.setup({ advanceTimers: vi.advanceTimersByTime }).click(await enabledButton(/spreadsheet/i));
+    await userEvent.setup({ advanceTimers: vi.advanceTimersByTime }).click(await enabledButton("Export a spreadsheet"));
     await waitFor(() => expect(api.ExportReportXLSX).toHaveBeenCalled());
     const [kind, doc] = vi.mocked(api.ExportReportXLSX).mock.calls[0];
     expect(kind).toBe("releases");
