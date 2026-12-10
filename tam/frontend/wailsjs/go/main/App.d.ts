@@ -116,6 +116,10 @@ export function ExportProfile(arg1:string):Promise<string>;
 
 export function ExportReleaseContents(arg1:string,arg2:Array<releaseexport.Release>):Promise<string>;
 
+export function ExportReportPPTX(arg1:string,arg2:reportout.Document):Promise<string>;
+
+export function ExportReportXLSX(arg1:string,arg2:reportout.Document):Promise<string>;
+
 export function ExportSprintReportPPTX(arg1:reportout.Document):Promise<string>;
 
 export function ExportSprintReportXLSX(arg1:reportout.Document):Promise<string>;
@@ -227,6 +231,8 @@ export function PendingInSprint(arg1:string,arg2:number):Promise<number>;
 export function PickAttachmentFiles():Promise<Array<string>>;
 
 export function PreviewImport(arg1:string,arg2:boolean):Promise<importfile.Preview>;
+
+export function PublishReportDocument(arg1:string,arg2:reportout.Document):Promise<reportout.Published>;
 
 export function PublishSprintReport(arg1:string,arg2:number,arg3:number,arg4:reportout.Document):Promise<reportout.Published>;
 

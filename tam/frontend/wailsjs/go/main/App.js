@@ -190,6 +190,14 @@ export function ExportReleaseContents(arg1, arg2) {
   return window['go']['main']['App']['ExportReleaseContents'](arg1, arg2);
 }
 
+export function ExportReportPPTX(arg1, arg2) {
+  return window['go']['main']['App']['ExportReportPPTX'](arg1, arg2);
+}
+
+export function ExportReportXLSX(arg1, arg2) {
+  return window['go']['main']['App']['ExportReportXLSX'](arg1, arg2);
+}
+
 export function ExportSprintReportPPTX(arg1) {
   return window['go']['main']['App']['ExportSprintReportPPTX'](arg1);
 }
@@ -412,6 +420,10 @@ export function PickAttachmentFiles() {
 
 export function PreviewImport(arg1, arg2) {
   return window['go']['main']['App']['PreviewImport'](arg1, arg2);
+}
+
+export function PublishReportDocument(arg1, arg2) {
+  return window['go']['main']['App']['PublishReportDocument'](arg1, arg2);
 }
 
 export function PublishSprintReport(arg1, arg2, arg3, arg4) {

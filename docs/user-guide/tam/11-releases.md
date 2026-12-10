@@ -14,6 +14,12 @@ Pick a row to see the release's issues underneath, in the same table and issue p
 
 A row with a change waiting for Commit says so next to its status: **Releasing on Commit**, **Archiving on Commit**, **Unarchiving on Commit**, **Deleting on Commit**, or **Edited, not committed**. A release you made in TAM and have not committed is marked **Draft**.
 
+## Publish or export the releases
+
+Above the list, the three buttons turn the releases on screen into a Confluence page, a spreadsheet or a deck. Each release becomes one section: its status, dates and progress, then its issues grouped by type, largest group first. The filter decides which releases are in it, so pick Released to export only those. TAM reads each release's issues when you press a button, not before.
+
+The page goes under the profile's reports root. A long issue list is split across several slides in the deck.
+
 ## Creating and editing
 
 **New release** asks for a name, an optional description, and optional start and release dates. The release is a draft: every release picker in TAM offers it at once, so you can put issues in it before Commit creates it in Jira. Commit creates it first, then sends the issue changes that name it.
