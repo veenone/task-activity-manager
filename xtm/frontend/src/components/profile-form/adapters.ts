@@ -45,7 +45,7 @@ export function connectionAdapter(x: XtmProfileExtras, connection: Connection | 
     test: testWith(x),
     save: async (i) => {
       const c = connection
-        ? await UpdateConnection(connection.id, i.name, x.backend, i.url, i.key, i.scope, x.bugIssueType.trim(), x.bugProjectMode, x.bugProjKey, i.token, i.caCert, i.allowTls, x.role)
+        ? await UpdateConnection(connection.id, i.name, x.backend, i.url, i.key, i.scope, x.bugIssueType.trim(), x.bugProjectMode, x.bugProjKey, i.token, i.caCert, i.allowTls, x.role, i.keepToken)
         : await AddConnection(workspaceId!, i.name, x.backend, i.url, i.key, i.scope, x.bugIssueType.trim(), x.bugProjectMode, x.bugProjKey, i.token, i.caCert, i.allowTls, x.role);
       onSaved?.(c);
     },
