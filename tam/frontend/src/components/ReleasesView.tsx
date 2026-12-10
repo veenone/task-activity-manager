@@ -16,6 +16,7 @@ import { IssueDetailPanel } from "./IssueDetailPanel";
 import { IssueTable } from "./IssueTable";
 import { ReleaseDialog } from "./ReleaseDialog";
 import { ReleaseFormModal } from "./ReleaseFormModal";
+import { useProfileProjects } from "../queries/projects";
 import { ProjectFilter } from "./ProjectField";
 import { ReleaseList } from "./ReleaseList";
 import "./releases.css";
@@ -54,6 +55,7 @@ export function ReleasesView() {
     setDeleting(null);
   }
 
+  const projects = useProfileProjects(activeId).data ?? [];
   const summaries = useVersionSummaries(activeId);
   const all = useMemo(() => summaries.data ?? [], [summaries.data]);
   const shown = filterReleases(inProject(all, project), filter);
@@ -153,7 +155,7 @@ export function ReleasesView() {
     if (shown.length === 0) return <p className="muted">No release matches this filter.</p>;
     return (
       <>
-        <ReleaseList releases={shown} selectedId={selected?.id ?? 0} onSelect={pick} waiting={waiting} />
+        <ReleaseList releases={shown} selectedId={selected?.id ?? 0} onSelect={pick} waiting={waiting} showProject={projects.length > 1} />
         {selected && section(selected)}
       </>
     );

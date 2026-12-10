@@ -12,6 +12,7 @@ import { useComponentIssues, useComponentSummaries } from "../queries/components
 import { usePendingChanges } from "../queries/pending";
 import { useDenial } from "../queries/permissions";
 import { ComponentFormModal } from "./ComponentFormModal";
+import { useProfileProjects } from "../queries/projects";
 import { ProjectFilter } from "./ProjectField";
 import { DeleteComponentModal } from "./DeleteComponentModal";
 import { IssueDetailPanel } from "./IssueDetailPanel";
@@ -51,6 +52,7 @@ export function ComponentsView() {
     setPage(0);
   }
 
+  const projects = useProfileProjects(activeId).data ?? [];
   const summaries = useComponentSummaries(activeId);
   const all = useMemo(() => summaries.data ?? [], [summaries.data]);
   const shown = useMemo(() => filterComponents(inProject(all, project), filter, sortBy), [all, project, filter, sortBy]);
@@ -102,6 +104,7 @@ export function ComponentsView() {
                   <div className="components-item-top">
                     <span className="components-item-name">
                       {c.name}
+                      {projects.length > 1 && <span className="components-item-project muted small">{c.project}</span>}
                       {queued && <span className="chip chip-draft components-item-chip">{queued}</span>}
                     </span>
                     <span className="components-item-count">{plural(c.issues, "issue", "issues")}</span>
