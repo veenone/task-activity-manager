@@ -14,6 +14,7 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 
 ### Added
 
+- **Bulk add** in the Backlog drafts many issues from a list of text: an indented line is a sub-task of the line above, `[type]` sets a line's type, and the whole batch is saved as drafts or not at all. Per-profile presets store the same text, and `{sprint}` in a preset becomes the chosen sprint's name, so one preset drafts the same set for every sprint (#734).
 - One profile can cover several Jira projects. **Extra projects** in the profile form lists their keys; a sync reads all of them and keeps issue types, permissions, releases, components, the issue count and boards per project. Removing a key purges that project's cached rows and keeps drafts and uncommitted changes. The list views, Releases and Components gain a **Project** filter, and New issue, New release and New component ask which project when there is more than one (#699).
 - The Release timeline publishes to Confluence and saves as a spreadsheet or a deck: the timeline as a picture, then one section per release with its issues by type (#692).
 - The Releases and Sprints views publish to Confluence and save as a spreadsheet or a deck, one section per release or sprint. They go through new generic report bindings that the Release timeline export will share (#702).

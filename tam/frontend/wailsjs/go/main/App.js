@@ -78,6 +78,10 @@ export function CreateIssue(arg1, arg2) {
   return window['go']['main']['App']['CreateIssue'](arg1, arg2);
 }
 
+export function CreateIssuesBulk(arg1, arg2, arg3) {
+  return window['go']['main']['App']['CreateIssuesBulk'](arg1, arg2, arg3);
+}
+
 export function CreateProfile(arg1, arg2, arg3, arg4, arg5, arg6, arg7) {
   return window['go']['main']['App']['CreateProfile'](arg1, arg2, arg3, arg4, arg5, arg6, arg7);
 }
@@ -120,6 +124,10 @@ export function DeleteRitualDocument(arg1, arg2, arg3, arg4) {
 
 export function DeleteSprint(arg1, arg2, arg3) {
   return window['go']['main']['App']['DeleteSprint'](arg1, arg2, arg3);
+}
+
+export function DeleteTaskPreset(arg1, arg2) {
+  return window['go']['main']['App']['DeleteTaskPreset'](arg1, arg2);
 }
 
 export function DeleteVersion(arg1, arg2, arg3) {
@@ -386,6 +394,10 @@ export function ListSprints(arg1) {
   return window['go']['main']['App']['ListSprints'](arg1);
 }
 
+export function ListTaskPresets(arg1) {
+  return window['go']['main']['App']['ListTaskPresets'](arg1);
+}
+
 export function ListUnpushableEdits(arg1) {
   return window['go']['main']['App']['ListUnpushableEdits'](arg1);
 }
@@ -488,6 +500,10 @@ export function SaveImportTemplate(arg1) {
 
 export function SaveRitualBody(arg1, arg2, arg3, arg4, arg5, arg6, arg7) {
   return window['go']['main']['App']['SaveRitualBody'](arg1, arg2, arg3, arg4, arg5, arg6, arg7);
+}
+
+export function SaveTaskPreset(arg1, arg2, arg3) {
+  return window['go']['main']['App']['SaveTaskPreset'](arg1, arg2, arg3);
 }
 
 export function SearchUsers(arg1, arg2) {
