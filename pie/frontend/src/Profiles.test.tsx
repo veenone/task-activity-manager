@@ -142,8 +142,8 @@ it("starts a profile as a copy of another, reusing its token on the same Jira", 
   expect(within(dialog).queryByLabelText("Personal access token")).not.toBeInTheDocument();
   await user.type(within(dialog).getByLabelText("Name"), "Mine");
   await user.click(within(dialog).getByRole("button", { name: "Save" }));
-  expect(api.CreateProfileCopy).toHaveBeenCalledWith("Mine", "https://jira.example.com", "", "p1");
-  expect(api.SetConfluenceSettings).toHaveBeenCalledWith("p2", wiki, "");
+  expect(api.CreateProfileCopy).toHaveBeenCalledWith("Mine", "https://jira.example.com", "", "p1", false);
+  expect(api.SetConfluenceSettings).toHaveBeenCalledWith("p2", wiki, "", false);
 });
 
 it("opens the copy form from a profile's Copy action", async () => {
@@ -171,7 +171,7 @@ it("asks a copy on another Jira for a token of its own", async () => {
   expect(within(dialog).getByText(/needs its own token/)).toBeVisible();
   await user.type(within(dialog).getByLabelText("Personal access token"), "pat2");
   await user.click(within(dialog).getByRole("button", { name: "Save" }));
-  expect(api.CreateProfileCopy).toHaveBeenCalledWith("Mine", "https://jira2.example.com", "pat2", "p1");
+  expect(api.CreateProfileCopy).toHaveBeenCalledWith("Mine", "https://jira2.example.com", "pat2", "p1", false);
 });
 
 it("keeps the form open and shows why when a profile cannot be saved", async () => {
@@ -200,11 +200,12 @@ it("edits a profile in place, keeping its token, and stores its Confluence setti
   await user.type(within(dialog).getByLabelText("Confluence token"), "wiki-secret");
   await user.click(within(dialog).getByRole("button", { name: "Save" }));
 
-  expect(api.UpdateProfile).toHaveBeenCalledWith("p1", "Quality team", "https://jira.example.com", "");
+  expect(api.UpdateProfile).toHaveBeenCalledWith("p1", "Quality team", "https://jira.example.com", "", false);
   expect(api.SetConfluenceSettings).toHaveBeenCalledWith(
     "p1",
     { ...noConfluence, baseURL: "https://wiki.example.com", spaceKey: "SEC", rootPageID: "7" },
     "wiki-secret",
+    false,
   );
 });
 

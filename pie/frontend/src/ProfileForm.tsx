@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { StartFromField, copyName, sameHost, type ProfileFormSlot } from "@agile-suite/core";
+import { KeepTokenOption, StartFromField, copyName, hostChanged, sameHost, type ProfileFormSlot } from "@agile-suite/core";
 import { ConfluenceSettings, CreateProfile, CreateProfileCopy, CreateProfileFromShared, SetConfluenceSettings, SharedConnections, UpdateProfile } from "../wailsjs/go/main/App";
 import type { profile } from "../wailsjs/go/models";
 
@@ -43,18 +43,35 @@ export function ProfileForm({
   const reuseFrom = startFrom.startsWith("shared:") ? startFrom.slice(7) : "";
   const copyOf = profiles.find((p) => startFrom === `copy:${p.id}`);
   // A copy reuses its source's token only on the source's Jira.
-  const copyNeedsToken = !!copyOf && !sameHost(url, copyOf.jiraUrl);
+  const copyOtherHost = !!copyOf && !sameHost(url, copyOf.jiraUrl);
   // null until an edited or copied profile's settings arrive, so Save cannot
   // write blanks over them.
   const [cc, setCc] = useState<profile.ConfluenceConfig | null>(editing || initial ? null : NO_CONFLUENCE);
   const ccFrom = editing?.id ?? initial?.id;
   const [ccToken, setCcToken] = useState("");
+  // Another host than the saved one needs its own token, or the choice to
+  // carry the stored one over (#714). savedUrl and ccSavedUrl are the hosts
+  // the stored tokens were made for.
+  const [savedUrl, setSavedUrl] = useState(editing?.jiraUrl ?? "");
+  const [ccSavedUrl, setCcSavedUrl] = useState("");
+  const [keepTicked, setKeepTicked] = useState(false);
+  const [ccKeepTicked, setCcKeepTicked] = useState(false);
   // The id of a profile this form created, so a retry after a failed
   // Confluence save edits it instead of creating a second one.
   const [id, setId] = useState(editing?.id ?? "");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const demo = isDemo(url);
+  const jiraMoved = !demo && hostChanged(savedUrl, url.trim());
+  const copyNeedsToken = copyOtherHost && !demo;
+  const offerKeep = jiraMoved || copyNeedsToken;
+  const keepToken = offerKeep && keepTicked;
+  const ccMoved = !!cc && hostChanged(ccSavedUrl, cc.baseURL.trim());
+  const ccKeep = ccMoved && ccKeepTicked;
+  const needsToken =
+    (jiraMoved && !keepToken && token.trim() === "") ||
+    (copyNeedsToken && !keepToken && token.trim() === "") ||
+    (ccMoved && !ccKeep && ccToken.trim() === "");
 
   useEffect(() => {
     if (editing) return;
@@ -70,7 +87,11 @@ export function ProfileForm({
     if (!ccFrom) return;
     let current = true;
     ConfluenceSettings(ccFrom).then(
-      (got) => current && setCc(got),
+      (got) => {
+        if (!current) return;
+        setCc(got);
+        setCcSavedUrl(got.baseURL);
+      },
       (e) => {
         if (!current) return;
         setError(errorText(e));
@@ -94,7 +115,10 @@ export function ProfileForm({
     if (src && (name.trim() === "" || name.startsWith("Copy of "))) setName(copyName(src));
     // Save waits for the source's Confluence settings, as an edit does.
     setCc(null);
-    ConfluenceSettings(value.slice(5)).then(setCc, (e) => {
+    ConfluenceSettings(value.slice(5)).then((got) => {
+      setCc(got);
+      setCcSavedUrl(got.baseURL);
+    }, (e) => {
       setCc(NO_CONFLUENCE);
       setError(errorText(e));
     });
@@ -106,16 +130,20 @@ export function ProfileForm({
     try {
       const jiraToken = demo ? "" : token;
       const p = id
-        ? await UpdateProfile(id, name, url, jiraToken)
+        ? await UpdateProfile(id, name, url, keepToken ? "" : jiraToken, keepToken)
         : reuseFrom
           ? await CreateProfileFromShared(name, reuseFrom)
           : copyOf
-            ? await CreateProfileCopy(name, url, copyNeedsToken && !demo ? token : "", copyOf.id)
+            ? await CreateProfileCopy(name, url, copyNeedsToken && !keepToken ? token : "", copyOf.id, keepToken)
             : await CreateProfile(name, url, jiraToken);
       setId(p.id);
+      setSavedUrl(url);
+      setKeepTicked(false);
       // A new profile without Confluence stores nothing for it.
       if (cc && (editing || cc.baseURL.trim() !== "" || ccToken !== "")) {
-        await SetConfluenceSettings(p.id, cc, ccToken);
+        await SetConfluenceSettings(p.id, cc, ccToken, ccKeep);
+        setCcSavedUrl(cc.baseURL);
+        setCcKeepTicked(false);
       }
       onSaved(p);
     } catch (e) {
@@ -159,10 +187,13 @@ export function ProfileForm({
         Jira URL
         <input value={url} readOnly={reuseFrom !== ""} placeholder="https://jira.example.com" onChange={(e) => setUrl(e.target.value)} />
       </label>
-      {copyNeedsToken && !demo && (
+      {copyNeedsToken && (
         <p className="muted">This copy points at another server than the profile it starts from, so it needs its own token.</p>
       )}
-      {reuseFrom || (copyOf && !copyNeedsToken) ? null : demo ? (
+      {jiraMoved && (
+        <p className="muted">This URL points at another server than the one the saved token was made for, so enter a token for it.</p>
+      )}
+      {reuseFrom || (copyOf && !copyNeedsToken) || (keepToken && copyNeedsToken) ? null : demo ? (
         <p className="muted">Demo shows invented issues and needs no token.</p>
       ) : (
         <label>
@@ -171,11 +202,12 @@ export function ProfileForm({
             type="password"
             autoComplete="off"
             value={token}
-            placeholder={id ? "Leave empty to keep the stored token" : ""}
+            placeholder={jiraMoved ? "Token for the new server" : id ? "Leave empty to keep the stored token" : ""}
             onChange={(e) => setToken(e.target.value)}
           />
         </label>
       )}
+      {offerKeep && <KeepTokenOption checked={keepToken} onChange={setKeepTicked} />}
       <fieldset className="pie-profile-confluence">
         <legend>Confluence</legend>
         <p className="muted">Published cycles go under the parent page, or at the top of the space when it is empty.</p>
@@ -192,10 +224,16 @@ export function ProfileForm({
             type="password"
             autoComplete="off"
             value={ccToken}
-            placeholder={id ? "Leave empty to keep the stored token" : ""}
+            placeholder={ccMoved ? "Token for the new Confluence" : id ? "Leave empty to keep the stored token" : ""}
             onChange={(e) => setCcToken(e.target.value)}
           />
         </label>
+        {ccMoved && (
+          <>
+            <p className="muted">This URL points at another Confluence than the one the saved token was made for, so enter a token for it.</p>
+            <KeepTokenOption checked={ccKeep} onChange={setCcKeepTicked} />
+          </>
+        )}
       </fieldset>
       {error && (
         <p role="alert" className="error-text">
@@ -209,7 +247,7 @@ export function ProfileForm({
             Cancel
           </button>
         )}
-        <button type="submit" className="btn btn-primary" disabled={saving || !cc}>
+        <button type="submit" className="btn btn-primary" disabled={saving || !cc || needsToken}>
           Save
         </button>
       </div>
