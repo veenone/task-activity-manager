@@ -302,7 +302,7 @@ func (b *Backend) CompleteSprint(_ context.Context, sprintID int) error {
 // time this runs no cached issue carries the deleted id any more, and those
 // same issues fall straight into the board's own list, sprintID empty,
 // exactly the board scope a real Jira returns them to.
-func (b *Backend) BoardIssueKeys(_ context.Context, boardID int, sprintID, _ string) ([]string, error) {
+func (b *Backend) BoardIssueKeys(_ context.Context, boardID int, sprintID string, projects ...string) ([]string, error) {
 	if err := b.knownBoard(boardID); err != nil {
 		return nil, err
 	}
@@ -313,7 +313,7 @@ func (b *Backend) BoardIssueKeys(_ context.Context, boardID int, sprintID, _ str
 		if iss.Type == backend.TypeRequirement {
 			continue
 		}
-		if sprintID != "" && iss.SprintID != sprintID {
+		if sprintID != "" && iss.SprintID != sprintID || !inProjects(iss, projects) {
 			continue
 		}
 		keys = append(keys, iss.Key)

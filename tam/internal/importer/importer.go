@@ -302,7 +302,7 @@ func Run(ctx context.Context, repo *issuerepo.Repository, profileID, projectKey,
 	}
 	// What this project offers, so a sheet may name a type TAM does not
 	// model. Read once: it is the same answer for every row.
-	ownTypes, err := repo.ProjectTypes(ctx, profileID)
+	ownTypes, err := repo.ProjectTypes(ctx, profileID, projectKey)
 	if err != nil {
 		return Result{}, err
 	}

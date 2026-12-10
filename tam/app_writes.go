@@ -66,21 +66,28 @@ func (a *App) CreateIssue(profileID string, draft backend.IssueDraft) (string, e
 	if err != nil {
 		return "", err
 	}
-	if err := a.allow(p.ID, p.ProjectKey, permission.CreateIssues); err != nil {
+	project, err := a.resolveProject(p, draft.Project)
+	if err != nil {
 		return "", err
 	}
-	return a.repo.CreateDraft(a.ctx, p.ID, p.ProjectKey, draft)
+	if err := a.allow(p.ID, project, permission.CreateIssues); err != nil {
+		return "", err
+	}
+	return a.repo.CreateDraft(a.ctx, p.ID, project, draft)
 }
 
 // GetCreateFields asks the backend which fields, required and optional, the
 // New issue form adds for the type beyond its own, and whether the instance
 // could say what its create screen carries.
-func (a *App) GetCreateFields(profileID, typeName string) (backend.CreateFieldSet, error) {
+func (a *App) GetCreateFields(profileID, project, typeName string) (backend.CreateFieldSet, error) {
 	p, b, err := a.backendForProfile(profileID)
 	if err != nil {
 		return backend.CreateFieldSet{}, err
 	}
-	set, err := b.CreateFields(a.ctx, p.ProjectKey, typeName)
+	if project, err = a.resolveProject(p, project); err != nil {
+		return backend.CreateFieldSet{}, err
+	}
+	set, err := b.CreateFields(a.ctx, project, typeName)
 	if err != nil {
 		return backend.CreateFieldSet{}, err
 	}

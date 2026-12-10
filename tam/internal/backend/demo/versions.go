@@ -21,6 +21,9 @@ var _ backend.VersionBackend = (*Backend)(nil)
 func (b *Backend) versionList() []backend.Version {
 	if b.versions == nil {
 		b.versions = demo.Versions(b.project)
+		for _, p := range b.extras {
+			b.versions = append(b.versions, demo.ExtraVersions(p)...)
+		}
 		b.nextVersionID = 10200
 	}
 	return b.versions

@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -24,6 +25,8 @@ const conflictKey = "PLAT-412"
 // Backend serves the demo dataset with an overlay of writes made this run.
 type Backend struct {
 	project string
+	// extras are the profile's other projects, each with a small dataset.
+	extras []string
 
 	mu       sync.Mutex
 	over     map[string]backend.Issue
@@ -85,13 +88,16 @@ type Backend struct {
 }
 
 // New returns a demo backend for the project key. An empty key uses the
-// dataset's own.
-func New(projectKey string) *Backend {
+// dataset's own. Each extra key is a second, smaller project the profile
+// covers (#699): it has issues, releases and components of its own, and the
+// searches that name it return them.
+func New(projectKey string, extras ...string) *Backend {
 	if projectKey == "" {
 		projectKey = demo.ProjectKey
 	}
 	b := &Backend{
 		project:       projectKey,
+		extras:        extras,
 		over:          map[string]backend.Issue{},
 		desc:          map[string]string{},
 		nextKey:       500,
@@ -132,6 +138,9 @@ func (b *Backend) IsDemo() bool { return true }
 // board joins by id. Callers hold b.mu.
 func (b *Backend) issues() []backend.Issue {
 	all := demo.Issues(b.project)
+	for _, p := range b.extras {
+		all = append(all, demo.ExtraIssues(p)...)
+	}
 	seen := map[string]bool{}
 	for i, iss := range all {
 		if o, ok := b.over[iss.Key]; ok {
@@ -162,13 +171,13 @@ func (b *Backend) issues() []backend.Issue {
 // only true of a backend that honours the query. Any other scope is still
 // ignored: the demo has no JQL engine, and the profile's own scope JQL is a
 // filter this dataset was never built to answer.
-func (b *Backend) SearchIssuesPage(_ context.Context, _, scopeJQL, _ string, startAt, maxResults int) ([]backend.Issue, int, error) {
+func (b *Backend) SearchIssuesPage(_ context.Context, projects []string, scopeJQL, _ string, startAt, maxResults int) ([]backend.Issue, int, error) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	sprintID, bySprint := sprintScope(scopeJQL)
 	var all []backend.Issue
 	for _, iss := range b.issues() {
-		if bySprint && iss.SprintID != sprintID {
+		if bySprint && iss.SprintID != sprintID || !inProjects(iss, projects) {
 			continue
 		}
 		all = append(all, iss)
@@ -397,4 +406,10 @@ func (b *Backend) CreateFields(_ context.Context, _, logicalType string) (backen
 // screen, so More fields never has to be explained away offline.
 func demoFields(specs []backend.FieldSpec) (backend.CreateFieldSet, error) {
 	return backend.CreateFieldSet{Fields: specs, ScreenKnown: true}, nil
+}
+
+// inProjects says whether the issue belongs to one of the projects a search or
+// a board read names. No projects names every one.
+func inProjects(iss backend.Issue, projects []string) bool {
+	return len(projects) == 0 || slices.ContainsFunc(projects, func(p string) bool { return strings.EqualFold(p, iss.Project) })
 }

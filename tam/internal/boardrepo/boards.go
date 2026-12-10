@@ -14,9 +14,9 @@ import (
 )
 
 const upsertBoardSQL = `
-	INSERT INTO board (profile_id, id, name, type, synced_at) VALUES (?, ?, ?, ?, ?)
+	INSERT INTO board (profile_id, id, name, type, synced_at, project) VALUES (?, ?, ?, ?, ?, ?)
 	ON CONFLICT(profile_id, id) DO UPDATE SET
-		name = excluded.name, type = excluded.type, synced_at = excluded.synced_at`
+		name = excluded.name, type = excluded.type, synced_at = excluded.synced_at, project = excluded.project`
 
 const insertColumnSQL = `
 	INSERT INTO board_column (profile_id, board_id, position, name, status_ids, wip_min, wip_max, constraint_type)
@@ -94,6 +94,30 @@ func (r *Repository) RemoveBoards(ctx context.Context, profileID string, boardID
 		}
 		return nil
 	})
+}
+
+// RemoveProjectBoards drops the synced boards recorded for one project, with
+// everything RemoveBoards drops for a board. A board with no recorded project
+// belongs to the profile's own and stays.
+func (r *Repository) RemoveProjectBoards(ctx context.Context, profileID, project string) error {
+	rows, err := r.db.QueryContext(ctx, `SELECT id FROM board WHERE profile_id = ? AND project = ? COLLATE NOCASE AND draft = 0`, profileID, project)
+	if err != nil {
+		return fmt.Errorf("list the boards of %s: %w", project, err)
+	}
+	var ids []int
+	for rows.Next() {
+		var id int
+		if err := rows.Scan(&id); err != nil {
+			rows.Close()
+			return err
+		}
+		ids = append(ids, id)
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	return r.RemoveBoards(ctx, profileID, ids)
 }
 
 // ListBoards returns the profile's cached boards by name.

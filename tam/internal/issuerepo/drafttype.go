@@ -35,8 +35,8 @@ type draftable struct {
 // draftableTypes reads the profile's recorded project types. A profile
 // that has never synced has none, and the six logical types are then the
 // whole answer, which is also what the dialog offers there.
-func (r *Repository) draftableTypes(ctx context.Context, profileID string) (draftable, error) {
-	own, err := r.ProjectTypes(ctx, profileID)
+func (r *Repository) draftableTypes(ctx context.Context, profileID, project string) (draftable, error) {
+	own, err := r.ProjectTypes(ctx, profileID, project)
 	if err != nil {
 		return draftable{}, err
 	}

@@ -69,9 +69,9 @@ func (e *Engine) createFailed(ctx context.Context, r *commitRun, tempKey string,
 // findLostCreate looks for the issue an earlier create with no answer may
 // have made. It returns the key to adopt, or "" to create as normal; stop is
 // true when it has already reported the draft as failed.
-func (e *Engine) findLostCreate(ctx context.Context, r *commitRun, row journal.PendingChange, a backend.CreateAttempt) (key string, stop bool) {
+func (e *Engine) findLostCreate(ctx context.Context, r *commitRun, row journal.PendingChange, project string, a backend.CreateAttempt) (key string, stop bool) {
 	tempKey := row.EntityKey
-	keys, err := e.lostCreateMatches(ctx, r.projectKey, a)
+	keys, err := e.lostCreateMatches(ctx, project, a)
 	if err != nil {
 		r.res.Failures = append(r.res.Failures, failure(tempKey, issuerepo.EntityIssueCreate, "the last create of this draft got no answer from Jira, and the search for the issue it may have made failed, so it was not sent again: "+err.Error(), true))
 		r.deps.block(tempKey, tempKey, "whose create got no answer from Jira")
@@ -106,7 +106,7 @@ func (e *Engine) lostCreateMatches(ctx context.Context, projectKey string, a bac
 	scope := fmt.Sprintf(`reporter = currentUser() AND created >= "-%dm"`, minutes)
 	keys := []string{}
 	for start := 0; ; {
-		page, total, err := e.b.SearchIssuesPage(ctx, projectKey, scope, "", start, 100)
+		page, total, err := e.b.SearchIssuesPage(ctx, []string{projectKey}, scope, "", start, 100)
 		if err != nil {
 			return nil, err
 		}

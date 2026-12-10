@@ -97,7 +97,11 @@ func (a *App) backendFor(p profile.Profile) (backend.IssueBackend, error) {
 	}()
 	var b backend.IssueBackend
 	if suiteprofiles.IsDemoURL(p.JiraURL) {
-		b = demobackend.New(p.ProjectKey)
+		extras, err := a.repo.ExtraProjects(a.ctx, p.ID)
+		if err != nil {
+			return nil, err
+		}
+		b = demobackend.New(p.ProjectKey, extras...)
 	} else {
 		token, err := a.creds.Load(p.ID)
 		if err != nil {
@@ -216,6 +220,9 @@ func (a *App) SyncIssues(profileID string, full bool) (syncer.Summary, error) {
 	eng := syncer.New(b, a.repo)
 	eng.Boards = a.boards
 	eng.AllProjectBoards = a.allProjectBoards(p.ID)
+	if eng.ExtraProjects, err = a.repo.ExtraProjects(a.ctx, p.ID); err != nil {
+		return syncer.Summary{}, err
+	}
 	sum, err := eng.Sync(a.ctx, p.ID, p.ProjectKey, p.ScopeJQL, full, a.emitProgress)
 	if sum.Boards != nil {
 		sum.Boards.EnsureDropped()

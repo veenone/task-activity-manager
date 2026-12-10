@@ -49,3 +49,20 @@ func (r *Repository) Permissions(ctx context.Context, profileID string) (permiss
 	}
 	return set, nil
 }
+
+// dropPermissions forgets one project's answer, leaving the others.
+func (r *Repository) dropPermissions(ctx context.Context, profileID, project string) error {
+	set, err := r.Permissions(ctx, profileID)
+	if err != nil {
+		return err
+	}
+	if _, ok := set[project]; !ok {
+		return nil
+	}
+	delete(set, project)
+	encoded, err := json.Marshal(set)
+	if err != nil {
+		return fmt.Errorf("encode the permissions of %s: %w", profileID, err)
+	}
+	return r.SetProfileSetting(ctx, profileID, settingPermissions, string(encoded))
+}

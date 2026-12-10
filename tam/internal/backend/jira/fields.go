@@ -145,7 +145,7 @@ func isXrayType(iconURL string) bool {
 	return strings.Contains(strings.ToLower(iconURL), xrayPluginKey)
 }
 
-// buildJQL is the sync scope: the project, the types to keep out of it, the
+// buildJQL is the sync scope: the projects, the types to keep out of it, the
 // profile's scope JQL in parentheses when set, the incremental clause when
 // since parses, and a stable order by key so paging never skips an issue.
 //
@@ -153,8 +153,8 @@ func isXrayType(iconURL string) bool {
 // types it models, so a project whose work is mostly other types came back
 // almost empty and reported it as a success (#68). Excluding leaves a type
 // the project adds later inside the scope without TAM being taught its name.
-func buildJQL(projectKey, scopeJQL, since string, excludeTypes []string) string {
-	jql := fmt.Sprintf("project = %s", strconv.Quote(projectKey))
+func buildJQL(projects []string, scopeJQL, since string, excludeTypes []string) string {
+	jql := corejira.ProjectClause(projects)
 	if len(excludeTypes) > 0 {
 		quoted := make([]string, len(excludeTypes))
 		for i, n := range excludeTypes {

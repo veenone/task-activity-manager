@@ -91,6 +91,16 @@ type Engine struct {
 	// project, so the default is to sync only the project's own; a profile
 	// that genuinely works across a programme board sets this.
 	AllProjectBoards bool
+	// ExtraProjects are the profile's projects beyond the main one the sync
+	// is called with. Nil, which every single-project profile and every test
+	// that never sets it has, syncs the main project alone, and the issue
+	// search then names it with `project = "X"` as it always has.
+	ExtraProjects []string
+}
+
+// projects is the main project followed by the profile's extra ones.
+func (e *Engine) projects(main string) []string {
+	return append([]string{main}, e.ExtraProjects...)
 }
 
 // New builds an engine with the default page size and clock.
@@ -144,14 +154,16 @@ func (e *Engine) Sync(ctx context.Context, profileID, projectKey, scopeJQL strin
 	// failure here must not fail the sync and must not empty what is
 	// stored: PutProjectTypes ignores an empty list for the same reason the
 	// username write ignores an empty name.
-	if types, terr := e.b.IssueTypes(ctx, projectKey); terr != nil {
-		log.Printf("tam: read the issue types of %s for %s: %v", projectKey, profileID, terr)
-	} else if err := e.repo.PutProjectTypes(ctx, profileID, types); err != nil {
-		log.Printf("tam: store the issue types of %s for %s: %v", projectKey, profileID, err)
+	projects := e.projects(projectKey)
+	for _, p := range projects {
+		if types, terr := e.b.IssueTypes(ctx, p); terr != nil {
+			log.Printf("tam: read the issue types of %s for %s: %v", p, profileID, terr)
+		} else if err := e.repo.PutProjectTypes(ctx, profileID, p, types); err != nil {
+			log.Printf("tam: store the issue types of %s for %s: %v", p, profileID, err)
+		}
+		e.syncPermissions(ctx, profileID, p)
+		e.syncCatalog(ctx, profileID, p)
 	}
-
-	e.syncPermissions(ctx, profileID, projectKey)
-	e.syncCatalog(ctx, profileID, projectKey)
 	e.syncLookups(ctx, profileID, projectKey)
 
 	// What the project holds, before the profile's scope JQL and the
@@ -159,12 +171,14 @@ func (e *Engine) Sync(ctx context.Context, profileID, projectKey, scopeJQL strin
 	// alone, so this is one cheap request and not a second pass. A failure
 	// leaves the total at zero and does not fail the sync: a count nobody
 	// could read is not a reason to lose the issues.
-	if _, n, cerr := e.b.SearchIssuesPage(ctx, projectKey, "", "", 0, 0); cerr != nil {
-		log.Printf("tam: count the issues of %s for %s: %v", projectKey, profileID, cerr)
-	} else {
-		sum.ProjectTotal = n
-		if err := e.repo.SetProjectTotal(ctx, profileID, n); err != nil {
-			log.Printf("tam: store the issue count of %s for %s: %v", projectKey, profileID, err)
+	for _, p := range projects {
+		if _, n, cerr := e.b.SearchIssuesPage(ctx, []string{p}, "", "", 0, 0); cerr != nil {
+			log.Printf("tam: count the issues of %s for %s: %v", p, profileID, cerr)
+		} else {
+			sum.ProjectTotal += n
+			if err := e.repo.SetProjectTotal(ctx, profileID, p, n); err != nil {
+				log.Printf("tam: store the issue count of %s for %s: %v", p, profileID, err)
+			}
 		}
 	}
 
@@ -174,7 +188,7 @@ func (e *Engine) Sync(ctx context.Context, profileID, projectKey, scopeJQL strin
 	}
 	pages, startAt, total := 0, 0, -1
 	for total < 0 || startAt < total {
-		page, n, err := e.b.SearchIssuesPage(ctx, projectKey, scopeJQL, since, startAt, e.PageSize)
+		page, n, err := e.b.SearchIssuesPage(ctx, projects, scopeJQL, since, startAt, e.PageSize)
 		if err != nil {
 			return e.fail(ctx, profileID, state, pages, sum, err, emit)
 		}

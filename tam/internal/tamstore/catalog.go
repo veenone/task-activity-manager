@@ -1,11 +1,11 @@
 package tamstore
 
-// catalogDDL is the project's fix versions and components, which issues name
-// by id in their components and fix_versions columns. Both are keyed by
-// profile alone: a profile syncs one project at a time, and a sync replaces
-// the synced rows of every project so a profile moved to another project
-// stops listing the old one's releases. A draft has a negative id and
-// draft = 1, the scheme sprint uses, and a sync leaves it alone.
+// catalogDDL is the fix versions and components of the profile's projects,
+// which issues name by id in their components and fix_versions columns. Ids are
+// unique across Jira, so the key is the profile and the id; the project column
+// says which project a row belongs to, and a sync replaces the synced rows of
+// its own project only. A draft has a negative id and draft = 1, the scheme
+// sprint uses, and a sync leaves it alone.
 const catalogDDL = `
 CREATE TABLE IF NOT EXISTS project_version (
 	profile_id   TEXT NOT NULL,

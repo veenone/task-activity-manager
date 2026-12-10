@@ -8,10 +8,9 @@ import (
 	"agile-suite/tam/internal/backend"
 )
 
-// ReplaceVersions swaps the profile's synced fix versions for vs. Every
-// synced row of the profile goes, whatever its project, so a profile moved
-// to another project stops listing the old one's releases; drafts stay. An
-// empty vs is an answer, the project has none, and empties the synced rows.
+// ReplaceVersions swaps one project's synced fix versions for vs. The
+// profile's other projects keep theirs, and so does every draft. An empty vs
+// is an answer, the project has none, and empties that project's synced rows.
 // A release with a pending edit keeps its cached row, which carries the
 // edit, until Commit sends it (#605).
 func (r *Repository) ReplaceVersions(ctx context.Context, profileID, project string, vs []backend.Version) error {
@@ -20,9 +19,9 @@ func (r *Repository) ReplaceVersions(ctx context.Context, profileID, project str
 		return err
 	}
 	defer tx.Rollback()
-	if _, err := tx.ExecContext(ctx, `DELETE FROM project_version WHERE profile_id = ? AND draft = 0
+	if _, err := tx.ExecContext(ctx, `DELETE FROM project_version WHERE profile_id = ? AND project = ? AND draft = 0
 		AND CAST(id AS TEXT) NOT IN (SELECT entity_key FROM pending_change WHERE profile_id = ? AND entity_type = ?)`,
-		profileID, profileID, EntityVersionEdit); err != nil {
+		profileID, project, profileID, EntityVersionEdit); err != nil {
 		return fmt.Errorf("clear the versions of %s: %w", profileID, err)
 	}
 	for _, v := range vs {
@@ -44,9 +43,9 @@ func (r *Repository) ReplaceComponents(ctx context.Context, profileID, project s
 		return err
 	}
 	defer tx.Rollback()
-	if _, err := tx.ExecContext(ctx, `DELETE FROM project_component WHERE profile_id = ? AND draft = 0
+	if _, err := tx.ExecContext(ctx, `DELETE FROM project_component WHERE profile_id = ? AND project = ? AND draft = 0
 		AND CAST(id AS TEXT) NOT IN (SELECT entity_key FROM pending_change WHERE profile_id = ? AND entity_type = ?)`,
-		profileID, profileID, EntityComponentEdit); err != nil {
+		profileID, project, profileID, EntityComponentEdit); err != nil {
 		return fmt.Errorf("clear the components of %s: %w", profileID, err)
 	}
 	for _, c := range cs {

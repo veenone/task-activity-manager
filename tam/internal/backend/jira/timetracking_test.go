@@ -10,7 +10,7 @@ import (
 // is cached beside the story points instead of costing a call per issue.
 func TestTheSyncsSearchAsksForTheTimeTrackingFields(t *testing.T) {
 	b, f := newBackend(t, twoFields)
-	if _, _, err := b.SearchIssuesPage(context.Background(), "PLAT", "", "", 0, 50); err != nil {
+	if _, _, err := b.SearchIssuesPage(context.Background(), []string{"PLAT"}, "", "", 0, 50); err != nil {
 		t.Fatalf("search: %v", err)
 	}
 	if len(f.searches) != 1 {
@@ -32,7 +32,7 @@ func TestTheSyncsSearchAsksForTheTimeTrackingFields(t *testing.T) {
 // not read back as one estimated at no time.
 func TestTimeTrackingIsReadInSecondsAndIsNilWhenJiraSendsNone(t *testing.T) {
 	b, _ := newBackend(t, twoFields)
-	page, _, err := b.SearchIssuesPage(context.Background(), "PLAT", "", "", 0, 50)
+	page, _, err := b.SearchIssuesPage(context.Background(), []string{"PLAT"}, "", "", 0, 50)
 	if err != nil {
 		t.Fatalf("search: %v", err)
 	}
