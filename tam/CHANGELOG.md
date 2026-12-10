@@ -10,6 +10,7 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 
 ### Added
 
+- The Release timeline publishes to Confluence and saves as a spreadsheet or a deck: the timeline as a picture, then one section per release with its issues by type (#692).
 - The Releases and Sprints views publish to Confluence and save as a spreadsheet or a deck, one section per release or sprint. They go through new generic report bindings that the Release timeline export will share (#702).
 - **Start from: Copy of** in the profile form starts a new profile from an existing one, with its settings, per-profile choices and Confluence settings (#698).
 - The Dependencies view groups issues by project, shows the status of a linked issue in another project, and can show only cross-project links. The export gains project columns (#700).

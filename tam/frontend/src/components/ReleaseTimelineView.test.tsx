@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { DialogProvider, ProfileProvider, createQueryClient, useProfile } from "@agile-suite/core";
@@ -30,6 +30,7 @@ vi.mock("../api", async () => {
     ListPriorities: vi.fn(),
     SearchUsers: vi.fn(),
     GetPermissions: vi.fn(),
+    ExportReportXLSX: vi.fn().mockResolvedValue("/tmp/timeline.xlsx"),
   };
 });
 vi.mock("../contexts/SyncContext", () => ({ useSync: () => ({ status: "idle" }) }));
@@ -37,6 +38,7 @@ vi.mock("../contexts/SyncContext", () => ({ useSync: () => ({ status: "idle" }) 
 // jsdom has no canvas: the fake lists the boxes it was handed with their
 // second label line, and a click on one picks it.
 vi.mock("@agile-suite/core/src/g6/G6Canvas", () => ({
+  graphImage: vi.fn().mockResolvedValue("data:image/png;base64,AAAA"),
   default: ({ nodes, onSelect }: { nodes: CanvasNode[]; onSelect: (id: string) => void }) => (
     <div data-testid="canvas">
       {nodes.map((n) => (
@@ -171,4 +173,16 @@ it("shows release contents grouped by Jira status with expandable issue rows", a
   ]);
   expect(vi.mocked(api.VersionIssues).mock.calls.map(([, id]) => id)).toEqual(expect.arrayContaining([9, 10, 11]));
 
+});
+
+it("exports the timeline as a picture and one section per release, with each one's issues", async () => {
+  renderView();
+  await userEvent.click(await screen.findByRole("button", { name: "Export a spreadsheet" }));
+  await waitFor(() => expect(api.ExportReportXLSX).toHaveBeenCalled());
+  const [kind, doc] = vi.mocked(api.ExportReportXLSX).mock.calls[0];
+  expect(kind).toBe("release-timeline");
+  expect(doc.sections.map((s) => s.heading)).toEqual(["Timeline", "v2.3", "v2.4", "v3.0"]);
+  expect(doc.sections[0].images.map((i) => i.data)).toEqual(["AAAA"]);
+  expect(doc.sections[2].lines[1]).toBe("Dates: 2026-08-16 to 2026-09-01");
+  expect(vi.mocked(api.VersionIssues).mock.calls.map(([, id]) => id)).toEqual(expect.arrayContaining([9, 10, 11]));
 });
