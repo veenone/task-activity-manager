@@ -86,8 +86,8 @@ export function CreateProfile(arg1, arg2, arg3, arg4, arg5, arg6, arg7) {
   return window['go']['main']['App']['CreateProfile'](arg1, arg2, arg3, arg4, arg5, arg6, arg7);
 }
 
-export function CreateProfileCopy(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8) {
-  return window['go']['main']['App']['CreateProfileCopy'](arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8);
+export function CreateProfileCopy(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9) {
+  return window['go']['main']['App']['CreateProfileCopy'](arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9);
 }
 
 export function CreateReportRoot(arg1, arg2, arg3, arg4) {
@@ -514,8 +514,8 @@ export function SetColumnLimit(arg1, arg2, arg3, arg4) {
   return window['go']['main']['App']['SetColumnLimit'](arg1, arg2, arg3, arg4);
 }
 
-export function SetConfluenceConfig(arg1, arg2, arg3) {
-  return window['go']['main']['App']['SetConfluenceConfig'](arg1, arg2, arg3);
+export function SetConfluenceConfig(arg1, arg2, arg3, arg4) {
+  return window['go']['main']['App']['SetConfluenceConfig'](arg1, arg2, arg3, arg4);
 }
 
 export function SetDefaultProfile(arg1) {
@@ -590,8 +590,8 @@ export function TestProfileConnection(arg1, arg2, arg3, arg4) {
   return window['go']['main']['App']['TestProfileConnection'](arg1, arg2, arg3, arg4);
 }
 
-export function UpdateProfile(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8) {
-  return window['go']['main']['App']['UpdateProfile'](arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8);
+export function UpdateProfile(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9) {
+  return window['go']['main']['App']['UpdateProfile'](arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9);
 }
 
 export function VersionIssues(arg1, arg2) {

@@ -30,7 +30,7 @@ export function ConfluenceSettings(arg1:string):Promise<profile.ConfluenceConfig
 
 export function CreateProfile(arg1:string,arg2:string,arg3:string):Promise<profile.Profile>;
 
-export function CreateProfileCopy(arg1:string,arg2:string,arg3:string,arg4:string):Promise<profile.Profile>;
+export function CreateProfileCopy(arg1:string,arg2:string,arg3:string,arg4:string,arg5:boolean):Promise<profile.Profile>;
 
 export function CreateProfileFromShared(arg1:string,arg2:string):Promise<profile.Profile>;
 
@@ -130,6 +130,6 @@ export function TakeCycle(arg1:string,arg2:string):Promise<cycles.Cycle>;
 
 export function Theme():Promise<string>;
 
-export function UpdateProfile(arg1:string,arg2:string,arg3:string,arg4:string):Promise<profile.Profile>;
+export function UpdateProfile(arg1:string,arg2:string,arg3:string,arg4:string,arg5:boolean):Promise<profile.Profile>;
 
 export function Version():Promise<string>;

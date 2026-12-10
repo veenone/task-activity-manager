@@ -218,8 +218,8 @@ export function CreateProfile(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, ar
   return window['go']['main']['App']['CreateProfile'](arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11);
 }
 
-export function CreateProfileCopy(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12) {
-  return window['go']['main']['App']['CreateProfileCopy'](arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12);
+export function CreateProfileCopy(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13) {
+  return window['go']['main']['App']['CreateProfileCopy'](arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13);
 }
 
 export function CreateRequirement(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9) {
@@ -990,8 +990,8 @@ export function SaveBridgeMapping(arg1, arg2, arg3, arg4) {
   return window['go']['main']['App']['SaveBridgeMapping'](arg1, arg2, arg3, arg4);
 }
 
-export function SaveBugConnection(arg1, arg2, arg3, arg4, arg5, arg6, arg7) {
-  return window['go']['main']['App']['SaveBugConnection'](arg1, arg2, arg3, arg4, arg5, arg6, arg7);
+export function SaveBugConnection(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8) {
+  return window['go']['main']['App']['SaveBugConnection'](arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8);
 }
 
 export function SaveTestDataset(arg1, arg2, arg3) {
@@ -1234,8 +1234,8 @@ export function UpdateConnection(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8,
   return window['go']['main']['App']['UpdateConnection'](arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13);
 }
 
-export function UpdateProfile(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12) {
-  return window['go']['main']['App']['UpdateProfile'](arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12);
+export function UpdateProfile(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13) {
+  return window['go']['main']['App']['UpdateProfile'](arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13);
 }
 
 export function UpdateProfileScope(arg1, arg2) {
