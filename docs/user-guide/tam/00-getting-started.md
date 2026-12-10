@@ -62,7 +62,7 @@ A sync also asks Jira what your token is allowed to do in the project. An action
 |---|---|
 | Manage Sprints | Creating, editing, starting, completing and deleting a sprint |
 | Schedule Issues | Ranking a card and moving it to a sprint |
-| Create Issues | New issue, new subtask and import |
+| Create Issues | New issue, new subtask, bulk add and import |
 | Edit Issues | Saving field edits in the detail panel |
 | Transition Issues | Moving a card to another board column |
 | Assign Issues | Changing the assignee |

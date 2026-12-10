@@ -14,6 +14,7 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 
 ### Added
 
+- **Bulk add** in the Backlog drafts many issues from a list of text: an indented line is a sub-task of the line above, `[type]` sets a line's type, and the whole batch is saved as drafts or not at all. Per-profile presets store the same text, and `{sprint}` in a preset becomes the chosen sprint's name, so one preset drafts the same set for every sprint (#734).
 - The Releases and Sprints views publish to Confluence and save as a spreadsheet or a deck, one section per release or sprint. They go through new generic report bindings that the Release timeline export will share (#702).
 - **Start from: Copy of** in the profile form starts a new profile from an existing one, with its settings, per-profile choices and Confluence settings (#698).
 - The Dependencies view groups issues by project, shows the status of a linked issue in another project, and can show only cross-project links. The export gains project columns (#700).
