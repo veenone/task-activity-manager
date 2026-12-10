@@ -27,6 +27,7 @@ vi.mock("../api", async () => {
     DeleteVersion: vi.fn(),
     ListPendingChanges: vi.fn(),
     GetPermissions: vi.fn(),
+    ExportReportXLSX: vi.fn(),
   };
 });
 
@@ -106,6 +107,22 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+});
+
+describe("ReleasesView outputs", () => {
+  it("exports one section per release shown, each with the issues it holds", async () => {
+    vi.mocked(api.ExportReportXLSX).mockResolvedValue("/tmp/releases.xlsx");
+    renderView();
+    await screen.findByText("SSO login");
+    await userEvent.setup({ advanceTimers: vi.advanceTimersByTime }).click(await enabledButton(/spreadsheet/i));
+    await waitFor(() => expect(api.ExportReportXLSX).toHaveBeenCalled());
+    const [kind, doc] = vi.mocked(api.ExportReportXLSX).mock.calls[0];
+    expect(kind).toBe("releases");
+    expect(doc.title).toBe("Acme Platform releases");
+    expect(doc.sections.map((s) => s.heading)).toEqual(["v2.4", "v2.5"]);
+    expect(doc.sections[0].table.rows.map((r) => r[1])).toEqual(["PLAT-1", "PLAT-2"]);
+    expect(api.VersionIssues).toHaveBeenCalledWith("p1", 11);
+  });
 });
 
 describe("ReleasesView", () => {
