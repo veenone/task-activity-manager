@@ -4,3 +4,4 @@
 .components-issues { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .components-sort { padding: 4px 6px; }
 .components-item-chip { margin-left: 6px; }
+.components-item-project { margin-left: 8px; }

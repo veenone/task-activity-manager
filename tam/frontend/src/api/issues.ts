@@ -182,6 +182,8 @@ export interface IssueQuery {
   text: string;
   types: string[];
   sprintId: string;
+  // Narrows to these Jira projects, for a profile that covers several.
+  projects?: string[];
   // The filter bar's own two lists. Empty is no filter, several entries
   // are an OR inside the field, and the fields are an AND. Both hold the
   // names the sync stored, which is what the grid shows and what
@@ -261,6 +263,7 @@ export interface TreeQuery {
   types?: string[];
   statuses?: string[];
   assignees?: string[];
+  projects?: string[];
 }
 
 export interface EpicNode {
@@ -367,6 +370,11 @@ export const ListFilterOptions: (profileId: string) => Promise<FilterOptions> =
 export const GetEpicTree = (profileId: string, q: TreeQuery): Promise<EpicTreeData> =>
   App.GetEpicTree(profileId, issuerepo.TreeQuery.createFrom(q)) as Promise<EpicTreeData>;
 export const ListEpics: (profileId: string) => Promise<Issue[]> = App.ListEpics as (profileId: string) => Promise<Issue[]>;
+// GetProfileProjects is the profile's Jira projects, its own key first (#699).
+export const GetProfileProjects: (profileId: string) => Promise<string[]> = App.GetProfileProjects;
+// SetExtraProjects replaces the profile's extra project keys and purges the
+// cached rows of any it drops. It answers with the keys it kept.
+export const SetExtraProjects: (profileId: string, keys: string[]) => Promise<string[]> = App.SetExtraProjects;
 export const GetProfileSetting: (profileId: string, key: string) => Promise<string> =
   App.GetProfileSetting;
 // RefreshDetails is the shell's Refresh: it drops the profile's cached issue

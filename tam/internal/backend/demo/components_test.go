@@ -47,7 +47,7 @@ func TestDemoComponentLifecycle(t *testing.T) {
 	if _, ok := componentByID(t, b, 10000); ok {
 		t.Fatal("Accounts still listed")
 	}
-	issues, _, err := b.SearchIssuesPage(ctx, "", "", "", 0, 1000)
+	issues, _, err := b.SearchIssuesPage(ctx, nil, "", "", 0, 1000)
 	if err != nil {
 		t.Fatal(err)
 	}

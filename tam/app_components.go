@@ -34,13 +34,13 @@ func (f ComponentForm) fields() issuerepo.ComponentFields {
 }
 
 // ListComponentSummaries is every cached component of the profile's
-// project, drafts included, each with its cached issue count, by name.
+// projects, each carrying its project, drafts included, each with its cached issue count, by name.
 func (a *App) ListComponentSummaries(profileID string) ([]ComponentSummary, error) {
 	p, err := a.requireProfile(profileID)
 	if err != nil {
 		return nil, err
 	}
-	cs, err := a.repo.Components(a.ctx, p.ID, p.ProjectKey)
+	cs, err := a.allComponents(p)
 	if err != nil {
 		return nil, err
 	}
@@ -64,9 +64,10 @@ func (a *App) ComponentIssues(profileID string, id int) ([]backend.Issue, error)
 	return a.repo.ComponentIssues(a.ctx, p.ID, id)
 }
 
-// CreateComponent drafts a new component of the profile's project.
-func (a *App) CreateComponent(profileID string, in ComponentForm) (backend.Component, error) {
-	id, project, err := a.lockedRelease(profileID, true)
+// CreateComponent drafts a new component of the project, which is the
+// profile's own when blank.
+func (a *App) CreateComponent(profileID, project string, in ComponentForm) (backend.Component, error) {
+	id, project, err := a.lockedRelease(profileID, project, true)
 	if err != nil {
 		return backend.Component{}, err
 	}
@@ -81,7 +82,7 @@ func (a *App) CreateComponent(profileID string, in ComponentForm) (backend.Compo
 // EditComponent changes a component: a draft in place, a component Jira
 // holds as a pending edit.
 func (a *App) EditComponent(profileID string, componentID int, in ComponentForm) error {
-	id, _, err := a.lockedRelease(profileID, componentID > 0)
+	id, _, err := a.componentRelease(profileID, componentID, componentID > 0)
 	if err != nil {
 		return err
 	}
@@ -92,10 +93,22 @@ func (a *App) EditComponent(profileID string, componentID int, in ComponentForm)
 // DeleteComponent discards a draft component, or queues deleting one Jira
 // holds, moving its issues to moveTo when that is set.
 func (a *App) DeleteComponent(profileID string, componentID, moveTo int) error {
-	id, _, err := a.lockedRelease(profileID, componentID > 0)
+	id, _, err := a.componentRelease(profileID, componentID, componentID > 0)
 	if err != nil {
 		return err
 	}
 	defer a.release(id)
 	return a.repo.QueueComponentDelete(a.ctx, id, componentID, moveTo)
+}
+
+// componentRelease is versionRelease for a component.
+func (a *App) componentRelease(profileID string, componentID int, gated bool) (string, string, error) {
+	project := ""
+	if componentID > 0 {
+		var err error
+		if project, err = a.repo.ComponentProject(a.ctx, profileID, componentID); err != nil {
+			return "", "", err
+		}
+	}
+	return a.lockedRelease(profileID, project, gated)
 }

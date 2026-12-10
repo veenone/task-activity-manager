@@ -8,6 +8,7 @@ import { IssueTable } from "./IssueTable";
 import { CatalogBulkBar } from "./CatalogBulkBar";
 import { IssueDetailPanel } from "./IssueDetailPanel";
 import { useModal } from "../modals";
+import { BulkAddModal } from "./BulkAddModal";
 import { NewIssueModal } from "./NewIssueModal";
 import { ImportIssuesModal } from "./ImportIssuesModal";
 import { useDebounced } from "../lib/useDebounced";
@@ -221,6 +222,11 @@ export function IssueListView({ viewId, label, baseQuery, showCreate, showImport
           </button>
         )}
         {showCreate && (
+          <button type="button" className="btn filter-bulk" disabled={!activeId || !!createDenied} title={createDenied || undefined} onClick={() => openModal("bulkAdd")}>
+            Bulk add
+          </button>
+        )}
+        {showCreate && (
           <button type="button" className="btn btn-primary filter-new" disabled={!activeId || !!createDenied} title={createDenied || undefined} onClick={() => openModal("newIssue")}>
             + New
           </button>
@@ -289,6 +295,16 @@ export function IssueListView({ viewId, label, baseQuery, showCreate, showImport
           onCreated={(key) => {
             setPage(0);
             setSelectedKey(key);
+          }}
+        />
+      )}
+
+      {isOpen("bulkAdd") && (
+        <BulkAddModal
+          onClose={closeModal}
+          onCreated={(keys) => {
+            setPage(0);
+            setSelectedKey(keys[0] ?? "");
           }}
         />
       )}

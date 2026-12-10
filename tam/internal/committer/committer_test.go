@@ -97,7 +97,7 @@ func (f *fake) TestConnection(context.Context) (backend.User, error) {
 	return backend.User{Name: "f"}, nil
 }
 func (f *fake) IsDemo() bool { return false }
-func (f *fake) SearchIssuesPage(_ context.Context, _, scopeJQL, _ string, _, _ int) ([]backend.Issue, int, error) {
+func (f *fake) SearchIssuesPage(_ context.Context, _ []string, scopeJQL, _ string, _, _ int) ([]backend.Issue, int, error) {
 	f.searches = append(f.searches, scopeJQL)
 	var out []backend.Issue
 	for _, iss := range f.rows {

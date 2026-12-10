@@ -107,7 +107,7 @@ func (stubIssueBackend) TestConnection(context.Context) (backend.User, error) {
 	return backend.User{Name: "fake"}, nil
 }
 func (stubIssueBackend) IsDemo() bool { return false }
-func (stubIssueBackend) SearchIssuesPage(context.Context, string, string, string, int, int) ([]backend.Issue, int, error) {
+func (stubIssueBackend) SearchIssuesPage(context.Context, []string, string, string, int, int) ([]backend.Issue, int, error) {
 	return nil, 0, errors.New("not used")
 }
 func (stubIssueBackend) GetIssueDetail(context.Context, string) (backend.IssueDetail, error) {
@@ -200,7 +200,7 @@ func (b *simpleBoardBackend) BoardColumns(_ context.Context, boardID int) ([]bac
 func (b *simpleBoardBackend) BoardSprints(context.Context, int) ([]backend.Sprint, error) {
 	return []backend.Sprint{}, nil
 }
-func (b *simpleBoardBackend) BoardIssueKeys(context.Context, int, string, string) ([]string, error) {
+func (b *simpleBoardBackend) BoardIssueKeys(context.Context, int, string, ...string) ([]string, error) {
 	return []string{}, nil
 }
 
@@ -237,7 +237,7 @@ func (b *blockingBoardBackend) BoardColumns(_ context.Context, boardID int) ([]b
 func (b *blockingBoardBackend) BoardSprints(context.Context, int) ([]backend.Sprint, error) {
 	return []backend.Sprint{}, nil
 }
-func (b *blockingBoardBackend) BoardIssueKeys(context.Context, int, string, string) ([]string, error) {
+func (b *blockingBoardBackend) BoardIssueKeys(context.Context, int, string, ...string) ([]string, error) {
 	return []string{}, nil
 }
 
@@ -255,7 +255,7 @@ type issueAndBoardBackend struct {
 	issues []backend.Issue
 }
 
-func (b *issueAndBoardBackend) SearchIssuesPage(_ context.Context, _, _, _ string, startAt, _ int) ([]backend.Issue, int, error) {
+func (b *issueAndBoardBackend) SearchIssuesPage(_ context.Context, _ []string, _, _ string, startAt, _ int) ([]backend.Issue, int, error) {
 	if startAt > 0 {
 		return []backend.Issue{}, len(b.issues), nil
 	}

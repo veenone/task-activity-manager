@@ -19,6 +19,8 @@ import { IssueDetailPanel } from "./IssueDetailPanel";
 import { SprintFillBar } from "./SprintFillBar";
 import { SprintList } from "./SprintList";
 import { issueOrder, rowIdOf } from "../lib/sprintRows";
+import { ViewOutputs } from "./ViewOutputs";
+import { sprintsDocument } from "../lib/sprintsDocument";
 import { IssueFilters } from "./IssueFilters";
 import { NO_FILTER, filterIssues } from "../lib/issueFilter";
 import type { IssueFilter } from "../lib/issueFilter";
@@ -390,6 +392,13 @@ export function SprintsView() {
       <div className="filter-bar">
         <IssueFilters value={issueFilter} onChange={setIssueFilter} />
       </div>
+
+      <ViewOutputs
+        profileId={activeId}
+        kind="sprints"
+        doc={sprintsDocument(`${board?.name ?? "Board"} sprints`, shown)}
+        intro="The page, the spreadsheet and the deck hold one section per sprint shown, with its dates, goal, state, points and the issues the filter keeps."
+      />
 
       {/* Named, because the sentence is announced through the shared live
           region as well, and the two status regions are otherwise the same

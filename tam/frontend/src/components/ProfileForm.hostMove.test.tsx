@@ -19,6 +19,8 @@ vi.mock("../api", async () => {
     GetConfluenceConfig: vi.fn(),
     SetConfluenceConfig: vi.fn(),
     GetSettings: vi.fn(),
+    GetProfileProjects: vi.fn(async () => ["PLAT"]),
+    SetExtraProjects: vi.fn(async () => {}),
   };
 });
 

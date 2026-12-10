@@ -371,6 +371,7 @@ export namespace backend {
 		}
 	}
 	export class IssueDraft {
+	    project?: string;
 	    type: string;
 	    summary: string;
 	    description: string;
@@ -394,6 +395,7 @@ export namespace backend {
 	
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.project = source["project"];
 	        this.type = source["type"];
 	        this.summary = source["summary"];
 	        this.description = source["description"];
@@ -884,6 +886,67 @@ export namespace boardrepo {
 	        this.membershipCached = source["membershipCached"];
 	        this.notSynced = source["notSynced"];
 	        this.truncated = source["truncated"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+
+}
+
+export namespace bulkissues {
+	
+	export class Item {
+	    type: string;
+	    summary: string;
+	    parent: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new Item(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.type = source["type"];
+	        this.summary = source["summary"];
+	        this.parent = source["parent"];
+	    }
+	}
+	export class Batch {
+	    epic: string;
+	    priority: string;
+	    labels: string[];
+	    sprintId: string;
+	    sprintName: string;
+	    items: Item[];
+	
+	    static createFrom(source: any = {}) {
+	        return new Batch(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.epic = source["epic"];
+	        this.priority = source["priority"];
+	        this.labels = source["labels"];
+	        this.sprintId = source["sprintId"];
+	        this.sprintName = source["sprintName"];
+	        this.items = this.convertValues(source["items"], Item);
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -1591,6 +1654,7 @@ export namespace issuerepo {
 	    sprintId: string;
 	    statuses: string[];
 	    assignees: string[];
+	    projects: string[];
 	    noEpic: boolean;
 	    offset: number;
 	    limit: number;
@@ -1611,6 +1675,7 @@ export namespace issuerepo {
 	        this.sprintId = source["sprintId"];
 	        this.statuses = source["statuses"];
 	        this.assignees = source["assignees"];
+	        this.projects = source["projects"];
 	        this.noEpic = source["noEpic"];
 	        this.offset = source["offset"];
 	        this.limit = source["limit"];
@@ -1671,6 +1736,7 @@ export namespace issuerepo {
 	    lastError: string;
 	    issueCount: number;
 	    projectTotal: number;
+	    projectTotals: Record<string, number>;
 	
 	    static createFrom(source: any = {}) {
 	        return new SyncState(source);
@@ -1683,6 +1749,7 @@ export namespace issuerepo {
 	        this.lastError = source["lastError"];
 	        this.issueCount = source["issueCount"];
 	        this.projectTotal = source["projectTotal"];
+	        this.projectTotals = source["projectTotals"];
 	    }
 	}
 	export class Tree {
@@ -1728,6 +1795,7 @@ export namespace issuerepo {
 	    types: string[];
 	    statuses: string[];
 	    assignees: string[];
+	    projects: string[];
 	
 	    static createFrom(source: any = {}) {
 	        return new TreeQuery(source);
@@ -1741,6 +1809,7 @@ export namespace issuerepo {
 	        this.types = source["types"];
 	        this.statuses = source["statuses"];
 	        this.assignees = source["assignees"];
+	        this.projects = source["projects"];
 	    }
 	}
 	export class UnpushableEdit {
@@ -2069,6 +2138,25 @@ export namespace main {
 	        this.draft = source["draft"];
 	        this.done = source["done"];
 	        this.total = source["total"];
+	    }
+	}
+
+}
+
+export namespace presets {
+	
+	export class Preset {
+	    name: string;
+	    text: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Preset(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.name = source["name"];
+	        this.text = source["text"];
 	    }
 	}
 

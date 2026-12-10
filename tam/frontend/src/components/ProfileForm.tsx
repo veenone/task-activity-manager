@@ -8,6 +8,7 @@ import { TamProfileFields } from "./profile-form/TamProfileFields";
 import { ConfluenceFieldset } from "./profile-form/ConfluenceFieldset";
 
 export { DETAIL_MINUTES_NOT_A_NUMBER } from "./profile-form/useTamProfileExtras";
+export { EXTRA_PROJECTS_NOT_KEYS } from "../lib/extraProjects";
 
 interface Props {
   // Fires when the profile has been created or updated.

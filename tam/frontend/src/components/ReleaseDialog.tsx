@@ -42,8 +42,11 @@ export function ReleaseDialog({ profileId, release, releases, unfinished, scoped
   const send = useReleaseRelease(profileId, runQuietLock);
   const create = useCreateRelease(profileId, runQuietLock);
   const [made, setMade] = useState<VersionSummary[]>([]);
-  const targets = [...releases, ...made].filter((v) => isOpen(v) && v.id !== release.id);
-  const first = String(defaultCarryOver([...releases, ...made], release.id) || DESCOPE);
+  // Issues are carried to a release of the same project: a fix version of
+  // another project is not one this issue can take (#699).
+  const sameProject = [...releases, ...made].filter((v) => v.project === release.project);
+  const targets = sameProject.filter((v) => isOpen(v) && v.id !== release.id);
+  const first = String(defaultCarryOver(sameProject, release.id) || DESCOPE);
   const [all, setAll] = useState(first);
   const [choices, setChoices] = useState<Record<string, string>>(() => Object.fromEntries(unfinished.map((i) => [i.key, first])));
   const [date, setDate] = useState(today());
@@ -58,7 +61,7 @@ export function ReleaseDialog({ profileId, release, releases, unfinished, scoped
   async function newRelease() {
     const name = await prompt({ title: "New release", placeholder: "Name", submitLabel: "Create release" });
     if (!name?.trim()) return;
-    create.mutate({ name: name.trim(), description: "", startDate: "", releaseDate: "" }, {
+    create.mutate({ name: name.trim(), description: "", startDate: "", releaseDate: "", project: release.project }, {
       onSuccess: (v) => {
         setMade((m) => [...m, { ...v, done: 0, total: 0 }]);
         setEvery(String(v.id));

@@ -5,8 +5,26 @@ import type { TamProfileExtras } from "./useTamProfileExtras";
 // as a requirement, and how long a cached issue detail stays fresh.
 export function TamProfileFields({ x }: { x: TamProfileExtras }) {
   const minutesErrorId = useId();
+  const extraErrorId = useId();
   return (
     <>
+      <label>
+        Extra projects (optional)
+        <input
+          value={x.extraProjects}
+          onChange={(e) => x.setExtraProjects(e.target.value)}
+          placeholder="OPS, WEB"
+          spellCheck={false}
+          aria-invalid={x.extraProjectsError ? true : undefined}
+          aria-describedby={x.extraProjectsError ? extraErrorId : undefined}
+        />
+        {x.extraProjectsError && <span id={extraErrorId} className="field-error">{x.extraProjectsError}</span>}
+        <span className="field-hint">
+          Other Jira projects this profile also covers, separated by commas. A
+          sync reads all of them. Removing a key drops that project's cached
+          issues; drafts and unsent changes are kept.
+        </span>
+      </label>
       <label>
         Requirement issue type (optional)
         <input

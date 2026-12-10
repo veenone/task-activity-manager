@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTokenMove } from "@agile-suite/core";
-import { GetConfluenceConfig, GetProfileSetting, GetSettings, SetConfluenceConfig, SetProfileSetting } from "../../api";
+import { GetConfluenceConfig, GetProfileProjects, GetProfileSetting, GetSettings, SetConfluenceConfig, SetExtraProjects, SetProfileSetting } from "../../api";
 import type { Profile } from "../../api";
 import { readRootPageInput } from "../../lib/confluenceRoot";
+import { EXTRA_PROJECTS_NOT_KEYS, parseExtraProjects } from "../../lib/extraProjects";
 
 // REQUIREMENT_TYPE_KEY is the per-profile setting holding the Jira issue type
 // name TAM syncs as a requirement. It lives in tam.db, not on the shared
@@ -36,6 +37,8 @@ function detailMinutesError(value: string): string {
 export function useTamProfileExtras(profile: Profile | undefined, copyFromId?: string) {
   const [requirementType, setRequirementType] = useState("");
   const [detailMinutes, setDetailMinutes] = useState("");
+  // The profile's other Jira projects as typed, comma separated (#699).
+  const [extraProjects, setExtraProjects] = useState("");
   const [confluenceURL, setConfluenceURL] = useState("");
   const [confluenceSpace, setConfluenceSpace] = useState("");
   const [confluenceRootPageID, setConfluenceRootPageID] = useState("");
@@ -74,6 +77,12 @@ export function useTamProfileExtras(profile: Profile | undefined, copyFromId?: s
         .then((v) => live() && setDetailMinutes(v))
         .catch(() => {
           /* same: blank is the default freshness */
+        }),
+      // The first entry is the profile's own key, which has its own field.
+      GetProfileProjects(id)
+        .then((v) => live() && setExtraProjects((v ?? []).slice(1).join(", ")))
+        .catch(() => {
+          /* none read means none shown */
         }),
     ]), []);
 
@@ -117,7 +126,9 @@ export function useTamProfileExtras(profile: Profile | undefined, copyFromId?: s
   // A Sync against a root page id that is not one answers 404 and offers to
   // create a root nobody needed, so the id is checked where it is typed.
   const rootInput = readRootPageInput(confluenceRootPageID, confluenceURL);
-  const valid = rootInput.error === "" && minutesError === "" && copying === "" && !confluenceMove.blocks;
+  const extraBad = parseExtraProjects(extraProjects).bad;
+  const extraProjectsError = extraBad.length > 0 ? EXTRA_PROJECTS_NOT_KEYS : "";
+  const valid = rootInput.error === "" && minutesError === "" && extraProjectsError === "" && copying === "" && !confluenceMove.blocks;
 
   // copyFrom fills the fields from the profile a new one starts from. The
   // Confluence token stays out of the form: the backend copies it.
@@ -159,6 +170,10 @@ export function useTamProfileExtras(profile: Profile | undefined, copyFromId?: s
   async function saveFor(id: string, isEdit: boolean, demo: boolean) {
     await SetProfileSetting(id, REQUIREMENT_TYPE_KEY, requirementType.trim());
     await SetProfileSetting(id, DETAIL_CACHE_KEY, detailMinutes.trim());
+    // A new profile with no extras has nothing to write.
+    if (isEdit || extraProjects.trim() !== "") {
+      await SetExtraProjects(id, parseExtraProjects(extraProjects).keys);
+    }
     const typedConfluence = confluenceURL.trim() || confluenceSpace.trim() || confluenceRootPageID.trim() || reportsSpace.trim();
     if ((isEdit && confluenceLoaded) || (!demo && typedConfluence) || confluenceToken.trim()) {
       await SetConfluenceConfig(id, {
@@ -181,6 +196,7 @@ export function useTamProfileExtras(profile: Profile | undefined, copyFromId?: s
 
   return {
     requirementType, setRequirementType, detailMinutes, setDetailMinutes, minutesError,
+    extraProjects, setExtraProjects, extraProjectsError,
     confluenceURL, setConfluenceURL, confluenceSpace, setConfluenceSpace,
     confluenceRootPageID, setConfluenceRootPageID, confluenceToken, setConfluenceToken, confluenceLoaded,
     confluenceMove,

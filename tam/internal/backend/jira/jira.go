@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"log"
 	"net/url"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -119,12 +120,24 @@ func (b *Backend) discover(ctx context.Context) fieldIDs {
 }
 
 // SearchIssuesPage runs one page of the scope JQL and maps the rows. The
-// scope is every type the project has except Xray's, so an issue of a type
-// TAM does not model comes back under the project's own name for it.
-func (b *Backend) SearchIssuesPage(ctx context.Context, projectKey, scopeJQL, since string, startAt, maxResults int) ([]backend.Issue, int, error) {
+// scope is every type the projects have except Xray's, so an issue of a type
+// TAM does not model comes back under its project's own name for it. Each row
+// is mapped with the type names of the project it belongs to, and Xray's
+// type names are held back from all the projects together.
+func (b *Backend) SearchIssuesPage(ctx context.Context, projects []string, scopeJQL, since string, startAt, maxResults int) ([]backend.Issue, int, error) {
 	ids := b.discover(ctx)
-	pt := b.typesOrEmpty(ctx, projectKey)
-	jql := buildJQL(projectKey, scopeJQL, since, pt.xray)
+	byProject := make(map[string]projectTypes, len(projects))
+	var xray []string
+	for _, p := range projects {
+		pt := b.typesOrEmpty(ctx, p)
+		byProject[strings.ToUpper(p)] = pt
+		for _, name := range pt.xray {
+			if !slices.Contains(xray, name) {
+				xray = append(xray, name)
+			}
+		}
+	}
+	jql := buildJQL(projects, scopeJQL, since, xray)
 	fields := append(append([]string{}, baseFields...), ids.list()...)
 	// No expand: this is the sync path. expand=changelog costs no second
 	// request; it makes this same response carry every row's full history,
@@ -136,6 +149,10 @@ func (b *Backend) SearchIssuesPage(ctx context.Context, projectKey, scopeJQL, si
 	}
 	issues := make([]backend.Issue, 0, len(page.Issues))
 	for _, raw := range page.Issues {
+		pt, ok := byProject[strings.ToUpper(projectOf(raw.Key))]
+		if !ok {
+			pt = byProject[strings.ToUpper(projects[0])]
+		}
 		issues = append(issues, parseIssue(raw, ids, b.requirementType, pt))
 	}
 	return issues, page.Total, nil

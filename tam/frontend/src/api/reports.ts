@@ -256,3 +256,14 @@ export const ExportSprintReportXLSX = (doc: ReportDocument): Promise<string> =>
   App.ExportSprintReportXLSX(reportout.Document.createFrom(doc));
 export const ExportSprintReportPPTX = (doc: ReportDocument): Promise<string> =>
   App.ExportSprintReportPPTX(reportout.Document.createFrom(doc));
+
+// The generic outputs (#702): any view's document leaves through these. kind
+// names the save dialog and the file ("releases", "sprints",
+// "release-timeline"); Go refuses a kind it does not know. Publishing hangs
+// the page under the profile's reports root.
+export const PublishReportDocument = (profileId: string, doc: ReportDocument): Promise<PublishedPage> =>
+  App.PublishReportDocument(profileId, reportout.Document.createFrom(doc)) as Promise<PublishedPage>;
+export const ExportReportXLSX = (kind: string, doc: ReportDocument): Promise<string> =>
+  App.ExportReportXLSX(kind, reportout.Document.createFrom(doc));
+export const ExportReportPPTX = (kind: string, doc: ReportDocument): Promise<string> =>
+  App.ExportReportPPTX(kind, reportout.Document.createFrom(doc));

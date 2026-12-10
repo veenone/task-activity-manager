@@ -138,7 +138,7 @@ func (a *App) SaveImportTemplate(profileID string) (string, error) {
 		if s, err := a.boards.OpenSprints(a.ctx, p.ID); err == nil {
 			open = s
 		}
-		if t, err := a.repo.ProjectTypes(a.ctx, p.ID); err == nil {
+		if t, err := a.repo.ProjectTypes(a.ctx, p.ID, p.ProjectKey); err == nil {
 			own = t
 		}
 	}

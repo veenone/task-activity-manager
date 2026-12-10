@@ -168,7 +168,7 @@ func (r *Repository) ReplaceSprintIssues(ctx context.Context, profileID string, 
 
 // writeBoardRow inserts or updates one board's row.
 func writeBoardRow(ctx context.Context, tx *sql.Tx, profileID string, b backend.Board, stamp string) error {
-	if _, err := tx.ExecContext(ctx, upsertBoardSQL, profileID, b.ID, b.Name, b.Type, stamp); err != nil {
+	if _, err := tx.ExecContext(ctx, upsertBoardSQL, profileID, b.ID, b.Name, b.Type, stamp, b.ProjectKey); err != nil {
 		return fmt.Errorf("upsert board %d: %w", b.ID, err)
 	}
 	return nil

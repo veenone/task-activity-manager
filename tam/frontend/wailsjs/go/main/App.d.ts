@@ -7,8 +7,10 @@ import {reports} from '../models';
 import {committer} from '../models';
 import {main} from '../models';
 import {ritualrepo} from '../models';
+import {bulkissues} from '../models';
 import {profile} from '../models';
 import {ritualsync} from '../models';
+import {presets} from '../models';
 import {issuerepo} from '../models';
 import {issueexport} from '../models';
 import {releaseexport} from '../models';
@@ -50,7 +52,7 @@ export function CompleteSprint(arg1:string,arg2:number,arg3:number,arg4:string):
 
 export function ComponentIssues(arg1:string,arg2:number):Promise<Array<backend.Issue>>;
 
-export function CreateComponent(arg1:string,arg2:main.ComponentForm):Promise<backend.Component>;
+export function CreateComponent(arg1:string,arg2:string,arg3:main.ComponentForm):Promise<backend.Component>;
 
 export function CreateDashboard(arg1:string,arg2:string,arg3:string,arg4:string):Promise<dashboardrepo.Dashboard>;
 
@@ -59,6 +61,8 @@ export function CreateDoneAgreement(arg1:string,arg2:number,arg3:number):Promise
 export function CreateDraftBoard(arg1:string,arg2:string,arg3:string,arg4:string,arg5:string):Promise<number>;
 
 export function CreateIssue(arg1:string,arg2:backend.IssueDraft):Promise<string>;
+
+export function CreateIssuesBulk(arg1:string,arg2:string,arg3:bulkissues.Batch):Promise<Array<string>>;
 
 export function CreateProfile(arg1:string,arg2:string,arg3:string,arg4:string,arg5:string,arg6:string,arg7:boolean):Promise<profile.Profile>;
 
@@ -70,7 +74,7 @@ export function CreateRitualRoot(arg1:string,arg2:number,arg3:string,arg4:boolea
 
 export function CreateSprint(arg1:string,arg2:number,arg3:string,arg4:string,arg5:string,arg6:string):Promise<main.SprintCreated>;
 
-export function CreateVersion(arg1:string,arg2:string,arg3:string,arg4:string,arg5:string):Promise<backend.Version>;
+export function CreateVersion(arg1:string,arg2:string,arg3:string,arg4:string,arg5:string,arg6:string):Promise<backend.Version>;
 
 export function DeleteComponent(arg1:string,arg2:number,arg3:number):Promise<void>;
 
@@ -81,6 +85,8 @@ export function DeleteProfile(arg1:string):Promise<void>;
 export function DeleteRitualDocument(arg1:string,arg2:number,arg3:number,arg4:string):Promise<void>;
 
 export function DeleteSprint(arg1:string,arg2:number,arg3:number):Promise<void>;
+
+export function DeleteTaskPreset(arg1:string,arg2:string):Promise<Array<presets.Preset>>;
 
 export function DeleteVersion(arg1:string,arg2:number,arg3:number):Promise<void>;
 
@@ -116,6 +122,10 @@ export function ExportProfile(arg1:string):Promise<string>;
 
 export function ExportReleaseContents(arg1:string,arg2:Array<releaseexport.Release>):Promise<string>;
 
+export function ExportReportPPTX(arg1:string,arg2:reportout.Document):Promise<string>;
+
+export function ExportReportXLSX(arg1:string,arg2:reportout.Document):Promise<string>;
+
 export function ExportSprintReportPPTX(arg1:reportout.Document):Promise<string>;
 
 export function ExportSprintReportXLSX(arg1:reportout.Document):Promise<string>;
@@ -130,7 +140,7 @@ export function GetComponents(arg1:string):Promise<Array<backend.Component>>;
 
 export function GetConfluenceConfig(arg1:string):Promise<profile.ConfluenceConfig>;
 
-export function GetCreateFields(arg1:string,arg2:string):Promise<backend.CreateFieldSet>;
+export function GetCreateFields(arg1:string,arg2:string,arg3:string):Promise<backend.CreateFieldSet>;
 
 export function GetDependencyGraph(arg1:string):Promise<issuerepo.DependencyGraph>;
 
@@ -145,6 +155,8 @@ export function GetIssueDetail(arg1:string,arg2:string):Promise<backend.IssueDet
 export function GetLinkTypes(arg1:string):Promise<Array<backend.LinkType>>;
 
 export function GetPermissions(arg1:string):Promise<main.PermissionView>;
+
+export function GetProfileProjects(arg1:string):Promise<Array<string>>;
 
 export function GetProfileSetting(arg1:string,arg2:string):Promise<string>;
 
@@ -202,11 +214,13 @@ export function ListPriorities(arg1:string):Promise<Array<string>>;
 
 export function ListProfiles():Promise<Array<profile.Profile>>;
 
-export function ListProjectTypes(arg1:string):Promise<Array<backend.IssueType>>;
+export function ListProjectTypes(arg1:string,arg2:string):Promise<Array<backend.IssueType>>;
 
 export function ListRitualDocuments(arg1:string,arg2:number,arg3:number):Promise<Array<ritualrepo.Document>>;
 
 export function ListSprints(arg1:string):Promise<Array<issuerepo.SprintRef>>;
+
+export function ListTaskPresets(arg1:string):Promise<Array<presets.Preset>>;
 
 export function ListUnpushableEdits(arg1:string):Promise<Array<issuerepo.UnpushableEdit>>;
 
@@ -227,6 +241,8 @@ export function PendingInSprint(arg1:string,arg2:number):Promise<number>;
 export function PickAttachmentFiles():Promise<Array<string>>;
 
 export function PreviewImport(arg1:string,arg2:boolean):Promise<importfile.Preview>;
+
+export function PublishReportDocument(arg1:string,arg2:reportout.Document):Promise<reportout.Published>;
 
 export function PublishSprintReport(arg1:string,arg2:number,arg3:number,arg4:reportout.Document):Promise<reportout.Published>;
 
@@ -258,6 +274,8 @@ export function SaveImportTemplate(arg1:string):Promise<string>;
 
 export function SaveRitualBody(arg1:string,arg2:number,arg3:number,arg4:string,arg5:string,arg6:number,arg7:string):Promise<ritualrepo.Document>;
 
+export function SaveTaskPreset(arg1:string,arg2:string,arg3:string):Promise<Array<presets.Preset>>;
+
 export function SearchUsers(arg1:string,arg2:string):Promise<Array<backend.User>>;
 
 export function SetColumnLimit(arg1:string,arg2:number,arg3:string,arg4:string):Promise<void>;
@@ -267,6 +285,8 @@ export function SetConfluenceConfig(arg1:string,arg2:profile.ConfluenceConfig,ar
 export function SetDefaultProfile(arg1:string):Promise<void>;
 
 export function SetDoneAgreementTick(arg1:string,arg2:number,arg3:string,arg4:string,arg5:boolean):Promise<void>;
+
+export function SetExtraProjects(arg1:string,arg2:Array<string>):Promise<Array<string>>;
 
 export function SetIssuesCatalog(arg1:string,arg2:Array<string>,arg3:string,arg4:Array<number>,arg5:boolean):Promise<issuerepo.CatalogSetResult>;
 

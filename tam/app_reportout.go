@@ -50,29 +50,10 @@ func (a *App) PublishSprintReport(profileID string, boardID, sprintID int, doc r
 	if err := a.requireRituals(); err != nil {
 		return reportout.Published{}, err
 	}
-	cfg, pages, err := a.confluencePages(p)
-	if err != nil {
-		return reportout.Published{}, err
-	}
-	if err := a.acquire(p.ID, "report"); err != nil {
-		return reportout.Published{}, err
-	}
-	defer a.release(p.ID)
-
-	space, parent := reportDestination(cfg, a.sprintPageID(p.ID, boardID, sprintID, cfg.RootPageID))
-	published, err := reportout.Publish(a.ctx, pages, space, parent, doc)
-	if err != nil {
-		log.Printf("tam: publishing the report for sprint %d on board %d for %s failed: %v", sprintID, boardID, p.Name, err)
-		return reportout.Published{}, err
-	}
-	log.Printf("tam: report for sprint %d on board %d for %s published to page %s (%s)", sprintID, boardID, p.Name, published.PageID, published.Title)
-	if published.Warning != "" {
-		// The page was written, so this is not the error return. It is logged
-		// as well as answered because a chart Confluence refused is the kind
-		// of thing a user reports a week later.
-		log.Printf("tam: the report page %s is missing a chart: %s", published.PageID, published.Warning)
-	}
-	return published, nil
+	what := fmt.Sprintf("the report for sprint %d on board %d", sprintID, boardID)
+	return a.publishDocument(p, doc, what, func(cfg profile.ConfluenceConfig) string {
+		return a.sprintPageID(p.ID, boardID, sprintID, cfg.RootPageID)
+	})
 }
 
 // reportDestination is the space a report is published to and the page it
@@ -152,21 +133,13 @@ func (a *App) sprintPageID(profileID string, boardID, sprintID int, rootID strin
 // says and answers with the path, the convention ExportDiagnostics set. A
 // cancelled dialog answers with an empty path and no error.
 func (a *App) ExportSprintReportXLSX(doc reportout.Document) (string, error) {
-	data, err := reportout.XLSX(doc)
-	if err != nil {
-		return "", err
-	}
-	return a.writeExport(sprintReportExport, doc.Title, "xlsx", data)
+	return a.ExportReportXLSX("sprint-report", doc)
 }
 
 // ExportSprintReportPPTX writes the report as a deck where the user says and
 // answers with the path, empty when the dialog was cancelled.
 func (a *App) ExportSprintReportPPTX(doc reportout.Document) (string, error) {
-	data, err := reportout.PPTX(doc)
-	if err != nil {
-		return "", err
-	}
-	return a.writeExport(sprintReportExport, doc.Title, "pptx", data)
+	return a.ExportReportPPTX("sprint-report", doc)
 }
 
 // writeExport asks the user where the export goes and writes it there,

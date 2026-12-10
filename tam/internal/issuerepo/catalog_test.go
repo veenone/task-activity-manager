@@ -47,20 +47,6 @@ func TestReplaceVersionsKeepsDrafts(t *testing.T) {
 	}
 }
 
-func TestReplaceVersionsDropsAnotherProjectsSyncedRows(t *testing.T) {
-	r := newRepo(t)
-	ctx := context.Background()
-	if err := r.ReplaceVersions(ctx, "p1", "A", []backend.Version{{ID: 1, Project: "A", Name: "a1"}}); err != nil {
-		t.Fatal(err)
-	}
-	if err := r.ReplaceVersions(ctx, "p1", "B", []backend.Version{{ID: 2, Project: "B", Name: "b1"}}); err != nil {
-		t.Fatal(err)
-	}
-	if got, _ := r.Versions(ctx, "p1", "A"); len(got) != 0 {
-		t.Fatalf("project A still lists %+v after a sync of B", got)
-	}
-}
-
 func TestReplaceVersionsWithNoneEmptiesSyncedRows(t *testing.T) {
 	r := newRepo(t)
 	ctx := context.Background()

@@ -13,7 +13,6 @@ import (
 	corejira "agile-suite/core/jira"
 	"agile-suite/core/profile"
 	"agile-suite/tam/internal/backend"
-	demobackend "agile-suite/tam/internal/backend/demo"
 	jirabackend "agile-suite/tam/internal/backend/jira"
 	"agile-suite/tam/internal/issuerepo"
 	"agile-suite/tam/internal/suiteprofiles"
@@ -97,7 +96,11 @@ func (a *App) backendFor(p profile.Profile) (backend.IssueBackend, error) {
 	}()
 	var b backend.IssueBackend
 	if suiteprofiles.IsDemoURL(p.JiraURL) {
-		b = demobackend.New(p.ProjectKey)
+		demo, err := a.demoBackend(p)
+		if err != nil {
+			return nil, err
+		}
+		b = demo
 	} else {
 		token, err := a.creds.Load(p.ID)
 		if err != nil {
@@ -213,9 +216,10 @@ func (a *App) SyncIssues(profileID string, full bool) (syncer.Summary, error) {
 		log.Printf("tam: %s could not build the backend for %s: %v", kind, p.Name, err)
 		return syncer.Summary{}, err
 	}
-	eng := syncer.New(b, a.repo)
-	eng.Boards = a.boards
-	eng.AllProjectBoards = a.allProjectBoards(p.ID)
+	eng, err := a.syncEngine(p, b)
+	if err != nil {
+		return syncer.Summary{}, err
+	}
 	sum, err := eng.Sync(a.ctx, p.ID, p.ProjectKey, p.ScopeJQL, full, a.emitProgress)
 	if sum.Boards != nil {
 		sum.Boards.EnsureDropped()

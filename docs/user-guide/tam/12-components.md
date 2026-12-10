@@ -14,6 +14,8 @@ An entry with a change waiting for Commit says so: **Deleting on Commit** or **E
 
 ## Creating and editing
 
+When the profile covers several projects, the list holds every project's components, a **Project** control narrows it to one, and **New component** also asks which project the component belongs to.
+
 **New component** asks for a name, an optional description, a lead and a default assignee. The lead is picked the way an assignee is: type part of a name and choose from the people Jira knows, or from the cached list when Jira cannot be reached. The default assignee is one of Jira's four: **Project default**, **Component lead**, **Project lead** or **Unassigned**.
 
 ![The New component dialog](images/components-02-form.png)

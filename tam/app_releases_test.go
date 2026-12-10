@@ -67,7 +67,7 @@ func TestVersionIssuesListsTheReleasesIssues(t *testing.T) {
 // the rule draft sprints follow.
 func TestADraftReleaseEditAndDeleteAreNotGated(t *testing.T) {
 	a, id := seedReleaseApp(t, nil)
-	draft, err := a.CreateVersion(id, "v2.0", "", "", "")
+	draft, err := a.CreateVersion(id, "", "v2.0", "", "", "")
 	if err != nil {
 		t.Fatal(err)
 	}

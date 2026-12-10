@@ -11,7 +11,7 @@ import (
 // linksOf finds key's links in a full search page, as the sync stores them.
 func linksOf(t *testing.T, b *demobackend.Backend, key string) []backend.Link {
 	t.Helper()
-	page, _, err := b.SearchIssuesPage(context.Background(), "DEMO", "", "", 0, 1000)
+	page, _, err := b.SearchIssuesPage(context.Background(), []string{"DEMO"}, "", "", 0, 1000)
 	if err != nil {
 		t.Fatalf("search: %v", err)
 	}

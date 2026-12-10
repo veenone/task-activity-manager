@@ -58,8 +58,8 @@ export function ComponentIssues(arg1, arg2) {
   return window['go']['main']['App']['ComponentIssues'](arg1, arg2);
 }
 
-export function CreateComponent(arg1, arg2) {
-  return window['go']['main']['App']['CreateComponent'](arg1, arg2);
+export function CreateComponent(arg1, arg2, arg3) {
+  return window['go']['main']['App']['CreateComponent'](arg1, arg2, arg3);
 }
 
 export function CreateDashboard(arg1, arg2, arg3, arg4) {
@@ -76,6 +76,10 @@ export function CreateDraftBoard(arg1, arg2, arg3, arg4, arg5) {
 
 export function CreateIssue(arg1, arg2) {
   return window['go']['main']['App']['CreateIssue'](arg1, arg2);
+}
+
+export function CreateIssuesBulk(arg1, arg2, arg3) {
+  return window['go']['main']['App']['CreateIssuesBulk'](arg1, arg2, arg3);
 }
 
 export function CreateProfile(arg1, arg2, arg3, arg4, arg5, arg6, arg7) {
@@ -98,8 +102,8 @@ export function CreateSprint(arg1, arg2, arg3, arg4, arg5, arg6) {
   return window['go']['main']['App']['CreateSprint'](arg1, arg2, arg3, arg4, arg5, arg6);
 }
 
-export function CreateVersion(arg1, arg2, arg3, arg4, arg5) {
-  return window['go']['main']['App']['CreateVersion'](arg1, arg2, arg3, arg4, arg5);
+export function CreateVersion(arg1, arg2, arg3, arg4, arg5, arg6) {
+  return window['go']['main']['App']['CreateVersion'](arg1, arg2, arg3, arg4, arg5, arg6);
 }
 
 export function DeleteComponent(arg1, arg2, arg3) {
@@ -120,6 +124,10 @@ export function DeleteRitualDocument(arg1, arg2, arg3, arg4) {
 
 export function DeleteSprint(arg1, arg2, arg3) {
   return window['go']['main']['App']['DeleteSprint'](arg1, arg2, arg3);
+}
+
+export function DeleteTaskPreset(arg1, arg2) {
+  return window['go']['main']['App']['DeleteTaskPreset'](arg1, arg2);
 }
 
 export function DeleteVersion(arg1, arg2, arg3) {
@@ -190,6 +198,14 @@ export function ExportReleaseContents(arg1, arg2) {
   return window['go']['main']['App']['ExportReleaseContents'](arg1, arg2);
 }
 
+export function ExportReportPPTX(arg1, arg2) {
+  return window['go']['main']['App']['ExportReportPPTX'](arg1, arg2);
+}
+
+export function ExportReportXLSX(arg1, arg2) {
+  return window['go']['main']['App']['ExportReportXLSX'](arg1, arg2);
+}
+
 export function ExportSprintReportPPTX(arg1) {
   return window['go']['main']['App']['ExportSprintReportPPTX'](arg1);
 }
@@ -218,8 +234,8 @@ export function GetConfluenceConfig(arg1) {
   return window['go']['main']['App']['GetConfluenceConfig'](arg1);
 }
 
-export function GetCreateFields(arg1, arg2) {
-  return window['go']['main']['App']['GetCreateFields'](arg1, arg2);
+export function GetCreateFields(arg1, arg2, arg3) {
+  return window['go']['main']['App']['GetCreateFields'](arg1, arg2, arg3);
 }
 
 export function GetDependencyGraph(arg1) {
@@ -248,6 +264,10 @@ export function GetLinkTypes(arg1) {
 
 export function GetPermissions(arg1) {
   return window['go']['main']['App']['GetPermissions'](arg1);
+}
+
+export function GetProfileProjects(arg1) {
+  return window['go']['main']['App']['GetProfileProjects'](arg1);
 }
 
 export function GetProfileSetting(arg1, arg2) {
@@ -362,8 +382,8 @@ export function ListProfiles() {
   return window['go']['main']['App']['ListProfiles']();
 }
 
-export function ListProjectTypes(arg1) {
-  return window['go']['main']['App']['ListProjectTypes'](arg1);
+export function ListProjectTypes(arg1, arg2) {
+  return window['go']['main']['App']['ListProjectTypes'](arg1, arg2);
 }
 
 export function ListRitualDocuments(arg1, arg2, arg3) {
@@ -372,6 +392,10 @@ export function ListRitualDocuments(arg1, arg2, arg3) {
 
 export function ListSprints(arg1) {
   return window['go']['main']['App']['ListSprints'](arg1);
+}
+
+export function ListTaskPresets(arg1) {
+  return window['go']['main']['App']['ListTaskPresets'](arg1);
 }
 
 export function ListUnpushableEdits(arg1) {
@@ -412,6 +436,10 @@ export function PickAttachmentFiles() {
 
 export function PreviewImport(arg1, arg2) {
   return window['go']['main']['App']['PreviewImport'](arg1, arg2);
+}
+
+export function PublishReportDocument(arg1, arg2) {
+  return window['go']['main']['App']['PublishReportDocument'](arg1, arg2);
 }
 
 export function PublishSprintReport(arg1, arg2, arg3, arg4) {
@@ -474,6 +502,10 @@ export function SaveRitualBody(arg1, arg2, arg3, arg4, arg5, arg6, arg7) {
   return window['go']['main']['App']['SaveRitualBody'](arg1, arg2, arg3, arg4, arg5, arg6, arg7);
 }
 
+export function SaveTaskPreset(arg1, arg2, arg3) {
+  return window['go']['main']['App']['SaveTaskPreset'](arg1, arg2, arg3);
+}
+
 export function SearchUsers(arg1, arg2) {
   return window['go']['main']['App']['SearchUsers'](arg1, arg2);
 }
@@ -492,6 +524,10 @@ export function SetDefaultProfile(arg1) {
 
 export function SetDoneAgreementTick(arg1, arg2, arg3, arg4, arg5) {
   return window['go']['main']['App']['SetDoneAgreementTick'](arg1, arg2, arg3, arg4, arg5);
+}
+
+export function SetExtraProjects(arg1, arg2) {
+  return window['go']['main']['App']['SetExtraProjects'](arg1, arg2);
 }
 
 export function SetIssuesCatalog(arg1, arg2, arg3, arg4, arg5) {

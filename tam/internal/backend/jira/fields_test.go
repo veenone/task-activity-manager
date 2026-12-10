@@ -62,15 +62,15 @@ func TestBuildJQLExcludesRatherThanEnumerates(t *testing.T) {
 	// project gains tomorrow is in it without TAM being taught the name,
 	// which is the whole difference from the enumerated list that fetched
 	// 38 issues of 2,943 (#68).
-	if got := buildJQL("PLAT", "", "", nil); got != `project = "PLAT" ORDER BY key ASC` {
+	if got := buildJQL([]string{"PLAT"}, "", "", nil); got != `project = "PLAT" ORDER BY key ASC` {
 		t.Errorf("bare jql = %s", got)
 	}
-	got := buildJQL("PLAT", " labels = promo ", "2026-09-05T10:42:00Z", []string{"Test", "Test Set"})
+	got := buildJQL([]string{"PLAT"}, " labels = promo ", "2026-09-05T10:42:00Z", []string{"Test", "Test Set"})
 	want := `project = "PLAT" AND issuetype not in ("Test", "Test Set") AND (labels = promo) AND updated >= "2026-09-05 09:42" ORDER BY key ASC`
 	if got != want {
 		t.Errorf("jql = %s, want %s", got, want)
 	}
-	if got := buildJQL("PLAT", "", "not a time", nil); got != `project = "PLAT" ORDER BY key ASC` {
+	if got := buildJQL([]string{"PLAT"}, "", "not a time", nil); got != `project = "PLAT" ORDER BY key ASC` {
 		t.Errorf("an unparseable since is dropped: %s", got)
 	}
 }
