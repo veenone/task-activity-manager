@@ -2,39 +2,39 @@ import { useState } from "react";
 import { useProfile } from "../contexts/ProfileContext";
 import { EmptyState, LoadError, useViewState } from "@agile-suite/core";
 import { ExportDashboard, errMsg } from "../api";
-import type { Bucket } from "../api";
-import { DuplicatesCard } from "./DuplicatesCard";
 import { useFilterLists } from "./dashboard/useFilterLists";
+import { DashboardFilters } from "./dashboard/DashboardFilters";
+import { HeadlineTiles } from "./dashboard/HeadlineTiles";
+import { DashboardSections } from "./dashboard/DashboardSections";
+import type { DashboardTarget } from "./dashboard/targets";
 import { useStatistics } from "../queries/statistics";
 
+export type { DashboardTarget } from "./dashboard/targets";
+
 interface Props {
-  onOpenDuplicates?: () => void;
+  // onOpen opens the list behind a tile or panel.
+  onOpen?: (target: DashboardTarget) => void;
 }
 
 // Dashboard renders the per-profile statistics view (FR-9), computed entirely
 // from the local store. It recomputes whenever the profile changes or a sync /
 // commit invalidates the stats query, so the numbers track the cache without a
 // Jira call. Optional Folder / Component / Status filters narrow every panel to
-// the matching subset of Tests (RND_P_4TFINT_05-228).
-export function Dashboard({ onOpenDuplicates }: Props) {
+// the matching subset of Tests (RND_P_4TFINT_05-228). The headline figures come
+// first, then the panels grouped by question (#705), each drawn through core's
+// G2 chart wrapper.
+export function Dashboard({ onOpen = () => {} }: Props) {
   const { activeId: profileId } = useProfile();
   // XLSX export state (RND_P_4TFINT_05): mirror TraceabilityTabs' notice pattern.
   const [exporting, setExporting] = useState(false);
   const [exportNotice, setExportNotice] = useState("");
   const [exportErr, setExportErr] = useState("");
 
-  // Filter selections + their option lists, loaded from existing bindings.
+  // Filter selections, kept per profile by useViewState, and their options.
   const [folder, setFolder] = useViewState(profileId, "dashboard", "folder", "");
   const [component, setComponent] = useViewState(profileId, "dashboard", "component", "");
   const [status, setStatus] = useViewState(profileId, "dashboard", "status", "");
-  // The option lists load when the profile changes. Selections are preserved
-  // via useViewState (keyed by profileId) so no explicit reset is needed here.
-  const {
-    folders: folderOptions,
-    components: componentOptions,
-    statuses: statusOptions,
-    loadError: listError,
-  } = useFilterLists(profileId);
+  const lists = useFilterLists(profileId);
   const hasFilter = folder !== "" || component !== "" || status !== "";
 
   const statsQuery = useStatistics(profileId, folder, component, status);
@@ -59,61 +59,18 @@ export function Dashboard({ onOpenDuplicates }: Props) {
   }
 
   const filterBar = (
-    <div className="dashboard-filters" data-tour="dashboard-tools">
-      <select
-        className="dashboard-filter"
-        value={folder}
-        onChange={(e) => setFolder(e.target.value)}
-        title="Limit the dashboard to one Test Repository folder and its subfolders"
-      >
-        <option value="">All folders</option>
-        {folderOptions.map((f) => (
-          <option key={f.id} value={f.id}>
-            {f.id}
-          </option>
-        ))}
-      </select>
-      <select
-        className="dashboard-filter"
-        value={component}
-        onChange={(e) => setComponent(e.target.value)}
-        title="Limit the dashboard to a component"
-      >
-        <option value="">All components</option>
-        {componentOptions.map((c) => (
-          <option key={c.label} value={c.label}>
-            {c.label}
-          </option>
-        ))}
-      </select>
-      <select
-        className="dashboard-filter"
-        value={status}
-        onChange={(e) => setStatus(e.target.value)}
-        title="Limit the dashboard to a status"
-      >
-        <option value="">All statuses</option>
-        {statusOptions.map((s) => (
-          <option key={s} value={s}>
-            {s}
-          </option>
-        ))}
-      </select>
-      {hasFilter && (
-        <button
-          className="btn btn-ghost"
-          onClick={() => {
-            setFolder("");
-            setComponent("");
-            setStatus("");
-          }}
-          title="Clear all dashboard filters"
-        >
-          Clear
-        </button>
-      )}
-      {listError && <span className="error-text" role="alert">{listError}</span>}
-    </div>
+    <DashboardFilters
+      folder={folder}
+      component={component}
+      status={status}
+      setFolder={setFolder}
+      setComponent={setComponent}
+      setStatus={setStatus}
+      folders={lists.folders}
+      components={lists.components}
+      statuses={lists.statuses}
+      listError={lists.loadError}
+    />
   );
 
   // The error keeps the filter bar, since a filter may be what failed (#532).
@@ -167,201 +124,12 @@ export function Dashboard({ onOpenDuplicates }: Props) {
       </div>
       {exportErr && <p className="error-text">{exportErr}</p>}
       {exportNotice && <p className="muted">{exportNotice}</p>}
-      <DuplicatesCard
-        onOpen={() => onOpenDuplicates?.()}
-      />
-      <div className="stat-tiles">
-        <Tile label="Total tests" value={stats.total.toLocaleString()} />
-        <Tile
-          label="Pending changes"
-          value={stats.pendingChanges.toLocaleString()}
-          accent={stats.pendingChanges > 0}
-        />
-        <Tile label="Statuses" value={String(stats.byStatus.length)} />
-        <Tile label="Distinct labels" value={String(stats.byLabel.length)} />
-      </div>
-
-      <div className="stat-grid">
-        <BarPanel title="By status" buckets={stats.byStatus} />
-        <BarPanel title="By priority" buckets={stats.byPriority} />
-        <BarPanel
-          title="By folder (top-level)"
-          buckets={stats.byFolder}
-          empty="No folders synced."
-        />
-        <BarPanel
-          title="Top labels"
-          buckets={stats.byLabel}
-          empty="No labels in use."
-        />
-        <BarPanel
-          title="By component"
-          buckets={stats.byComponent}
-          empty="No components synced."
-        />
-        <BarPanel
-          title="By requirement"
-          buckets={stats.byRequirement}
-          empty="No requirements synced."
-        />
-      </div>
-
-      <div className="stat-grid">
-        {(stats.testSets > 0 ||
-        stats.testPlans > 0 ||
-        stats.testExecutions > 0) && (
-        <div className="stat-panel">
-          <h4>Test Sets &amp; Plans</h4>
-          <ul className="container-stat-list">
-            <li>
-              <span>Test Sets</span>
-              <span>
-                {stats.testSets} ·{" "}
-                {stats.testsInSet.toLocaleString()} of{" "}
-                {stats.total.toLocaleString()} tests covered
-              </span>
-            </li>
-            <li>
-              <span>Test Plans</span>
-              <span>
-                {stats.testPlans} ·{" "}
-                {stats.testsInPlan.toLocaleString()} tests covered
-              </span>
-            </li>
-            <li>
-              <span>Test Executions</span>
-              <span>
-                {stats.testExecutions} ·{" "}
-                {stats.executedTests.toLocaleString()} tests executed
-              </span>
-            </li>
-          </ul>
-        </div>
-      )}
-
-      {stats.byRunStatus.length > 0 && (
-        <BarPanel
-          title="Execution coverage"
-          subtitle={`${stats.executedTests.toLocaleString()} of ${stats.total.toLocaleString()} tests in an execution`}
-          buckets={stats.byRunStatus}
-          runColors
-        />
-      )}
-
-      {stats.byCoverage.length > 0 && (
-        <BarPanel
-          title="Requirement coverage"
-          subtitle={`${stats.byCoverage
-            .reduce((n, b) => n + b.count, 0)
-            .toLocaleString()} requirements`}
-          buckets={stats.byCoverage}
-          covColors
-        />
-      )}
-
-        <div className="dashboard-trend-span">
-          <TrendPanel buckets={stats.updatedTrend} />
-        </div>
-      </div>
-
+      <HeadlineTiles stats={stats} onOpen={onOpen} />
+      <DashboardSections stats={stats} onOpen={onOpen} />
       <p className="muted dashboard-note">
-        Computed from the local cache. Execution coverage and Test Set / Plan
+        Computed from the local cache. Execution results and Test Set / Plan
         stats appear once executions are synced.
       </p>
-    </div>
-  );
-}
-
-function Tile({
-  label,
-  value,
-  accent,
-}: {
-  label: string;
-  value: string;
-  accent?: boolean;
-}) {
-  return (
-    <div className={`stat-tile${accent ? " stat-tile-accent" : ""}`}>
-      <div className="stat-tile-value">{value}</div>
-      <div className="stat-tile-label">{label}</div>
-    </div>
-  );
-}
-
-function BarPanel({
-  title,
-  subtitle,
-  buckets,
-  empty,
-  runColors,
-  covColors,
-}: {
-  title: string;
-  subtitle?: string;
-  buckets: Bucket[];
-  empty?: string;
-  runColors?: boolean;
-  covColors?: boolean;
-}) {
-  const max = buckets.reduce((m, b) => Math.max(m, b.count), 0) || 1;
-  const fillClass = (label: string) => {
-    if (runColors) return `stat-bar-fill run-${label.toLowerCase()}`;
-    if (covColors) return `stat-bar-fill cov-${label.toLowerCase()}`;
-    return "stat-bar-fill";
-  };
-  return (
-    <div className="stat-panel">
-      <h4>
-        {title}
-        {subtitle && <span className="stat-panel-sub">{subtitle}</span>}
-      </h4>
-      {buckets.length === 0 ? (
-        <p className="muted">{empty ?? "No data."}</p>
-      ) : (
-        <ul className="stat-bars">
-          {buckets.map((b) => (
-            <li key={b.label} className="stat-bar-row">
-              <span className="stat-bar-label" title={b.label}>
-                {b.label}
-              </span>
-              <span className="stat-bar-track">
-                <span
-                  className={fillClass(b.label)}
-                  style={{ width: `${(b.count / max) * 100}%` }}
-                />
-              </span>
-              <span className="stat-bar-count">{b.count.toLocaleString()}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
-}
-
-function TrendPanel({ buckets }: { buckets: Bucket[] }) {
-  const max = buckets.reduce((m, b) => Math.max(m, b.count), 0) || 1;
-  return (
-    <div className="stat-panel stat-trend-panel">
-      <h4>Recently updated (by month)</h4>
-      {buckets.length === 0 ? (
-        <p className="muted">No update timestamps available.</p>
-      ) : (
-        <div className="stat-trend">
-          {buckets.map((b) => (
-            <div key={b.label} className="stat-trend-col" title={`${b.count}`}>
-              <div className="stat-trend-bar-wrap">
-                <div
-                  className="stat-trend-bar"
-                  style={{ height: `${(b.count / max) * 100}%` }}
-                />
-              </div>
-              <div className="stat-trend-x">{b.label.slice(2)}</div>
-            </div>
-          ))}
-        </div>
-      )}
     </div>
   );
 }

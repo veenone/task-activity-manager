@@ -1582,11 +1582,12 @@ Execution.*
 
 ## 14. Dashboard
 
-The **Dashboard** tab summarizes the cached project from the local cache: total
-tests, pending changes, and breakdowns by status, priority, folder, label,
-component, and **requirement**, plus execution coverage, requirement coverage,
-a **By requirement** chart beside By component, Test Set / Plan /
-Execution counts, a duplicates card, and a recently-updated trend. Filter the
+The **Dashboard** tab summarizes the cached project from the local cache. It
+opens with four figures (tests, executed, requirements passed, pending changes),
+then groups its charts under **Progress** (execution results, tests updated per
+month), **Quality** (status, priority, labels, duplicates) and **Coverage**
+(requirement coverage, tests per requirement, folders, components, Test Set /
+Plan / Execution counts). Every tile and panel opens the list behind it. Filter the
 whole dashboard by **folder**, **component**, and **status** to scope every card
 to a slice of the project. **Refresh** recomputes it from the cache without a
 sync, and **Export XLSX** writes a workbook with a summary sheet plus one sheet
