@@ -23,8 +23,8 @@ A trailing `keepToken bool` argument on each binding, never stored. The form sen
 
 ## Forms
 
-`hostChanged` in `frontend/core/src/components/profile/profileValidation.ts` mirrors the Go rule and has the same test table. `useProfileForm` exposes `offerKeep`, `keepToken` and `setKeepToken`; the token field shows a note and Save waits while the URL has moved and neither a token nor the option is given. `KeepTokenOption` is the checkbox, shared by TAM's and XTM's Confluence and XTM's bug tracker fields and PIE's own form. The copy form shows it when the copy leaves its source's host. A token typed together with the option is not sent: the option wins.
+`hostChanged` in `frontend/core/src/components/profile/profileValidation.ts` mirrors the Go rule and has the same test table. `useProfileForm` exposes `offerKeep`, `keepToken` and `setKeepToken`; the token field shows a note and Save waits while the URL has moved and neither a token nor the option is given. `KeepTokenOption` is the checkbox, shared by TAM's and XTM's Confluence and XTM's bug tracker fields and PIE's own form. The copy form shows it when the copy leaves its source's host.
 
 ## Not covered
 
-A real Jira or Confluence was not contacted. `SharedConnections` in PIE copies a TAM or XTM profile's URL with it and does not change.
+A real Jira or Confluence was not contacted.
