@@ -18,6 +18,8 @@ A row with a change waiting for Commit says so next to its status: **Releasing o
 
 **New release** asks for a name, an optional description, and optional start and release dates. The release is a draft: every release picker in TAM offers it at once, so you can put issues in it before Commit creates it in Jira. Commit creates it first, then sends the issue changes that name it.
 
+When the profile covers several projects, the table lists every project's releases and a **Project** control above it narrows to one. **New release** asks which project the release belongs to. Issues are carried over only to a release of the same project.
+
 **Edit** changes the same four fields. On a draft it rewrites the draft. On a release Jira holds it is a pending change, and the table shows the new values straight away.
 
 Two releases of one project cannot share a name, and a release cannot end before it starts; TAM refuses both before anything is queued.

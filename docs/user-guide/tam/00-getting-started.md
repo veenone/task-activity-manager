@@ -30,6 +30,7 @@ The stored token is reused only while the copy points at the same Jira server, m
 The rest are optional:
 
 - **Scope JQL** narrows what syncs, for example `labels = team-a`. Anything the clause excludes never reaches the cache.
+- **Extra projects** lists other Jira project keys this profile also covers, separated by commas, for example `OPS, WEB`. A sync then reads all of them: issues, issue types, releases, components, boards and permissions are kept per project. Removing a key drops that project's cached issues, releases and components, but keeps your drafts and any change you have not committed. A key that is not letters, digits and underscores starting with a letter stops the profile from saving. The other views are unchanged for a profile with no extra projects.
 - **Requirement issue type** is the Jira issue type TAM treats as a requirement. Blank means `Requirement`. Changing it makes the next sync pull everything again.
 - **Issue detail freshness (minutes)** is how long a cached issue detail is used before TAM asks Jira for it again. Blank means 10 minutes. **0** keeps details cached until you press Refresh, which is what to set if you work with no connection.
 - **Confluence Rituals** and **Reports root page** are for the [Rituals](08-rituals.md) and [Reports](06-reports.md) views. Both can be added later.

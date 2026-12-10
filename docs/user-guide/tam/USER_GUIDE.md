@@ -143,6 +143,11 @@ The rest are optional:
 
 - **Scope JQL** narrows what syncs, for example `labels = team-a`. Anything the
   clause excludes never reaches the cache.
+- **Extra projects** lists other Jira project keys this profile also covers,
+  separated by commas, for example `OPS, WEB`. A sync then reads all of them:
+  issues, issue types, releases, components, boards and permissions are kept per
+  project. Removing a key drops that project's cached issues, releases and
+  components, but keeps your drafts and any change you have not committed.
 - **Requirement issue type** is the Jira issue type TAM treats as a
   requirement. Blank means `Requirement`. Changing it makes the next sync pull
   everything again.
