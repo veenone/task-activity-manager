@@ -6,29 +6,28 @@ The Dashboard summarises the project from your local cache: how many tests you h
 
 ## Read the dashboard
 
-The top row repeats the [Duplicates](04-duplicates.md) tiles. **Open Duplicates →** switches to that view.
+The top row has the four figures to check first. Each tile opens the list behind it:
 
-The next row has four tiles:
+| Tile | Meaning | Opens |
+|---|---|---|
+| Tests | Tests in the cache, or the tests matching the filters | Browse, all tests |
+| Executed | Tests in at least one Test Execution, and the share of all tests | Containers |
+| Requirements passed | Requirements whose tests passed, of all requirements. Hidden when no requirements are synced | Requirements |
+| Pending changes | Edits not committed yet. The tile is highlighted when there are any | The pending changes dialog |
 
-| Tile | Meaning |
-|---|---|
-| Total tests | Tests in the cache, or the tests matching the filters |
-| Pending changes | Edits not committed yet. The tile is highlighted when there are any |
-| Statuses | Distinct workflow statuses in use |
-| Distinct labels | Distinct labels in use |
+Below the tiles the charts are grouped by the question they answer:
 
-Below them, bar charts break the tests down **By status**, **By priority**, **By folder (top-level)**, **Top labels**, **By component** and **By requirement**.
+- **Progress**: **Execution results** counts runs by result, and **Updated by month** counts the tests changed each month.
+- **Quality**: **By status**, **By priority**, **Top labels**, and the [Duplicates](04-duplicates.md) card.
+- **Coverage**: **Requirement coverage** (passed, failed, not run, uncovered), **Tests per requirement**, **By folder (top-level)**, **By component**, and **Test Sets & Plans**, which counts the containers and the tests they cover.
 
-Further down:
-
-- **Test Sets & Plans** counts the containers and how many tests they cover.
-- **Execution coverage** shows the latest result of every test that has run.
-- **Requirement coverage** shows how many requirements passed, failed or have not run.
-- **Recently updated (by month)** shows how many tests changed each month.
+Each panel has a link on the right to the list it summarises, such as **Open tests**, **Open folders** or **Open gap analysis**.
 
 ![Execution and requirement coverage](images/dashboard-03-panels.png)
 
-The execution and container panels only appear once executions are synced.
+Hover over a bar, or Tab to a chart, to read its name and count. Left and Right move to the next bar. Run results and coverage are coloured, but every bar is also named and its count written beside it.
+
+The execution panel and Test Sets & Plans only fill in once executions are synced.
 
 ## Filter the dashboard
 
@@ -52,4 +51,4 @@ The three lists at the top left limit every chart to part of the project:
 - **"No tests cached yet."** Run a sync.
 - **"No tests match the current filter."** Clear one or more filters.
 - **An error with Retry.** The statistics could not be computed. The filters stay on screen, so you can change one and press **Retry**.
-- **No execution panels.** Sync the executions from [Containers](09-containers.md).
+- **"No executions synced."** Sync the executions from [Containers](09-containers.md).

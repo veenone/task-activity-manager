@@ -28,7 +28,7 @@ func improvementRows() [][]string {
 func TestImportTakesATypeTheProjectOffers(t *testing.T) {
 	repo := newRepo(t)
 	ctx := context.Background()
-	if err := repo.PutProjectTypes(ctx, "p1", []backend.IssueType{
+	if err := repo.PutProjectTypes(ctx, "p1", "PLAT", []backend.IssueType{
 		{ID: "1", Name: "Task", Logical: backend.TypeTask},
 		{ID: "4", Name: "Improvement"},
 	}); err != nil {
@@ -59,7 +59,7 @@ func TestImportTakesATypeTheProjectOffers(t *testing.T) {
 func TestImportStillRefusesATypeTheProjectDoesNotOffer(t *testing.T) {
 	repo := newRepo(t)
 	ctx := context.Background()
-	if err := repo.PutProjectTypes(ctx, "p1", []backend.IssueType{
+	if err := repo.PutProjectTypes(ctx, "p1", "PLAT", []backend.IssueType{
 		{ID: "1", Name: "Task", Logical: backend.TypeTask},
 		{ID: "4", Name: "Improvement"},
 	}); err != nil {

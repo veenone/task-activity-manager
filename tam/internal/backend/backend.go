@@ -123,6 +123,10 @@ type Issue struct {
 // the form rendered as text, keyed by Jira field id; the backend sends each
 // as a string, or as {"name": value} when the field takes an option.
 type IssueDraft struct {
+	// Project is the project the issue is created in. Empty, which a draft
+	// journaled before a profile could cover several projects has, is the
+	// profile's own project.
+	Project     string   `json:"project,omitempty"`
 	Type        string   `json:"type"`
 	Summary     string   `json:"summary"`
 	Description string   `json:"description"`
@@ -510,11 +514,11 @@ type BoardBackend interface {
 	BoardSprints(ctx context.Context, boardID int) ([]Sprint, error)
 	// BoardIssueKeys lists the keys the board holds, for one sprint when
 	// sprintID is set and for the whole board when it is empty, narrowed to
-	// projectKey. A board's filter is not bounded by a project, so without
+	// the projects given. A board's filter is not bounded by a project, so without
 	// that narrowing a board can answer with tens of thousands of keys of
 	// which only the synced project's are usable. It reads Jira's Agile API
 	// and never writes.
-	BoardIssueKeys(ctx context.Context, boardID int, sprintID, projectKey string) ([]string, error)
+	BoardIssueKeys(ctx context.Context, boardID int, sprintID string, projects ...string) ([]string, error)
 	// RankIssue ranks key immediately before or after neighbourKey. Jira's
 	// rank is one order across the whole board, so the neighbour may sit in
 	// another column; the commit pass re-derives it from the board's own
@@ -678,7 +682,7 @@ type IssueBackend interface {
 	//
 	// maxResults of zero asks for the count alone, which is how a caller
 	// learns what the project holds without paging it.
-	SearchIssuesPage(ctx context.Context, projectKey, scopeJQL, since string, startAt, maxResults int) ([]Issue, int, error)
+	SearchIssuesPage(ctx context.Context, projects []string, scopeJQL, since string, startAt, maxResults int) ([]Issue, int, error)
 	// GetIssueDetail fetches what the grid does not carry: description,
 	// links, and the custom fields.
 	GetIssueDetail(ctx context.Context, key string) (IssueDetail, error)

@@ -83,12 +83,12 @@ type fakeBackend struct {
 	order []string
 }
 
-func (f *fakeBackend) SearchIssuesPage(_ context.Context, projectKey, scopeJQL, _ string, startAt, maxResults int) ([]backend.Issue, int, error) {
+func (f *fakeBackend) SearchIssuesPage(_ context.Context, projects []string, scopeJQL, _ string, startAt, maxResults int) ([]backend.Issue, int, error) {
 	if f.searchErr != nil {
 		return nil, 0, f.searchErr
 	}
 	f.scopes = append(f.scopes, scopeJQL)
-	f.projects = append(f.projects, projectKey)
+	f.projects = append(f.projects, projects...)
 	all := f.issues
 	if !f.ignoreScope {
 		all = inScope(f.issues, scopeJQL)
@@ -708,7 +708,7 @@ func TestABackendWithNoAgileApiRefusesBothCeremonies(t *testing.T) {
 // cannot speak Jira's Agile API looks like from here.
 type searchOnly struct{}
 
-func (searchOnly) SearchIssuesPage(context.Context, string, string, string, int, int) ([]backend.Issue, int, error) {
+func (searchOnly) SearchIssuesPage(context.Context, []string, string, string, int, int) ([]backend.Issue, int, error) {
 	return []backend.Issue{}, 0, nil
 }
 
@@ -909,7 +909,7 @@ type demoCard struct {
 // before, and which it is in after.
 func demoCards(t *testing.T, b *demobackend.Backend) map[string]demoCard {
 	t.Helper()
-	page, _, err := b.SearchIssuesPage(context.Background(), "PLAT", "", "", 0, 500)
+	page, _, err := b.SearchIssuesPage(context.Background(), []string{"PLAT"}, "", "", 0, 500)
 	if err != nil {
 		t.Fatalf("read the demo dataset: %v", err)
 	}
@@ -1113,4 +1113,19 @@ func TestASprintListThatCannotBeReReadIsANoteAndNotAFailure(t *testing.T) {
 			t.Errorf("note = %q, want Jira's own reason and what to do about it", done.Note)
 		}
 	})
+}
+
+// The sprint is read across every project the profile covers, so completing
+// it moves a card from an extra project too (#699).
+func TestCompleteReadsTheSprintAcrossEveryProjectOfTheProfile(t *testing.T) {
+	b := &fakeBackend{issues: sprintOf("1", "5")}
+	store := newStore()
+	store.inSprint("PLAT-1", "PLAT-2")
+	svc := sprints.New(b, store, "PLAT", "OPS")
+	if _, err := sprints.ForCommit(svc).Complete(context.Background(), "p1", 1, 12, ""); err != nil {
+		t.Fatalf("complete: %v", err)
+	}
+	if strings.Join(b.projects, ",") != "PLAT,OPS" {
+		t.Errorf("projects = %v, want the sprint read across PLAT and OPS", b.projects)
+	}
 }

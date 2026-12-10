@@ -125,9 +125,9 @@ func (b *Backend) BoardSprints(ctx context.Context, boardID int) ([]backend.Spri
 
 // BoardIssueKeys lists the keys the board holds, for one sprint when
 // sprintID is set and for the whole board when it is empty, narrowed to
-// projectKey. It never writes.
-func (b *Backend) BoardIssueKeys(ctx context.Context, boardID int, sprintID, projectKey string) ([]string, error) {
-	keys, err := b.c.BoardIssueKeys(ctx, boardID, sprintID, projectKey)
+// projects. It never writes.
+func (b *Backend) BoardIssueKeys(ctx context.Context, boardID int, sprintID string, projects ...string) ([]string, error) {
+	keys, err := b.c.BoardIssueKeys(ctx, boardID, sprintID, projects...)
 	if err != nil {
 		return nil, fmt.Errorf("board %d issues: %w", boardID, err)
 	}

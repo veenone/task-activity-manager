@@ -79,7 +79,7 @@ func TestBindingsRefuseAnActionWhosePermissionIsDenied(t *testing.T) {
 		{"DeleteWorklog", permission.DeleteOwnWorklogs, func() error { return a.DeleteWorklog(id, "PLAT-1", backend.Worklog{ID: "1"}) }},
 		{"LogWork", permission.WorkOnIssues, func() error { return a.LogWork(id, "PLAT-1", "1h", "", "") }},
 		{"AttachFiles", permission.CreateAttachments, func() error { return a.AttachFiles(id, "PLAT-1", []string{file}) }},
-		{"CreateVersion", permission.AdministerProjects, func() error { _, err := a.CreateVersion(id, "v9", "", "", ""); return err }},
+		{"CreateVersion", permission.AdministerProjects, func() error { _, err := a.CreateVersion(id, "", "v9", "", "", ""); return err }},
 		{"EditVersion", permission.AdministerProjects, func() error { return a.EditVersion(id, 7, "v9", "", "", "") }},
 		{"ReleaseVersion", permission.AdministerProjects, func() error { return a.ReleaseVersion(id, 7, "2026-12-15", 0, nil) }},
 		{"ArchiveVersion", permission.AdministerProjects, func() error { return a.ArchiveVersion(id, 7, true) }},

@@ -13,6 +13,8 @@ vi.mock("../api", async () => {
   return {
     ...actual,
     ListProfiles: vi.fn(),
+    GetProfileProjects: vi.fn().mockResolvedValue(["PLAT"]),
+    SetExtraProjects: vi.fn().mockResolvedValue([]),
     CreateProfile: vi.fn(),
     CreateProfileCopy: vi.fn(),
     UpdateProfile: vi.fn(),
@@ -153,7 +155,7 @@ describe("ProfilesModal", () => {
     await waitFor(() =>
       expect(api.UpdateProfile).toHaveBeenCalledWith(
         "p1", "Acme Platform", "https://jira.acme.example", "PLAT",
-        "labels = team-a", "", "", false,
+        "labels = team-a", "", "", false, false,
       ),
     );
     expect(api.SetProfileSetting).toHaveBeenCalledWith("p1", "requirement_issue_type", "Req");
@@ -186,7 +188,7 @@ describe("ProfilesModal", () => {
     await userEvent.click(screen.getByRole("button", { name: "Test connection" }));
     await waitFor(() =>
       expect(api.TestProfileConnection).toHaveBeenCalledWith(
-        "p1", "https://jira.acme.example", "", false,
+        "p1", "https://jira.acme.example", "", false, false,
       ),
     );
     expect(await screen.findByText("Connected as Ada Lovelace")).toBeInTheDocument();
@@ -205,7 +207,7 @@ describe("ProfilesModal", () => {
     await userEvent.click(screen.getByRole("button", { name: "Create profile" }));
     await waitFor(() =>
       expect(api.CreateProfileCopy).toHaveBeenCalledWith(
-        "Acme Ops", "https://jira.acme.example", "OPS", "", "", "", false, "p1",
+        "Acme Ops", "https://jira.acme.example", "OPS", "", "", "", false, "p1", false,
       ),
     );
   });

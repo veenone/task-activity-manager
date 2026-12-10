@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useTokenMove } from "@agile-suite/core";
 import { ConfluenceSettings, SetConfluenceSettings, errMsg } from "../../api";
 import type { profile } from "../../../wailsjs/go/models";
 
@@ -42,9 +43,12 @@ export function useConfluence(profileId: string | undefined, active: boolean) {
     };
   }, [active, profileId]);
 
-  // A URL with no space key is an edit in progress; Save waits for it.
+  // The stored token belongs to the stored URL's server (#714).
+  const move = useTokenMove(stored.baseURL, url, token);
+  // A URL with no space key is an edit in progress; Save waits for it, and
+  // for a token or the keep option when the URL moved to another server.
   const partial = active && url.trim() !== "" && space.trim() === "";
-  const valid = !partial && (!active || loadError === "");
+  const valid = !partial && (!active || (loadError === "" && !move.blocks));
   const changed =
     url.trim() !== stored.baseURL || space.trim() !== stored.spaceKey || parent.trim() !== stored.rootPageID || token.trim() !== "";
 
@@ -54,16 +58,17 @@ export function useConfluence(profileId: string | undefined, active: boolean) {
     if (!active || !changed) return;
     const next = { ...stored, baseURL: url.trim(), spaceKey: space.trim(), rootPageID: parent.trim() };
     try {
-      await SetConfluenceSettings(id, next, token.trim());
+      await SetConfluenceSettings(id, next, move.keeps ? "" : token.trim(), move.keeps);
       setStored(next);
       setToken("");
+      move.setKeep(false);
     } catch (e) {
       return `Profile saved, but the Confluence settings could not be saved: ${errMsg(e)}`;
     }
   }
 
   return {
-    hasToken: stored.baseURL !== "", url, setUrl, space, setSpace, parent, setParent, token, setToken,
+    hasToken: stored.baseURL !== "", url, setUrl, space, setSpace, parent, setParent, token, setToken, move,
     loadError, partial, valid, save,
   };
 }

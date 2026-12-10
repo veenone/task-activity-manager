@@ -18,6 +18,12 @@ Open a sprint and its issues are listed in board order, each subtask under its p
 
 Below the board picker is the same **Type**, **Status** and **Assignee** row the [Backlog](01-backlog.md#find-issues) has. It narrows the cards drawn under each sprint, which is how you read what one person is carrying across several sprints at once. Every sprint stays in the list whether or not the filter left it anything, and each sprint's own figures go on describing the sprint rather than the filtered view of it. A checked card that the filter hides leaves the selection with it, so a move can never touch a card you cannot see.
 
+## Publish or export the sprints
+
+The three buttons under the filter bar publish a Confluence page, save a spreadsheet or save a deck of the sprints on screen. Each sprint is one section: state, dates, goal, committed and done points, and the issues the filter keeps. Board backlog is not a sprint and is left out. Turn on Show closed sprints first if you want closed ones in it.
+
+Committed here is what the sprint holds now. The sprint report has what it held when it started. When the list is shorter than the sprint, the section says so.
+
 ## Move work between sprints
 
 Select issues with **Space**, or with the checkbox, and extend the selection with **Shift** and an arrow. A bar appears with the count and a destination: another sprint, or **The backlog**. Moving them is an ordinary queued change, exactly like dragging a card on the board.

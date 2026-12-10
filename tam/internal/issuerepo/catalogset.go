@@ -22,8 +22,8 @@ type CatalogSetResult struct {
 // issues in one transaction: the Backlog's Set release and Set components.
 // add unions ids with what each issue already has, keeping the issue's own
 // order first; otherwise ids replace them. An issue outside project is
-// skipped, because the catalog is the profile's project's and its ids mean
-// nothing on another project's issue. An issue that already holds the
+// skipped, because the catalog is one project's and its ids mean nothing on
+// another project's issue; clearing a field names no ids, so it skips none. An issue that already holds the
 // result journals nothing. Any refused id fails the whole batch, so a
 // selection is never left half set.
 func (r *Repository) SetCatalog(ctx context.Context, profileID, project string, keys []string, field string, ids []int, add bool) (CatalogSetResult, error) {
@@ -46,7 +46,7 @@ func (r *Repository) SetCatalog(ctx context.Context, profileID, project string, 
 		if err != nil {
 			return res, fmt.Errorf("read %s: %w", key, err)
 		}
-		if own != project {
+		if len(ids) > 0 && !strings.EqualFold(own, project) {
 			res.Skipped = append(res.Skipped, key)
 			continue
 		}

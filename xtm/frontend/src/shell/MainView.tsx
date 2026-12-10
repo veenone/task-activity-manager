@@ -4,7 +4,7 @@ import { NewTestPanel } from "../components/NewTestPanel";
 import { FolderTree } from "../components/FolderTree";
 import { ContainerList } from "../components/ContainerList";
 import { ComponentList } from "../components/ComponentList";
-import { Dashboard } from "../components/Dashboard";
+import { Dashboard, type DashboardTarget } from "../components/Dashboard";
 import { TraceabilityView } from "../components/traceability/TraceabilityView";
 import { ContainersView } from "../components/ContainersView";
 import { DatasetsView } from "../components/datasets/DatasetsView";
@@ -29,6 +29,20 @@ export function MainView({ s, a }: { s: AppState; a: AppActions }) {
   // Browse can group by Test Set or Test Plan, which only Xray has. The same
   // list narrows the Containers view's type picker (#371 Phase 2).
   const groupKinds = offeredKinds(caps.containerKinds).map((k) => k.value);
+  // openFromDashboard opens the list behind a dashboard tile or panel (#705).
+  // The test lists open Browse with nothing selected, so every test shows.
+  function openFromDashboard(target: DashboardTarget) {
+    if (target === "pending") return s.openModal("pending");
+    if (target === "tests" || target === "folders" || target === "components") {
+      setGroupBy(target === "components" || !caps.supportsFolders ? "component" : "folder");
+      setSelectedFolder("");
+      setSelectedComponent("");
+      setSelectedKey(null);
+      return setView("browse");
+    }
+    if (target === "requirements") return setView(caps.supportsRequirementObjects ? "requirements" : "traceability");
+    setView(target === "gaps" ? "gapanalysis" : target);
+  }
   return (
     <>
       {view === "preconditions" && caps.supportsPreconditionObjects ? (
@@ -81,7 +95,7 @@ export function MainView({ s, a }: { s: AppState; a: AppActions }) {
         </main>
       ) : view === "dashboard" ? (
         <main className="content content-dashboard">
-          <Dashboard onOpenDuplicates={() => setView("duplicates")} />
+          <Dashboard onOpen={openFromDashboard} />
         </main>
       ) : view === "traceability" ? (
         <main className="content content-dashboard">

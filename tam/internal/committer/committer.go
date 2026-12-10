@@ -215,7 +215,7 @@ func isDraftKey(key string) bool { return strings.HasPrefix(key, issuerepo.Draft
 // (lostcreate.go), and the issue found is adopted instead of posted again.
 func (e *Engine) commitCreate(ctx context.Context, r *commitRun, createRow journal.PendingChange, d backend.IssueDraft) {
 	if d.LostCreate != nil {
-		found, stop := e.findLostCreate(ctx, r, createRow, *d.LostCreate)
+		found, stop := e.findLostCreate(ctx, r, createRow, projectOf(d, r.projectKey), *d.LostCreate)
 		if stop {
 			return
 		}
@@ -224,12 +224,21 @@ func (e *Engine) commitCreate(ctx context.Context, r *commitRun, createRow journ
 			return
 		}
 	}
-	realKey, leftOut, err := e.b.CreateIssue(ctx, r.projectKey, d)
+	realKey, leftOut, err := e.b.CreateIssue(ctx, projectOf(d, r.projectKey), d)
 	if err != nil {
 		e.createFailed(ctx, r, createRow.EntityKey, d, err)
 		return
 	}
 	e.landCreate(ctx, r, createRow, realKey, leftOut)
+}
+
+// projectOf is the project a draft is created in: its own, or the profile's
+// when it names none.
+func projectOf(d backend.IssueDraft, fallback string) string {
+	if d.Project != "" {
+		return d.Project
+	}
+	return fallback
 }
 
 // landCreate rekeys a draft Jira now holds as realKey and clears its row.

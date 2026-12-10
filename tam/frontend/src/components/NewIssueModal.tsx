@@ -4,18 +4,23 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Modal, RichTextField, announce, call, errMsg, toPlainText, useConfirm, useProfile } from "@agile-suite/core";
 import type { RichFormat } from "@agile-suite/core";
 import { BrowserOpenURL, CreateIssue, ISSUE_TYPES } from "../api";
-import type { DraftType, FieldSpec, IssueDraft, IssueType, ProjectType, Profile, Settings } from "../api";
+import type { DraftType, FieldSpec, IssueDraft, IssueType, Profile, Settings } from "../api";
 import { MetaField, splitMetaFields } from "./MetaField";
 import { useCreateFields } from "../queries/pending";
 import { useEpics } from "../queries/tree";
 import { useOpenSprints } from "../queries/boards";
 import { useProjectTypes, useSubtaskType } from "../queries/people";
+import { useProfileProjects } from "../queries/projects";
+import { projectOf } from "../lib/permissions";
+import { ProjectField } from "./ProjectField";
 import { AssigneePicker } from "./AssigneePicker";
 import { PriorityPicker } from "./PriorityPicker";
 import { invalidateWrites } from "../queries/invalidate";
 import { duplicateNameIds, sprintOptionLabel } from "../lib/sprintOptions";
 import { parseIds } from "../lib/catalog";
 import { CatalogField } from "./CatalogField";
+import { offeredTypes } from "../lib/offeredTypes";
+import type { TypeOption } from "../lib/offeredTypes";
 import type { CatalogField as CatalogFieldName } from "../api";
 
 // The two catalog fields, in the order the issue panel shows them.
@@ -51,39 +56,12 @@ interface Props {
   initialEpic?: string;
 }
 
-// CREATABLE are the types this app can draft on its own. A sub-task is not
-// among them: it cannot exist without a parent, so it is only drafted from an
-// issue, through lockType with that issue as the parent.
-const CREATABLE: IssueType[] = ["task", "epic", "story", "bug", "requirement"];
-
 // NO_PROJECT_TYPES is what the Type select says when it is on TAM's own list
 // rather than the project's. A profile that has never synced has nothing
 // recorded, and this app reads the store rather than Jira when the dialog
 // opens, so the honest thing is to offer something usable and say where it
 // came from (issue #65 item 2).
 const NO_PROJECT_TYPES = "These are TAM's own types. A sync reads the ones this project has.";
-
-// TypeOption is one entry in the Type select: the value a draft carries and
-// the name the reader sees, which is the project's own word for the type.
-interface TypeOption {
-  value: DraftType;
-  label: string;
-}
-
-// offeredTypes is what the Type select lists: the project's own types when a
-// sync has recorded them, minus the sub-task levels, since a sub-task is
-// drafted from the issue it belongs to and never chosen here. A type TAM
-// maps onto one of its own carries that logical type, so the grid chip, the
-// filter bar and the epic tree go on working; a type TAM has no concept of
-// carries the project's own name, which the Jira backend accepts because
-// the project's type list has it.
-function offeredTypes(types: ProjectType[] | undefined): TypeOption[] {
-  const own = (types ?? []).filter((t) => !t.subtask);
-  if (own.length === 0) {
-    return ISSUE_TYPES.filter((t) => CREATABLE.includes(t.id)).map((t) => ({ value: t.id, label: t.label }));
-  }
-  return own.map((t) => ({ value: t.logical || t.name, label: t.name }));
-}
 
 // EPIC_SUMMARY_MAX keeps a long epic summary from stretching the select, the
 // same cut EditableFields makes.
@@ -164,7 +142,14 @@ export function NewIssueModal({
   // anchored to a field instead of only sitting in the footer.
   const [invalidField, setInvalidField] = useState("");
   const [saving, setSaving] = useState(false);
-  const projectTypes = useProjectTypes(activeId);
+  // Which project the draft is for. "" is the profile's own, which is what a
+  // profile with one project always means. A sub-task goes where its parent
+  // is, so only a draft with no parent asks (#699).
+  const profileProjects = useProfileProjects(activeId).data ?? [];
+  const [pickedProject, setPickedProject] = useState("");
+  const parentProject = profileProjects.includes(projectOf(parentKey ?? "")) ? projectOf(parentKey ?? "") : "";
+  const project = parentProject || pickedProject;
+  const projectTypes = useProjectTypes(activeId, project);
   const offered = offeredTypes(projectTypes.data);
   // fromProject says the list above is the project's own rather than TAM's
   // fixed one, which is what the note under the select turns on.
@@ -177,7 +162,7 @@ export function NewIssueModal({
   const type: DraftType = lockType || offered.some((o) => o.value === chosen)
     ? chosen
     : offered[0]?.value ?? chosen;
-  const meta = useCreateFields(activeId, type);
+  const meta = useCreateFields(activeId, type, project);
   const epics = useEpics(activeId);
   const openSprints = useOpenSprints(activeId);
   const subtaskType = useSubtaskType(activeId);
@@ -329,6 +314,7 @@ export function NewIssueModal({
       // create screen did not carry without asking Jira again. A failed read
       // offered nothing, which is what an empty list says.
       screenFields: meta.isSuccess ? specs.map((s) => s.id) : [],
+      project: project || undefined,
       components: parseIds(catalog.components),
       fixVersions: parseIds(catalog.fixVersions),
     };
@@ -400,6 +386,7 @@ export function NewIssueModal({
       </div>
 
       <form id="new-issue-form" ref={formRef} className="bulk-body edit-form" onSubmit={(e) => void onSubmit(e)}>
+        {!parentProject && <ProjectField profileId={activeId} id="new-project" value={pickedProject} onChange={(k) => { setPickedProject(k); setCatalog({ components: "", fixVersions: "" }); }} />}
         {!lockType && (
           // A real label rather than a wrapping one, so the note under the
           // select does not become part of the field's label text.
@@ -520,7 +507,7 @@ export function NewIssueModal({
           <div className="edit-row" key={f.id}>
             <label className="muted small" htmlFor={`new-${f.id}`}>{f.label}</label>
             <CatalogField
-              profileId={activeId} issueKey="" project="" field={f.id} id={`new-${f.id}`} label={f.label}
+              profileId={activeId} issueKey="" project={project} field={f.id} id={`new-${f.id}`} label={f.label}
               value={catalog[f.id]} onChange={(v) => setCatalog((cur) => ({ ...cur, [f.id]: v }))} disabled={saving}
             />
           </div>

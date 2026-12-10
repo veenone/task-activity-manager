@@ -44,6 +44,8 @@ export interface IssueDraft {
   // backend and the repository validate it; only the form was missing it, so
   // a story could not be born under its epic.
   parentKey: string;
+  // The Jira project the draft is created in. Absent is the profile's own.
+  project?: string;
   // Where a drag has put the draft on the board, or where the New issue
   // dialog's Sprint picker or the importer's Sprint column said it belongs.
   // A draft has no Jira state to journal a move against, so a board drag
@@ -114,8 +116,8 @@ export const EditIssue: (profileId: string, key: string, field: string, value: s
   App.EditIssue;
 export const CreateIssue = (profileId: string, draft: IssueDraft): Promise<string> =>
   App.CreateIssue(profileId, backend.IssueDraft.createFrom(draft));
-export const GetCreateFields: (profileId: string, typeName: string) => Promise<CreateFieldSet> =
-  App.GetCreateFields;
+export const GetCreateFields = (profileId: string, typeName: string, project = ""): Promise<CreateFieldSet> =>
+  App.GetCreateFields(profileId, project, typeName);
 // The fields Jira says this issue's edit screen carries, by the same names
 // EDITABLE_FIELDS uses. An empty array means nothing is known, which is what
 // a profile that has never reached Jira gets; the panel falls back to
@@ -135,8 +137,8 @@ export const GetSubtaskTypeName: (profileId: string) => Promise<string> =
 // them. It reads the local store and asks Jira nothing, so the New issue
 // dialog opens on it without a round trip. Empty is a profile that has
 // never synced, not a project with no types.
-export const ListProjectTypes: (profileId: string) => Promise<ProjectType[]> =
-  App.ListProjectTypes;
+export const ListProjectTypes = (profileId: string, project = ""): Promise<ProjectType[]> =>
+  App.ListProjectTypes(profileId, project);
 
 export const GetLinkTypes: (profileId: string) => Promise<LinkType[]> = App.GetLinkTypes;
 

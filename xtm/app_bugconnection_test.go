@@ -30,7 +30,7 @@ func newTestAppWithKiwiProfile(t *testing.T) (*App, string) {
 func TestSaveBugConnectionStoresTheCredentialOutsideTheDatabase(t *testing.T) {
 	a, profileID := newTestAppWithKiwiProfile(t)
 
-	c, err := a.SaveBugConnection(profileID, "https://jira.example.com", "DEF", "Bug", "s3cret", "", false)
+	c, err := a.SaveBugConnection(profileID, "https://jira.example.com", "DEF", "Bug", "s3cret", "", false, false)
 	if err != nil {
 		t.Fatalf("save: %v", err)
 	}
@@ -98,11 +98,11 @@ func TestSaveBugConnectionStoresTheCredentialOutsideTheDatabase(t *testing.T) {
 func TestSaveBugConnectionIsIdempotent(t *testing.T) {
 	a, profileID := newTestAppWithKiwiProfile(t)
 
-	first, err := a.SaveBugConnection(profileID, "https://jira.example.com", "DEF", "Bug", "tok", "", false)
+	first, err := a.SaveBugConnection(profileID, "https://jira.example.com", "DEF", "Bug", "tok", "", false, false)
 	if err != nil {
 		t.Fatalf("first save: %v", err)
 	}
-	second, err := a.SaveBugConnection(profileID, "https://jira2.example.com", "OPS", "Defect", "tok2", "", false)
+	second, err := a.SaveBugConnection(profileID, "https://jira2.example.com", "OPS", "Defect", "tok2", "", false, false)
 	if err != nil {
 		t.Fatalf("second save: %v", err)
 	}
@@ -137,7 +137,7 @@ func TestGetBugConnectionIsEmptyWhenUnconfigured(t *testing.T) {
 func TestDeleteBugConnectionRemovesTheCredentialToo(t *testing.T) {
 	a, profileID := newTestAppWithKiwiProfile(t)
 
-	c, err := a.SaveBugConnection(profileID, "https://jira.example.com", "DEF", "Bug", "tok", "", false)
+	c, err := a.SaveBugConnection(profileID, "https://jira.example.com", "DEF", "Bug", "tok", "", false, false)
 	if err != nil {
 		t.Fatalf("save: %v", err)
 	}
@@ -158,7 +158,7 @@ func TestDeleteBugConnectionRemovesTheCredentialToo(t *testing.T) {
 func TestDeleteProfileRemovesTheBugConnection(t *testing.T) {
 	a, profileID := newTestAppWithKiwiProfile(t)
 
-	c, err := a.SaveBugConnection(profileID, "https://jira.example.com", "DEF", "Bug", "tok", "", false)
+	c, err := a.SaveBugConnection(profileID, "https://jira.example.com", "DEF", "Bug", "tok", "", false, false)
 	if err != nil {
 		t.Fatalf("save: %v", err)
 	}
@@ -248,7 +248,7 @@ func TestSaveBugConnectionRejectsBlankTokenWithNoStoredCredential(t *testing.T) 
 		t.Fatalf("create profile: %v", err)
 	}
 
-	if _, err := a.SaveBugConnection(p.ID, "https://jira.example.com", "DEF", "Bug", "" /* blank token */, "", false); err == nil {
+	if _, err := a.SaveBugConnection(p.ID, "https://jira.example.com", "DEF", "Bug", "" /* blank token */, "", false, false); err == nil {
 		t.Fatal("SaveBugConnection with a blank token and no stored bug credential = nil error, want a rejection")
 	}
 	if _, err := a.connections.ByRole(p.ID, "bugs"); !errors.Is(err, connection.ErrNotFound) {
@@ -283,7 +283,7 @@ func TestSaveBugConnectionRollsBackOrphanRowOnCreateCredentialFailure(t *testing
 	a, profileID := newTestAppWithKiwiProfile(t)
 	a.creds = failingSaveCredentialStore{inner: a.creds}
 
-	if _, err := a.SaveBugConnection(profileID, "https://jira.example.com", "DEF", "Bug", "tok", "", false); err == nil {
+	if _, err := a.SaveBugConnection(profileID, "https://jira.example.com", "DEF", "Bug", "tok", "", false, false); err == nil {
 		t.Fatal("SaveBugConnection = nil error, want the simulated credential-store failure")
 	}
 	if _, err := a.connections.ByRole(profileID, "bugs"); !errors.Is(err, connection.ErrNotFound) {

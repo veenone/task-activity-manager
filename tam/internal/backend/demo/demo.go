@@ -7,7 +7,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -24,6 +23,8 @@ const conflictKey = "PLAT-412"
 // Backend serves the demo dataset with an overlay of writes made this run.
 type Backend struct {
 	project string
+	// extras are the profile's other projects, each with a small dataset.
+	extras []string
 
 	mu       sync.Mutex
 	over     map[string]backend.Issue
@@ -85,13 +86,16 @@ type Backend struct {
 }
 
 // New returns a demo backend for the project key. An empty key uses the
-// dataset's own.
-func New(projectKey string) *Backend {
+// dataset's own. Each extra key is a second, smaller project the profile
+// covers (#699): it has issues, releases and components of its own, and the
+// searches that name it return them.
+func New(projectKey string, extras ...string) *Backend {
 	if projectKey == "" {
 		projectKey = demo.ProjectKey
 	}
 	b := &Backend{
 		project:       projectKey,
+		extras:        extras,
 		over:          map[string]backend.Issue{},
 		desc:          map[string]string{},
 		nextKey:       500,
@@ -132,6 +136,9 @@ func (b *Backend) IsDemo() bool { return true }
 // board joins by id. Callers hold b.mu.
 func (b *Backend) issues() []backend.Issue {
 	all := demo.Issues(b.project)
+	for _, p := range b.extras {
+		all = append(all, demo.ExtraIssues(p)...)
+	}
 	seen := map[string]bool{}
 	for i, iss := range all {
 		if o, ok := b.over[iss.Key]; ok {
@@ -162,13 +169,13 @@ func (b *Backend) issues() []backend.Issue {
 // only true of a backend that honours the query. Any other scope is still
 // ignored: the demo has no JQL engine, and the profile's own scope JQL is a
 // filter this dataset was never built to answer.
-func (b *Backend) SearchIssuesPage(_ context.Context, _, scopeJQL, _ string, startAt, maxResults int) ([]backend.Issue, int, error) {
+func (b *Backend) SearchIssuesPage(_ context.Context, projects []string, scopeJQL, _ string, startAt, maxResults int) ([]backend.Issue, int, error) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	sprintID, bySprint := sprintScope(scopeJQL)
 	var all []backend.Issue
 	for _, iss := range b.issues() {
-		if bySprint && iss.SprintID != sprintID {
+		if bySprint && iss.SprintID != sprintID || !inProjects(iss, projects) {
 			continue
 		}
 		all = append(all, iss)
@@ -187,27 +194,6 @@ func (b *Backend) SearchIssuesPage(_ context.Context, _, scopeJQL, _ string, sta
 		page[i].Links = b.issueLinks(page[i].Key)
 	}
 	return page, total, nil
-}
-
-// sprintScope reads a "sprint = N" query, the one narrowing the demo
-// honours, and answers with the sprint id it names. Anything else, an empty
-// scope included, is not one.
-func sprintScope(jql string) (string, bool) {
-	rest, ok := strings.CutPrefix(strings.TrimSpace(jql), "sprint")
-	if !ok {
-		return "", false
-	}
-	if rest, ok = strings.CutPrefix(strings.TrimSpace(rest), "="); !ok {
-		return "", false
-	}
-	id := strings.TrimSpace(rest)
-	if id == "" {
-		return "", false
-	}
-	if _, err := strconv.Atoi(id); err != nil {
-		return "", false
-	}
-	return id, true
 }
 
 func (b *Backend) GetIssueDetail(_ context.Context, key string) (backend.IssueDetail, error) {

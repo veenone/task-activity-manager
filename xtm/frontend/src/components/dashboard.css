@@ -1,4 +1,6 @@
-/* The Statistics dashboard: tiles, stat grid and its filters (#644). */
+/* The Statistics dashboard (#644, #705): headline tiles, then panels grouped
+   under Progress, Quality and Coverage. The charts are G2 canvases drawn
+   through core's ChartCanvas; their figure rules live in core primitives. */
 
 .dashboard {
   width: 100%;
@@ -8,49 +10,78 @@
   margin-top: 18px;
   font-size: var(--fs-sm);
 }
+
+/* Headline tiles: buttons that open the list behind the figure. */
 .stat-tiles {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   gap: 12px;
-  margin-bottom: 18px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
 }
 .stat-tile {
+  display: block;
+  width: 100%;
+  height: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 14px 16px;
+}
+.stat-tile:hover {
+  border-color: var(--border-strong);
+  background: var(--row-hover);
+}
+.stat-tile:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 .stat-tile-accent {
   border-color: var(--chrome-pending);
   background: var(--warn-bg);
 }
 .stat-tile-value {
+  display: block;
   font-size: var(--fs-2xl);
   font-weight: 700;
   color: var(--text);
+  font-variant-numeric: tabular-nums;
 }
 .stat-tile-label {
+  display: block;
   font-size: var(--fs-sm);
   color: var(--text-muted);
   margin-top: 2px;
 }
+
+/* A section per question, each a grid of panels: two across at 1280, three
+   at 1920. */
+.dashboard-section {
+  margin-top: 24px;
+}
+.dashboard-section-title {
+  margin: 0 0 10px;
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  color: var(--text-strong);
+}
 .stat-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr));
   gap: 14px;
 }
-/* Let a grid item span the full width of the stat-grid (used for the monthly
-   trend, which reads better wide) and prevent its content from overflowing. */
-.dashboard-trend-span {
+/* The duplicates card has a row of its own tiles and needs the full width. */
+.dashboard-span {
   grid-column: 1 / -1;
-  min-width: 0;
-  display: flex;
-}
-.dashboard-trend-span > * {
-  flex: 1;
   min-width: 0;
 }
 .stat-panel {
+  min-width: 0;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -61,99 +92,28 @@
   font-size: var(--fs-md);
   color: var(--text-strong);
 }
-.stat-bars {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.stat-bar-row {
-  display: grid;
-  grid-template-columns: 110px 1fr 44px;
-  align-items: center;
-  gap: 8px;
-  font-size: var(--fs-sm);
-}
-.stat-bar-label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--text-strong);
-}
-.stat-bar-track {
-  background: var(--row-hover);
-  border-radius: 3px;
-  height: 14px;
-  overflow: hidden;
-}
-.stat-bar-fill {
-  display: block;
-  height: 100%;
-  background: var(--accent);
-  border-radius: 3px;
-  min-width: 2px;
-}
-.stat-bar-count {
-  text-align: right;
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-}
 .stat-panel-sub {
   margin-left: 8px;
   font-size: var(--fs-xs);
   font-weight: 400;
   color: var(--text-muted);
 }
-.stat-bar-fill.run-pass {
-  background: var(--ok-solid);
-}
-.stat-bar-fill.run-fail {
-  background: var(--danger-solid);
-}
-.stat-bar-fill.run-todo {
-  background: var(--indigo-solid);
-}
-.stat-bar-fill.run-executing {
-  background: var(--warn-solid);
-}
-.stat-bar-fill.run-aborted {
-  background: var(--violet-solid);
-}
-.stat-trend-panel {
-  margin-top: 14px;
-}
-.stat-trend {
+/* The panel's title row: the name, a note on what it counts, and the link to
+   the list behind it pushed to the right. */
+.stat-panel-head {
   display: flex;
-  align-items: flex-end;
-  gap: 6px;
-  height: 120px;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  margin-bottom: 8px;
 }
-.stat-trend-col {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  height: 100%;
+.stat-panel .stat-panel-title {
+  margin: 0;
 }
-.stat-trend-bar-wrap {
-  flex: 1;
-  width: 100%;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-}
-.stat-trend-bar {
-  width: 70%;
-  background: var(--info-fg);
-  border-radius: 3px 3px 0 0;
-  min-height: 2px;
-}
-.stat-trend-x {
-  font-size: var(--fs-2xs);
-  color: var(--text-muted);
-  margin-top: 4px;
+.stat-panel-link {
+  margin-left: auto;
+  padding-left: 12px;
+  font-size: var(--fs-sm);
 }
 
 /* Dashboard per-view refresh (#7). */
@@ -162,7 +122,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  margin-bottom: 8px;
+  margin-bottom: 12px;
 }
 
 /* Group the dashboard action buttons together on the right, mirroring the

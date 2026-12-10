@@ -64,7 +64,7 @@ func TestCopyBringsTheSettingsAndReusesTheTokenOnTheSameHost(t *testing.T) {
 	want := src
 	want.Name, want.ProjectKey = "Platform copy", "PLAT2"
 
-	got, err := m.Copy(creds, src, want, "", true)
+	got, err := m.Copy(creds, src, want, "", true, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -92,14 +92,14 @@ func TestCopyToAnotherHostNeedsItsOwnToken(t *testing.T) {
 	moved := src
 	moved.Name, moved.JiraURL = "Staging", "https://jira-staging.example.com"
 
-	if _, err := m.Copy(creds, src, moved, "", true); err == nil {
+	if _, err := m.Copy(creds, src, moved, "", true, false); err == nil {
 		t.Fatal("a copy on another host reused the source token")
 	}
 	if all, _ := m.List(); len(all) != 1 {
 		t.Errorf("a refused copy left %d profiles, want 1", len(all))
 	}
 
-	got, err := m.Copy(creds, src, moved, " staging-pat ", true)
+	got, err := m.Copy(creds, src, moved, " staging-pat ", true, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -115,7 +115,7 @@ func TestCopyOfADemoProfileNeedsNoToken(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	got, err := m.Copy(creds, src, src, "", false)
+	got, err := m.Copy(creds, src, src, "", false, false)
 	if err != nil {
 		t.Fatal(err)
 	}

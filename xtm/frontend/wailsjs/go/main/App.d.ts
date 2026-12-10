@@ -125,7 +125,7 @@ export function CreatePreconditionDetailed(arg1:string,arg2:string,arg3:string,a
 
 export function CreateProfile(arg1:string,arg2:string,arg3:string,arg4:string,arg5:string,arg6:string,arg7:string,arg8:string,arg9:string,arg10:boolean,arg11:string):Promise<profile.Profile>;
 
-export function CreateProfileCopy(arg1:string,arg2:string,arg3:string,arg4:string,arg5:string,arg6:string,arg7:string,arg8:string,arg9:string,arg10:boolean,arg11:string,arg12:string):Promise<profile.Profile>;
+export function CreateProfileCopy(arg1:string,arg2:string,arg3:string,arg4:string,arg5:string,arg6:string,arg7:string,arg8:string,arg9:string,arg10:boolean,arg11:string,arg12:string,arg13:boolean):Promise<profile.Profile>;
 
 export function CreateRequirement(arg1:string,arg2:string,arg3:string,arg4:string,arg5:string,arg6:string,arg7:string,arg8:string,arg9:Record<string, any>):Promise<string>;
 
@@ -507,7 +507,7 @@ export function RunStatuses():Promise<Array<string>>;
 
 export function SaveBridgeMapping(arg1:string,arg2:string,arg3:string,arg4:bridge.Mapping):Promise<void>;
 
-export function SaveBugConnection(arg1:string,arg2:string,arg3:string,arg4:string,arg5:string,arg6:string,arg7:boolean):Promise<connection.Connection>;
+export function SaveBugConnection(arg1:string,arg2:string,arg3:string,arg4:string,arg5:string,arg6:string,arg7:boolean,arg8:boolean):Promise<connection.Connection>;
 
 export function SaveTestDataset(arg1:string,arg2:string,arg3:testrepo.Dataset):Promise<void>;
 
@@ -539,7 +539,7 @@ export function SetCRDecision(arg1:string,arg2:string,arg3:string,arg4:string,ar
 
 export function SetCanonicalMembers(arg1:string,arg2:string,arg3:Array<string>):Promise<void>;
 
-export function SetConfluenceSettings(arg1:string,arg2:profile.ConfluenceConfig,arg3:string):Promise<void>;
+export function SetConfluenceSettings(arg1:string,arg2:profile.ConfluenceConfig,arg3:string,arg4:boolean):Promise<void>;
 
 export function SetContainerEnvironments(arg1:string,arg2:string,arg3:Array<string>):Promise<void>;
 
@@ -613,7 +613,7 @@ export function SyncTests(arg1:string):Promise<void>;
 
 export function TestConnection(arg1:string,arg2:string,arg3:string,arg4:boolean,arg5:string):Promise<string>;
 
-export function TestProfileConnection(arg1:string,arg2:string,arg3:string,arg4:boolean):Promise<string>;
+export function TestProfileConnection(arg1:string,arg2:string,arg3:string,arg4:boolean,arg5:boolean):Promise<string>;
 
 export function TransitionTest(arg1:string,arg2:string,arg3:string):Promise<void>;
 
@@ -629,7 +629,7 @@ export function UpdateComponent(arg1:string,arg2:string,arg3:backend.ComponentIn
 
 export function UpdateConnection(arg1:string,arg2:string,arg3:string,arg4:string,arg5:string,arg6:string,arg7:string,arg8:string,arg9:string,arg10:string,arg11:string,arg12:boolean,arg13:string):Promise<connection.Connection>;
 
-export function UpdateProfile(arg1:string,arg2:string,arg3:string,arg4:string,arg5:string,arg6:string,arg7:string,arg8:string,arg9:string,arg10:string,arg11:boolean,arg12:string):Promise<profile.Profile>;
+export function UpdateProfile(arg1:string,arg2:string,arg3:string,arg4:string,arg5:string,arg6:string,arg7:string,arg8:string,arg9:string,arg10:string,arg11:boolean,arg12:string,arg13:boolean):Promise<profile.Profile>;
 
 export function UpdateProfileScope(arg1:string,arg2:string):Promise<void>;
 

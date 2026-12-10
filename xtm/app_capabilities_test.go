@@ -22,7 +22,7 @@ func TestBugRoutingCapabilityFollowsTheConnection(t *testing.T) {
 		t.Error("SupportsBugCreation = true, want false: Kiwi cannot create Jira issues")
 	}
 
-	if _, err := a.SaveBugConnection(profileID, "https://jira.example.com", "DEF", "Bug", "tok", "", false); err != nil {
+	if _, err := a.SaveBugConnection(profileID, "https://jira.example.com", "DEF", "Bug", "tok", "", false, false); err != nil {
 		t.Fatalf("save bug connection: %v", err)
 	}
 

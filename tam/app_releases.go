@@ -24,14 +24,14 @@ type VersionSummary struct {
 	Total int `json:"total"`
 }
 
-// ListVersionSummaries is every cached release of the profile's project,
-// drafts included, each with its progress, in the catalog's order.
+// ListVersionSummaries is every cached release of the profile's projects,
+// each carrying its project, drafts included, each with its progress, in the catalog's order.
 func (a *App) ListVersionSummaries(profileID string) ([]VersionSummary, error) {
 	p, err := a.requireProfile(profileID)
 	if err != nil {
 		return nil, err
 	}
-	vs, err := a.repo.Versions(a.ctx, p.ID, p.ProjectKey)
+	vs, err := a.allVersions(p)
 	if err != nil {
 		return nil, err
 	}
@@ -57,29 +57,47 @@ func (a *App) VersionIssues(profileID string, id int) ([]backend.Issue, error) {
 }
 
 // lockedRelease is the common prelude of the writes: the profile, the
-// "release" lock, and Administer Projects unless the write is to a draft.
-// The caller defers a.release(id) when it answers no error.
-func (a *App) lockedRelease(profileID string, gated bool) (string, string, error) {
+// "release" lock, and Administer Projects in the release's project unless the
+// write is to a draft. project is the project a create names, or the project
+// of the cached row an edit names; "" is the profile's own. The caller defers
+// a.release(id) when it answers no error.
+func (a *App) lockedRelease(profileID, project string, gated bool) (string, string, error) {
 	p, err := a.requireProfile(profileID)
 	if err != nil {
+		return "", "", err
+	}
+	if project, err = a.resolveProject(p, project); err != nil {
 		return "", "", err
 	}
 	if err := a.acquire(p.ID, "release"); err != nil {
 		return "", "", err
 	}
 	if gated {
-		if err := a.allow(p.ID, p.ProjectKey, permission.AdministerProjects); err != nil {
+		if err := a.allow(p.ID, project, permission.AdministerProjects); err != nil {
 			a.release(p.ID)
 			return "", "", err
 		}
 	}
-	return p.ID, p.ProjectKey, nil
+	return p.ID, project, nil
 }
 
-// CreateVersion drafts a new release of the profile's project. Dates are
-// YYYY-MM-DD or empty.
-func (a *App) CreateVersion(profileID, name, description, start, release string) (backend.Version, error) {
-	id, project, err := a.lockedRelease(profileID, true)
+// versionRelease is lockedRelease for a write to a release already cached: the
+// permission is the one of the project the release belongs to.
+func (a *App) versionRelease(profileID string, versionID int, gated bool) (string, string, error) {
+	project := ""
+	if versionID > 0 {
+		var err error
+		if project, err = a.repo.VersionProject(a.ctx, profileID, versionID); err != nil {
+			return "", "", err
+		}
+	}
+	return a.lockedRelease(profileID, project, gated)
+}
+
+// CreateVersion drafts a new release of the project, which is the profile's
+// own when blank. Dates are YYYY-MM-DD or empty.
+func (a *App) CreateVersion(profileID, project, name, description, start, release string) (backend.Version, error) {
+	id, project, err := a.lockedRelease(profileID, project, true)
 	if err != nil {
 		return backend.Version{}, err
 	}
@@ -94,7 +112,7 @@ func (a *App) CreateVersion(profileID, name, description, start, release string)
 // EditVersion changes a release's name, description and dates: a draft in
 // place, a release Jira holds as a pending edit.
 func (a *App) EditVersion(profileID string, versionID int, name, description, start, release string) error {
-	id, _, err := a.lockedRelease(profileID, versionID > 0)
+	id, _, err := a.versionRelease(profileID, versionID, versionID > 0)
 	if err != nil {
 		return err
 	}
@@ -106,7 +124,7 @@ func (a *App) EditVersion(profileID string, versionID int, name, description, st
 // unfinished issue. The choices are fix version edits, so each issue also
 // needs what a fix version edit needs.
 func (a *App) ReleaseVersion(profileID string, versionID int, date string, moveTo int, moves []issuerepo.ReleaseMove) error {
-	id, project, err := a.lockedRelease(profileID, true)
+	id, project, err := a.versionRelease(profileID, versionID, true)
 	if err != nil {
 		return err
 	}
@@ -124,7 +142,7 @@ func (a *App) ReleaseVersion(profileID string, versionID int, date string, moveT
 
 // ArchiveVersion queues archiving a release, or unarchiving it.
 func (a *App) ArchiveVersion(profileID string, versionID int, archived bool) error {
-	id, _, err := a.lockedRelease(profileID, true)
+	id, _, err := a.versionRelease(profileID, versionID, true)
 	if err != nil {
 		return err
 	}
@@ -135,7 +153,7 @@ func (a *App) ArchiveVersion(profileID string, versionID int, archived bool) err
 // DeleteVersion discards a draft release, or queues deleting one Jira
 // holds, moving its issues to moveTo when that is set.
 func (a *App) DeleteVersion(profileID string, versionID, moveTo int) error {
-	id, _, err := a.lockedRelease(profileID, versionID > 0)
+	id, _, err := a.versionRelease(profileID, versionID, versionID > 0)
 	if err != nil {
 		return err
 	}

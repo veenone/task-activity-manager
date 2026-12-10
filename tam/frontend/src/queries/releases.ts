@@ -47,8 +47,8 @@ type Run = <T>(action: () => Promise<T>) => Promise<T>;
 
 export function useCreateRelease(profileId: string, run: Run) {
   const qc = useQueryClient();
-  return useMutation<Version, Error, VersionFields>({
-    mutationFn: (f) => run(() => call(() => CreateVersion(profileId, f.name, f.description, f.startDate, f.releaseDate))),
+  return useMutation<Version, Error, VersionFields & { project: string }>({
+    mutationFn: (f) => run(() => call(() => CreateVersion(profileId, f.name, f.description, f.startDate, f.releaseDate, f.project))),
     onSettled: () => invalidateReleaseWrites(qc, profileId),
   });
 }

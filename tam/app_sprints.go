@@ -32,7 +32,14 @@ import (
 // sprint's name through, and where a pushed edit or delete leaves its audit
 // row.
 func (a *App) sprintService(p profile.Profile, b backend.IssueBackend) *sprints.Service {
-	s := sprints.New(b, a.boards, p.ProjectKey)
+	keys, err := a.repo.ProjectKeys(a.ctx, p.ID, p.ProjectKey)
+	if err != nil {
+		// The sprint is still read, across the main project, as it was before
+		// a profile could cover several.
+		log.Printf("tam: read the projects of %s: %v", p.Name, err)
+		keys = []string{p.ProjectKey}
+	}
+	s := sprints.New(b, a.boards, keys...)
 	s.Pending = a.pendingInSprint
 	s.Issues = a.repo
 	return s

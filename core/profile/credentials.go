@@ -12,12 +12,13 @@ var ErrNoCredential = errors.New("no stored credential")
 
 // TokenToReuse loads the token of a profile another one starts from (#676)
 // for a new profile at jiraURL. A token belongs to its server, so one on
-// another host is refused whatever the form sent (#698).
+// another host is refused (#698) unless keep says the user chose to take it
+// there (#714), as CheckTokenMove decides for an edit.
 // A source with no token is a mistake the user can fix, so it gets plain
 // words; any other failure keeps the store's own.
-func TokenToReuse(store CredentialStore, src Profile, jiraURL string) (string, error) {
-	if !SameHost(src.JiraURL, jiraURL) {
-		return "", errors.New("the copy points at another server than the selected profile, so enter a token for it")
+func TokenToReuse(store CredentialStore, src Profile, jiraURL string, keep bool) (string, error) {
+	if !SameHost(src.JiraURL, jiraURL) && !(keep && hostKey(src.JiraURL) != "") {
+		return "", errors.New("the copy points at another server than the selected profile, so enter a token for it, or choose to keep the current one")
 	}
 	token, err := store.Load(src.ID)
 	if errors.Is(err, ErrNoCredential) || (err == nil && strings.TrimSpace(token) == "") {

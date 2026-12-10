@@ -46,7 +46,7 @@ var errNoLifecycle = errors.New("this connection cannot manage sprints")
 // issues come back with their statuses in one call rather than one call per
 // card. backend.IssueBackend satisfies it.
 type Backend interface {
-	SearchIssuesPage(ctx context.Context, projectKey, scopeJQL, since string, startAt, maxResults int) ([]backend.Issue, int, error)
+	SearchIssuesPage(ctx context.Context, projects []string, scopeJQL, since string, startAt, maxResults int) ([]backend.Issue, int, error)
 }
 
 // lifecycle is the part of backend.BoardBackend a push uses: the writes and
@@ -126,9 +126,9 @@ type Completion struct {
 // backend it wraps belongs to a profile. It exports no write; ForCommit is
 // how Commit reaches them.
 type Service struct {
-	b       Backend
-	store   Store
-	project string
+	b        Backend
+	store    Store
+	projects []string
 
 	// PageSize and PushBatch are the two loop widths, exported so a test can
 	// exercise a second chunk without inventing forty issues.
@@ -177,8 +177,8 @@ type Service struct {
 
 // New builds the service over a profile's backend, the board cache, and the
 // project its issues live in.
-func New(b Backend, store Store, projectKey string) *Service {
-	return &Service{b: b, store: store, project: projectKey, PageSize: searchPage, PushBatch: pushBatch}
+func New(b Backend, store Store, projectKeys ...string) *Service {
+	return &Service{b: b, store: store, projects: projectKeys, PageSize: searchPage, PushBatch: pushBatch}
 }
 
 // Start pushes a journaled start with the draft the dialog filled in, and
@@ -355,7 +355,7 @@ func (s *Service) sprintIssues(ctx context.Context, sprintID string, complete fu
 	incomplete := []string{}
 	startAt, total := 0, -1
 	for total < 0 || startAt < total {
-		page, n, err := s.b.SearchIssuesPage(ctx, s.project, "sprint = "+sprintID, "", startAt, s.pageWidth())
+		page, n, err := s.b.SearchIssuesPage(ctx, s.projects, "sprint = "+sprintID, "", startAt, s.pageWidth())
 		if err != nil {
 			return nil, fmt.Errorf("read sprint %s: %w", sprintID, err)
 		}

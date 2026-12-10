@@ -137,12 +137,19 @@ first when the form holds something you have not saved.
 
 To start a profile from one you already have, click **Copy** on its row in Manage Profiles, or pick it under **Start from** at the top of the new-profile form. The form opens with the name **Copy of <profile>** and fills in its Jira URL, project key, scope JQL, TLS settings, requirement issue type, detail freshness and Confluence settings, all of which you can change before saving. The copy also takes the settings the form does not show: the bug filing fields and cross-project sources XTM uses, the board and transition choices, and the Confluence token. Things a sync fills in, such as the Jira user, are not copied; the first sync fetches them.
 
-The stored token is reused only while the copy points at the same Jira server, meaning the same scheme, host and port. Change the URL to another server and a **New token** field appears with a note that the copy needs its own token, and TAM refuses to save without one. The same goes for Confluence: change the Confluence URL to another host and the copied Confluence token is dropped, so enter one for the new host.
+The stored token is reused only while the copy points at the same Jira server, meaning the same scheme, host and port. Change the URL to another server and a **New token** field appears with a note that the copy needs its own token, and TAM refuses to save without one. If the other server is a mirror where your account and token are the same, tick **Keep the current token for the new server** instead. The option is off until you tick it. The Confluence URL and its token work the same way.
+
+Editing a profile follows the same rule. Point its Jira or Confluence URL at another server and the form asks for a new token, and Save stays off until you enter one or tick the keep option. **Test connection** does not send the stored token to the new server either. Moving to another path on the same server keeps the token.
 
 The rest are optional:
 
 - **Scope JQL** narrows what syncs, for example `labels = team-a`. Anything the
   clause excludes never reaches the cache.
+- **Extra projects** lists other Jira project keys this profile also covers,
+  separated by commas, for example `OPS, WEB`. A sync then reads all of them:
+  issues, issue types, releases, components, boards and permissions are kept per
+  project. Removing a key drops that project's cached issues, releases and
+  components, but keeps your drafts and any change you have not committed.
 - **Requirement issue type** is the Jira issue type TAM treats as a
   requirement. Blank means `Requirement`. Changing it makes the next sync pull
   everything again.
@@ -342,6 +349,21 @@ and how many will be skipped. A row with an issue key updates that issue; a row
 without one creates a new issue. A **Sprint** value on a row that updates an
 existing issue is reported as unused, because moving an issue between sprints
 is a board change rather than a field.
+
+**Bulk add and presets.**
+
+**Bulk add**, beside **+ New**, drafts many issues from one list of text. Each line is an issue. A line indented under another (a tab or two spaces) is a sub-task of the line above it. A leading `-` or `*` is ignored, and blank lines are skipped. Start a line with a type in brackets, such as `[bug] Fix the login crash`, to give that line its own type; the dialog's **Type** applies to lines without one. Sub-tasks go one level deep and take no type of their own.
+
+```
+Write the spec
+  Outline
+  Review with the team
+[bug] Fix the login crash
+```
+
+Below the text the dialog says how many issues and sub-tasks the list makes, and lists each problem with its line number, for example `Line 2: unknown type "chore"`. **Create drafts** stays off until the list has no problems. **Project** (only when the profile covers several), **Type**, **Epic**, **Sprint**, **Priority** and **Labels** apply to the whole batch. The epic and sprint go on the issues; a sub-task follows its parent's sprint. Everything is saved as drafts in one step, so a failure leaves none of them behind, and Commit creates each issue before its sub-tasks. It needs the Create Issues permission, like **+ New**.
+
+A preset is a name and the same text, kept for the profile and copied with it by **Start from: Copy of**. Pick one under **Presets** to load its text into the list, edit it, and **Save preset** to store it again under its name; saving under an existing name replaces that preset's text. **Delete preset** removes the one picked. Write `{sprint}` anywhere in the text and choose a sprint: the sprint's name takes its place in every line, so one preset such as `Plan {sprint}` with `Retro for {sprint}` under it drafts the same set for each sprint. With `{sprint}` in the text and no sprint chosen, the dialog reports the line.
 
 **Export** writes the current filter to a workbook, not just the page on
 screen, and says where it saved it.

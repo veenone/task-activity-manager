@@ -490,7 +490,15 @@ copied; the first sync reads them from the new project.
 The stored token (or Kiwi login) is reused only while the copy points at the
 same server, meaning the same scheme, host and port. Change the URL to another
 server and a **New token** field appears with a note that the copy needs its
-own token. XTM refuses to save the copy without one.
+own token. XTM refuses to save the copy without one, unless you tick **Keep the
+current token for the new server**, which is for a mirror where your account is
+the same. The option is off until you tick it.
+
+Editing a profile follows the same rule, and so do its bug tracker and
+Confluence settings. Point one of their URLs at another server and the form
+asks for a new token, and Save stays off until you enter one or tick the keep
+option beside it. **Test connection** does not send the stored token to the new
+server either. Moving to another path on the same server keeps the token.
 
 Deleting a profile from **Manage Profiles** removes its token and everything
 cached for it, including changes you have not committed yet. When there are
@@ -1582,11 +1590,12 @@ Execution.*
 
 ## 14. Dashboard
 
-The **Dashboard** tab summarizes the cached project from the local cache: total
-tests, pending changes, and breakdowns by status, priority, folder, label,
-component, and **requirement**, plus execution coverage, requirement coverage,
-a **By requirement** chart beside By component, Test Set / Plan /
-Execution counts, a duplicates card, and a recently-updated trend. Filter the
+The **Dashboard** tab summarizes the cached project from the local cache. It
+opens with four figures (tests, executed, requirements passed, pending changes),
+then groups its charts under **Progress** (execution results, tests updated per
+month), **Quality** (status, priority, labels, duplicates) and **Coverage**
+(requirement coverage, tests per requirement, folders, components, Test Set /
+Plan / Execution counts). Every tile and panel opens the list behind it. Filter the
 whole dashboard by **folder**, **component**, and **status** to scope every card
 to a slice of the project. **Refresh** recomputes it from the cache without a
 sync, and **Export XLSX** writes a workbook with a summary sheet plus one sheet

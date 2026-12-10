@@ -964,8 +964,9 @@
   font-family: inherit;
   font-size: var(--fs-md);
 }
-/* The checkbox row is the one label that reads left to right. */
-.profile-form-checkbox {
+/* The checkbox row is the one label that reads left to right. Scoped under
+   .profile-form so it outranks the column layout of .profile-form label. */
+.profile-form .profile-form-checkbox {
   flex-direction: row;
   align-items: flex-start;
   flex-wrap: wrap;
@@ -973,6 +974,9 @@
 }
 .profile-form-checkbox input {
   margin-top: 2px;
+}
+.profile-form-checkbox .field-hint {
+  flex-basis: 100%;
 }
 .profile-form-advanced summary {
   cursor: pointer;
@@ -2042,6 +2046,12 @@ h1, h2, h3 { text-wrap: balance; }
 /* The G2 chart canvas (#703). The hit targets and the tooltip sit over the
    painted canvas at the chart's own pixel coordinates, so the box is the
    positioned one and both layers are placed against it. */
+.chart-figure { margin: 0; min-width: 0; }
+.chart-figure[aria-busy="true"] .chart-box { opacity: .5; }
+.chart-title { margin: 0 0 4px; font-weight: 600; color: var(--text-strong); }
+.chart-box { position: relative; width: 100%; }
+.chart-empty { margin: 4px 0; }
+.chart-note { margin: 4px 0 0; line-height: 1.45; max-width: 60ch; }
 .chart-canvas { position: relative; max-width: 100%; }
 .chart-canvas-paint { display: block; }
 .chart-hits { position: absolute; inset: 0; overflow: visible; }

@@ -13,6 +13,7 @@ The filter bar sits above the grid, and every control in it narrows the same que
 - **Status** narrows to one workflow status. The list is the statuses this project's cached issues actually carry, so it never offers one the grid has nothing for.
 - **Assignee** narrows to one person, read from the cache the same way. **Unassigned** is its own choice, for the work nobody has picked up.
 - **Sprint** narrows to one sprint, or stays on **All sprints**.
+- **Project** appears only when the profile covers more than one Jira project (see **Extra projects** in [Getting started](00-getting-started.md)). It narrows to one of them, or stays on **All projects**. The Epics, Boards and Sprints views have the same control.
 
 Changing any of them goes back to page one, so a filter never lands you on a page that no longer exists.
 
@@ -80,6 +81,8 @@ Removing an attachment that is already in Jira is done in Jira.
 
 ![The New task dialog with the Components list open](images/backlog-06-new-issue-catalog.png)
 
+When the profile covers several projects, the dialog also asks **Project**, which decides the types, required fields, components and fix versions it offers. A sub-task goes in its parent's project.
+
 The new issue appears in the grid straight away, marked **Draft**, with a temporary key. Commit creates it in Jira and the real key replaces the temporary one.
 
 ## Set a release or components on several issues
@@ -97,6 +100,21 @@ Each Backlog row has a checkbox in its key cell. Check rows and a bar appears ab
 **Import** reads a CSV or XLSX file. Map the file's columns to TAM's fields and the dialog dry-runs the mapping as you change it, saying how many rows are valid and how many will be skipped.
 
 A row with an issue key updates that issue; a row without one creates a new issue. Both arrive as pending work, so nothing reaches Jira until you commit. A **Sprint** value on a row that updates an existing issue is reported as unused, because moving an issue between sprints is a board change rather than a field.
+
+## Bulk add and presets
+
+**Bulk add**, beside **+ New**, drafts many issues from one list of text. Each line is an issue. A line indented under another (a tab or two spaces) is a sub-task of the line above it. A leading `-` or `*` is ignored, and blank lines are skipped. Start a line with a type in brackets, such as `[bug] Fix the login crash`, to give that line its own type; the dialog's **Type** applies to lines without one. Sub-tasks go one level deep and take no type of their own.
+
+```
+Write the spec
+  Outline
+  Review with the team
+[bug] Fix the login crash
+```
+
+Below the text the dialog says how many issues and sub-tasks the list makes, and lists each problem with its line number, for example `Line 2: unknown type "chore"`. **Create drafts** stays off until the list has no problems. **Project** (only when the profile covers several), **Type**, **Epic**, **Sprint**, **Priority** and **Labels** apply to the whole batch. The epic and sprint go on the issues; a sub-task follows its parent's sprint. Everything is saved as drafts in one step, so a failure leaves none of them behind, and Commit creates each issue before its sub-tasks. It needs the Create Issues permission, like **+ New**.
+
+A preset is a name and the same text, kept for the profile and copied with it by **Start from: Copy of**. Pick one under **Presets** to load its text into the list, edit it, and **Save preset** to store it again under its name; saving under an existing name replaces that preset's text. **Delete preset** removes the one picked. Write `{sprint}` anywhere in the text and choose a sprint: the sprint's name takes its place in every line, so one preset such as `Plan {sprint}` with `Retro for {sprint}` under it drafts the same set for each sprint. With `{sprint}` in the text and no sprint chosen, the dialog reports the line.
 
 ## Export what you filtered
 

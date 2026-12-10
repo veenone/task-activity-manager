@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -110,7 +111,8 @@ func (e *Engine) SyncBoards(ctx context.Context, profileID, projectKey string, o
 	// shows the summary beside the error.
 	elapsed := func() string { return e.Now().Sub(start).Round(time.Millisecond).String() }
 
-	boards, err := bb.Boards(ctx, projectKey)
+	projects := e.projects(projectKey)
+	boards, err := e.readBoardLists(ctx, bb, projects)
 	if err != nil {
 		sum.Elapsed = elapsed()
 		if errors.Is(err, corejira.ErrNoAgile) {
@@ -127,9 +129,9 @@ func (e *Engine) SyncBoards(ctx context.Context, profileID, projectKey string, o
 		return sum, err
 	}
 
-	boards, foreign := ownBoards(boards, projectKey, e.AllProjectBoards)
+	boards, foreign := ownBoards(boards, projects, e.AllProjectBoards)
 	for _, name := range foreign {
-		log.Printf("tam: board %q belongs to another project; not syncing it for %s", name, projectKey)
+		log.Printf("tam: board %q belongs to another project; not syncing it for %s", name, profileID)
 	}
 	sum.Foreign = len(foreign)
 
@@ -146,7 +148,7 @@ func (e *Engine) SyncBoards(ctx context.Context, profileID, projectKey string, o
 	for i, b := range boards {
 		emit(Progress{Phase: "boards", Fetched: i, Total: len(boards), Stage: b.Name})
 		boardStart := e.Now()
-		parts, err := e.readBoard(ctx, bb, b, profileID, projectKey)
+		parts, err := e.readBoard(ctx, bb, b, profileID, projects)
 		// Per board, so a slow pass can be attributed to a board rather than
 		// guessed at: this walk is one request per column set, per sprint
 		// page, and per page of every scope's issue keys.
@@ -228,7 +230,7 @@ const closedMembershipBudget = 12
 // refresh, silently, on every pass for ever. That sprint is skipped, stays
 // unread, and is tried again next pass; the active and future loop above
 // keeps its hard failure, because that work is what the view is for.
-func (e *Engine) readBoard(ctx context.Context, bb backend.BoardBackend, b backend.Board, profileID, projectKey string) (boardParts, error) {
+func (e *Engine) readBoard(ctx context.Context, bb backend.BoardBackend, b backend.Board, profileID string, projects []string) (boardParts, error) {
 	cols, err := bb.BoardColumns(ctx, b.ID)
 	if err != nil {
 		return boardParts{}, err
@@ -237,7 +239,7 @@ func (e *Engine) readBoard(ctx context.Context, bb backend.BoardBackend, b backe
 	if err != nil {
 		return boardParts{}, err
 	}
-	ownKeys, err := bb.BoardIssueKeys(ctx, b.ID, "", projectKey)
+	ownKeys, err := bb.BoardIssueKeys(ctx, b.ID, "", projects...)
 	if err != nil {
 		return boardParts{}, err
 	}
@@ -247,7 +249,7 @@ func (e *Engine) readBoard(ctx context.Context, bb backend.BoardBackend, b backe
 			continue
 		}
 		sid := strconv.Itoa(s.ID)
-		sprintKeys, err := bb.BoardIssueKeys(ctx, b.ID, sid, projectKey)
+		sprintKeys, err := bb.BoardIssueKeys(ctx, b.ID, sid, projects...)
 		if err != nil {
 			return boardParts{}, err
 		}
@@ -274,7 +276,7 @@ func (e *Engine) readBoard(ctx context.Context, bb backend.BoardBackend, b backe
 			continue
 		}
 		budget--
-		sprintKeys, err := bb.BoardIssueKeys(ctx, b.ID, sid, projectKey)
+		sprintKeys, err := bb.BoardIssueKeys(ctx, b.ID, sid, projects...)
 		if err != nil {
 			// Skipped, not fatal. It stays unread and the next pass tries
 			// it again; the board's own list and its running sprint are
@@ -319,19 +321,47 @@ func closedNewestFirst(sprints []backend.Sprint) []backend.Sprint {
 //
 // all keeps them anyway, for the profile that genuinely works across a
 // programme board.
-func ownBoards(boards []backend.Board, projectKey string, all bool) (own []backend.Board, foreign []string) {
+func ownBoards(boards []backend.Board, projects []string, all bool) (own []backend.Board, foreign []string) {
 	if all {
 		return boards, nil
 	}
 	own = make([]backend.Board, 0, len(boards))
 	for _, b := range boards {
-		if b.ProjectKey == "" || strings.EqualFold(b.ProjectKey, projectKey) {
+		if b.ProjectKey == "" || slices.ContainsFunc(projects, func(p string) bool { return strings.EqualFold(b.ProjectKey, p) }) {
 			own = append(own, b)
 			continue
 		}
 		foreign = append(foreign, b.Name)
 	}
 	return own, foreign
+}
+
+// readBoardLists asks Jira for the boards of every project of the profile and
+// merges them, a board both lists carry counting once. Each board is
+// recorded under the project that answered with it when its own location is
+// unknown, so removing that project later knows which boards went with it.
+// The first project that fails to answer fails the read: a board list that
+// was only partly read would have RemoveBoards drop the boards it missed.
+func (e *Engine) readBoardLists(ctx context.Context, bb backend.BoardBackend, projects []string) ([]backend.Board, error) {
+	var out []backend.Board
+	seen := map[int]bool{}
+	for _, p := range projects {
+		boards, err := bb.Boards(ctx, p)
+		if err != nil {
+			return nil, err
+		}
+		for _, b := range boards {
+			if seen[b.ID] {
+				continue
+			}
+			seen[b.ID] = true
+			if b.ProjectKey == "" {
+				b.ProjectKey = p
+			}
+			out = append(out, b)
+		}
+	}
+	return out, nil
 }
 
 // distinctKeys counts the issue keys one board holds across all its scopes,

@@ -5,6 +5,7 @@ import { DialogProvider, ProfileProvider, createQueryClient } from "@agile-suite
 import "@agile-suite/core/styles/tokens.css";
 import "@agile-suite/core/styles/primitives.css";
 import "./App.css";
+import "./bulkAdd.css";
 import App from "./App";
 import { profileBackend } from "./profileBackend";
 import { ViewProvider } from "./nav";

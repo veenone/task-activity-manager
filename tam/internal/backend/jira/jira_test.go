@@ -297,6 +297,8 @@ func (f *fakeJira) handler(t *testing.T) http.Handler {
 			_, _ = w.Write([]byte(`{"issueTypes":[{"id":"10000","name":"Todo"},{"id":"18","name":"Story"},{"id":"19","name":"Technical task","subtask":true}]}`))
 		case strings.HasPrefix(r.URL.Path, "/rest/agile/1.0/"):
 			f.agile(w, r)
+		case r.URL.Path == "/rest/api/2/project/OPS":
+			_, _ = w.Write([]byte(`{"issueTypes":[{"id":"1","name":"Task","iconUrl":"https://jira/secure/viewavatar?avatarId=1"},{"id":"11","name":"Test","iconUrl":"https://jira/download/resources/com.xpandit.plugins.xray:xray-issue-type-resources/images/test.png"}]}`))
 		case r.URL.Path == "/rest/api/2/project/PLAT":
 			_, _ = w.Write([]byte(`{"issueTypes":[{"id":"1","name":"Task","iconUrl":"https://jira/secure/viewavatar?avatarId=1"},{"id":"4","name":"Improvement","iconUrl":"https://jira/secure/viewavatar?avatarId=4"},{"id":"7","name":"Business Requirement","iconUrl":"https://jira/secure/viewavatar?avatarId=7"},{"id":"11","name":"Test","iconUrl":"https://jira/download/resources/com.xpandit.plugins.xray:xray-issue-type-resources/images/test.png"},{"id":"19","name":"Technical task","subtask":true,"iconUrl":"https://jira/secure/viewavatar?avatarId=19"}]}`))
 		default:
@@ -396,7 +398,7 @@ func TestSearchBuildsTheScopeAndMapsDiscoveredFields(t *testing.T) {
 	if err != nil || u.DisplayName != "J. Doe" {
 		t.Fatalf("connection = %+v, %v", u, err)
 	}
-	page, total, err := b.SearchIssuesPage(ctx, "PLAT", "labels = promo", "2026-09-05T10:42:00Z", 0, 50)
+	page, total, err := b.SearchIssuesPage(ctx, []string{"PLAT"}, "labels = promo", "2026-09-05T10:42:00Z", 0, 50)
 	if err != nil {
 		t.Fatalf("search: %v", err)
 	}
@@ -419,7 +421,7 @@ func TestSearchBuildsTheScopeAndMapsDiscoveredFields(t *testing.T) {
 	if page[1].Type != "requirement" {
 		t.Errorf("row 1 type = %q, want requirement (the profile's name)", page[1].Type)
 	}
-	if _, _, err := b.SearchIssuesPage(ctx, "PLAT", "", "", 0, 50); err != nil {
+	if _, _, err := b.SearchIssuesPage(ctx, []string{"PLAT"}, "", "", 0, 50); err != nil {
 		t.Fatal(err)
 	}
 	if n := atomic.LoadInt32(&f.fieldCalls); n != 1 {
@@ -429,7 +431,7 @@ func TestSearchBuildsTheScopeAndMapsDiscoveredFields(t *testing.T) {
 
 func TestTheSyncsSearchAsksForNoChangelog(t *testing.T) {
 	b, f := newBackend(t, twoFields)
-	if _, _, err := b.SearchIssuesPage(context.Background(), "PLAT", "", "", 0, 50); err != nil {
+	if _, _, err := b.SearchIssuesPage(context.Background(), []string{"PLAT"}, "", "", 0, 50); err != nil {
 		t.Fatalf("search: %v", err)
 	}
 	if len(f.searches) != 1 {
@@ -442,7 +444,7 @@ func TestTheSyncsSearchAsksForNoChangelog(t *testing.T) {
 
 func TestMissingCustomFieldsLeaveColumnsEmpty(t *testing.T) {
 	b, _ := newBackend(t, `[{"id":"summary","name":"Summary","custom":false}]`)
-	page, _, err := b.SearchIssuesPage(context.Background(), "PLAT", "", "", 0, 50)
+	page, _, err := b.SearchIssuesPage(context.Background(), []string{"PLAT"}, "", "", 0, 50)
 	if err != nil {
 		t.Fatalf("search with no custom fields must not fail: %v", err)
 	}
@@ -933,5 +935,18 @@ func TestBoardColumnsCarryTheLimitsAndTheConstraint(t *testing.T) {
 		if c.Constraint != backend.ConstraintExclSubtasks {
 			t.Errorf("column %q constraint = %q, want the board's own", c.Name, c.Constraint)
 		}
+	}
+}
+
+// Several projects go out as one `project in (...)` query, and the Xray types
+// of each project stay out of it (#699).
+func TestSearchOfSeveralProjectsIsOneInQuery(t *testing.T) {
+	b, f := newBackend(t, twoFields)
+	if _, _, err := b.SearchIssuesPage(context.Background(), []string{"PLAT", "OPS"}, "", "", 0, 50); err != nil {
+		t.Fatalf("search: %v", err)
+	}
+	want := `project in ("PLAT", "OPS") AND issuetype not in ("Test") ORDER BY key ASC`
+	if len(f.searches) != 1 || !strings.HasPrefix(f.searches[0], want+" | fields=") {
+		t.Errorf("search request = %q, want it to start with %q", f.searches, want)
 	}
 }

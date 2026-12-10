@@ -17,6 +17,21 @@ export function idsText(ids: number[]): string {
   return ids.join(", ");
 }
 
+// catalogRows is the catalog rows an issue of this project may pick: its own
+// project's, the profile's main project for a new issue ("" names none), and
+// everything while the profile's project list has not loaded (#699).
+export function catalogRows<T extends { project: string }>(rows: T[], project: string, projects: string[]): T[] {
+  if (projects.length === 0) return rows;
+  const home = project || projects[0];
+  return rows.filter((r) => r.project === home);
+}
+
+// isUncovered says the issue is in a project the profile does not sync, whose
+// releases and components nothing here can list.
+export function isUncovered(project: string, projects: string[]): boolean {
+  return project !== "" && projects.length > 0 && !projects.includes(project);
+}
+
 function isVersion(row: Version | Component): row is Version {
   return "released" in row;
 }

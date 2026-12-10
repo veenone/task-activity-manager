@@ -26,7 +26,7 @@ func TestSaveConfluenceRules(t *testing.T) {
 	forget := func() error { forgot++; return nil }
 	id := profile.ConfluenceCredentialID("p1")
 	save := func(url, space, token string) error {
-		return m.SaveConfluence(creds, "p1", profile.ConfluenceConfig{BaseURL: url, SpaceKey: space}, token, forget)
+		return m.SaveConfluence(creds, "p1", profile.ConfluenceConfig{BaseURL: url, SpaceKey: space}, token, false, forget)
 	}
 
 	if err := save("https://wiki.example.com", "", "t1"); err == nil {

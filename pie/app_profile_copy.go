@@ -13,8 +13,9 @@ import (
 // (#698): the name and Jira URL from the form, the Confluence settings, the
 // custom field names and the saved queries. A blank token reuses the
 // source's, which core only allows on the source's Jira host; a copy pointed
-// at another server needs its own.
-func (a *App) CreateProfileCopy(name, jiraURL, token, sourceID string) (profile.Profile, error) {
+// at another server needs its own, or keepToken to take the source's there
+// (#714).
+func (a *App) CreateProfileCopy(name, jiraURL, token, sourceID string, keepToken bool) (profile.Profile, error) {
 	if err := a.requireStore(); err != nil {
 		return profile.Profile{}, err
 	}
@@ -28,7 +29,7 @@ func (a *App) CreateProfileCopy(name, jiraURL, token, sourceID string) (profile.
 	}
 	p := src
 	p.Name, p.JiraURL = name, jiraURL
-	created, err := a.profiles.Copy(a.creds, src, p, token, !demo.Is(jiraURL))
+	created, err := a.profiles.Copy(a.creds, src, p, token, !demo.Is(jiraURL), keepToken)
 	if err != nil {
 		return profile.Profile{}, err
 	}

@@ -3,6 +3,7 @@ package issuerepo
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"strconv"
@@ -22,16 +23,53 @@ type SyncState struct {
 	// profile's scope JQL or by types the backend holds back, and saying so
 	// is what keeps a narrowed cache from reading as a small project (#68).
 	ProjectTotal int `json:"projectTotal"`
+	// ProjectTotals is the same count for each project of the profile.
+	ProjectTotals map[string]int `json:"projectTotals"`
 }
 
-// settingProjectTotal is where the sync leaves the project's issue count.
-// It is a profile setting rather than a sync_state column because it is
+// settingProjectTotal is where an older sync left the project's issue count,
+// and settingProjectTotals where the sync leaves one count per project. They
+// are profile settings rather than sync_state columns because they are
 // bookkeeping for the status bar, not state the engine reads back.
-const settingProjectTotal = "project_total"
+const (
+	settingProjectTotal  = "project_total"
+	settingProjectTotals = "project_totals"
+)
 
-// SetProjectTotal records how many issues the project holds.
-func (r *Repository) SetProjectTotal(ctx context.Context, profileID string, n int) error {
-	return r.SetProfileSetting(ctx, profileID, settingProjectTotal, strconv.Itoa(n))
+// SetProjectTotal records how many issues one project holds, beside the
+// counts of the profile's other projects.
+func (r *Repository) SetProjectTotal(ctx context.Context, profileID, project string, n int) error {
+	totals := r.projectTotals(ctx, profileID)
+	totals[project] = n
+	return r.putProjectTotals(ctx, profileID, totals)
+}
+
+func (r *Repository) dropProjectTotal(ctx context.Context, profileID, project string) error {
+	totals := r.projectTotals(ctx, profileID)
+	if _, ok := totals[project]; !ok {
+		return nil
+	}
+	delete(totals, project)
+	return r.putProjectTotals(ctx, profileID, totals)
+}
+
+func (r *Repository) putProjectTotals(ctx context.Context, profileID string, totals map[string]int) error {
+	encoded, err := json.Marshal(totals)
+	if err != nil {
+		return fmt.Errorf("encode the issue counts of %s: %w", profileID, err)
+	}
+	return r.SetProfileSetting(ctx, profileID, settingProjectTotals, string(encoded))
+}
+
+// projectTotals reads the per-project counts. A value nothing can parse reads
+// as none, the same as a profile no sync has counted.
+func (r *Repository) projectTotals(ctx context.Context, profileID string) map[string]int {
+	totals := map[string]int{}
+	raw, _ := r.ProfileSetting(ctx, profileID, settingProjectTotals)
+	if raw != "" && json.Unmarshal([]byte(raw), &totals) != nil || totals == nil {
+		return map[string]int{}
+	}
+	return totals
 }
 
 // SyncState reads the profile's state; a profile that never synced returns
@@ -54,8 +92,14 @@ func (r *Repository) SyncState(ctx context.Context, profileID string) (SyncState
 	// the cached count alone for. The read failure is dropped on purpose:
 	// every caller of this wants the timestamps and the count, and a number
 	// for the status bar is not worth failing a sync over.
-	raw, _ := r.ProfileSetting(ctx, profileID, settingProjectTotal)
-	s.ProjectTotal, _ = strconv.Atoi(raw)
+	s.ProjectTotals = r.projectTotals(ctx, profileID)
+	for _, n := range s.ProjectTotals {
+		s.ProjectTotal += n
+	}
+	if len(s.ProjectTotals) == 0 {
+		raw, _ := r.ProfileSetting(ctx, profileID, settingProjectTotal)
+		s.ProjectTotal, _ = strconv.Atoi(raw)
+	}
 	return s, nil
 }
 

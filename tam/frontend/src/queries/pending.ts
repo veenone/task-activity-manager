@@ -48,10 +48,10 @@ export function useActivity(profileId: string, key: string) {
 // wait on a round trip whose answer had not changed.
 const CREATE_FIELDS_FRESH_FOR = 10 * 60 * 1000;
 
-export function useCreateFields(profileId: string, type: string) {
+export function useCreateFields(profileId: string, type: string, project = "") {
   return useQuery({
-    queryKey: keys.createFields(profileId, type),
-    queryFn: () => call(() => GetCreateFields(profileId, type)),
+    queryKey: keys.createFields(profileId, type, project),
+    queryFn: () => call(() => GetCreateFields(profileId, type, project)),
     enabled: !!profileId && !!type,
     staleTime: CREATE_FIELDS_FRESH_FOR,
     retry: false,

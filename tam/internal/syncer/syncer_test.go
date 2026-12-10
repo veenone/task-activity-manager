@@ -83,7 +83,7 @@ func (f *fake) TestConnection(context.Context) (backend.User, error) {
 	return backend.User{Name: "fake"}, f.connErr
 }
 func (f *fake) IsDemo() bool { return false }
-func (f *fake) SearchIssuesPage(_ context.Context, _, _, since string, startAt, maxResults int) ([]backend.Issue, int, error) {
+func (f *fake) SearchIssuesPage(_ context.Context, _ []string, _, since string, startAt, maxResults int) ([]backend.Issue, int, error) {
 	total := 0
 	for _, p := range f.pages {
 		total += len(p)
@@ -156,7 +156,7 @@ func (f *fake) BoardSprints(_ context.Context, boardID int) ([]backend.Sprint, e
 	return f.sprints[boardID], nil
 }
 
-func (f *fake) BoardIssueKeys(_ context.Context, boardID int, sprintID, _ string) ([]string, error) {
+func (f *fake) BoardIssueKeys(_ context.Context, boardID int, sprintID string, _ ...string) ([]string, error) {
 	f.keysRequested = append(f.keysRequested, boardKeyRequest{BoardID: boardID, SprintID: sprintID})
 	if errs, ok := f.issueKeysErr[boardID]; ok {
 		if err := errs[sprintID]; err != nil {
@@ -387,7 +387,7 @@ func (c *cancelOnSearch) TestConnection(context.Context) (backend.User, error) {
 	return backend.User{Name: "fake"}, nil
 }
 func (c *cancelOnSearch) IsDemo() bool { return false }
-func (c *cancelOnSearch) SearchIssuesPage(ctx context.Context, _, _, _ string, _, _ int) ([]backend.Issue, int, error) {
+func (c *cancelOnSearch) SearchIssuesPage(ctx context.Context, _ []string, _, _ string, _, _ int) ([]backend.Issue, int, error) {
 	c.cancel()
 	return nil, 0, ctx.Err()
 }
@@ -707,7 +707,7 @@ func TestSyncStoresTheProjectsIssueTypes(t *testing.T) {
 	if _, err := syncer.New(demobackend.New("DEMO"), repo).Sync(ctx, "p1", "DEMO", "", false, nil); err != nil {
 		t.Fatalf("sync: %v", err)
 	}
-	types, err := repo.ProjectTypes(ctx, "p1")
+	types, err := repo.ProjectTypes(ctx, "p1", "DEMO")
 	if err != nil {
 		t.Fatalf("project types: %v", err)
 	}
@@ -723,13 +723,13 @@ func TestSyncKeepsStoredIssueTypesWhenTheyCannotBeRead(t *testing.T) {
 	repo := newRepo(t)
 	ctx := context.Background()
 	seeded := []backend.IssueType{{ID: "4", Name: "Improvement"}}
-	if err := repo.PutProjectTypes(ctx, "p1", seeded); err != nil {
+	if err := repo.PutProjectTypes(ctx, "p1", "DEMO", seeded); err != nil {
 		t.Fatalf("seed types: %v", err)
 	}
 	if _, err := syncer.New(&fake{}, repo).Sync(ctx, "p1", "DEMO", "", false, nil); err != nil {
 		t.Fatalf("sync: %v", err)
 	}
-	types, err := repo.ProjectTypes(ctx, "p1")
+	types, err := repo.ProjectTypes(ctx, "p1", "DEMO")
 	if err != nil || len(types) != 1 || types[0].Name != "Improvement" {
 		t.Errorf("project types = %+v, %v, want the seeded list kept", types, err)
 	}

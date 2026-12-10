@@ -25,11 +25,14 @@ Until there is a profile, TAM shows a first-run screen in place of the views. Pr
 
 To start a profile from one you already have, click **Copy** on its row in Manage Profiles, or pick it under **Start from** at the top of the new-profile form. The form opens with the name **Copy of <profile>** and fills in its Jira URL, project key, scope JQL, TLS settings, requirement issue type, detail freshness and Confluence settings, all of which you can change before saving. The copy also takes the settings the form does not show: the bug filing fields and cross-project sources XTM uses, the board and transition choices, and the Confluence token. Things a sync fills in, such as the Jira user, are not copied; the first sync fetches them.
 
-The stored token is reused only while the copy points at the same Jira server, meaning the same scheme, host and port. Change the URL to another server and a **New token** field appears with a note that the copy needs its own token, and TAM refuses to save without one. The same goes for Confluence: change the Confluence URL to another host and the copied Confluence token is dropped, so enter one for the new host.
+The stored token is reused only while the copy points at the same Jira server, meaning the same scheme, host and port. Change the URL to another server and a **New token** field appears with a note that the copy needs its own token, and TAM refuses to save without one. If the other server is a mirror where your account and token are the same, tick **Keep the current token for the new server** instead. The option is off until you tick it. The Confluence URL and its token work the same way.
+
+Editing a profile follows the same rule. Point its Jira or Confluence URL at another server and the form asks for a new token, and Save stays off until you enter one or tick the keep option. **Test connection** does not send the stored token to the new server either. Moving to another path on the same server keeps the token.
 
 The rest are optional:
 
 - **Scope JQL** narrows what syncs, for example `labels = team-a`. Anything the clause excludes never reaches the cache.
+- **Extra projects** lists other Jira project keys this profile also covers, separated by commas, for example `OPS, WEB`. A sync then reads all of them: issues, issue types, releases, components, boards and permissions are kept per project. Removing a key drops that project's cached issues, releases and components, but keeps your drafts and any change you have not committed. A key that is not letters, digits and underscores starting with a letter stops the profile from saving. The other views are unchanged for a profile with no extra projects.
 - **Requirement issue type** is the Jira issue type TAM treats as a requirement. Blank means `Requirement`. Changing it makes the next sync pull everything again.
 - **Issue detail freshness (minutes)** is how long a cached issue detail is used before TAM asks Jira for it again. Blank means 10 minutes. **0** keeps details cached until you press Refresh, which is what to set if you work with no connection.
 - **Confluence Rituals** and **Reports root page** are for the [Rituals](08-rituals.md) and [Reports](06-reports.md) views. Both can be added later.
@@ -62,7 +65,7 @@ A sync also asks Jira what your token is allowed to do in the project. An action
 |---|---|
 | Manage Sprints | Creating, editing, starting, completing and deleting a sprint |
 | Schedule Issues | Ranking a card and moving it to a sprint |
-| Create Issues | New issue, new subtask and import |
+| Create Issues | New issue, new subtask, bulk add and import |
 | Edit Issues | Saving field edits in the detail panel |
 | Transition Issues | Moving a card to another board column |
 | Assign Issues | Changing the assignee |

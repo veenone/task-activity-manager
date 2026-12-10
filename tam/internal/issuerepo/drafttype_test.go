@@ -25,7 +25,7 @@ func projectTypes() []backend.IssueType {
 func TestADraftMayBeAnyTypeTheProjectOffers(t *testing.T) {
 	r := newRepo(t)
 	ctx := context.Background()
-	if err := r.PutProjectTypes(ctx, "p1", projectTypes()); err != nil {
+	if err := r.PutProjectTypes(ctx, "p1", "PLAT", projectTypes()); err != nil {
 		t.Fatalf("record the types: %v", err)
 	}
 	key, err := r.CreateDraft(ctx, "p1", "PLAT", backend.IssueDraft{Type: "Improvement", Summary: "Trim the checkout step"})
@@ -50,7 +50,7 @@ func TestADraftMayBeAnyTypeTheProjectOffers(t *testing.T) {
 func TestASubtaskIsDraftedUnderTheLogicalType(t *testing.T) {
 	r := newRepo(t)
 	ctx := context.Background()
-	if err := r.PutProjectTypes(ctx, "p1", projectTypes()); err != nil {
+	if err := r.PutProjectTypes(ctx, "p1", "PLAT", projectTypes()); err != nil {
 		t.Fatalf("record the types: %v", err)
 	}
 	if err := r.UpsertPage(ctx, "p1", sample()[:1], time.Now(), false); err != nil {
@@ -68,7 +68,7 @@ func TestASubtaskIsDraftedUnderTheLogicalType(t *testing.T) {
 func TestATypeTheProjectDoesNotOfferIsRefused(t *testing.T) {
 	r := newRepo(t)
 	ctx := context.Background()
-	if err := r.PutProjectTypes(ctx, "p1", projectTypes()); err != nil {
+	if err := r.PutProjectTypes(ctx, "p1", "PLAT", projectTypes()); err != nil {
 		t.Fatalf("record the types: %v", err)
 	}
 	_, err := r.CreateDraft(ctx, "p1", "PLAT", backend.IssueDraft{Type: "Spike", Summary: "Try the other gateway"})
@@ -99,7 +99,7 @@ func TestWithNoSyncedTypesTheSixLogicalOnesStillDraft(t *testing.T) {
 func TestAnotherProfilesTypesDoNotMakeADraftValid(t *testing.T) {
 	r := newRepo(t)
 	ctx := context.Background()
-	if err := r.PutProjectTypes(ctx, "p2", projectTypes()); err != nil {
+	if err := r.PutProjectTypes(ctx, "p2", "PLAT", projectTypes()); err != nil {
 		t.Fatalf("record the types: %v", err)
 	}
 	if _, err := r.CreateDraft(ctx, "p1", "PLAT", backend.IssueDraft{Type: "Improvement", Summary: "Trim it"}); err == nil {
@@ -112,7 +112,7 @@ func TestAnotherProfilesTypesDoNotMakeADraftValid(t *testing.T) {
 func TestTheImporterTakesTheProjectsOwnTypes(t *testing.T) {
 	r := newRepo(t)
 	ctx := context.Background()
-	if err := r.PutProjectTypes(ctx, "p1", projectTypes()); err != nil {
+	if err := r.PutProjectTypes(ctx, "p1", "PLAT", projectTypes()); err != nil {
 		t.Fatalf("record the types: %v", err)
 	}
 	keys, err := r.CreateDrafts(ctx, "p1", "PLAT", []backend.IssueDraft{

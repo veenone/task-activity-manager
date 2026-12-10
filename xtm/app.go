@@ -341,18 +341,22 @@ func (a *App) CreateProfile(name, jiraURL, projectKey, scopeJQL, bugIssueType, b
 // key. If the project key or Jira URL changes, the locally cached data (which
 // belongs to the old project) is purged so the next sync pulls the correct
 // project cleanly, and the per-session status/priority caches are dropped. A
-// non-empty token replaces the stored PAT; an empty token leaves it unchanged.
-// caCert and allowUntrustedTLS update the TLS trust settings (RND_P_4TFINT_05-243).
+// non-empty token replaces the stored PAT; an empty token leaves it unchanged,
+// except on another host, where it needs keepToken (profile.CheckTokenMove,
+// #714). caCert and allowUntrustedTLS update the TLS trust settings (RND_P_4TFINT_05-243).
 // backendType is the form's currently selected backend ("xray" or "kiwi");
 // ProfileForm seeds its selector from the saved profile but lets it be
 // changed, so an edit can switch a profile between backends (the caller is
 // then responsible for entering a matching credential/URL/Product).
-func (a *App) UpdateProfile(id, name, jiraURL, projectKey, scopeJQL, bugIssueType, bugProjectMode, bugProjectKey, token, caCert string, allowUntrustedTLS bool, backendType string) (profile.Profile, error) {
+func (a *App) UpdateProfile(id, name, jiraURL, projectKey, scopeJQL, bugIssueType, bugProjectMode, bugProjectKey, token, caCert string, allowUntrustedTLS bool, backendType string, keepToken bool) (profile.Profile, error) {
 	if err := a.requireStore(); err != nil {
 		return profile.Profile{}, err
 	}
 	old, err := a.profiles.Get(id)
 	if err != nil {
+		return profile.Profile{}, err
+	}
+	if err := profile.CheckTokenMove(old.JiraURL, jiraURL, token, keepToken); err != nil {
 		return profile.Profile{}, err
 	}
 	if err := a.profiles.Update(id, name, jiraURL, projectKey, scopeJQL, bugIssueType, bugProjectMode, bugProjectKey, caCert, allowUntrustedTLS, backendType); err != nil {
@@ -792,8 +796,9 @@ func (a *App) GetBugBrowseBase(profileID string) (base string, err error) {
 // SaveBugConnection creates or updates the profile's bug connection and stores
 // its token in the OS credential manager under the connection's own id. A
 // blank token on an update keeps the stored one, so the form can round-trip
-// without re-showing or re-sending the secret.
-func (a *App) SaveBugConnection(profileID, url, projectKey, issueType, token, caCert string, allowUntrustedTLS bool) (c connection.Connection, err error) {
+// without re-showing or re-sending the secret. A URL on another host needs a
+// new token unless keepToken is set (#714).
+func (a *App) SaveBugConnection(profileID, url, projectKey, issueType, token, caCert string, allowUntrustedTLS, keepToken bool) (c connection.Connection, err error) {
 	defer recoverToError("SaveBugConnection", &err)
 	if err := a.requireStore(); err != nil {
 		return connection.Connection{}, err
@@ -811,6 +816,9 @@ func (a *App) SaveBugConnection(profileID, url, projectKey, issueType, token, ca
 	switch {
 	case err == nil:
 		id = existing.ID
+		if err := profile.CheckTokenMove(existing.URL, url, token, keepToken); err != nil {
+			return connection.Connection{}, err
+		}
 	case errors.Is(err, connection.ErrNotFound):
 		id = connection.NewID()
 		created = true
@@ -1211,13 +1219,20 @@ func (a *App) TestConnection(jiraURL, token, caCert string, allowUntrustedTLS bo
 // (where the token field is blank). jiraURL, caCert, and allowUntrustedTLS
 // reflect unsaved form edits, not the saved profile (FR-8.4); the backend type
 // (xray/kiwi) is read from the saved profile since the form doesn't offer to
-// change it yet. Returns the authenticated user's display name.
-func (a *App) TestProfileConnection(profileID, jiraURL, caCert string, allowUntrustedTLS bool) (string, error) {
+// change it yet. Returns the authenticated user's display name. A URL on
+// another host gets the stored token only with keepToken (#714).
+func (a *App) TestProfileConnection(profileID, jiraURL, caCert string, allowUntrustedTLS, keepToken bool) (string, error) {
+	p, err := a.profiles.Get(profileID)
+	if err != nil {
+		return "", err
+	}
+	if err := profile.CheckTokenMove(p.JiraURL, jiraURL, "", keepToken); err != nil {
+		return "", err
+	}
 	token, err := a.creds.Load(profileID)
 	if err != nil {
 		return "", fmt.Errorf("load credentials for profile %s: %w", profileID, err)
 	}
-	p, _ := a.profiles.Get(profileID) // best-effort: backend type only, blank if unavailable
 	user, err := newBackend(p.Backend, jiraURL, token, caCert, allowUntrustedTLS).TestConnection(a.ctx)
 	if err != nil {
 		return "", err

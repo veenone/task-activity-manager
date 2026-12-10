@@ -44,6 +44,10 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 - A test's fix versions can be edited as a pending change, which a review
   session's approve outcome uses.
 
+### Security
+
+- Editing a profile, its bug tracker or its Confluence settings so the URL points at another server now asks for a new token (or Kiwi login), and Save waits for it. The stored one used to stay and be sent to the new server. A **Keep the current token for the new server** option, off by default, keeps it for a mirror where the account is the same. Copying a profile to another server offers the same option, and the backend refuses a move with neither (#714).
+
 ### Changed
 
 - **Start from: Copy of** also copies saved views, the Confluence settings and a Kiwi profile's bug tracker connection (#698).
@@ -56,6 +60,14 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
   beside the graph reaches every box by keyboard, and **Focus on this** draws
   one chain alone. Above 300 boxes the view asks for a filter. **Export XLSX**
   now asks which flow to write.
+- The Dashboard is laid out again and its charts are drawn with AntV G2, the same
+  way TAM's report charts are (#705). It opens with four figures (tests,
+  executed, requirements passed, pending changes), then groups the charts under
+  Progress, Quality and Coverage. Every tile and panel opens the list behind it.
+  Each chart is named for a screen reader, carries a hidden table of its
+  numbers, and reads a bar out on hover or focus; Left and Right step through
+  the bars. The Statuses and Distinct labels tiles are gone; the By status and
+  Top labels charts say the same.
 
 ### Fixed
 

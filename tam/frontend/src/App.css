@@ -120,6 +120,7 @@ input, button, select { font-family: inherit; font-size: inherit; }
    relayout on a sync. Assignee is the wider of the two because a display
    name is longer than a status name. */
 .filter-status { width: 130px; }
+.filter-project { width: 130px; }
 .filter-assignee { width: 150px; }
 /* The type filter's panel anchors left. MultiSelect anchors right by default,
    which suits a control at the right end of a row; this one sits second from
@@ -855,12 +856,6 @@ input, button, select { font-family: inherit; font-size: inherit; }
    them, not stretched down the row. */
 .report-frame .board-head-actions { align-items: center; }
 .chart-multiples { display: grid; gap: 8px; }
-.chart-figure { margin: 0; min-width: 0; }
-.chart-figure[aria-busy="true"] .chart-box { opacity: .5; }
-.chart-title { margin: 0 0 4px; font-weight: 600; color: var(--text-strong); }
-.chart-box { position: relative; width: 100%; }
-.chart-empty { margin: 4px 0; }
-.chart-note { margin: 4px 0 0; line-height: 1.45; max-width: 60ch; }
 .chart-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 4px 0 0; padding: 0; list-style: none; color: var(--text-muted); }
 .chart-legend li { display: inline-flex; align-items: center; gap: 5px; }
 .chart-swatch { display: inline-block; width: 12px; height: 3px; border-radius: 2px; background: currentColor; }

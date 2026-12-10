@@ -21,6 +21,9 @@ var _ backend.ComponentBackend = (*Backend)(nil)
 func (b *Backend) componentList() []backend.Component {
 	if b.components == nil {
 		b.components = demo.Components(b.project)
+		for _, p := range b.extras {
+			b.components = append(b.components, demo.ExtraComponents(p)...)
+		}
 		b.nextComponentID = 10300
 	}
 	return b.components

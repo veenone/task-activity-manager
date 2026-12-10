@@ -2,7 +2,7 @@ import { useId, useRef } from "react";
 import type { ReactNode } from "react";
 import type { ChartKey } from "../../lib/chartImage";
 import type { TableSpec } from "../../lib/reportTables";
-import { useChartWidth } from "./useChartWidth";
+import { useChartWidth } from "@agile-suite/core/src/g2/useChartWidth";
 
 // ChartFrame is what the three report charts share: a figure with a caption
 // that names it, the box the chart is measured against, a legend in HTML so
