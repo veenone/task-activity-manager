@@ -331,10 +331,8 @@ func (a *App) SyncBoards(profileID string) (syncer.BoardSummary, error) {
 	if err != nil {
 		return syncer.BoardSummary{}, err
 	}
-	eng := syncer.New(b, a.repo)
-	eng.Boards = a.boards
-	eng.AllProjectBoards = a.allProjectBoards(p.ID)
-	if eng.ExtraProjects, err = a.repo.ExtraProjects(a.ctx, p.ID); err != nil {
+	eng, err := a.syncEngine(p, b)
+	if err != nil {
 		return syncer.BoardSummary{}, err
 	}
 	// The pass reports per board. It used to be given no progress sink at

@@ -6,6 +6,9 @@ import (
 	"strings"
 
 	"agile-suite/core/profile"
+	"agile-suite/tam/internal/backend"
+	demobackend "agile-suite/tam/internal/backend/demo"
+	"agile-suite/tam/internal/syncer"
 )
 
 // app_projects.go holds what lets one profile cover several Jira projects
@@ -82,4 +85,25 @@ func projectOrMain(p profile.Profile, project string) string {
 		return p.ProjectKey
 	}
 	return project
+}
+
+// demoBackend is the offline backend for a demo profile, with a small dataset
+// for each extra project it covers.
+func (a *App) demoBackend(p profile.Profile) (backend.IssueBackend, error) {
+	extras, err := a.repo.ExtraProjects(a.ctx, p.ID)
+	if err != nil {
+		return nil, err
+	}
+	return demobackend.New(p.ProjectKey, extras...), nil
+}
+
+// syncEngine is the sync engine for a profile: its boards, whether it keeps
+// other projects' boards, and the extra projects it covers.
+func (a *App) syncEngine(p profile.Profile, b backend.IssueBackend) (*syncer.Engine, error) {
+	eng := syncer.New(b, a.repo)
+	eng.Boards = a.boards
+	eng.AllProjectBoards = a.allProjectBoards(p.ID)
+	var err error
+	eng.ExtraProjects, err = a.repo.ExtraProjects(a.ctx, p.ID)
+	return eng, err
 }

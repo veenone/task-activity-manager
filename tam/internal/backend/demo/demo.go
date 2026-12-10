@@ -7,8 +7,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"slices"
-	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -198,27 +196,6 @@ func (b *Backend) SearchIssuesPage(_ context.Context, projects []string, scopeJQ
 	return page, total, nil
 }
 
-// sprintScope reads a "sprint = N" query, the one narrowing the demo
-// honours, and answers with the sprint id it names. Anything else, an empty
-// scope included, is not one.
-func sprintScope(jql string) (string, bool) {
-	rest, ok := strings.CutPrefix(strings.TrimSpace(jql), "sprint")
-	if !ok {
-		return "", false
-	}
-	if rest, ok = strings.CutPrefix(strings.TrimSpace(rest), "="); !ok {
-		return "", false
-	}
-	id := strings.TrimSpace(rest)
-	if id == "" {
-		return "", false
-	}
-	if _, err := strconv.Atoi(id); err != nil {
-		return "", false
-	}
-	return id, true
-}
-
 func (b *Backend) GetIssueDetail(_ context.Context, key string) (backend.IssueDetail, error) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
@@ -406,10 +383,4 @@ func (b *Backend) CreateFields(_ context.Context, _, logicalType string) (backen
 // screen, so More fields never has to be explained away offline.
 func demoFields(specs []backend.FieldSpec) (backend.CreateFieldSet, error) {
 	return backend.CreateFieldSet{Fields: specs, ScreenKnown: true}, nil
-}
-
-// inProjects says whether the issue belongs to one of the projects a search or
-// a board read names. No projects names every one.
-func inProjects(iss backend.Issue, projects []string) bool {
-	return len(projects) == 0 || slices.ContainsFunc(projects, func(p string) bool { return strings.EqualFold(p, iss.Project) })
 }
