@@ -15,7 +15,7 @@ func TestDemoDoneRefusalExplainsRestrictionAfterSubtasksAreDone(t *testing.T) {
 	b := demobackend.New("PRJ")
 	ctx := context.Background()
 	done := demobackend.StatusID("Done")
-	issues, _, err := b.SearchIssuesPage(ctx, "PRJ", "", "", 0, 100)
+	issues, _, err := b.SearchIssuesPage(ctx, []string{"PRJ"}, "", "", 0, 100)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -66,7 +66,7 @@ func TestDemoBackendPagesTheWholeDataset(t *testing.T) {
 	var got []backend.Issue
 	total := -1
 	for start := 0; total < 0 || start < total; {
-		page, n, err := b.SearchIssuesPage(ctx, "PLAT", "", "", start, 25)
+		page, n, err := b.SearchIssuesPage(ctx, []string{"PLAT"}, "", "", start, 25)
 		if err != nil {
 			t.Fatalf("page at %d: %v", start, err)
 		}
@@ -93,7 +93,7 @@ func TestDemoIssuesIncludeSomeAssignedToTheDemoUser(t *testing.T) {
 	if err != nil || u.Name != "demo" {
 		t.Fatalf("connection = %+v, %v", u, err)
 	}
-	issues, _, err := b.SearchIssuesPage(ctx, "PLAT", "", "", 0, 100)
+	issues, _, err := b.SearchIssuesPage(ctx, []string{"PLAT"}, "", "", 0, 100)
 	if err != nil {
 		t.Fatalf("page: %v", err)
 	}
@@ -120,11 +120,11 @@ func TestDemoIssuesIncludeSomeAssignedToTheDemoUser(t *testing.T) {
 func TestDemoBackendIgnoresAScopeItCannotAnswer(t *testing.T) {
 	b := demobackend.New("PLAT")
 	ctx := context.Background()
-	page, total, err := b.SearchIssuesPage(ctx, "PLAT", "labels = nothing", "2030-01-01T00:00:00Z", 0, 500)
+	page, total, err := b.SearchIssuesPage(ctx, []string{"PLAT"}, "labels = nothing", "2030-01-01T00:00:00Z", 0, 500)
 	if err != nil {
 		t.Fatalf("search: %v", err)
 	}
-	whole, wholeTotal, err := b.SearchIssuesPage(ctx, "PLAT", "", "", 0, 500)
+	whole, wholeTotal, err := b.SearchIssuesPage(ctx, []string{"PLAT"}, "", "", 0, 500)
 	if err != nil {
 		t.Fatalf("search: %v", err)
 	}
@@ -148,12 +148,12 @@ func TestDemoBackendIgnoresAScopeItCannotAnswer(t *testing.T) {
 func TestDemoBackendNarrowsToTheSprintTheQueryNames(t *testing.T) {
 	b := demobackend.New("PLAT")
 	ctx := context.Background()
-	whole, _, err := b.SearchIssuesPage(ctx, "PLAT", "", "", 0, 500)
+	whole, _, err := b.SearchIssuesPage(ctx, []string{"PLAT"}, "", "", 0, 500)
 	if err != nil {
 		t.Fatalf("whole project: %v", err)
 	}
 
-	page, total, err := b.SearchIssuesPage(ctx, "PLAT", "sprint = 12", "", 0, 500)
+	page, total, err := b.SearchIssuesPage(ctx, []string{"PLAT"}, "sprint = 12", "", 0, 500)
 	if err != nil {
 		t.Fatalf("sprint 12: %v", err)
 	}
@@ -223,7 +223,7 @@ func TestDemoBackendWritesInMemoryAndStagesOneConflict(t *testing.T) {
 	if d.Description != "Body" {
 		t.Errorf("description overlay: %+v", d)
 	}
-	page, _, _ := b.SearchIssuesPage(ctx, "ACME", "", "", 0, 100)
+	page, _, _ := b.SearchIssuesPage(ctx, []string{"ACME"}, "", "", 0, 100)
 	seen := false
 	for _, iss := range page {
 		if iss.Key == "ACME-409" && iss.Summary == "Rotate keys" {
@@ -329,7 +329,7 @@ func TestDemoBackendLinks(t *testing.T) {
 
 func TestDemoIssuesAllCarryAStatusID(t *testing.T) {
 	b := demobackend.New("PLAT")
-	page, total, err := b.SearchIssuesPage(context.Background(), "PLAT", "", "", 0, 100)
+	page, total, err := b.SearchIssuesPage(context.Background(), []string{"PLAT"}, "", "", 0, 100)
 	if err != nil {
 		t.Fatalf("search: %v", err)
 	}
@@ -462,7 +462,7 @@ func TestDemoBoardIssueKeys(t *testing.T) {
 	}
 	// Every whole-board key is a non-requirement issue, and every sprint 12
 	// key is one of them.
-	page, _, err := b.SearchIssuesPage(ctx, "PLAT", "", "", 0, 100)
+	page, _, err := b.SearchIssuesPage(ctx, []string{"PLAT"}, "", "", 0, 100)
 	if err != nil {
 		t.Fatalf("search: %v", err)
 	}

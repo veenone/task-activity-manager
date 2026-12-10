@@ -58,8 +58,8 @@ export function ComponentIssues(arg1, arg2) {
   return window['go']['main']['App']['ComponentIssues'](arg1, arg2);
 }
 
-export function CreateComponent(arg1, arg2) {
-  return window['go']['main']['App']['CreateComponent'](arg1, arg2);
+export function CreateComponent(arg1, arg2, arg3) {
+  return window['go']['main']['App']['CreateComponent'](arg1, arg2, arg3);
 }
 
 export function CreateDashboard(arg1, arg2, arg3, arg4) {
@@ -98,8 +98,8 @@ export function CreateSprint(arg1, arg2, arg3, arg4, arg5, arg6) {
   return window['go']['main']['App']['CreateSprint'](arg1, arg2, arg3, arg4, arg5, arg6);
 }
 
-export function CreateVersion(arg1, arg2, arg3, arg4, arg5) {
-  return window['go']['main']['App']['CreateVersion'](arg1, arg2, arg3, arg4, arg5);
+export function CreateVersion(arg1, arg2, arg3, arg4, arg5, arg6) {
+  return window['go']['main']['App']['CreateVersion'](arg1, arg2, arg3, arg4, arg5, arg6);
 }
 
 export function DeleteComponent(arg1, arg2, arg3) {
@@ -226,8 +226,8 @@ export function GetConfluenceConfig(arg1) {
   return window['go']['main']['App']['GetConfluenceConfig'](arg1);
 }
 
-export function GetCreateFields(arg1, arg2) {
-  return window['go']['main']['App']['GetCreateFields'](arg1, arg2);
+export function GetCreateFields(arg1, arg2, arg3) {
+  return window['go']['main']['App']['GetCreateFields'](arg1, arg2, arg3);
 }
 
 export function GetDependencyGraph(arg1) {
@@ -256,6 +256,10 @@ export function GetLinkTypes(arg1) {
 
 export function GetPermissions(arg1) {
   return window['go']['main']['App']['GetPermissions'](arg1);
+}
+
+export function GetProfileProjects(arg1) {
+  return window['go']['main']['App']['GetProfileProjects'](arg1);
 }
 
 export function GetProfileSetting(arg1, arg2) {
@@ -370,8 +374,8 @@ export function ListProfiles() {
   return window['go']['main']['App']['ListProfiles']();
 }
 
-export function ListProjectTypes(arg1) {
-  return window['go']['main']['App']['ListProjectTypes'](arg1);
+export function ListProjectTypes(arg1, arg2) {
+  return window['go']['main']['App']['ListProjectTypes'](arg1, arg2);
 }
 
 export function ListRitualDocuments(arg1, arg2, arg3) {
@@ -504,6 +508,10 @@ export function SetDefaultProfile(arg1) {
 
 export function SetDoneAgreementTick(arg1, arg2, arg3, arg4, arg5) {
   return window['go']['main']['App']['SetDoneAgreementTick'](arg1, arg2, arg3, arg4, arg5);
+}
+
+export function SetExtraProjects(arg1, arg2) {
+  return window['go']['main']['App']['SetExtraProjects'](arg1, arg2);
 }
 
 export function SetIssuesCatalog(arg1, arg2, arg3, arg4, arg5) {

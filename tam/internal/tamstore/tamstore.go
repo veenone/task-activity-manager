@@ -106,7 +106,7 @@ import (
 // It is idempotent, so nothing broke, but the stamp has to move with the
 // migrations it gates.
 var Schema = store.Schema{
-	Version: 29,
+	Version: 30,
 	Base:    baseDDL + sprintDDL + sprintReportDDL + ritualDocumentDDL + editScreenDDL + columnLimitDDL + doneTickDDL + catalogDDL + journal.DDL,
 	Migrations: []store.Migration{{
 		Version: 5,
@@ -474,6 +474,16 @@ var Schema = store.Schema{
 			_, err := db.Exec(`UPDATE sync_state SET last_synced = ''`)
 			return err
 		},
+	}, {
+		Version: 30,
+		// The project a board was synced for (#699), so removing an extra
+		// project from a profile can drop its boards. A column add with
+		// nothing to backfill: a board cached before this version has no
+		// project, which reads as the profile's own and is never purged
+		// with an extra one.
+		Apply: func(db *sql.DB) error {
+			return store.AddColumnIfMissing(db, "board", "project TEXT NOT NULL DEFAULT ''")
+		},
 	}},
 	Indexes: indexDDL,
 }
@@ -658,6 +668,7 @@ CREATE TABLE IF NOT EXISTS board (
 	type       TEXT NOT NULL DEFAULT '',
 	synced_at  TEXT NOT NULL DEFAULT '',
 	draft      INTEGER NOT NULL DEFAULT 0,
+	project    TEXT NOT NULL DEFAULT '',
 	PRIMARY KEY (profile_id, id)
 );
 CREATE TABLE IF NOT EXISTS board_column (

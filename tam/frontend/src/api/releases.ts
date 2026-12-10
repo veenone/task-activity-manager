@@ -65,8 +65,10 @@ export const ListVersionSummaries: (profileId: string) => Promise<VersionSummary
 export const VersionIssues: (profileId: string, id: number) => Promise<Issue[]> =
   App.VersionIssues as unknown as (profileId: string, id: number) => Promise<Issue[]>;
 
-export const CreateVersion: (profileId: string, name: string, description: string, start: string, release: string) => Promise<Version> =
-  App.CreateVersion as unknown as (profileId: string, name: string, description: string, start: string, release: string) => Promise<Version>;
+// project is the project the release is drafted in, "" for the profile's own.
+export function CreateVersion(profileId: string, name: string, description: string, start: string, release: string, project = ""): Promise<Version> {
+  return App.CreateVersion(profileId, project, name, description, start, release) as unknown as Promise<Version>;
+}
 
 export const EditVersion: (profileId: string, id: number, name: string, description: string, start: string, release: string) => Promise<void> =
   App.EditVersion;

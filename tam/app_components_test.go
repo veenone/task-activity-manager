@@ -50,7 +50,7 @@ func TestListComponentSummariesCountsTheCachedIssues(t *testing.T) {
 func TestComponentWritesNeedAdministerProjects(t *testing.T) {
 	a, id := seedComponentApp(t, map[string]bool{permission.AdministerProjects: false})
 	in := ComponentForm{Name: "Reports"}
-	if _, err := a.CreateComponent(id, in); err == nil || !strings.Contains(err.Error(), "Administer Projects") {
+	if _, err := a.CreateComponent(id, "", in); err == nil || !strings.Contains(err.Error(), "Administer Projects") {
 		t.Fatalf("create: got %v, want a refusal naming Administer Projects", err)
 	}
 	if err := a.EditComponent(id, 10000, ComponentForm{Name: "Login"}); err == nil || !strings.Contains(err.Error(), "Administer Projects") {
@@ -66,7 +66,7 @@ func TestComponentWritesNeedAdministerProjects(t *testing.T) {
 
 func TestComponentWritesQueueAndADraftIsNotGated(t *testing.T) {
 	a, id := seedComponentApp(t, nil)
-	draft, err := a.CreateComponent(id, ComponentForm{Name: "Reports", LeadName: "alee", LeadDisplayName: "A. Lee", AssigneeType: "COMPONENT_LEAD"})
+	draft, err := a.CreateComponent(id, "", ComponentForm{Name: "Reports", LeadName: "alee", LeadDisplayName: "A. Lee", AssigneeType: "COMPONENT_LEAD"})
 	if err != nil || draft.ID >= 0 || draft.LeadDisplayName != "A. Lee" {
 		t.Fatalf("create %+v %v", draft, err)
 	}

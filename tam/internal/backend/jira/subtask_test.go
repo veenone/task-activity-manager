@@ -82,7 +82,7 @@ func TestCreateSubtaskRefusesAMissingParent(t *testing.T) {
 func TestScopeOfAProjectWithNothingToExcludeNamesNoType(t *testing.T) {
 	const project = "TODOP"
 	b, f := newBackend(t, twoFields)
-	if _, _, err := b.SearchIssuesPage(context.Background(), project, "", "", 0, 50); err != nil {
+	if _, _, err := b.SearchIssuesPage(context.Background(), []string{project}, "", "", 0, 50); err != nil {
 		t.Fatalf("search: %v", err)
 	}
 	// The recorded request is the JQL, then the fields; issuetype is one of

@@ -2763,3 +2763,20 @@ minus an hour. Requirement type name = per-profile setting
 `requirement_issue_type`. Sprint and Epic Link field shapes marked
 `NOTE(tam)` in `internal/backend/jira/fields.go` until verified on real
 instance.
+
+**One profile, several projects (issue #699).** A profile keeps its main
+`project_key` in the shared `profiles` table, which XTM and PIE read, and TAM
+stores extra project keys in `profile_setting` key `extra_projects`
+(`issuerepo.ExtraProjects`, `SetExtraProjects`, `ProjectKeys`). The sync
+engine takes them as `Engine.ExtraProjects`, so a profile without extras
+searches `project = "X"` exactly as before and one with extras searches
+`project in ("X", "Y")` (`corejira.ProjectClause`). `SearchIssuesPage` and
+`BoardIssueKeys` take project lists. Issue types (`project_types:KEY`),
+permissions, versions, components, the issue count (`project_totals`) and
+boards (`board.project`, migration 30) are written per project, and a sync
+replaces only the rows of the project it read. `SetExtraProjects` purges a
+removed project through `PurgeProject` and `RemoveProjectBoards`; rows with a
+pending change and every draft stay. `IssueDraft.Project` says where a draft is
+created. `App.resolveProject` is the one check that a project a binding names
+belongs to the profile. A sprint is read across all of the profile's projects.
+Spec: `docs/superpowers/specs/699-multi-project-profile.md`.

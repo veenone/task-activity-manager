@@ -79,7 +79,8 @@ func (a *App) CreateProfile(name, jiraURL, projectKey, scopeJQL, token, caCert s
 // stored one). The bug-filing fields and the backend are carried over from the
 // saved row: TAM's form does not show them, so an edit here leaves XTM's
 // settings alone. Changing the project key or the URL purges the rows TAM
-// cached for the old project, so the next sync starts clean.
+// cached for the old project, so the next sync starts clean; the extra
+// projects stay.
 func (a *App) UpdateProfile(id, name, jiraURL, projectKey, scopeJQL, token, caCert string, allowUntrustedTLS bool) (profile.Profile, error) {
 	if err := a.requireStore(); err != nil {
 		return profile.Profile{}, err
@@ -108,6 +109,13 @@ func (a *App) UpdateProfile(id, name, jiraURL, projectKey, scopeJQL, token, caCe
 	// The cached backend holds the old URL, TLS settings, and token.
 	a.forgetBackend(id)
 	if old.ProjectKey != projectKey || old.JiraURL != jiraURL {
+		// The extra projects are profile settings, which the purge below
+		// sweeps with everything else, but they are the user's choice about
+		// the profile and not rows cached for the old project.
+		extras, err := a.repo.ExtraProjects(a.ctx, id)
+		if err != nil {
+			return profile.Profile{}, err
+		}
 		if err := a.repo.PurgeProfile(a.ctx, id); err != nil {
 			return profile.Profile{}, fmt.Errorf("clear the cached rows of the old project: %w", err)
 		}
@@ -121,6 +129,9 @@ func (a *App) UpdateProfile(id, name, jiraURL, projectKey, scopeJQL, token, caCe
 		// holding another project's cards.
 		if err := a.boards.PurgeProfile(a.ctx, id); err != nil {
 			return profile.Profile{}, fmt.Errorf("clear the cached boards of the old project: %w", err)
+		}
+		if _, _, err := a.repo.SetExtraProjects(a.ctx, id, projectKey, extras); err != nil {
+			return profile.Profile{}, fmt.Errorf("keep the extra projects: %w", err)
 		}
 	}
 	return a.profiles.Get(id)

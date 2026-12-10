@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"agile-suite/core/profile"
+	"agile-suite/tam/internal/issuerepo"
 	"agile-suite/tam/internal/suiteprofiles"
 )
 
@@ -12,7 +13,7 @@ import (
 // takes. The others (the Jira user, sprint draft counters) are filled by a
 // sync or a connection test and would describe the source.
 var userSettings = []string{
-	settingRequirementType, settingAllProjectBoards, settingTransitionResolution, settingDetailCacheMinutes,
+	settingRequirementType, settingAllProjectBoards, settingTransitionResolution, settingDetailCacheMinutes, issuerepo.SettingExtraProjects,
 }
 
 // CreateProfileCopy creates a profile as a copy of another (#698): the form's

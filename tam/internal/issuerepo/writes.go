@@ -460,7 +460,7 @@ func (r *Repository) CreateDrafts(ctx context.Context, profileID, projectKey str
 	if len(drafts) == 0 {
 		return nil, errors.New("nothing to create")
 	}
-	offered, err := r.draftableTypes(ctx, profileID)
+	offered, err := r.draftableTypes(ctx, profileID, projectKey)
 	if err != nil {
 		return nil, err
 	}
@@ -485,6 +485,7 @@ func (r *Repository) CreateDrafts(ctx context.Context, profileID, projectKey str
 		}
 		// Only Commit records a lost create; a new draft has sent nothing.
 		d.LostCreate = nil
+		d.Project = projectKey
 	}
 	tx, err := r.db.BeginTx(ctx, nil)
 	if err != nil {
