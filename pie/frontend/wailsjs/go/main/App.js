@@ -194,8 +194,8 @@ export function SetCaseNotes(arg1, arg2, arg3) {
   return window['go']['main']['App']['SetCaseNotes'](arg1, arg2, arg3);
 }
 
-export function SetConfluenceSettings(arg1, arg2, arg3) {
-  return window['go']['main']['App']['SetConfluenceSettings'](arg1, arg2, arg3);
+export function SetConfluenceSettings(arg1, arg2, arg3, arg4) {
+  return window['go']['main']['App']['SetConfluenceSettings'](arg1, arg2, arg3, arg4);
 }
 
 export function SetDefaultProfile(arg1) {

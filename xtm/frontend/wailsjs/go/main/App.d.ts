@@ -543,7 +543,7 @@ export function SetCRDecision(arg1:string,arg2:string,arg3:string,arg4:string,ar
 
 export function SetCanonicalMembers(arg1:string,arg2:string,arg3:Array<string>):Promise<void>;
 
-export function SetConfluenceSettings(arg1:string,arg2:profile.ConfluenceConfig,arg3:string):Promise<void>;
+export function SetConfluenceSettings(arg1:string,arg2:profile.ConfluenceConfig,arg3:string,arg4:boolean):Promise<void>;
 
 export function SetContainerEnvironments(arg1:string,arg2:string,arg3:Array<string>):Promise<void>;
 
@@ -631,7 +631,7 @@ export function UpdateChangeRequest(arg1:string,arg2:string,arg3:string,arg4:str
 
 export function UpdateComponent(arg1:string,arg2:string,arg3:backend.ComponentInput):Promise<backend.Component>;
 
-export function UpdateConnection(arg1:string,arg2:string,arg3:string,arg4:string,arg5:string,arg6:string,arg7:string,arg8:string,arg9:string,arg10:string,arg11:string,arg12:boolean,arg13:string):Promise<connection.Connection>;
+export function UpdateConnection(arg1:string,arg2:string,arg3:string,arg4:string,arg5:string,arg6:string,arg7:string,arg8:string,arg9:string,arg10:string,arg11:string,arg12:boolean,arg13:string,arg14:boolean):Promise<connection.Connection>;
 
 export function UpdateProfile(arg1:string,arg2:string,arg3:string,arg4:string,arg5:string,arg6:string,arg7:string,arg8:string,arg9:string,arg10:string,arg11:boolean,arg12:string,arg13:boolean):Promise<profile.Profile>;
 

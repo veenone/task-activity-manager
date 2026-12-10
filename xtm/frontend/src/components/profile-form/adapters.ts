@@ -26,9 +26,9 @@ export function profileAdapter(x: XtmProfileExtras, b: BugTracker, n: ExecNestin
     test: testWith(x, profile?.id),
     save: async (i) => {
       const p = profile
-        ? await UpdateProfile(profile.id, i.name, i.url, i.key, i.scope, x.bugIssueType.trim(), x.bugProjectMode, x.bugProjKey, i.token, i.caCert, i.allowTls, x.backend)
+        ? await UpdateProfile(profile.id, i.name, i.url, i.key, i.scope, x.bugIssueType.trim(), x.bugProjectMode, x.bugProjKey, i.token, i.caCert, i.allowTls, x.backend, i.keepToken)
         : i.reuseFrom !== ""
-          ? await CreateProfileCopy(i.name, i.url, i.key, i.scope, x.bugIssueType.trim(), x.bugProjectMode, x.bugProjKey, i.token, i.caCert, i.allowTls, x.backend, i.reuseFrom)
+          ? await CreateProfileCopy(i.name, i.url, i.key, i.scope, x.bugIssueType.trim(), x.bugProjectMode, x.bugProjKey, i.token, i.caCert, i.allowTls, x.backend, i.reuseFrom, i.keepToken)
           : await CreateProfile(i.name, i.url, i.key, i.scope, x.bugIssueType.trim(), x.bugProjectMode, x.bugProjKey, i.token, i.caCert, i.allowTls, x.backend);
       await SetProfileCrossProjectSources(p.id, x.crossProjectSources.trim());
       const warnings = [await b.save(p.id), await n.save(p.id), await c.save(p.id)].filter(Boolean);
@@ -45,7 +45,7 @@ export function connectionAdapter(x: XtmProfileExtras, connection: Connection | 
     test: testWith(x),
     save: async (i) => {
       const c = connection
-        ? await UpdateConnection(connection.id, i.name, x.backend, i.url, i.key, i.scope, x.bugIssueType.trim(), x.bugProjectMode, x.bugProjKey, i.token, i.caCert, i.allowTls, x.role)
+        ? await UpdateConnection(connection.id, i.name, x.backend, i.url, i.key, i.scope, x.bugIssueType.trim(), x.bugProjectMode, x.bugProjKey, i.token, i.caCert, i.allowTls, x.role, i.keepToken)
         : await AddConnection(workspaceId!, i.name, x.backend, i.url, i.key, i.scope, x.bugIssueType.trim(), x.bugProjectMode, x.bugProjKey, i.token, i.caCert, i.allowTls, x.role);
       onSaved?.(c);
     },

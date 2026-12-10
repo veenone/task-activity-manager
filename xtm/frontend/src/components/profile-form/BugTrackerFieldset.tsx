@@ -1,4 +1,4 @@
-import { normalizeJiraUrl } from "@agile-suite/core";
+import { KeepTokenOption, normalizeJiraUrl } from "@agile-suite/core";
 import type { BugTracker } from "./useBugTracker";
 
 // BugTrackerFieldset is the Jira connection a Kiwi profile files bugs into.
@@ -68,12 +68,22 @@ export function BugTrackerFieldset({ b, active }: { b: BugTracker; active: boole
               value={bugTrackerToken}
               onChange={(e) => setBugTrackerToken(e.target.value)}
               placeholder={
-                hasStored
+                b.moved
+                  ? "Token for the new server"
+                  : hasStored
                   ? "Leave blank to keep the current token"
                   : "Personal access token"
               }
             />
           </label>
+          {b.moved && (
+            <>
+              <span className="field-hint">
+                This URL points at another server than the one the saved token was made for, so enter a token for it.
+              </span>
+              <KeepTokenOption checked={b.keepToken} onChange={b.setKeepToken} />
+            </>
+          )}
           <span className="field-hint">
             Stored in Windows Credential Manager, never in the database.
             Leave it blank to keep the one already saved.

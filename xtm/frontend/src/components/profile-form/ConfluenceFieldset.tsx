@@ -1,3 +1,4 @@
+import { KeepTokenOption } from "@agile-suite/core";
 import type { ConfluenceSettingsState } from "./useConfluence";
 
 // ConfluenceFieldset is where the profile's review sessions are published.
@@ -40,10 +41,18 @@ export function ConfluenceFieldset({ c, active }: { c: ConfluenceSettingsState; 
           type="password"
           autoComplete="off"
           value={c.token}
-          placeholder={c.hasToken ? "Leave empty to keep the stored token" : ""}
+          placeholder={c.moved ? "Token for the new Confluence" : c.hasToken ? "Leave empty to keep the stored token" : ""}
           onChange={(e) => c.setToken(e.target.value)}
         />
       </label>
+      {c.moved && (
+        <>
+          <p className="field-hint">
+            This URL points at another Confluence than the one the saved token was made for, so enter a token for it.
+          </p>
+          <KeepTokenOption checked={c.keepToken} onChange={c.setKeepToken} />
+        </>
+      )}
     </fieldset>
   );
 }

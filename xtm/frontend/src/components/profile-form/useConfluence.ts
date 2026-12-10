@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { hostChanged } from "@agile-suite/core";
 import { ConfluenceSettings, SetConfluenceSettings, errMsg } from "../../api";
 import type { profile } from "../../../wailsjs/go/models";
 
@@ -14,6 +15,8 @@ export function useConfluence(profileId: string | undefined, active: boolean) {
   const [space, setSpace] = useState("");
   const [parent, setParent] = useState("");
   const [token, setToken] = useState("");
+  // The choice to carry the stored token to another host (#714).
+  const [keepTicked, setKeepTicked] = useState(false);
   // A failed load blocks Save, so unreadable settings are never overwritten.
   const [loadError, setLoadError] = useState("");
 
@@ -44,7 +47,11 @@ export function useConfluence(profileId: string | undefined, active: boolean) {
 
   // A URL with no space key is an edit in progress; Save waits for it.
   const partial = active && url.trim() !== "" && space.trim() === "";
-  const valid = !partial && (!active || loadError === "");
+  // Another Confluence host needs its own token or the keep option; the
+  // backend refuses the save otherwise (#714).
+  const moved = active && hostChanged(stored.baseURL, url.trim());
+  const keepToken = moved && keepTicked;
+  const valid = !partial && (!active || loadError === "") && !(moved && !keepToken && token.trim() === "");
   const changed =
     url.trim() !== stored.baseURL || space.trim() !== stored.spaceKey || parent.trim() !== stored.rootPageID || token.trim() !== "";
 
@@ -54,7 +61,8 @@ export function useConfluence(profileId: string | undefined, active: boolean) {
     if (!active || !changed) return;
     const next = { ...stored, baseURL: url.trim(), spaceKey: space.trim(), rootPageID: parent.trim() };
     try {
-      await SetConfluenceSettings(id, next, token.trim());
+      await SetConfluenceSettings(id, next, token.trim(), keepToken);
+      setKeepTicked(false);
       setStored(next);
       setToken("");
     } catch (e) {
@@ -63,7 +71,7 @@ export function useConfluence(profileId: string | undefined, active: boolean) {
   }
 
   return {
-    hasToken: stored.baseURL !== "", url, setUrl, space, setSpace, parent, setParent, token, setToken,
+    hasToken: stored.baseURL !== "", url, setUrl, space, setSpace, parent, setParent, token, setToken, moved, keepToken, setKeepToken: setKeepTicked,
     loadError, partial, valid, save,
   };
 }

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { jiraUrlError, normalizeJiraUrl } from "@agile-suite/core";
+import { hostChanged, jiraUrlError, normalizeJiraUrl } from "@agile-suite/core";
 import { DeleteBugConnection, GetBugConnection, SaveBugConnection, errMsg } from "../../api";
 import { isXtmDemoUrl } from "./demoUrl";
 import { useConfirm } from "../useConfirm";
@@ -30,6 +30,8 @@ export function useBugTracker(profileId: string | undefined, active: boolean) {
   const [projectKey, setProjectKey] = useState("");
   const [issueType, setIssueType] = useState("");
   const [token, setToken] = useState("");
+  // The choice to carry the stored token to another host (#714).
+  const [keepTicked, setKeepTicked] = useState(false);
   const [caCert, setCaCert] = useState("");
   const [allowTls, setAllowTls] = useState(false);
   // Set when GetBugConnection itself fails, as opposed to nothing being
@@ -77,7 +79,12 @@ export function useBugTracker(profileId: string | undefined, active: boolean) {
   // Exactly one of URL and project key filled is an edit in progress, not a
   // removal, so Save waits rather than guessing what the user meant.
   const partial = active && (url.trim() !== "") !== (projectKey.trim() !== "");
-  const valid = !partial && urlError === "" && (!active || loadError === "");
+  // A URL on another host than the stored one needs its own token or the keep
+  // option; the backend refuses the save otherwise (#714).
+  const moved = active && stored.id !== "" && hostChanged(stored.url, normalizeJiraUrl(url));
+  const keepToken = moved && keepTicked;
+  const needsToken = moved && !keepToken && token.trim() === "";
+  const valid = !partial && urlError === "" && (!active || loadError === "") && !needsToken;
 
   // save writes the connection for a profile that was just saved, or removes
   // it when both fields were cleared and the user confirms. The profile is
@@ -90,7 +97,8 @@ export function useBugTracker(profileId: string | undefined, active: boolean) {
     try {
       if (trackerUrl !== "" && trackerKey !== "") {
         // A blank token keeps the stored one on update.
-        const c = await SaveBugConnection(id, trackerUrl, trackerKey, issueType.trim(), token.trim(), caCert.trim(), allowTls);
+        const c = await SaveBugConnection(id, trackerUrl, trackerKey, issueType.trim(), token.trim(), caCert.trim(), allowTls, keepToken);
+        setKeepTicked(false);
         setStored({ id: c.id, url: c.url, projectKey: c.projectKey, issueType: c.bugIssueType, caCert: c.caCert, allowTls: c.allowUntrustedTls });
       } else if (trackerUrl === "" && trackerKey === "" && stored.id !== "") {
         // Both cleared with a connection on record is the one clear "turn
@@ -115,7 +123,7 @@ export function useBugTracker(profileId: string | undefined, active: boolean) {
 
   return {
     hasStored: stored.id !== "", url, setUrl, projectKey, setProjectKey, issueType, setIssueType,
-    token, setToken, caCert, setCaCert, allowTls, setAllowTls, loadError, urlError, partial, valid, save,
+    token, setToken, moved, keepToken, setKeepToken: setKeepTicked, caCert, setCaCert, allowTls, setAllowTls, loadError, urlError, partial, valid, save,
   };
 }
 

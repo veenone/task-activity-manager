@@ -26,7 +26,7 @@ func TestSaveConfluenceRules(t *testing.T) {
 	forget := func() error { forgot++; return nil }
 	id := profile.ConfluenceCredentialID("p1")
 	save := func(url, space, token string) error {
-		return m.SaveConfluence(creds, "p1", profile.ConfluenceConfig{BaseURL: url, SpaceKey: space}, token, forget)
+		return m.SaveConfluence(creds, "p1", profile.ConfluenceConfig{BaseURL: url, SpaceKey: space}, token, false, forget)
 	}
 
 	if err := save("https://wiki.example.com", "", "t1"); err == nil {
@@ -55,5 +55,33 @@ func TestSaveConfluenceRules(t *testing.T) {
 	}
 	if _, ok := creds[id]; ok {
 		t.Error("clearing the URL kept its token")
+	}
+}
+
+// #714: a new host keeps the stored token only when the user chose to, and a
+// path on the same host is no move for the token.
+func TestSaveConfluenceKeepOption(t *testing.T) {
+	m := newManager(t)
+	creds := memCreds{}
+	forgot := 0
+	forget := func() error { forgot++; return nil }
+	id := profile.ConfluenceCredentialID("p1")
+	save := func(url, token string, keep bool) error {
+		return m.SaveConfluence(creds, "p1", profile.ConfluenceConfig{BaseURL: url, SpaceKey: "QA"}, token, keep, forget)
+	}
+	if err := save("https://wiki.example.com", "t1", false); err != nil {
+		t.Fatal(err)
+	}
+	if err := save("https://wiki.example.com/wiki", "", false); err != nil || creds[id] != "t1" {
+		t.Fatalf("a path on the same host: err %v token %q", err, creds[id])
+	}
+	if err := save("https://mirror.example.com", "", false); err == nil {
+		t.Fatal("another host with neither a token nor the keep option was saved")
+	}
+	if c, _ := m.ConfluenceConfig("p1"); c.BaseURL != "https://wiki.example.com/wiki" {
+		t.Errorf("a refused save changed the URL to %q", c.BaseURL)
+	}
+	if err := save("https://mirror.example.com", "", true); err != nil || creds[id] != "t1" || forgot != 2 {
+		t.Fatalf("keep option: err %v token %q forgot %d", err, creds[id], forgot)
 	}
 }

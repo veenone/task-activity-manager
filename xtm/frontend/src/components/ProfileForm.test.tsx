@@ -143,6 +143,7 @@ describe("ProfileForm bug tracker", () => {
       "",
       "",
       false,
+      false,
     );
   });
 
@@ -174,6 +175,7 @@ describe("ProfileForm bug tracker", () => {
       "",
       "-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----",
       true,
+      false,
     );
   });
 

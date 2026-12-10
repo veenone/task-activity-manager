@@ -22,9 +22,10 @@ func (a *App) ConfluenceSettings(profileID string) (profile.ConfluenceConfig, er
 }
 
 // SetConfluenceSettings stores the settings, and the token when one is given.
-// An empty token keeps the stored one. A new URL forgets the pages recorded at
+// An empty token keeps the stored one, which on another host needs keepToken
+// (#714). A new URL forgets the pages recorded at
 // the old one.
-func (a *App) SetConfluenceSettings(profileID string, c profile.ConfluenceConfig, token string) error {
+func (a *App) SetConfluenceSettings(profileID string, c profile.ConfluenceConfig, token string, keepToken bool) error {
 	svc, err := a.reviews()
 	if err != nil {
 		return err
@@ -32,7 +33,7 @@ func (a *App) SetConfluenceSettings(profileID string, c profile.ConfluenceConfig
 	if _, err := a.profiles.Get(profileID); err != nil {
 		return err
 	}
-	return a.profiles.SaveConfluence(a.creds, profileID, c, token, func() error { return svc.ForgetPages(profileID) })
+	return a.profiles.SaveConfluence(a.creds, profileID, c, token, keepToken, func() error { return svc.ForgetPages(profileID) })
 }
 
 // PublishReviewSession writes a closed session to its Confluence page. An

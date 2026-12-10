@@ -108,7 +108,7 @@ export function SaveQuery(arg1:string,arg2:string,arg3:string):Promise<saved.Que
 
 export function SetCaseNotes(arg1:string,arg2:number,arg3:string):Promise<void>;
 
-export function SetConfluenceSettings(arg1:string,arg2:profile.ConfluenceConfig,arg3:string):Promise<void>;
+export function SetConfluenceSettings(arg1:string,arg2:profile.ConfluenceConfig,arg3:string,arg4:boolean):Promise<void>;
 
 export function SetDefaultProfile(arg1:string):Promise<void>;
 

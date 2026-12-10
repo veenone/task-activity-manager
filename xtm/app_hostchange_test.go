@@ -63,3 +63,30 @@ func TestCreateProfileCopyOnAnotherHostKeepsTheSourceTokenWhenAsked(t *testing.T
 		t.Errorf("token = %q, want the source's", tok)
 	}
 }
+
+func TestUpdateConnectionOnAnotherHostNeedsANewTokenOrTheKeepOption(t *testing.T) {
+	a := newTestApp(t)
+	c, err := a.AddConnection("w1", "Target", "xray", "https://jira.example.com", "QA", "", "", "", "", "tok-1", "", false, "both")
+	if err != nil {
+		t.Fatal(err)
+	}
+	edit := func(url, token string, keep bool) error {
+		_, err := a.UpdateConnection(c.ID, "Target", "xray", url, "QA", "", "", "", "", token, "", false, "both", keep)
+		return err
+	}
+	if err := edit("https://jira.example.com/jira", "", false); err != nil {
+		t.Fatalf("same host: %v", err)
+	}
+	if err := edit("https://mirror.example.com", "", false); err == nil {
+		t.Fatal("another host with neither a token nor the keep option was saved")
+	}
+	if err := edit("https://mirror.example.com", "", true); err != nil {
+		t.Fatalf("keep option: %v", err)
+	}
+	if tok, _ := a.creds.Load(c.ID); tok != "tok-1" {
+		t.Errorf("token = %q, want the kept one", tok)
+	}
+	if err := edit("https://second.example.com", "tok-2", false); err != nil {
+		t.Fatalf("new token: %v", err)
+	}
+}
