@@ -1,6 +1,9 @@
 /* The Releases view (#605): the table of releases over the picked
    release's issues. Colours and sizes come from the tokens. */
-.release-pane { overflow: auto; }
+.release-pane { overflow: hidden; }
+/* Master and detail: the list is capped and scrolls on its own, the issues take the rest. */
+.release-list-scroll { flex: 0 1 auto; min-height: 5rem; max-height: 40%; overflow-y: auto; }
+.release-table th { position: sticky; top: 0; background: var(--surface); z-index: var(--z-sticky); }
 .release-table { width: 100%; border-collapse: collapse; }
 .release-table th { text-align: left; font-size: var(--fs-xs); color: var(--text-muted); font-weight: 600; padding: 6px 10px; border-bottom: 1px solid var(--border); }
 .release-table td { padding: 6px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
@@ -14,7 +17,7 @@
 .release-badges { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .release-progress { display: inline-flex; align-items: center; gap: 8px; }
 .release-progress-bar { width: 96px; }
-.release-section { border-top: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; }
+.release-section { flex: 1 1 0; min-height: 12rem; overflow: auto; border-top: 1px solid var(--border); display: flex; flex-direction: column; }
 .release-section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; }
 .release-section-name { margin: 0; font-size: var(--fs-md); color: var(--text-strong); }
 .release-section-actions { display: inline-flex; gap: 6px; }

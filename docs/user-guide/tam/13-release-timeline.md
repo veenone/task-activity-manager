@@ -44,6 +44,12 @@ Pick a release on the graph or in the list. The section under the list shows:
 
 An issue counts as finished when its status is in Jira's Done category, the same rule the Releases view's progress uses. Click an issue to open it in the issue panel. When the profile has a scope JQL, a line at the top says the counts can be short, since the scope keeps some issues out of the cache.
 
+## Publish or export the timeline
+
+In Timeline mode, the three buttons under the title publish a Confluence page, save a spreadsheet or save a deck. The first section holds the timeline as a picture; after it comes one section per release, with its status, dates, progress and issues grouped by type. TAM draws the picture and reads each release's issues when you press a button.
+
+If the picture cannot be drawn, the output says so in its first section and still holds every release. The page goes under the profile's reports root, and a long release is split across several slides in the deck. Release contents mode keeps its own Export to Excel button.
+
 ## Release contents
 
 Choose **Release contents** in the Release timeline header. The cards run

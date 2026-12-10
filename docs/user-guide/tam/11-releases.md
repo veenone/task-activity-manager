@@ -10,9 +10,15 @@ The table lists the project's releases, ordered by release date with undated one
 
 Each row has the release's name and description, its status, its dates and its progress. Progress counts the issues TAM has synced that carry the release, and how many of them are done. An issue counts as done when Jira puts its status in the Done category; for an issue synced before TAM read categories, a status called Done, Closed or Resolved counts. When the profile has a scope JQL, a line above the table says the counts can be short, since the scope keeps some issues out of the cache.
 
-Pick a row to see the release's issues underneath, in the same table and issue panel the Backlog uses. Column headers sort the list.
+The list takes at most the top 40% of the view and scrolls on its own, so a project with many releases still leaves the issues room. The picked row is scrolled into view. Pick a row to see the release's issues underneath, in the same table and issue panel the Backlog uses. Column headers sort the list.
 
 A row with a change waiting for Commit says so next to its status: **Releasing on Commit**, **Archiving on Commit**, **Unarchiving on Commit**, **Deleting on Commit**, or **Edited, not committed**. A release you made in TAM and have not committed is marked **Draft**.
+
+## Publish or export the releases
+
+Above the list, the three buttons turn the releases on screen into a Confluence page, a spreadsheet or a deck. Each release becomes one section: its status, dates and progress, then its issues grouped by type, largest group first. The filter decides which releases are in it, so pick Released to export only those. TAM reads each release's issues when you press a button, not before.
+
+The page goes under the profile's reports root. A long issue list is split across several slides in the deck.
 
 ## Creating and editing
 

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Menu, announce, errMsg, useNotice, useProfile, useViewState } from "@agile-suite/core";
 import type { MenuItem } from "@agile-suite/core";
 import type { Profile, Settings, SortColumn, VersionSummary } from "../api";
@@ -19,6 +20,9 @@ import { ReleaseFormModal } from "./ReleaseFormModal";
 import { useProfileProjects } from "../queries/projects";
 import { ProjectFilter } from "./ProjectField";
 import { ReleaseList } from "./ReleaseList";
+import { ViewOutputs } from "./ViewOutputs";
+import { releasesDocument } from "../lib/releasesDocument";
+import { versionIssuesOptions } from "../queries/releases";
 import "./releases.css";
 
 // A draft release is not in Jira, so it cannot be released or archived yet.
@@ -68,6 +72,14 @@ export function ReleasesView() {
   const selectIssue = useGuardedSelect(selectedKey, setSelectedKey);
   const openIssue = issues.find((i) => i.key === selectedKey);
   const scoped = !!activeProfile?.scopeJql?.trim();
+  const cache = useQueryClient();
+  // The releases shown, each with the issues it holds, read when an output is
+  // pressed rather than for every release on every visit.
+  async function releasesToExport() {
+    const rows = [];
+    for (const release of shown) rows.push({ release, issues: await cache.fetchQuery(versionIssuesOptions(activeId, release.id)) });
+    return releasesDocument(`${activeProfile?.name ?? "Project"} releases`, rows)!;
+  }
 
   function pick(id: number) {
     setSelectedId(id);
@@ -155,7 +167,9 @@ export function ReleasesView() {
     if (shown.length === 0) return <p className="muted">No release matches this filter.</p>;
     return (
       <>
-        <ReleaseList releases={shown} selectedId={selected?.id ?? 0} onSelect={pick} waiting={waiting} showProject={projects.length > 1} />
+        <div className="release-list-scroll">
+          <ReleaseList releases={shown} selectedId={selected?.id ?? 0} onSelect={pick} waiting={waiting} showProject={projects.length > 1} />
+        </div>
         {selected && section(selected)}
       </>
     );
@@ -176,6 +190,14 @@ export function ReleasesView() {
           <button type="button" className="btn" disabled={!!denied} title={denied || undefined} onClick={() => setForm({})}>New release</button>
         </div>
       </div>
+
+      <ViewOutputs
+        profileId={activeId}
+        kind="releases"
+        doc={releasesDocument(`${activeProfile?.name ?? "Project"} releases`, shown.map((release) => ({ release, issues: [] })))}
+        build={releasesToExport}
+        intro="The page, the spreadsheet and the deck hold one section per release shown, with its dates, status, progress and issues by type."
+      />
 
       {line && (
         <div className="pending-banner" role="status" aria-label="Release outcome">
