@@ -7,7 +7,7 @@ import { reportFigures, type ReportFigure } from "../../lib/reportFigures";
 import { amount, outcomeLine } from "../../lib/reportText";
 import { outcomeTable } from "../../lib/reportTables";
 import { ChartFrame } from "./frame";
-import { baseAxis, inset, text, valueScale } from "./g2Style";
+import { baseAxis, inset, text, valueScale } from "@agile-suite/core/src/g2/style";
 import { BAR_PADDING, LABEL_OFFSET, OUTCOME_MARGIN, OUTCOME_ROW, TICKS } from "./geometry";
 
 // OutcomeChart is the five review figures as horizontal bars, each with

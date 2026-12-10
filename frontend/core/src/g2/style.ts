@@ -1,9 +1,13 @@
-import type { Token } from "@agile-suite/core/src/g2/ChartCanvas";
-import { LABEL_FONT } from "./geometry";
+import type { Token } from "./ChartCanvas";
 
-// g2Style is what the three report charts set on G2 alike: the plot inset by
+// style is what every chart drawn through ChartCanvas sets on G2 alike, so
+// TAM's report charts and XTM's dashboard look the same: the plot inset by
 // fixed margins, so the hit targets each chart places in its own pixels land
 // on the marks G2 draws, and axes coloured from the --chart-* tokens.
+
+// LABEL_FONT is the size of the numbers and names a chart writes, in the
+// canvas pixels G2 takes: a canvas has no stylesheet to read an em from.
+export const LABEL_FONT = 11;
 
 export interface Margin { top: number; right: number; bottom: number; left: number }
 

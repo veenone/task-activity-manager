@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
 import type { RefObject } from "react";
-import { FALLBACK_WIDTH } from "./geometry";
+
+// FALLBACK_WIDTH is drawn with before the box has been measured, and under
+// a test runner that has no ResizeObserver to measure it with.
+export const FALLBACK_WIDTH = 480;
 
 // useChartWidth is the width of the box a chart draws into, kept current
-// through a ResizeObserver the way XTM's Sankey measures its own. Height is
-// fixed by the chart, so this is the one dimension that is measured.
+// through a ResizeObserver. Height is fixed by the chart, so this is the one
+// dimension that is measured.
 //
 // Before the first measurement, and under a runner with no ResizeObserver,
 // it answers FALLBACK_WIDTH rather than zero, so a chart always draws

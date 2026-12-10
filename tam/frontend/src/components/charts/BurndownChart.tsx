@@ -8,7 +8,7 @@ import { amount, dayLine, emptyDaysLine } from "../../lib/reportText";
 import { burndownTable } from "../../lib/reportTables";
 import type { ChartKey } from "../../lib/chartImage";
 import { ChartFrame } from "./frame";
-import { baseAxis, inset, text, valueAxis, valueScale } from "./g2Style";
+import { baseAxis, inset, text, valueAxis, valueScale } from "@agile-suite/core/src/g2/style";
 import {
   GUIDE_DASH, HIT_RADIUS, LABEL_OFFSET, LINE_HEIGHT, LINE_WIDTH, MARGIN, POINT_RADIUS, TICKS, VALUE_GAP,
 } from "./geometry";
