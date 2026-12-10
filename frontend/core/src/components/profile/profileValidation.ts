@@ -47,6 +47,15 @@ export function sameHost(a: string, b: string): boolean {
   return ka !== "" && ka === key(b);
 }
 
+// tokenMove mirrors profile.CheckTokenMove in core/profile/host_move.go: does
+// saving `to` where `from` was take a stored token to another server (#714)?
+// moved says it does, so a new token or the keep option is needed; canKeep
+// says `from` had a server, so there is a token to keep. sameHost(u, u) is
+// true exactly when u has a host, which "demo" has not.
+export function tokenMove(from: string, to: string): { moved: boolean; canKeep: boolean } {
+  return { moved: sameHost(to, to) && !sameHost(from, to), canKeep: sameHost(from, from) };
+}
+
 // projectKeyError checks a Jira project key against the shape Jira documents:
 // a letter first, then letters, digits and underscores (e.g. RND_P_4TFINT_05);
 // any case is accepted and upper-cased on input. That shape is a convention of

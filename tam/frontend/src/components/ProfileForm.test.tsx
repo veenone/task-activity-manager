@@ -61,7 +61,7 @@ describe("ProfileForm's Confluence root page id", () => {
       expect(api.SetConfluenceConfig).toHaveBeenCalledWith("p1", {
         baseURL: "https://confluence.example.com", spaceKey: "TEAM", rootPageID: "42",
         reportsSpaceKey: "", reportsRootPageID: "",
-      }, ""),
+      }, "", false),
     );
     expect(onSaved).toHaveBeenCalled();
   });
@@ -91,7 +91,7 @@ describe("ProfileForm's Confluence reports destination", () => {
       expect(api.SetConfluenceConfig).toHaveBeenCalledWith("p1", {
         baseURL: "https://confluence.example.com", spaceKey: "TEAM", rootPageID: "653264152",
         reportsSpaceKey: "", reportsRootPageID: "",
-      }, ""),
+      }, "", false),
     );
   });
 
@@ -115,7 +115,7 @@ describe("ProfileForm's Confluence reports destination", () => {
       expect(api.SetConfluenceConfig).toHaveBeenCalledWith("p1", {
         baseURL: "https://confluence.example.com", spaceKey: "TEAM", rootPageID: "653264152",
         reportsSpaceKey: "REPORTS", reportsRootPageID: "9100",
-      }, ""),
+      }, "", false),
     );
   });
 
@@ -185,10 +185,10 @@ describe("ProfileForm's Copy of", () => {
     await userEvent.type(screen.getByLabelText("Project key"), "PLAT2");
     await userEvent.click(screen.getByRole("button", { name: "Create profile" }));
     await waitFor(() => expect(onSaved).toHaveBeenCalledWith(copy));
-    expect(api.CreateProfileCopy).toHaveBeenCalledWith("Acme 2", "https://jira.acme.example", "PLAT2", "", "", "", false, "p1");
+    expect(api.CreateProfileCopy).toHaveBeenCalledWith("Acme 2", "https://jira.acme.example", "PLAT2", "", "", "", false, "p1", false);
     expect(api.SetProfileSetting).toHaveBeenCalledWith("p9", "requirement_issue_type", "Requirement");
     expect(api.SetProfileSetting).toHaveBeenCalledWith("p9", "detail_cache_minutes", "45");
-    expect(api.SetConfluenceConfig).toHaveBeenCalledWith("p9", expect.objectContaining({ baseURL: "https://confluence.example.com", spaceKey: "TEAM" }), "");
+    expect(api.SetConfluenceConfig).toHaveBeenCalledWith("p9", expect.objectContaining({ baseURL: "https://confluence.example.com", spaceKey: "TEAM" }), "", false);
   });
 
   it("opens from a profile's Copy action with that source picked and its fields filled", async () => {
@@ -257,7 +257,7 @@ describe("ProfileForm's project key check", () => {
     await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
     await waitFor(() =>
       expect(api.UpdateProfile).toHaveBeenCalledWith(
-        "p1", "Acme Platform", "https://jira.acme.example", "X", "", "", "", false,
+        "p1", "Acme Platform", "https://jira.acme.example", "X", "", "", "", false, false,
       ),
     );
     expect(onSaved).toHaveBeenCalled();

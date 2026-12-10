@@ -131,6 +131,7 @@ export function ProfileForm(p: ProfileFormProps) {
       <TokenFields
         f={f}
         credential={x.isKiwi ? <KiwiCredentialFields x={x} isEdit={isEdit} /> : undefined}
+        what={x.isKiwi ? "credential" : "token"}
       />
       <TlsDetails
         f={f}

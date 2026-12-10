@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { KeepToken } from "@agile-suite/core";
 import { CreateReportRoot } from "../../api";
 import type { Profile } from "../../api";
 import { ReportRootDialog } from "../ReportRootDialog";
@@ -45,10 +46,21 @@ export function ConfluenceFieldset({ x, profile, projectKey, demo }: Props) {
           />
           {x.rootInput.error && <span id={rootErrorId} className="field-error">{x.rootInput.error}</span>}
         </label>
-        <label>
-          Confluence personal access token
-          <input type="password" value={x.confluenceToken} onChange={(e) => x.setConfluenceToken(e.target.value)} placeholder={isEdit ? "Leave blank to keep the current token" : "Stored in Windows Credential Manager"} autoComplete="off" />
-        </label>
+        {x.confluenceMove.moved && (
+          <KeepToken
+            hint="This Confluence URL points at another server than the saved one, so it needs a new token."
+            canKeep={x.confluenceMove.canKeep}
+            keep={x.confluenceMove.keep}
+            onKeepChange={x.confluenceMove.setKeep}
+            what="Confluence token"
+          />
+        )}
+        {!x.confluenceMove.keeps && (
+          <label>
+            Confluence personal access token
+            <input type="password" value={x.confluenceToken} onChange={(e) => x.setConfluenceToken(e.target.value)} placeholder={x.confluenceMove.moved ? "Token for the new server" : isEdit ? "Leave blank to keep the current token" : "Stored in Windows Credential Manager"} autoComplete="off" />
+          </label>
+        )}
         {/* Where sprint reports go. A report is not a ritual and may belong in
             another space or under another page, so it has its own pair. Both
             left blank publishes where the profile always did. */}

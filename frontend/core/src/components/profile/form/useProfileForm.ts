@@ -1,10 +1,11 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { errMsg } from "../../../lib/errMsg";
-import { jiraUrlError, normalizeJiraUrl, projectKeyError, sameHost } from "../profileValidation";
+import { jiraUrlError, normalizeJiraUrl, projectKeyError, sameHost, tokenMove } from "../profileValidation";
 
 // What the form hands the app's adapter: every shared field, cleaned. url is
 // normalised, key is upper-cased in "jira" key mode, and token is the
-// credential to send ("" on edit means keep the stored one).
+// credential to send ("" on edit means keep the stored one). keepToken is the
+// user's choice to take the stored token to a URL on another host (#714).
 export interface ProfileFormFields {
   name: string;
   url: string;
@@ -15,6 +16,7 @@ export interface ProfileFormFields {
   allowTls: boolean;
   // The profile whose stored credential a new profile reuses, or "".
   reuseFrom: string;
+  keepToken: boolean;
 }
 
 // The two calls that differ between the apps. test resolves to the account
@@ -89,6 +91,7 @@ export function useProfileForm<C extends ReuseCandidate = ReuseCandidate>(o: Pro
   const [token, setToken] = useState("");
   const [showToken, setShowToken] = useState(false);
   const [reuseFrom, setReuseFrom] = useState(o.startFrom ?? "");
+  const [keepToken, setKeepToken] = useState(false);
   const [caCert, setCaCert] = useState(o.seed?.caCert ?? "");
   const [allowTls, setAllowTls] = useState(o.seed?.allowTls ?? false);
   const [testing, setTesting] = useState(false);
@@ -107,15 +110,21 @@ export function useProfileForm<C extends ReuseCandidate = ReuseCandidate>(o: Pro
 
   const cred = o.credential ?? { value: token.trim(), entered: token.trim() !== "", invalid: false };
   const demoFree = !!o.demoNeedsNoToken && demo;
-  // A picked profile's token is reused only on its own host; anywhere else
-  // the copy needs a token of its own, as the backend insists (#698).
+  // A picked profile's token is reused only on its own host (#698), and an
+  // edit keeps the stored one only on its own host (#714). Anywhere else the
+  // form needs a new token, or the user ticking keepToken, as the backend
+  // insists.
   const source = reusable.find((c) => c.id === reuseFrom);
   const reusesToken = !!source && sameHost(normalizeJiraUrl(url), source.jiraUrl ?? "");
-  const needsNewToken = !!source && !reusesToken && !demoFree;
-  const tokenSatisfied = isEdit || demoFree || reusesToken || cred.entered;
+  const move = isEdit
+    ? tokenMove(o.seed?.url ?? "", normalizeJiraUrl(url))
+    : { moved: !!source && !reusesToken && !demoFree, canKeep: tokenMove(source?.jiraUrl ?? "", "").canKeep };
+  const keepsToken = move.moved && move.canKeep && keepToken;
+  const needsNewToken = move.moved && !keepsToken;
+  const tokenSatisfied = (isEdit && !move.moved) || demoFree || reusesToken || keepsToken || cred.entered;
   const canTest =
     url.trim() !== "" && urlError === "" && !cred.invalid &&
-    (cred.entered || demoFree || (isEdit && (o.canTestStored ?? true)));
+    (cred.entered || demoFree || (isEdit && (o.canTestStored ?? true) && (!move.moved || keepsToken)));
   const canSave =
     name.trim() !== "" && url.trim() !== "" && urlError === "" &&
     key.trim() !== "" && keyError === "" && tokenSatisfied && !cred.invalid &&
@@ -124,7 +133,7 @@ export function useProfileForm<C extends ReuseCandidate = ReuseCandidate>(o: Pro
   const dirty =
     name !== (s.name ?? "") || url !== (s.url ?? "") || key !== (s.key ?? "") ||
     scope !== (s.scope ?? "") || caCert !== (s.caCert ?? "") || allowTls !== (s.allowTls ?? false) ||
-    token !== "" || reuseFrom !== "" || !!o.credential?.entered;
+    token !== "" || reuseFrom !== "" || keepToken || !!o.credential?.entered;
   const onDirtyChange = useRef(o.onDirtyChange);
   useEffect(() => { onDirtyChange.current = o.onDirtyChange; }, [o.onDirtyChange]);
   useEffect(() => {
@@ -141,11 +150,12 @@ export function useProfileForm<C extends ReuseCandidate = ReuseCandidate>(o: Pro
       key: keyMode === "jira" ? key.trim().toUpperCase() : key.trim(),
       scope: scope.trim(),
       // A hidden field sends nothing: a token typed before the URL came back
-      // to the source's host is not this profile's.
-      token: reusesToken ? "" : cred.value,
+      // to the source's host, or before keep was ticked, is not this profile's.
+      token: reusesToken || keepsToken ? "" : cred.value,
       caCert: caCert.trim(),
       allowTls,
       reuseFrom,
+      keepToken: keepsToken,
     };
   }
 
@@ -182,7 +192,7 @@ export function useProfileForm<C extends ReuseCandidate = ReuseCandidate>(o: Pro
 
   return {
     name, setName, url, setUrl, key, setKey, scope, setScope, token, setToken, showToken, setShowToken,
-    reuseFrom, setReuseFrom, needsNewToken, caCert, setCaCert, allowTls, setAllowTls,
+    reuseFrom, setReuseFrom, hostMoved: move.moved, canKeepToken: move.canKeep, keepToken, setKeepToken, needsNewToken, caCert, setCaCert, allowTls, setAllowTls,
     testing, testResult, testOk, saving, error, setError,
     isEdit, demo, demoFree, keyMode, urlError, keyError, urlErrorId, keyErrorId, reusable,
     canTest, canSave, willClearCache, fields, test, save,

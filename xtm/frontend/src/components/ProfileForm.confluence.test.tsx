@@ -73,6 +73,7 @@ describe("ProfileForm Confluence", () => {
       "p1",
       { baseURL: "https://wiki.example.com", spaceKey: "QA", rootPageID: "777", reportsSpaceKey: "REP", reportsRootPageID: "42" },
       "wiki-token",
+      false,
     );
   });
 

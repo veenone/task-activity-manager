@@ -12,7 +12,7 @@ import type { ConfluenceSettingsState } from "./useConfluence";
 function testWith(x: XtmProfileExtras, profileId?: string): ProfileFormAdapter["test"] {
   return (i) =>
     i.stored && profileId
-      ? TestProfileConnection(profileId, i.url, i.caCert, i.allowTls)
+      ? TestProfileConnection(profileId, i.url, i.caCert, i.allowTls, i.keepToken)
       : TestConnection(i.url, i.token, i.caCert, i.allowTls, x.backend);
 }
 
@@ -26,9 +26,9 @@ export function profileAdapter(x: XtmProfileExtras, b: BugTracker, n: ExecNestin
     test: testWith(x, profile?.id),
     save: async (i) => {
       const p = profile
-        ? await UpdateProfile(profile.id, i.name, i.url, i.key, i.scope, x.bugIssueType.trim(), x.bugProjectMode, x.bugProjKey, i.token, i.caCert, i.allowTls, x.backend)
+        ? await UpdateProfile(profile.id, i.name, i.url, i.key, i.scope, x.bugIssueType.trim(), x.bugProjectMode, x.bugProjKey, i.token, i.caCert, i.allowTls, x.backend, i.keepToken)
         : i.reuseFrom !== ""
-          ? await CreateProfileCopy(i.name, i.url, i.key, i.scope, x.bugIssueType.trim(), x.bugProjectMode, x.bugProjKey, i.token, i.caCert, i.allowTls, x.backend, i.reuseFrom)
+          ? await CreateProfileCopy(i.name, i.url, i.key, i.scope, x.bugIssueType.trim(), x.bugProjectMode, x.bugProjKey, i.token, i.caCert, i.allowTls, x.backend, i.reuseFrom, i.keepToken)
           : await CreateProfile(i.name, i.url, i.key, i.scope, x.bugIssueType.trim(), x.bugProjectMode, x.bugProjKey, i.token, i.caCert, i.allowTls, x.backend);
       await SetProfileCrossProjectSources(p.id, x.crossProjectSources.trim());
       const warnings = [await b.save(p.id), await n.save(p.id), await c.save(p.id)].filter(Boolean);
