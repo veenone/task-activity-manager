@@ -267,17 +267,19 @@ func (c *Client) Sprints(ctx context.Context, boardID int) ([]RawSprint, error) 
 // both endpoints AND with the board's own filter. A board's filter is not
 // bounded by a project: one seen in the field holds 8,485 cards while the
 // project being synced has 38, and reading the whole board to keep those 38
-// took a minute of the sync on its own. Passing "" reads the board entire.
-func (c *Client) BoardIssueKeys(ctx context.Context, boardID int, sprintID, projectKey string) ([]string, error) {
+// took a minute of the sync on its own. Passing none, or "", reads the board entire; several projects read the cards of any of them.
+func (c *Client) BoardIssueKeys(ctx context.Context, boardID int, sprintID string, projects ...string) ([]string, error) {
 	path := fmt.Sprintf("/rest/agile/1.0/board/%d/issue", boardID)
 	if sprintID != "" {
 		path = fmt.Sprintf("/rest/agile/1.0/board/%d/sprint/%s/issue", boardID, url.PathEscape(sprintID))
 	}
-	jql := ""
-	if p := strings.TrimSpace(projectKey); p != "" {
-		jql = "project = " + strconv.Quote(p)
+	var keys []string
+	for _, p := range projects {
+		if p = strings.TrimSpace(p); p != "" {
+			keys = append(keys, p)
+		}
 	}
-	return pageAgileIssues(ctx, c, path, jql)
+	return pageAgileIssues(ctx, c, path, ProjectClause(keys))
 }
 
 // BoardFilterCheck reads /board/{id}/issue narrowed to exactly the keys
