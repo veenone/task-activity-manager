@@ -59,6 +59,12 @@ Path: the primitives in `frontend/core/src/components/Modal.tsx` and the `useCon
 Never: bespoke modal, overlay, or backdrop markup in an app workspace.
 Gate: the ratchet holds bespoke_modals; four fixes have been spent on modal layering and backgrounds.
 
+### Worklog record
+Owns: the history of a user's worklogs on a profile whose Jira instance has the worklog feature disabled. Jira cannot hold these entries, so the user's own time records must live elsewhere.
+Path: the `worklog_entry` table in the local store, written by the worklog write paths and mirrored to one Confluence page per user per year through `core/confluence.Publish`. Jira remains the record for worklogs on instances where the feature is on.
+Never: a worklog kept only in the journal or the local store when the feature is on and Jira is reachable, unless its push is still pending; a page write that did not parse the page it replaces; a worklog page holding a token.
+Gate: review. The page codec and the merge get their own tests when they land (P2).
+
 ### Family rows
 Owns: how a row shows that it is a subtask of another row, in every table and tree.
 Path: `RowLead` in `frontend/core/src/components`, the `--subtask-indent` token, and `familyPlace` in `tam/frontend/src/lib/issueFamilies.ts` for deciding whether a row is a root, a child, or a child whose parent is not drawn.
@@ -79,7 +85,7 @@ Gate: `frontend/core/src/instruction-gate.test.ts` (every class a component sets
   into a commit or PR body, file mode for a doc already on disk. Reviews of
   prose run its audit step on Opus or newer, because the audit is what names
   the tells a writer has stopped seeing. Gate: review.
-- Jira is the system of record. The local store is a cache plus a pending-change journal, never authoritative. Gate: review.
+- Jira is the system of record for every entity except worklogs on an instance whose admin has disabled the worklog feature (see Worklog record). Elsewhere the local store is a cache plus a pending-change journal, never authoritative. Gate: review.
 - Backend logic lives in `internal/`; `app.go` only adapts it to Wails bindings. Gate: review.
 - Planned work is marked `TODO(tam)` or `TODO(xtm)` and names its phase or FR. Gate: the ratchet holds unscoped_todos.
 - Go source is gofmt-clean. Gate: CI only — `core.autocrlf` makes `gofmt -l` flag every file on a Windows checkout.
