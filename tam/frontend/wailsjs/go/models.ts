@@ -2945,6 +2945,7 @@ export namespace worklogweek {
 	    rows: Row[];
 	    entries: backend.LoggedWork[];
 	    notSynced: boolean;
+	    worklogsDisabled: boolean;
 	
 	    static createFrom(source: any = {}) {
 	        return new View(source);
@@ -2955,6 +2956,7 @@ export namespace worklogweek {
 	        this.rows = this.convertValues(source["rows"], Row);
 	        this.entries = this.convertValues(source["entries"], backend.LoggedWork);
 	        this.notSynced = source["notSynced"];
+	        this.worklogsDisabled = source["worklogsDisabled"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
