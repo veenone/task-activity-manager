@@ -38,6 +38,17 @@ type Store struct {
 	UserKey   string
 	Settings  Settings
 	ProfileID string
+	// Summaries answers the issue's summary for a key the page is written
+	// for, from the issue cache. Nil, or a blank answer, writes no summary.
+	Summaries func(ctx context.Context, key string) string
+}
+
+// summary is the summary to keep with an entry for key.
+func (s Store) summary(ctx context.Context, key string) string {
+	if s.Summaries == nil {
+		return ""
+	}
+	return s.Summaries(ctx, key)
 }
 
 // user is the Jira username the entries belong to.
@@ -65,9 +76,10 @@ func (s Store) Add(ctx context.Context, key string, d backend.WorklogDraft) erro
 	if err != nil {
 		return err
 	}
+	summary := s.summary(ctx, key)
 	return s.apply(ctx, user, year, func(entries []Entry) []Entry {
 		return append(entries, Entry{
-			ID: fmt.Sprintf("%s-%d", key, len(entries)+1), Key: key, Started: d.Started,
+			ID: fmt.Sprintf("%s-%d", key, len(entries)+1), Key: key, Summary: summary, Started: d.Started,
 			TimeSpent: d.TimeSpent, Seconds: d.Seconds, Comment: d.Comment,
 		})
 	})
@@ -93,7 +105,7 @@ func (s Store) Carry(ctx context.Context, entries []backend.LoggedWork) error {
 			return err
 		}
 		byYear[year] = append(byYear[year], Entry{
-			ID: carriedPrefix + w.Log.ID, Key: w.Key, Started: w.Log.Started,
+			ID: carriedPrefix + w.Log.ID, Key: w.Key, Summary: w.Summary, Started: w.Log.Started,
 			TimeSpent: w.Log.TimeSpent, Seconds: w.Log.Seconds, Comment: w.Log.Comment,
 		})
 	}
@@ -190,7 +202,7 @@ func (s Store) WorklogsBy(ctx context.Context, fromDay, toDay string) ([]backend
 			if day := backend.WorklogDay(e.Started); day < fromDay || day > toDay {
 				continue
 			}
-			out = append(out, backend.LoggedWork{Key: e.Key, Log: backend.Worklog{
+			out = append(out, backend.LoggedWork{Key: e.Key, Summary: e.Summary, Log: backend.Worklog{
 				ID: e.ID, Author: user, AuthorName: user, Started: e.Started,
 				TimeSpent: e.TimeSpent, Seconds: e.Seconds, Comment: e.Comment,
 			}})

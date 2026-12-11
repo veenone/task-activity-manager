@@ -31,6 +31,13 @@ func (a *App) worklogBackend(p profile.Profile, b backend.IssueBackend) backend.
 			UserKey:   settingJiraUsername,
 			Settings:  a.repo,
 			ProfileID: p.ID,
+			Summaries: func(ctx context.Context, key string) string {
+				iss, err := a.repo.GetIssue(ctx, p.ID, key)
+				if err != nil {
+					return ""
+				}
+				return iss.Summary
+			},
 		},
 		Local: func(ctx context.Context) ([]backend.LoggedWork, error) {
 			span, ok, err := a.repo.StoredWorklogSpan(ctx, p.ID)

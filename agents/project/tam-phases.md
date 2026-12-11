@@ -2556,6 +2556,9 @@ call so the Jira username is read live.
   ledger for the synced range are written to their year pages as `jira-<id>`
   before the page is read. The write is idempotent, and a failed carry fails
   the sync, so the ledger's rows are replaced only once they are on the page.
+- Each page entry keeps the issue summary: Jira's for a carried entry, the
+  issue cache's for one written on the page. The Worklog view shows it for an
+  issue the cache does not hold.
 
 ## Issue attachments (#514)
 

@@ -67,3 +67,35 @@ func TestCarryRefusesAPageItCannotReadAndLeavesItAlone(t *testing.T) {
 		t.Fatalf("page changed: %q", page.Body)
 	}
 }
+
+func TestCarryKeepsTheSummaryJiraGave(t *testing.T) {
+	ctx := context.Background()
+	s := newStore(confluence.NewMemorySpace(), memSettings{})
+	w := synced("10001", "alice", "2026-12-10T09:00:00.000+0000", "")
+	w.Summary = "Checkout flow"
+	if err := s.Carry(ctx, []backend.LoggedWork{w}); err != nil {
+		t.Fatalf("Carry: %v", err)
+	}
+	got, _ := s.WorklogsBy(ctx, "2026-12-10", "2026-12-10")
+	if len(got) != 1 || got[0].Summary != "Checkout flow" {
+		t.Fatalf("summary read back = %+v, want Checkout flow", got)
+	}
+}
+
+func TestAddKeepsTheSummaryTheIssueCacheGives(t *testing.T) {
+	ctx := context.Background()
+	s := newStore(confluence.NewMemorySpace(), memSettings{})
+	s.Summaries = func(_ context.Context, key string) string {
+		if key == "PROJ-1" {
+			return "Checkout flow"
+		}
+		return ""
+	}
+	if err := s.Add(ctx, "PROJ-1", draft("2026-12-10T09:00:00.000+0000", "1h", 3600, "")); err != nil {
+		t.Fatalf("Add: %v", err)
+	}
+	got, _ := s.WorklogsBy(ctx, "2026-12-10", "2026-12-10")
+	if len(got) != 1 || got[0].Summary != "Checkout flow" {
+		t.Fatalf("summary read back = %+v, want Checkout flow", got)
+	}
+}
