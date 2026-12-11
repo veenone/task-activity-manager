@@ -95,6 +95,32 @@ export function ConfluenceFieldset({ x, profile, projectKey, demo }: Props) {
             <button type="button" className="btn" onClick={() => x.setReportsRootPageID("")}>Clear</button>
           )}
         </div>
+        {/* Where the worklog pages go. Apart from the reports, so a profile can
+            keep its worklogs in a space of their own. Both blank keeps them with
+            the sprint reports. */}
+        <label>
+          Worklog space key (optional)
+          <input
+            value={x.worklogSpace}
+            onChange={(e) => x.setWorklogSpace(e.target.value)}
+            placeholder="The reports space"
+            spellCheck={false}
+          />
+        </label>
+        <label>
+          Worklog root page id (optional)
+          <input
+            value={x.worklogRootPageID}
+            onChange={(e) => x.setWorklogRootPageID(e.target.value)}
+            placeholder="The reports root"
+            inputMode="numeric"
+            spellCheck={false}
+            aria-invalid={x.worklogRootError !== "" || undefined}
+          />
+        </label>
+        {x.worklogRootError && (
+          <p className="error-text small" role="alert">{x.worklogRootError}</p>
+        )}
         <span className="field-hint">
           Leave both blank and a report is published where it always was: the rituals space, under the sprint's
           own page or the rituals root.
