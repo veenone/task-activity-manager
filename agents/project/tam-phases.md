@@ -2562,6 +2562,9 @@ call so the Jira username is read live.
 - A year page shows the entries twice: a table for people (date, issue,
   summary, time, comment), then the JSON block TAM reads. Both come from the
   same entries on every write (#751).
+- Where the pages go is set per profile: `worklog_space_key` and
+  `worklog_root_page_id` (#753). Blank means the reports space and root, as
+  for sprint reports. A worklog root that is not a number is refused.
 
 ## Issue attachments (#514)
 
