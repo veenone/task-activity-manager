@@ -14,6 +14,7 @@ import (
 type Entry struct {
 	ID        string `json:"id"`
 	Key       string `json:"key"`
+	Summary   string `json:"summary,omitempty"`
 	Started   string `json:"started"`
 	TimeSpent string `json:"timeSpent"`
 	Seconds   int    `json:"seconds"`
