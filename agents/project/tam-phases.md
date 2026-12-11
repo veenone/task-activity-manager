@@ -2559,6 +2559,9 @@ call so the Jira username is read live.
 - Each page entry keeps the issue summary: Jira's for a carried entry, the
   issue cache's for one written on the page. The Worklog view shows it for an
   issue the cache does not hold.
+- A year page shows the entries twice: a table for people (date, issue,
+  summary, time, comment), then the JSON block TAM reads. Both come from the
+  same entries on every write (#751).
 
 ## Issue attachments (#514)
 

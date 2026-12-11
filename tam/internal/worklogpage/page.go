@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"agile-suite/core/confluence"
+	"agile-suite/tam/internal/backend"
 )
 
 // Entry is one worklog as the page keeps it. Started is the DayLayout-style
@@ -26,17 +27,34 @@ type Entry struct {
 const (
 	blockOpen  = "<pre>"
 	blockClose = "</pre>"
-	pageNote   = "<p>Worklogs TAM keeps for this year. TAM reads the block below; change it in TAM, not here.</p>"
+	pageNote   = "<p>Worklogs TAM keeps for this year. TAM writes the table and reads the block below; change entries in TAM, not here.</p>"
 )
 
-// encode writes the entries as a storage body: a note, then the JSON in one
-// block. The JSON is HTML-escaped so a comment cannot close the block.
+// encode writes the entries as a storage body: a note, a table for people to
+// read, then the JSON in one block for TAM to read back. Both come from the
+// same entries. The JSON is HTML-escaped so a comment cannot close the block.
 func encode(entries []Entry) (string, error) {
 	raw, err := json.Marshal(entries)
 	if err != nil {
 		return "", err
 	}
-	return pageNote + blockOpen + confluence.Escape(string(raw)) + blockClose, nil
+	return pageNote + table(entries) + blockOpen + confluence.Escape(string(raw)) + blockClose, nil
+}
+
+// table is the readable part of the page: one row per entry, escaped, with
+// the day the entry was logged on.
+func table(entries []Entry) string {
+	var b strings.Builder
+	b.WriteString("<table><tbody><tr><th>Date</th><th>Issue</th><th>Summary</th><th>Time</th><th>Comment</th></tr>")
+	for _, e := range entries {
+		b.WriteString("<tr>")
+		for _, cell := range []string{backend.WorklogDay(e.Started), e.Key, e.Summary, e.TimeSpent, e.Comment} {
+			b.WriteString("<td>" + confluence.Escape(cell) + "</td>")
+		}
+		b.WriteString("</tr>")
+	}
+	b.WriteString("</tbody></table>")
+	return b.String()
 }
 
 // Parse reads the entries a body holds. A body with no worklog block is an
