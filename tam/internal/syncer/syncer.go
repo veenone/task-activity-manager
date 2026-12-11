@@ -57,9 +57,9 @@ type Summary struct {
 const (
 	settingJiraUsername    = "jira_username"
 	settingJiraDisplayName = "jira_display_name"
-	// settingWorklogsDisabled is "1" once Jira refused the reader's worklog
-	// search because the admin turned the feature off. Syncs stop asking
-	// while it is set.
+	// settingWorklogsDisabled is "1" while the last sync's worklog search was
+	// refused because the admin turned the feature off. Every sync asks Jira
+	// again and clears it once Jira answers.
 	settingWorklogsDisabled = "worklogs_disabled"
 )
 

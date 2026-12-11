@@ -61,13 +61,6 @@ func (e *Engine) SyncWorklogs(ctx context.Context, profileID string) error {
 	if !ok {
 		return errors.New("this connection cannot read worklogs")
 	}
-	off, err := e.repo.ProfileSetting(ctx, profileID, settingWorklogsDisabled)
-	if err != nil {
-		return err
-	}
-	if off == "1" {
-		return nil
-	}
 	me, err := e.repo.ProfileSetting(ctx, profileID, settingJiraUsername)
 	if err != nil {
 		return err
@@ -81,6 +74,11 @@ func (e *Engine) SyncWorklogs(ctx context.Context, profileID string) error {
 		return e.repo.SetProfileSetting(ctx, profileID, settingWorklogsDisabled, "1")
 	}
 	if err != nil {
+		return err
+	}
+	// Jira answered, so the feature is on: clear the refusal an earlier sync
+	// recorded, as boards.go does for its own flag.
+	if err := e.repo.SetProfileSetting(ctx, profileID, settingWorklogsDisabled, ""); err != nil {
 		return err
 	}
 	return e.repo.PutWorklogSpan(ctx, profileID, issuerepo.WorklogSpan{From: from, To: to, Entries: entries})
