@@ -106,4 +106,6 @@ export const keys = {
   worklogWeek: (profileId: string, fromDay: string, toDay: string) =>
     [profileId, "worklogWeek", fromDay, toDay] as const,
   worklogDayHours: (profileId: string) => [profileId, "worklogDayHours"] as const,
+  teamLeader: (profileId: string) => [profileId, "teamLeader"] as const,
+  teamWorklog: (profileId: string, fromDay: string, toDay: string) => [profileId, "teamWorklog", fromDay, toDay] as const,
 };

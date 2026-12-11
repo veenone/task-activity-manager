@@ -22,6 +22,7 @@ import {journal} from '../models';
 import {importfile} from '../models';
 import {sprints} from '../models';
 import {syncer} from '../models';
+import {worklogpage} from '../models';
 import {worklogweek} from '../models';
 
 export function AddDashboardByFilterID(arg1:string,arg2:string):Promise<dashboardrepo.Dashboard>;
@@ -313,6 +314,8 @@ export function SyncBoards(arg1:string):Promise<syncer.BoardSummary>;
 export function SyncIssues(arg1:string,arg2:boolean):Promise<syncer.Summary>;
 
 export function SyncRituals(arg1:string,arg2:number):Promise<ritualsync.Result>;
+
+export function TeamWorklogs(arg1:string,arg2:string,arg3:string):Promise<Array<worklogpage.Member>>;
 
 export function TestConnection(arg1:string,arg2:string,arg3:string,arg4:boolean):Promise<string>;
 

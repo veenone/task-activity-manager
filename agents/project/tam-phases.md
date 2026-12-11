@@ -2553,6 +2553,23 @@ call so the Jira username is read live.
 - Not covered: editing or deleting a page entry (the change is journalled and
   Jira refuses it); a first Commit before any sync still goes to Jira.
 
+### Team worklogs for a leader (#747)
+
+`worklogpage.Team` and `App.TeamWorklogs`, shown as the team section of the
+Worklog view while the profile setting `team_leader` is `1`, set by the
+"Team leader" checkbox there.
+
+- Members are the distinct assignee names in the cached issues. Each member's
+  page is looked up by its exact title for each year in the week, and read
+  only; nothing is written.
+- A page that exists but cannot be parsed is the member's `problem`; the rest
+  of the team still loads. A member with no page the reader can see has
+  `found` false. Confluence omits a page the reader may not see, so the two
+  cases look the same.
+- Members with no assigned issue in the cache are not read.
+- The page record is keyed by user and year, so one profile holding several
+  members' pages cannot point one member's writes at another's page.
+
 ## Issue attachments (#514)
 
 The detail panel's Attachments section lists Jira's files and journals new
