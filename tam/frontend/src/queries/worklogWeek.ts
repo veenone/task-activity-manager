@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { call } from "@agile-suite/core";
-import { DEFAULT_DAY_HOURS, DeleteWorklog, EditPendingWorklog, EditWorklog, GetProfileSetting, SETTING_WORKLOG_DAY_HOURS, SetProfileSetting, WorklogWeek } from "../api";
+import { DEFAULT_DAY_HOURS, DeleteWorklog, EditPendingWorklog, EditWorklog, GetProfileSetting, SETTING_TEAM_LEADER, SETTING_WORKLOG_DAY_HOURS, SetProfileSetting, TeamWorklogs, WorklogWeek } from "../api";
 import type { Worklog } from "../api";
 import { invalidateWrites } from "./invalidate";
 import { keys } from "./keys";
@@ -40,6 +40,35 @@ export function useSetDayHours(profileId: string) {
   return useMutation({
     mutationFn: (hours: number) => call(() => SetProfileSetting(profileId, SETTING_WORKLOG_DAY_HOURS, String(hours))),
     onSuccess: () => qc.invalidateQueries({ queryKey: keys.worklogDayHours(profileId) }),
+  });
+}
+
+// useTeamLeader reads whether the profile's user leads a team.
+export function useTeamLeader(profileId: string) {
+  return useQuery({
+    queryKey: keys.teamLeader(profileId),
+    queryFn: () => call(() => GetProfileSetting(profileId, SETTING_TEAM_LEADER)),
+    enabled: !!profileId,
+    select: (v) => v === "1",
+  });
+}
+
+export function useSetTeamLeader(profileId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (leader: boolean) => call(() => SetProfileSetting(profileId, SETTING_TEAM_LEADER, leader ? "1" : "")),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.teamLeader(profileId) }),
+  });
+}
+
+// useTeamWorklogs reads every member's entries for a week. It runs only while
+// the leader setting is on, and a failure is shown rather than retried.
+export function useTeamWorklogs(profileId: string, fromDay: string, toDay: string, enabled: boolean) {
+  return useQuery({
+    queryKey: keys.teamWorklog(profileId, fromDay, toDay),
+    queryFn: () => call(() => TeamWorklogs(profileId, fromDay, toDay)),
+    enabled: enabled && !!profileId,
+    retry: false,
   });
 }
 

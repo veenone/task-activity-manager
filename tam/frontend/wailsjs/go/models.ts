@@ -2989,6 +2989,47 @@ export namespace syncer {
 
 }
 
+export namespace worklogpage {
+	
+	export class Member {
+	    user: string;
+	    found: boolean;
+	    problem: string;
+	    entries: backend.LoggedWork[];
+	
+	    static createFrom(source: any = {}) {
+	        return new Member(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.user = source["user"];
+	        this.found = source["found"];
+	        this.problem = source["problem"];
+	        this.entries = this.convertValues(source["entries"], backend.LoggedWork);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+
+}
+
 export namespace worklogweek {
 	
 	export class Row {

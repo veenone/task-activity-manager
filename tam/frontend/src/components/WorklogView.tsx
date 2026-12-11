@@ -2,11 +2,12 @@ import { useMemo, useState } from "react";
 import { EmptyState, ProgressBar, useProfile } from "@agile-suite/core";
 import { DEFAULT_DAY_HOURS, MAX_DAY_HOURS, MIN_DAY_HOURS } from "../api";
 import type { Profile, Settings } from "../api";
-import { useDayHours, useSetDayHours, useWorklogWeek } from "../queries/worklogWeek";
+import { useDayHours, useSetDayHours, useSetTeamLeader, useTeamLeader, useTeamWorklogs, useWorklogWeek } from "../queries/worklogWeek";
 import { workDuration } from "../lib/format";
 import { addDays, dayOf, gaps, periodLabel, seconds, weekOf } from "../lib/worklogWeek";
 import { WorklogDayPanel } from "./WorklogDayPanel";
 import { WorklogGaps } from "./WorklogGaps";
+import { TeamWorklog } from "./TeamWorklog";
 import { WorklogGrid } from "./WorklogGrid";
 import type { WorklogCell } from "./WorklogGrid";
 
@@ -44,6 +45,9 @@ export function WorklogView() {
   const behind = useWorklogWeek(activeId, addDays(today, -LOOKBACK_DAYS), addDays(today, -1));
   const hours = useDayHours(activeId).data ?? DEFAULT_DAY_HOURS;
   const setHours = useSetDayHours(activeId);
+  const leader = useTeamLeader(activeId);
+  const setLeader = useSetTeamLeader(activeId);
+  const team = useTeamWorklogs(activeId, days[0], days[6], leader.data === true);
   const target = hours * 3600;
 
   if (!activeId) {
@@ -119,6 +123,15 @@ export function WorklogView() {
           />
           <span className="muted">h</span>
         </label>
+        <label className="worklog-target">
+          <input
+            type="checkbox"
+            checked={leader.data === true}
+            disabled={setLeader.isPending}
+            onChange={(e) => setLeader.mutate(e.target.checked)}
+          />
+          <span className="muted">Team leader</span>
+        </label>
         {targetRefused && (
           <span className="error-text" role="alert">
             {`The day target has to be between ${MIN_DAY_HOURS} and ${MAX_DAY_HOURS} hours.`}
@@ -178,6 +191,14 @@ export function WorklogView() {
             selected={cell}
             onSelect={openCell}
           />
+          {leader.data === true && (
+            <TeamWorklog
+              members={team.data ?? []}
+              loading={team.isPending}
+              error={team.error}
+              onRetry={() => void team.refetch()}
+            />
+          )}
           {cell && (
             <WorklogDayPanel
               key={opened}

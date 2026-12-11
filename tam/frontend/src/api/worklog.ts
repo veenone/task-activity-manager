@@ -55,3 +55,23 @@ export const EditWorklog: (profileId: string, key: string, was: Worklog, timeSpe
   App.EditWorklog as unknown as (profileId: string, key: string, was: Worklog, timeSpent: string, comment: string, started: string) => Promise<void>;
 export const DeleteWorklog: (profileId: string, key: string, was: Worklog) => Promise<void> =
   App.DeleteWorklog as unknown as (profileId: string, key: string, was: Worklog) => Promise<void>;
+
+// SETTING_TEAM_LEADER is "1" on a profile whose user leads a team. The leader
+// switches it on in the Worklog view; Confluence still decides which member
+// pages can be read.
+export const SETTING_TEAM_LEADER = "team_leader";
+
+// TeamMember is one member's entries for the week, as a leader reads them from
+// the member's own worklog pages. found says a page exists for the year;
+// problem says why a page that exists could not be read.
+export interface TeamMember {
+  user: string;
+  found: boolean;
+  problem: string;
+  entries: LoggedWork[];
+}
+
+// TeamWorklogs is every member's entries for the days fromDay to toDay. It
+// reads Confluence and writes nothing.
+export const TeamWorklogs: (profileId: string, fromDay: string, toDay: string) => Promise<TeamMember[]> =
+  App.TeamWorklogs as unknown as (profileId: string, fromDay: string, toDay: string) => Promise<TeamMember[]>;
