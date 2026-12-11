@@ -586,6 +586,12 @@ input, button, select { font-family: inherit; font-size: inherit; }
 /* The total above the entries: the one number a reader of a work log came
    for, so it sits on its own line rather than inside the list. */
 .worklog-total { margin: 0 0 8px; font-weight: 600; }
+/* Team section under the week grid (#747): one block per member, the entries
+   under each name. */
+.team-worklog { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 12px; }
+.team-worklog-member { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.team-worklog-member h3 { margin: 0; font-size: var(--fs-md); overflow-wrap: anywhere; }
+.team-worklog-entries { margin: 0; padding-left: 18px; font-size: var(--fs-sm); }
 .linked-row .pending-dot { margin-left: 4px; }
 /* A moved card's dot is not the plain pending dot: its position is what is
    provisional, and a card carrying a pending edit is not making that
