@@ -31,6 +31,7 @@ type fakeJira struct {
 	writeFail  string   // when set, the 400 body every write answers with
 	linkTypes  string   // the /rest/api/2/issueLinkType body
 	worklogs   string   // the GET /issue/{key}/worklog body
+	searchFail string   // when set, the 400 body /rest/api/2/search answers with
 
 	// The comment endpoint. commentTotal is how many comments the issue has;
 	// the fake generates them, newest first, since that is what
@@ -153,6 +154,11 @@ func (f *fakeJira) handler(t *testing.T) http.Handler {
 			}
 			f.rawSearch = append(f.rawSearch, r.URL.RawQuery)
 			f.searches = append(f.searches, r.URL.Query().Get("jql")+" | fields="+r.URL.Query().Get("fields"))
+			if f.searchFail != "" {
+				w.WriteHeader(http.StatusBadRequest)
+				_, _ = w.Write([]byte(f.searchFail))
+				break
+			}
 			if f.searchBody != "" {
 				_, _ = w.Write([]byte(f.searchBody))
 				break

@@ -6,6 +6,10 @@ import (
 	"agile-suite/tam/internal/worklogweek"
 )
 
+// settingWorklogsDisabled is the setting the sync writes once Jira refuses the
+// worklog search. The syncer owns the key; this file reads it.
+const settingWorklogsDisabled = "worklogs_disabled"
+
 // WorklogWeek is what the Worklog view draws for the days fromDay to toDay
 // ("2026-11-16"): the connected user's open issues, the other issues they
 // logged on, and their own entries, Jira's and the journal's together.
@@ -22,6 +26,13 @@ func (a *App) WorklogWeek(profileID, fromDay, toDay string) (worklogweek.View, e
 	p, err := a.requireProfile(profileID)
 	if err != nil {
 		return worklogweek.View{}, err
+	}
+	off, err := a.repo.ProfileSetting(a.ctx, p.ID, settingWorklogsDisabled)
+	if err != nil {
+		return worklogweek.View{}, err
+	}
+	if off == "1" {
+		return worklogweek.View{Rows: []worklogweek.Row{}, Entries: []backend.LoggedWork{}, WorklogsDisabled: true}, nil
 	}
 	span, ok, err := a.repo.StoredWorklogSpan(a.ctx, p.ID)
 	if err != nil {

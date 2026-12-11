@@ -70,7 +70,15 @@ func (e *Engine) SyncWorklogs(ctx context.Context, profileID string) error {
 	}
 	from, to := worklogweek.SyncedRange(e.Now())
 	entries, err := own.WorklogsBy(ctx, me, from, to)
+	if errors.Is(err, backend.ErrWorklogsDisabled) {
+		return e.repo.SetProfileSetting(ctx, profileID, settingWorklogsDisabled, "1")
+	}
 	if err != nil {
+		return err
+	}
+	// Jira answered, so the feature is on: clear the refusal an earlier sync
+	// recorded, as boards.go does for its own flag.
+	if err := e.repo.SetProfileSetting(ctx, profileID, settingWorklogsDisabled, ""); err != nil {
 		return err
 	}
 	return e.repo.PutWorklogSpan(ctx, profileID, issuerepo.WorklogSpan{From: from, To: to, Entries: entries})

@@ -7,6 +7,8 @@ import (
 
 	"agile-suite/tam/internal/backend"
 	"agile-suite/tam/internal/issuerepo"
+	"agile-suite/tam/internal/syncer"
+	"agile-suite/tam/internal/worklogweek"
 )
 
 // ownWorklogBackend answers the reader's entries and records who was asked
@@ -90,5 +92,65 @@ func TestWorklogWeekRefusesARangeItCannotRead(t *testing.T) {
 		if _, err := a.WorklogWeek(id, r[0], r[1]); err == nil {
 			t.Errorf("WorklogWeek(%q, %q) read it", r[0], r[1])
 		}
+	}
+}
+
+// toggledWorklogBackend is an instance whose admin can turn the worklog
+// feature off and on again. While off, every search for the reader's entries
+// is refused; while on, it answers with mine.
+type toggledWorklogBackend struct {
+	worklogBackend
+	disabled bool
+	calls    int
+	mine     []backend.LoggedWork
+}
+
+func (d *toggledWorklogBackend) WorklogsBy(context.Context, string, string, string) ([]backend.LoggedWork, error) {
+	d.calls++
+	if d.disabled {
+		return nil, backend.ErrWorklogsDisabled
+	}
+	return append([]backend.LoggedWork{}, d.mine...), nil
+}
+
+// A disabled feature is a state of the instance, so the view says so while it
+// lasts. Each sync asks Jira again, so an admin who turns the feature back on
+// is picked up by the next sync rather than never.
+func TestSyncWorklogsRecoversWhenTheAdminTurnsTheFeatureBackOn(t *testing.T) {
+	a, id, _ := seedWorklogWeekApp(t)
+	ctx := context.Background()
+	if err := a.repo.SetProfileSetting(ctx, id, settingJiraUsername, "demo"); err != nil {
+		t.Fatalf("setting: %v", err)
+	}
+	mine := []backend.LoggedWork{{Key: "PLAT-2", Log: backend.Worklog{ID: "9", Started: "2026-11-17T09:00:00.000+0700", TimeSpent: "3h", Seconds: 10800}}}
+	d := &toggledWorklogBackend{disabled: true}
+	a.backends[id] = d
+
+	for i := 0; i < 2; i++ {
+		if err := syncer.New(d, a.repo).SyncWorklogs(ctx, id); err != nil {
+			t.Fatalf("sync while off %d: %v, want the refusal recorded, not returned", i+1, err)
+		}
+	}
+	if d.calls != 2 {
+		t.Errorf("WorklogsBy calls while off = %d, want 2: each sync asks Jira again", d.calls)
+	}
+	if v, err := a.WorklogWeek(id, "2026-11-16", "2026-11-22"); err != nil || !v.WorklogsDisabled {
+		t.Fatalf("WorklogWeek while off = %+v, %v, want it marked as disabled on this Jira", v, err)
+	}
+
+	d.disabled, d.mine = false, mine
+	from, to := worklogweek.SyncedRange(time.Now())
+	if err := syncer.New(d, a.repo).SyncWorklogs(ctx, id); err != nil {
+		t.Fatalf("sync after re-enabling: %v", err)
+	}
+	if got, err := a.repo.ProfileSetting(ctx, id, settingWorklogsDisabled); err != nil || got != "" {
+		t.Errorf("flag after re-enabling = %q, %v, want it cleared", got, err)
+	}
+	span, ok, err := a.repo.StoredWorklogSpan(ctx, id)
+	if err != nil || !ok || len(span.Entries) != 1 || span.From != from || span.To != to {
+		t.Errorf("stored span = %+v, %v, %v, want the re-enabled entries for %s..%s", span, ok, err, from, to)
+	}
+	if v, err := a.WorklogWeek(id, from, to); err != nil || v.WorklogsDisabled || v.NotSynced {
+		t.Errorf("WorklogWeek after re-enabling = %+v, %v, want the stored week", v, err)
 	}
 }

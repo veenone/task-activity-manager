@@ -25,6 +25,9 @@ export interface WorklogWeekView {
   // The days are outside the ones the last sync stored, so there is nothing
   // to draw and the view points at Sync (#689).
   notSynced?: boolean;
+  // The Jira instance has its worklog feature turned off, so no sync can fill
+  // the view and TAM neither reads nor logs worklogs there.
+  worklogsDisabled?: boolean;
 }
 
 // SETTING_WORKLOG_DAY_HOURS is the profile setting that holds how many hours
