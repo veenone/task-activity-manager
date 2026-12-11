@@ -65,7 +65,7 @@ func (s Store) Add(ctx context.Context, key string, d backend.WorklogDraft) erro
 		return err
 	}
 	title := Title(year, user)
-	rec, err := s.record(ctx, year)
+	rec, err := s.record(ctx, user, year)
 	if err != nil {
 		return err
 	}
@@ -92,37 +92,47 @@ func (s Store) Add(ctx context.Context, key string, d backend.WorklogDraft) erro
 	if out.Ask != "" {
 		return errors.New(out.Ask)
 	}
-	return s.saveRecord(ctx, year, *written)
+	return s.saveRecord(ctx, user, year, *written)
 }
 
 // WorklogsBy is the user's entries on days fromDay to toDay, both in
 // backend.DayLayout, read from every year page the range touches. A year with
 // no page has no entries.
 func (s Store) WorklogsBy(ctx context.Context, fromDay, toDay string) ([]backend.LoggedWork, error) {
-	out := []backend.LoggedWork{}
 	user, err := s.user(ctx)
 	if err != nil {
 		return nil, err
 	}
+	entries, _, err := readEntries(ctx, s.Pages, s.Space, user, fromDay, toDay)
+	return entries, err
+}
+
+// readEntries is user's entries on the days, from every year page the range
+// touches, and whether any such page exists. A page that cannot be read is an
+// error, not an empty result.
+func readEntries(ctx context.Context, pages confluence.Pages, space, user, fromDay, toDay string) ([]backend.LoggedWork, bool, error) {
+	out := []backend.LoggedWork{}
 	first, err := yearOf(fromDay)
 	if err != nil {
-		return nil, err
+		return nil, false, err
 	}
 	last, err := yearOf(toDay)
 	if err != nil {
-		return nil, err
+		return nil, false, err
 	}
+	found := false
 	for year := first; year <= last; year++ {
-		page, ok, err := s.Pages.FindPageByTitle(ctx, s.Space, Title(year, user))
+		page, ok, err := pages.FindPageByTitle(ctx, space, Title(year, user))
 		if err != nil {
-			return nil, fmt.Errorf("read the worklog page for %d: %w", year, err)
+			return nil, found, fmt.Errorf("read the worklog page for %d: %w", year, err)
 		}
 		if !ok {
 			continue
 		}
+		found = true
 		entries, err := Parse(page.Body)
 		if err != nil {
-			return nil, err
+			return nil, found, err
 		}
 		for _, e := range entries {
 			if day := backend.WorklogDay(e.Started); day < fromDay || day > toDay {
@@ -134,7 +144,7 @@ func (s Store) WorklogsBy(ctx context.Context, fromDay, toDay string) ([]backend
 			}})
 		}
 	}
-	return out, nil
+	return out, found, nil
 }
 
 // entries is what the page holds now: none when it has never been written,
@@ -162,9 +172,11 @@ func (s Store) entries(ctx context.Context, title string, rec *confluence.Record
 	return Parse(page.Body)
 }
 
-// record is the page TAM last wrote for year, or nil when it never has.
-func (s Store) record(ctx context.Context, year int) (*confluence.Record, error) {
-	raw, err := s.Settings.ProfileSetting(ctx, s.ProfileID, recordKey(year))
+// record is the page TAM last wrote for the user's year, or nil when it never
+// has. It is keyed by user too: a profile can hold more than one member's
+// pages, and one member's record must never point at another's page.
+func (s Store) record(ctx context.Context, user string, year int) (*confluence.Record, error) {
+	raw, err := s.Settings.ProfileSetting(ctx, s.ProfileID, recordKey(user, year))
 	if err != nil {
 		return nil, fmt.Errorf("read the worklog page record: %w", err)
 	}
@@ -178,17 +190,17 @@ func (s Store) record(ctx context.Context, year int) (*confluence.Record, error)
 	return &rec, nil
 }
 
-func (s Store) saveRecord(ctx context.Context, year int, rec confluence.Record) error {
+func (s Store) saveRecord(ctx context.Context, user string, year int, rec confluence.Record) error {
 	raw, err := json.Marshal(rec)
 	if err != nil {
 		return err
 	}
-	return s.Settings.SetProfileSetting(ctx, s.ProfileID, recordKey(year), string(raw))
+	return s.Settings.SetProfileSetting(ctx, s.ProfileID, recordKey(user, year), string(raw))
 }
 
-// recordKey is the profile setting that holds the year page's record.
-func recordKey(year int) string {
-	return "worklog_page_" + strconv.Itoa(year)
+// recordKey is the profile setting that holds the page record for a user's year.
+func recordKey(user string, year int) string {
+	return "worklog_page_" + strconv.Itoa(year) + "_" + user
 }
 
 // Title is the page a user's worklogs for a year are kept on.
