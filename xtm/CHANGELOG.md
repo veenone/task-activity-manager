@@ -46,6 +46,7 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 
 ### Security
 
+- Editing a workspace connection now follows the same rule: moving its URL to another server needs a new token or the keep option, and the backend refuses a move with neither (#714).
 - Editing a profile, its bug tracker or its Confluence settings so the URL points at another server now asks for a new token (or Kiwi login), and Save waits for it. The stored one used to stay and be sent to the new server. A **Keep the current token for the new server** option, off by default, keeps it for a mirror where the account is the same. Copying a profile to another server offers the same option, and the backend refuses a move with neither (#714).
 
 ### Changed

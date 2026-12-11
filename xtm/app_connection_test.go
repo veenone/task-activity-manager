@@ -178,7 +178,7 @@ func TestUpdateConnectionKeepsCredentialOnBlankToken(t *testing.T) {
 	}
 
 	updated, err := a.UpdateConnection(c.ID, "Renamed", "xray", "https://jira.example.com", "QA",
-		"component = X", "Bug", "test", "", "" /* blank token */, "", false, "both")
+		"component = X", "Bug", "test", "", "" /* blank token */, "", false, "both", false)
 	if err != nil {
 		t.Fatalf("UpdateConnection: %v", err)
 	}
@@ -196,7 +196,7 @@ func TestUpdateConnectionKeepsCredentialOnBlankToken(t *testing.T) {
 
 	// A non-blank token does overwrite the stored credential.
 	if _, err := a.UpdateConnection(c.ID, "Renamed", "xray", "https://jira.example.com", "QA",
-		"component = X", "Bug", "test", "", "tok-2", "", false, "both"); err != nil {
+		"component = X", "Bug", "test", "", "tok-2", "", false, "both", false); err != nil {
 		t.Fatalf("UpdateConnection with new token: %v", err)
 	}
 	tok, err = a.creds.Load(c.ID)

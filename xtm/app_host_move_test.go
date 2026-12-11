@@ -63,6 +63,34 @@ func TestSaveBugConnectionOnAnotherHostNeedsATokenOrTheKeepOption(t *testing.T) 
 	}
 }
 
+func TestUpdateConnectionOnAnotherHostNeedsATokenOrTheKeepOption(t *testing.T) {
+	a := newTestApp(t)
+	creds := a.creds.(*memCredentialStore)
+	c, err := a.AddConnection("w1", "Primary", "xray", "https://jira.example.com", "QA", "", "Bug", "test", "", "tok-1", "", false, "both")
+	if err != nil {
+		t.Fatal(err)
+	}
+	update := func(url, token string, keep bool) error {
+		_, err := a.UpdateConnection(c.ID, "Primary", "xray", url, "QA", "", "Bug", "test", "", token, "", false, "both", keep)
+		return err
+	}
+	if err := update("https://jira.example.com/jira", "", false); err != nil {
+		t.Fatalf("same host: %v", err)
+	}
+	if err := update("https://jira.other.com", "", false); err == nil {
+		t.Fatal("moved to another host with neither a token nor the keep option")
+	}
+	if got, _ := a.connections.Get(c.ID); got.URL != "https://jira.example.com/jira" || creds.data[c.ID] != "tok-1" {
+		t.Fatalf("a refused edit changed the connection: %q, token %q", got.URL, creds.data[c.ID])
+	}
+	if err := update("https://jira.mirror.com", "", true); err != nil || creds.data[c.ID] != "tok-1" {
+		t.Fatalf("keep: err %v token %q", err, creds.data[c.ID])
+	}
+	if err := update("https://jira.other.com", "tok-2", false); err != nil || creds.data[c.ID] != "tok-2" {
+		t.Fatalf("new token: err %v token %q", err, creds.data[c.ID])
+	}
+}
+
 func TestSetConfluenceSettingsOnAnotherHostNeedsATokenOrTheKeepOption(t *testing.T) {
 	a, profileID := newTestAppWithKiwiProfile(t)
 	creds := a.creds.(*memCredentialStore)

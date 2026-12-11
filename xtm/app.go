@@ -708,9 +708,17 @@ func (a *App) AddConnection(workspaceID, name, backendType, url, projectKey, sco
 }
 
 // UpdateConnection edits an existing connection's fields. A blank token
-// leaves the stored credential unchanged (mirroring UpdateProfile).
-func (a *App) UpdateConnection(id, name, backendType, url, projectKey, scopeJQL, bugIssueType, bugProjectMode, bugProjectKey, token, caCert string, allowUntrustedTLS bool, role string) (connection.Connection, error) {
+// leaves the stored credential unchanged (mirroring UpdateProfile). A URL on
+// another host needs a new token unless keepToken is set (#714).
+func (a *App) UpdateConnection(id, name, backendType, url, projectKey, scopeJQL, bugIssueType, bugProjectMode, bugProjectKey, token, caCert string, allowUntrustedTLS bool, role string, keepToken bool) (connection.Connection, error) {
 	if err := a.requireStore(); err != nil {
+		return connection.Connection{}, err
+	}
+	was, err := a.connections.Get(id)
+	if err != nil {
+		return connection.Connection{}, err
+	}
+	if err := profile.CheckTokenMove(was.URL, url, token, keepToken); err != nil {
 		return connection.Connection{}, err
 	}
 	if err := a.connections.Update(id, name, backendType, url, projectKey, scopeJQL, bugIssueType, bugProjectMode, bugProjectKey, caCert, allowUntrustedTLS, role); err != nil {
