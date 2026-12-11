@@ -2,8 +2,11 @@ package jira_test
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"testing"
+
+	"agile-suite/tam/internal/backend"
 )
 
 // The search names the reader and a day either side of the range, because
@@ -56,5 +59,21 @@ func TestWorklogsByRefusesADayItCannotRead(t *testing.T) {
 	}
 	if len(f.searches) != 0 {
 		t.Errorf("searches = %v, want Jira left alone", f.searches)
+	}
+}
+
+// Jira answers the search with 400 when the admin has turned the worklog
+// feature off, because worklogAuthor does not exist there. That is a fact of
+// the instance, so it maps to the sentinel and is not retried.
+func TestWorklogsByReportsAnInstanceWithoutTheWorklogFeature(t *testing.T) {
+	b, f := newBackend(t, twoFields)
+	f.searchFail = `{"errorMessages":["Error in the JQL Query: The field 'worklogAuthor' does not exist. Make sure that it is spelled correctly."],"errors":{}}`
+
+	_, err := b.WorklogsBy(context.Background(), "demo", "2026-11-16", "2026-11-22")
+	if !errors.Is(err, backend.ErrWorklogsDisabled) {
+		t.Fatalf("err = %v, want ErrWorklogsDisabled", err)
+	}
+	if len(f.searches) != 1 {
+		t.Errorf("searches = %v, want one attempt and no retry", f.searches)
 	}
 }

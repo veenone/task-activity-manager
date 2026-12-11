@@ -7,6 +7,7 @@ import (
 
 	"agile-suite/tam/internal/backend"
 	"agile-suite/tam/internal/issuerepo"
+	"agile-suite/tam/internal/syncer"
 )
 
 // ownWorklogBackend answers the reader's entries and records who was asked
@@ -90,5 +91,43 @@ func TestWorklogWeekRefusesARangeItCannotRead(t *testing.T) {
 		if _, err := a.WorklogWeek(id, r[0], r[1]); err == nil {
 			t.Errorf("WorklogWeek(%q, %q) read it", r[0], r[1])
 		}
+	}
+}
+
+// disabledWorklogBackend is an instance whose admin turned the worklog
+// feature off: every search for the reader's entries is refused.
+type disabledWorklogBackend struct {
+	worklogBackend
+	calls int
+}
+
+func (d *disabledWorklogBackend) WorklogsBy(context.Context, string, string, string) ([]backend.LoggedWork, error) {
+	d.calls++
+	return nil, backend.ErrWorklogsDisabled
+}
+
+// A disabled feature is a setting of the instance, not a fault of one sync,
+// so the sync stops asking after the first refusal and the view says so
+// instead of showing the days as not synced.
+func TestSyncWorklogsStopsAskingOnceTheFeatureIsDisabled(t *testing.T) {
+	a, id, _ := seedWorklogWeekApp(t)
+	ctx := context.Background()
+	if err := a.repo.SetProfileSetting(ctx, id, settingJiraUsername, "demo"); err != nil {
+		t.Fatalf("setting: %v", err)
+	}
+	d := &disabledWorklogBackend{}
+	a.backends[id] = d
+
+	for i := 0; i < 2; i++ {
+		if err := syncer.New(d, a.repo).SyncWorklogs(ctx, id); err != nil {
+			t.Fatalf("sync %d: %v, want the refusal recorded, not returned", i+1, err)
+		}
+	}
+	if d.calls != 1 {
+		t.Errorf("WorklogsBy calls = %d, want 1: a second sync asked Jira again", d.calls)
+	}
+	v, err := a.WorklogWeek(id, "2026-11-16", "2026-11-22")
+	if err != nil || !v.WorklogsDisabled || v.NotSynced {
+		t.Fatalf("WorklogWeek = %+v, %v, want it marked as disabled on this Jira", v, err)
 	}
 }

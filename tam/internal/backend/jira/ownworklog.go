@@ -3,14 +3,28 @@ package jira
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"net/http"
 	"strings"
 	"time"
 
+	corejira "agile-suite/core/jira"
 	"agile-suite/tam/internal/backend"
 )
 
 var _ backend.OwnWorklogBackend = (*Backend)(nil)
+
+// worklogsDisabled says Jira refused the search because the worklog fields
+// do not exist on the instance. Jira's wording is the only signal it gives.
+func worklogsDisabled(err error) bool {
+	var he *corejira.HTTPError
+	if !errors.As(err, &he) || he.Code != http.StatusBadRequest {
+		return false
+	}
+	return strings.Contains(he.Message, "does not exist") &&
+		(strings.Contains(he.Message, "'worklogAuthor'") || strings.Contains(he.Message, "'worklogDate'"))
+}
 
 // ownWorklogPage is how many issues one search for the reader's work asks for.
 const ownWorklogPage = 50
@@ -42,6 +56,9 @@ func (b *Backend) WorklogsBy(ctx context.Context, author, fromDay, toDay string)
 	for startAt := 0; ; {
 		page, err := b.c.SearchIssues(ctx, jql, []string{"summary", fieldWorklog}, nil, startAt, ownWorklogPage)
 		if err != nil {
+			if worklogsDisabled(err) {
+				return nil, backend.ErrWorklogsDisabled
+			}
 			return nil, fmt.Errorf("read your worklogs: %w", err)
 		}
 		for _, raw := range page.Issues {

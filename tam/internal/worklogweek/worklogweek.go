@@ -35,6 +35,9 @@ type View struct {
 	// NotSynced says the range is not inside the days the last sync read, so
 	// there is nothing to draw and the view points at Sync instead (#689).
 	NotSynced bool `json:"notSynced"`
+	// WorklogsDisabled says the Jira instance has its worklog feature turned
+	// off, so there is nothing to draw and no sync can fill it.
+	WorklogsDisabled bool `json:"worklogsDisabled"`
 }
 
 // syncedWeeks is how many weeks a sync reads: this one and the two before

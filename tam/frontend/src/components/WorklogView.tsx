@@ -61,7 +61,7 @@ export function WorklogView() {
     ? rows.filter((r) => `${r.issue.key} ${r.issue.summary}`.toLowerCase().includes(needle))
     : rows;
   // Unsynced days have no entries to count, which is not the same as short.
-  const toFill = behind.data && !behind.data.notSynced ? gaps(behind.data.entries, today, target, LOOKBACK_DAYS) : [];
+  const toFill = behind.data && !behind.data.notSynced && !behind.data.worklogsDisabled ? gaps(behind.data.entries, today, target, LOOKBACK_DAYS) : [];
   const logged = seconds(entries);
   const weekTarget = target * WORKDAYS;
 
@@ -157,6 +157,10 @@ export function WorklogView() {
           Could not load your work log: {week.error.message}{" "}
           <button type="button" className="btn btn-ghost" onClick={() => void week.refetch()}>Retry</button>
         </p>
+      ) : week.data.worklogsDisabled ? (
+        <EmptyState filtered={false} noun="entries" className="backlog-empty">
+          Your Jira administrator has turned worklogs off on this instance, so TAM cannot read or log them.
+        </EmptyState>
       ) : week.data.notSynced ? (
         <EmptyState filtered={false} noun="entries" className="backlog-empty">
           These days are not synced yet. Sync in the topbar reads this week and the two before it.

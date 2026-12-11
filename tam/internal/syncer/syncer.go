@@ -57,6 +57,10 @@ type Summary struct {
 const (
 	settingJiraUsername    = "jira_username"
 	settingJiraDisplayName = "jira_display_name"
+	// settingWorklogsDisabled is "1" once Jira refused the reader's worklog
+	// search because the admin turned the feature off. Syncs stop asking
+	// while it is set.
+	settingWorklogsDisabled = "worklogs_disabled"
 )
 
 // PartialSyncError says a sync stopped after some pages had already been

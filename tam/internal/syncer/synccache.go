@@ -61,6 +61,13 @@ func (e *Engine) SyncWorklogs(ctx context.Context, profileID string) error {
 	if !ok {
 		return errors.New("this connection cannot read worklogs")
 	}
+	off, err := e.repo.ProfileSetting(ctx, profileID, settingWorklogsDisabled)
+	if err != nil {
+		return err
+	}
+	if off == "1" {
+		return nil
+	}
 	me, err := e.repo.ProfileSetting(ctx, profileID, settingJiraUsername)
 	if err != nil {
 		return err
@@ -70,6 +77,9 @@ func (e *Engine) SyncWorklogs(ctx context.Context, profileID string) error {
 	}
 	from, to := worklogweek.SyncedRange(e.Now())
 	entries, err := own.WorklogsBy(ctx, me, from, to)
+	if errors.Is(err, backend.ErrWorklogsDisabled) {
+		return e.repo.SetProfileSetting(ctx, profileID, settingWorklogsDisabled, "1")
+	}
 	if err != nil {
 		return err
 	}

@@ -616,6 +616,12 @@ type BoardFilterChecker interface {
 // not retryable and names where the card can actually go.
 var ErrNoTransition = errors.New("no workflow transition reaches that status")
 
+// ErrWorklogsDisabled is what a worklog read returns on an instance whose
+// admin has turned the worklog feature off. Jira has no worklogAuthor or
+// worklogDate field there, so every such search fails the same way for as
+// long as the feature stays off.
+var ErrWorklogsDisabled = errors.New("this Jira instance has its worklog feature turned off")
+
 // NoTransition is the error ErrNoTransition travels in. It names the issue
 // and the target and carries the names of the statuses that are reachable,
 // so a failure can say where the card can go instead of only where it

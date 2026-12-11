@@ -313,4 +313,13 @@ describe("WorklogView", () => {
     renderView();
     expect(await screen.findByText("These days are not synced yet. Sync in the topbar reads this week and the two before it.")).toBeInTheDocument();
   });
+
+  // An admin who turned the worklog feature off is a fact of the instance, not
+  // a week the sync missed, so the view says so and does not point at Sync.
+  it("says the Jira instance has worklogs turned off, and does not point at Sync", async () => {
+    vi.mocked(api.WorklogWeek).mockResolvedValue({ rows: [], entries: [], worklogsDisabled: true });
+    renderView();
+    expect(await screen.findByText("Your Jira administrator has turned worklogs off on this instance, so TAM cannot read or log them.")).toBeInTheDocument();
+    expect(screen.queryByText(/not synced yet/)).toBeNull();
+  });
 });
