@@ -107,3 +107,36 @@ func TestAddWorklogGoesToJiraWhenTheFeatureIsOnAndNoReadRefusedIt(t *testing.T) 
 		t.Fatalf("Jira adds = %d, want 1", jira.adds)
 	}
 }
+
+func TestFallbackCarriesTheSyncedEntriesBeforeReadingThePage(t *testing.T) {
+	ctx := context.Background()
+	b := fallbackFor(&jiraStub{readErr: backend.ErrWorklogsDisabled})
+	b.Local = func(context.Context) ([]backend.LoggedWork, error) {
+		return []backend.LoggedWork{synced("10001", "alice", "2026-12-10T09:00:00.000+0000", "synced earlier")}, nil
+	}
+	got, err := b.WorklogsBy(ctx, "alice", "2026-12-10", "2026-12-10")
+	if err != nil {
+		t.Fatalf("WorklogsBy: %v", err)
+	}
+	if len(got) != 1 || got[0].Log.ID != "jira-10001" || got[0].Log.Comment != "synced earlier" {
+		t.Fatalf("entries = %+v, want the synced entry carried as jira-10001", got)
+	}
+}
+
+func TestFallbackFailsRatherThanLosingSyncedEntriesWhenThePageCannotTakeThem(t *testing.T) {
+	ctx := context.Background()
+	space := confluence.NewMemorySpace()
+	if _, err := space.CreatePage(ctx, "OPS", "", "Worklog 2026 - alice", "<p>my own notes</p>"); err != nil {
+		t.Fatal(err)
+	}
+	b := worklogpage.Backend{
+		IssueBackend: &jiraStub{readErr: backend.ErrWorklogsDisabled},
+		Store:        newStore(space, memSettings{}),
+		Local: func(context.Context) ([]backend.LoggedWork, error) {
+			return []backend.LoggedWork{synced("10001", "alice", "2026-12-10T09:00:00.000+0000", "")}, nil
+		},
+	}
+	if _, err := b.WorklogsBy(ctx, "alice", "2026-12-10", "2026-12-10"); err == nil {
+		t.Fatal("WorklogsBy returned no error, so the sync would replace the ledger's entries")
+	}
+}

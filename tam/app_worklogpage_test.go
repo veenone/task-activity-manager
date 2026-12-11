@@ -8,6 +8,7 @@ import (
 
 	"agile-suite/core/profile"
 	"agile-suite/tam/internal/backend"
+	"agile-suite/tam/internal/issuerepo"
 	"agile-suite/tam/internal/syncer"
 	"agile-suite/tam/internal/worklogweek"
 )
@@ -76,5 +77,41 @@ func TestAWorklogLoggedWhileJiraIsOffShowsInTheWeekAfterASync(t *testing.T) {
 	}
 	if len(view.Entries) != 1 || view.Entries[0].Key != "PLAT-1" || view.Entries[0].Log.Comment != "pairing" {
 		t.Fatalf("view entries = %+v, want the PLAT-1 entry", view.Entries)
+	}
+}
+
+// TestSyncedEntriesSurviveTheAdminTurningWorklogsOff is the case from #749: the
+// ledger already holds the user's entries, Jira's feature goes off, and the next
+// sync must not replace them with what the page holds.
+func TestSyncedEntriesSurviveTheAdminTurningWorklogsOff(t *testing.T) {
+	ctx := context.Background()
+	a, p := newTestAppWithRituals(t)
+	if err := a.profiles.SetConfluenceConfig(p.ID, profile.ConfluenceConfig{BaseURL: "demo", SpaceKey: "DEMO", RootPageID: "demo-root"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := a.repo.SetProfileSetting(ctx, p.ID, settingJiraUsername, "demo"); err != nil {
+		t.Fatal(err)
+	}
+	from, to := worklogweek.SyncedRange(time.Now())
+	synced := issuerepo.WorklogSpan{From: from, To: to, Entries: []backend.LoggedWork{{
+		Key: "PLAT-1", Log: backend.Worklog{ID: "10001", Author: "demo", AuthorName: "demo", Started: to + "T09:00:00.000+0000", TimeSpent: "2h", Seconds: 7200, Comment: "before the switch"},
+	}}}
+	if err := a.repo.PutWorklogSpan(ctx, p.ID, synced); err != nil {
+		t.Fatal(err)
+	}
+	a.backends[p.ID] = &offJira{}
+	_, b, err := a.backendForProfile(p.ID)
+	if err != nil {
+		t.Fatalf("backendForProfile: %v", err)
+	}
+	if err := syncer.New(b, a.repo).SyncWorklogs(ctx, p.ID); err != nil {
+		t.Fatalf("SyncWorklogs: %v", err)
+	}
+	view, err := a.WorklogWeek(p.ID, from, to)
+	if err != nil {
+		t.Fatalf("WorklogWeek: %v", err)
+	}
+	if len(view.Entries) != 1 || view.Entries[0].Log.Comment != "before the switch" || view.Entries[0].Log.Seconds != 7200 {
+		t.Fatalf("view entries = %+v, want the synced entry after the switch", view.Entries)
 	}
 }

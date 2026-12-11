@@ -1,6 +1,8 @@
 package main
 
 import (
+	"context"
+
 	"agile-suite/core/profile"
 	"agile-suite/tam/internal/backend"
 	"agile-suite/tam/internal/worklogpage"
@@ -29,6 +31,13 @@ func (a *App) worklogBackend(p profile.Profile, b backend.IssueBackend) backend.
 			UserKey:   settingJiraUsername,
 			Settings:  a.repo,
 			ProfileID: p.ID,
+		},
+		Local: func(ctx context.Context) ([]backend.LoggedWork, error) {
+			span, ok, err := a.repo.StoredWorklogSpan(ctx, p.ID)
+			if err != nil || !ok {
+				return nil, err
+			}
+			return span.Entries, nil
 		},
 	}
 }

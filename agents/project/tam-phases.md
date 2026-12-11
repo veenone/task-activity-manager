@@ -2552,6 +2552,10 @@ call so the Jira username is read live.
   with the Confluence ask, and the entry stays journalled.
 - Not covered: editing or deleting a page entry (the change is journalled and
   Jira refuses it); a first Commit before any sync still goes to Jira.
+- Carry (#749): when Jira refuses a read, the user's entries already in the
+  ledger for the synced range are written to their year pages as `jira-<id>`
+  before the page is read. The write is idempotent, and a failed carry fails
+  the sync, so the ledger's rows are replaced only once they are on the page.
 
 ## Issue attachments (#514)
 
