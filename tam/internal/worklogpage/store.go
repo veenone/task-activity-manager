@@ -1,0 +1,233 @@
+// Package worklogpage keeps one user's worklogs on Confluence pages, one page
+// per year, for the time Jira's worklog feature is turned off. The page holds
+// the entries as JSON; TAM reads them back and writes the page through
+// core/confluence.Publish, so an edit made in Confluence is never replaced
+// without asking.
+package worklogpage
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"strconv"
+
+	"agile-suite/core/confluence"
+	"agile-suite/tam/internal/backend"
+)
+
+// App names TAM in the questions confluence.Publish asks.
+const App = "TAM"
+
+// Settings is the profile setting store the page records live in: the page id
+// and version TAM last wrote for each year.
+type Settings interface {
+	ProfileSetting(ctx context.Context, profileID, key string) (string, error)
+	SetProfileSetting(ctx context.Context, profileID, key, value string) error
+}
+
+// Store reads and writes one user's year pages in Space, under Parent when it
+// is set. The Jira username the entries are written against is the profile
+// setting UserKey, read on each call: it is saved after the first sync, so a
+// Store built before then must not hold a blank one.
+type Store struct {
+	Pages     confluence.Pages
+	Space     string
+	Parent    string
+	UserKey   string
+	Settings  Settings
+	ProfileID string
+}
+
+// user is the Jira username the entries belong to.
+func (s Store) user(ctx context.Context) (string, error) {
+	v, err := s.Settings.ProfileSetting(ctx, s.ProfileID, s.UserKey)
+	if err != nil {
+		return "", fmt.Errorf("read the Jira username: %w", err)
+	}
+	if v == "" {
+		return "", errors.New("the profile has no Jira username yet, so worklogs cannot be kept on a page")
+	}
+	return v, nil
+}
+
+// Add appends the draft to the user's page for the year it started in, and
+// creates the page on first use. A page that holds no worklog block, or that
+// Confluence changed since TAM last wrote it, is not written: the error says
+// why, and the entry stays journalled for the next Commit.
+func (s Store) Add(ctx context.Context, key string, d backend.WorklogDraft) error {
+	year, err := yearOf(d.Started)
+	if err != nil {
+		return err
+	}
+	user, err := s.user(ctx)
+	if err != nil {
+		return err
+	}
+	title := Title(year, user)
+	rec, err := s.record(ctx, year)
+	if err != nil {
+		return err
+	}
+	entries, err := s.entries(ctx, title, rec)
+	if err != nil {
+		return err
+	}
+	entries = append(entries, Entry{
+		ID: fmt.Sprintf("%s-%d", key, len(entries)+1), Key: key, Started: d.Started,
+		TimeSpent: d.TimeSpent, Seconds: d.Seconds, Comment: d.Comment,
+	})
+	body, err := encode(entries)
+	if err != nil {
+		return err
+	}
+	pub := confluence.Publication{App: App, Space: s.Space, Parent: s.Parent, Title: title, Body: body}
+	if rec != nil {
+		pub.Previous = rec
+	}
+	out, written, err := confluence.Publish(ctx, s.Pages, pub, false)
+	if err != nil {
+		return err
+	}
+	if out.Ask != "" {
+		return errors.New(out.Ask)
+	}
+	return s.saveRecord(ctx, year, *written)
+}
+
+// WorklogsBy is the user's entries on days fromDay to toDay, both in
+// backend.DayLayout, read from every year page the range touches. A year with
+// no page has no entries.
+func (s Store) WorklogsBy(ctx context.Context, fromDay, toDay string) ([]backend.LoggedWork, error) {
+	out := []backend.LoggedWork{}
+	user, err := s.user(ctx)
+	if err != nil {
+		return nil, err
+	}
+	first, err := yearOf(fromDay)
+	if err != nil {
+		return nil, err
+	}
+	last, err := yearOf(toDay)
+	if err != nil {
+		return nil, err
+	}
+	for year := first; year <= last; year++ {
+		page, ok, err := s.Pages.FindPageByTitle(ctx, s.Space, Title(year, user))
+		if err != nil {
+			return nil, fmt.Errorf("read the worklog page for %d: %w", year, err)
+		}
+		if !ok {
+			continue
+		}
+		entries, err := Parse(page.Body)
+		if err != nil {
+			return nil, err
+		}
+		for _, e := range entries {
+			if day := backend.WorklogDay(e.Started); day < fromDay || day > toDay {
+				continue
+			}
+			out = append(out, backend.LoggedWork{Key: e.Key, Log: backend.Worklog{
+				ID: e.ID, Author: user, AuthorName: user, Started: e.Started,
+				TimeSpent: e.TimeSpent, Seconds: e.Seconds, Comment: e.Comment,
+			}})
+		}
+	}
+	return out, nil
+}
+
+// entries is what the page holds now: none when it has never been written,
+// and the page's entries otherwise. A page TAM cannot read is an error, never
+// an empty list, because writing over it would lose its content.
+func (s Store) entries(ctx context.Context, title string, rec *confluence.Record) ([]Entry, error) {
+	var page confluence.StoredPage
+	var ok bool
+	var err error
+	if rec != nil {
+		page, err = s.Pages.GetPageStorage(ctx, rec.ID)
+		if errors.Is(err, confluence.ErrNotFound) {
+			return nil, nil
+		}
+		ok = err == nil
+	} else {
+		page, ok, err = s.Pages.FindPageByTitle(ctx, s.Space, title)
+	}
+	if err != nil {
+		return nil, fmt.Errorf("read %s: %w", title, err)
+	}
+	if !ok {
+		return nil, nil
+	}
+	return Parse(page.Body)
+}
+
+// record is the page TAM last wrote for year, or nil when it never has.
+func (s Store) record(ctx context.Context, year int) (*confluence.Record, error) {
+	raw, err := s.Settings.ProfileSetting(ctx, s.ProfileID, recordKey(year))
+	if err != nil {
+		return nil, fmt.Errorf("read the worklog page record: %w", err)
+	}
+	if raw == "" {
+		return nil, nil
+	}
+	var rec confluence.Record
+	if err := json.Unmarshal([]byte(raw), &rec); err != nil {
+		return nil, fmt.Errorf("decode the worklog page record: %w", err)
+	}
+	return &rec, nil
+}
+
+func (s Store) saveRecord(ctx context.Context, year int, rec confluence.Record) error {
+	raw, err := json.Marshal(rec)
+	if err != nil {
+		return err
+	}
+	return s.Settings.SetProfileSetting(ctx, s.ProfileID, recordKey(year), string(raw))
+}
+
+// recordKey is the profile setting that holds the year page's record.
+func recordKey(year int) string {
+	return "worklog_page_" + strconv.Itoa(year)
+}
+
+// Title is the page a user's worklogs for a year are kept on.
+func Title(year int, user string) string {
+	return fmt.Sprintf("Worklog %d - %s", year, user)
+}
+
+func yearOf(started string) (int, error) {
+	if len(started) < 4 {
+		return 0, errors.New("the worklog has no start year")
+	}
+	year, err := strconv.Atoi(started[:4])
+	if err != nil {
+		return 0, fmt.Errorf("the worklog start %q has no year: %w", started, err)
+	}
+	return year, nil
+}
+
+// modeKey is the profile setting that says whether writes go to the pages. It
+// follows the last read: Jira refusing the read puts writes on the pages, and
+// Jira answering it again takes them back.
+const modeKey = "worklog_mode"
+
+// PageMode reports whether the worklogs are kept on the pages right now.
+func (s Store) PageMode(ctx context.Context) (bool, error) {
+	v, err := s.Settings.ProfileSetting(ctx, s.ProfileID, modeKey)
+	if err != nil {
+		return false, fmt.Errorf("read the worklog mode: %w", err)
+	}
+	return v == modePage, nil
+}
+
+// SetPageMode records whether worklogs are kept on the pages.
+func (s Store) SetPageMode(ctx context.Context, on bool) error {
+	v := ""
+	if on {
+		v = modePage
+	}
+	return s.Settings.SetProfileSetting(ctx, s.ProfileID, modeKey, v)
+}
+
+const modePage = "page"

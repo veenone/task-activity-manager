@@ -2536,6 +2536,23 @@ refuses when started, seconds or comment differ from before_val.
 journal alone. A pending deletion carries `deleted` and zero seconds, so totals
 need no special case.
 
+### Worklogs on Confluence when Jira's feature is off (#745)
+
+`tam/internal/worklogpage`. `App.worklogBackend` wraps the profile's backend
+for `backendForProfile` when Confluence is configured; the wrapper is built per
+call so the Jira username is read live.
+
+- Reads: Jira first. `backend.ErrWorklogsDisabled` switches the read to the
+  user's year pages, titled `Worklog <year> - <Jira username>`, in the reports
+  space under the reports root. The sync then stores those entries like Jira's.
+- Writes: `AddWorklog` goes to the page while the last read was refused. The
+  mode is the profile setting `worklog_mode`, and a read Jira answers clears it.
+- A page holds one `<pre>` block of JSON. A page with no such block is refused,
+  never overwritten. A page edited in Confluence since TAM wrote it is refused
+  with the Confluence ask, and the entry stays journalled.
+- Not covered: editing or deleting a page entry (the change is journalled and
+  Jira refuses it); a first Commit before any sync still goes to Jira.
+
 ## Issue attachments (#514)
 
 The detail panel's Attachments section lists Jira's files and journals new
