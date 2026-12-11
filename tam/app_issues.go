@@ -134,7 +134,7 @@ func (a *App) backendForProfile(profileID string) (profile.Profile, backend.Issu
 	if err != nil {
 		return profile.Profile{}, nil, err
 	}
-	return p, b, nil
+	return p, a.worklogBackend(p, b), nil
 }
 
 // allProjectBoards reads the profile's board-scope setting. A read failure
