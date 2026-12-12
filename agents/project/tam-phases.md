@@ -2555,9 +2555,16 @@ call so the Jira username is read live.
 
 ### Team worklogs for a leader (#747)
 
-`worklogpage.Team` and `App.TeamWorklogs`, shown as the team section of the
+`worklogpage.Team` and `App.TeamWorklogs`, shown on the Team tab of the
 Worklog view while the profile setting `team_leader` is `1`, set by the
 "Team leader" checkbox there.
+
+The tab holds a table with members for rows and the week's days for columns,
+the columns the leader's own grid has. A member's entries open in a row under
+their hours. A past workday with nothing logged reads `0h`; a member whose
+page was not read has blank days, because nothing is known about them. The
+team was first drawn as a third child of the row that holds the grid and the
+day panel, which left it an unsized column between the two.
 
 - Members are the distinct assignee names in the cached issues. Each member's
   page is looked up by its exact title for each year in the week, and read
