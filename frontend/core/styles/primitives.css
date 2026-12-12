@@ -250,8 +250,14 @@
   margin: 4px 0 4px;
 }
 /* The one definition both apps use. XTM carried a byte-identical copy in its
-   own App.css until #323, which meant a fix here reached only one of them. */
-.detail-input {
+   own App.css until #323, which meant a fix here reached only one of them.
+
+   A select in a view head's picker is the same control, so it is named here
+   and not given a look of its own. It had none until #767: the rule further
+   down set its width, and the Board and Sprint pickers drew as the browser's
+   native select beside filters that were styled. */
+.detail-input,
+.board-picker select {
   width: 100%;
   border: 1px solid var(--border-strong);
   border-radius: 4px;
@@ -1491,8 +1497,12 @@
   font-size: var(--fs-md);
   color: var(--text-strong);
 }
+/* The look is .detail-input's, above. A picker sits in a row, so it takes
+   neither that rule's full width nor its margin. */
 .board-picker select {
   min-width: 280px;
+  width: auto;
+  margin-bottom: 0;
 }
 .board-head-actions {
   display: flex;
