@@ -812,8 +812,9 @@ input, button, select { font-family: inherit; font-size: inherit; }
 /* The capacity band: the board's columns against their limits, beside the
    velocity panel on a sprint report and over the board allocation on a
    kanban board's. flex: none, because on the kanban report it is a child of
-   the body's own column, and with min-height: 0 it was the child that gave
-   way: 50px of a 249px table at 1280x800, the heading and no rows (#768). */
+   the body's own column, and with min-height: 0 it is the child that gives
+   way once the allocation under it does not shrink: 50px of a 249px table
+   at 1280x800, the heading and no rows (#768). */
 .report-capacity { flex: none; overflow-y: auto; }
 .report-capacity:focus-visible, .report-people:focus-visible { outline: 2px solid transparent; box-shadow: inset 0 0 0 2px var(--accent); border-radius: 4px; }
 .report-people { flex: 1 0 auto; overflow: auto; }

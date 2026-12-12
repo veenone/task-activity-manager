@@ -2831,7 +2831,12 @@ stay in the bar at the foot, which draws nothing until one has been used. Both
 reports in this view pass `menuIn`, the sprint report and a kanban board's. The
 Releases, Sprints and Release timeline views keep the three buttons.
 
-A kanban board's report had the same defect by another route. Its capacity
-panel is a direct child of the body's column and had `min-height: 0`, so it
-gave way to the Board allocation under it: 50px of a 249px table at 1280x800.
-`.report-capacity` is `flex: none` now.
+A kanban board's report needed one more rule. Its capacity panel is a direct
+child of the body's column and had `min-height: 0`. Once the allocation under
+it stopped shrinking, capacity became the child that gave way: rendered at
+1280x800 it was 50px of a 249px table. `.report-capacity` is `flex: none` now.
+
+Measured in a 1264x761 viewport on the demo profile: before, the sprint
+report's lower band had no height at all and the charts were cut off under
+the outputs bar; after, the band is 445px and the body scrolls 1197px of
+content through 500px.
