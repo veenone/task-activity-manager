@@ -341,7 +341,7 @@ export function ReportsView({ onOpenBoards }: { onOpenBoards?: () => void } = {}
             column below them. .board-head-actions is the class every other
             head in the app puts its controls in, and its margin-left: auto
             is what sets this one at the far end. */}
-        {shown && !kanban && (
+        {(shown || kanban) && (
           <div className="board-head-actions">
             {report.isFetching && (
               <span className="muted small" role="status" aria-live="polite">Rebuilding the report…</span>
@@ -361,7 +361,7 @@ export function ReportsView({ onOpenBoards }: { onOpenBoards?: () => void } = {}
             here, because it is what a pick of either kind of board goes
             through. */}
         {kanban && board ? (
-          <KanbanReport profileId={activeId} board={board} onOpenBoards={onOpenBoards} />
+          <KanbanReport profileId={activeId} board={board} onOpenBoards={onOpenBoards} menuIn={actionsSlot} />
         ) : (
           <>
             {/* The tabs split a report there is; the loading and refusal

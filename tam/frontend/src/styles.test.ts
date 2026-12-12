@@ -377,8 +377,9 @@ describe("reports view fits its frame", () => {
     // #768: the band's basis is its content and it does not shrink, so
     // neither panel is drawn shorter than what is in it.
     expect([valueOf(lower, "grid-auto-flow"), valueOf(lower, "flex")]).toEqual(["column", "1 0 auto"]);
+    // flex: none, or a kanban report's capacity shows its heading alone (#768).
     const capacity = declarationsOf(appCss, ".report-capacity");
-    expect(valueOf(capacity, "overflow-y")).toBe("auto");
+    expect([valueOf(capacity, "overflow-y"), valueOf(capacity, "flex")]).toEqual(["auto", "none"]);
     expect(valueOf(capacity, "max-height")).toBeUndefined();
   });
 

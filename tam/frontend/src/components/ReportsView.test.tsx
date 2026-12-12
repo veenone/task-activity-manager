@@ -890,7 +890,9 @@ describe("ReportsView on a kanban board", () => {
     vi.mocked(api.GetBoard).mockResolvedValue(boardView(COLUMNS));
     renderView();
     await panel();
-    await userEvent.click(screen.getByRole("button", { name: "Publish to Confluence" }));
+    // The same Actions menu the sprint report has, in the same place.
+    await userEvent.click(screen.getByRole("button", { name: "Actions" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Publish to Confluence" }));
     await waitFor(() => expect(api.PublishSprintReport).toHaveBeenCalled());
     const [profileId, boardId, sprintId, doc] = vi.mocked(api.PublishSprintReport).mock.calls[0];
     expect([profileId, boardId, sprintId]).toEqual(["p1", 2, 0]);

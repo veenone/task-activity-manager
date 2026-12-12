@@ -2827,6 +2827,11 @@ spare height in a tall window and is never shorter than its content. The
 Publish to Confluence, Export a spreadsheet and Export a deck are the items of
 an Actions menu in the head, beside Rebuild. `DocumentOutputs` takes `menuIn`,
 the element to draw the menu in, and portals it there; the states of the three
-stay in the bar at the foot, which draws nothing until one has been used. Only
-the sprint report passes `menuIn`. A kanban board's report and the Releases,
-Sprints and Release timeline views keep the three buttons.
+stay in the bar at the foot, which draws nothing until one has been used. Both
+reports in this view pass `menuIn`, the sprint report and a kanban board's. The
+Releases, Sprints and Release timeline views keep the three buttons.
+
+A kanban board's report had the same defect by another route. Its capacity
+panel is a direct child of the body's column and had `min-height: 0`, so it
+gave way to the Board allocation under it: 50px of a 249px table at 1280x800.
+`.report-capacity` is `flex: none` now.
