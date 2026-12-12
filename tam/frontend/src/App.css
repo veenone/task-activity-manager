@@ -682,12 +682,13 @@ input, button, select { font-family: inherit; font-size: inherit; }
 /* Phase 4: the sprint report. The frame fills the available workspace while
    its body owns scrolling; readable text remains constrained inside it. */
 .report-frame { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
-/* The frame is fixed height, so this does not scroll: it is the column
-   that gives the velocity panel whatever height the head and the charts
-   leave, and that panel is the only scroller on the view. A critique put
-   the budget at about 640px in a 1280x800 window against about 1050px of
-   content, which is what the condensation above had to find. */
-.report-body { flex: 1; min-width: 0; min-height: 0; width: 100%; overflow: hidden; display: flex; flex-direction: column; padding-right: 4px; }
+/* The frame is fixed height and this is its scroller. It did not scroll
+   until #768: it was the column that gave the lower band whatever height the
+   head and the charts left, against about 1050px of content in the 640px a
+   1280x800 window has, and what was left at that size was the capacity
+   heading with none of its rows. Three rounds of condensing did not find
+   400px, so the report is as tall as it is and the window moves over it. */
+.report-body { flex: 1; min-width: 0; min-height: 0; width: 100%; overflow: auto; display: flex; flex-direction: column; padding-right: 4px; }
 /* A state that replaces the whole report takes the frame instead of being
    stretched down it by the panel's flex: 1 sibling. Same rule the Epics
    tree pane uses for its own empty and error states. */
@@ -791,13 +792,15 @@ input, button, select { font-family: inherit; font-size: inherit; }
    shrink, and it shrank to nothing: measured at 1280x800, velocity was 0px
    tall while its own head was still 246px and, not being clipped by its
    box, painted 214px past the body and straight over the capacity heading.
-   Side by side they share the height one band was already budgeted.
+   Side by side they share one band, and the band does not shrink: its
+   flex-basis is its content, so it takes the room a tall window has spare
+   and is never drawn shorter than the two panels in it.
 
    grid-auto-flow rather than two named tracks, because a report built
    before the column heads travelled draws no capacity table at all, and an
    empty second track would leave the velocity panel short of half the row
    for nothing. */
-.report-lower { flex: 1; min-height: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 16px; }
+.report-lower { flex: 1 0 auto; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 16px; margin-top: 16px; }
 /* Two parts, not two columns: a head that does not scroll, holding the
    chart and the notes that belong to it, over the table that does. The
    chart stays out of the scroller because its tooltip is absolutely
@@ -813,7 +816,7 @@ input, button, select { font-family: inherit; font-size: inherit; }
    the band is what does that now. */
 .report-capacity { min-height: 0; overflow-y: auto; }
 .report-capacity:focus-visible, .report-people:focus-visible { outline: 2px solid transparent; box-shadow: inset 0 0 0 2px var(--accent); border-radius: 4px; }
-.report-people { flex: 1; min-height: 0; overflow: auto; }
+.report-people { flex: 1 0 auto; overflow: auto; }
 /* The People tab's table (#287): a row per person that opens to the cards
    behind it. Rules between rows and a tinted head make a wide table of
    hours readable, the figures sit right so their digits line up, and an
@@ -853,6 +856,11 @@ input, button, select { font-family: inherit; font-size: inherit; }
    bar and the report it is reporting on stays whole. em, not px: the bar's
    content is text, so its ceiling scales with the text. */
 .report-outputs { flex: none; max-height: 12em; overflow-y: auto; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+/* With the outputs in the head's Actions menu the bar has nothing to show
+   until one of them has run, and an empty bar is not drawn as a rule and a
+   gap. It stays in the tree because the live region is inside it. */
+.report-outputs:not(:has(.report-ribbon, .report-outputs-note)) { margin-top: 0; padding-top: 0; border-top: 0; }
+.report-actions-slot { display: inline-flex; }
 .report-outputs-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 /* 75ch at this element's own size, which is .small. No relation to the 78ch
    the summary uses at body size: matching that number across two font sizes
@@ -877,27 +885,11 @@ input, button, select { font-family: inherit; font-size: inherit; }
 .report-metric-group { min-width: 0; }
 .report-metric-group-label { display: block; margin-bottom: 4px; color: var(--text-muted); font-weight: 600;}
 .report-metric-group dl { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; margin: 0; }
-/* Height, not width: at 1280x800 the view fits, and the same content in a
-   shorter window does not. No other rule in this stylesheet asks about
-   height, so this is a new pattern here, and it is the honest one. */
-@media (max-height: 760px) {
-  .report-body { overflow: auto; }
-  /* Once the body scrolls, the band takes the height its two panels ask
-     for. Left growing, it is still the body's one shrinkable child and
-     still collapses to nothing, which is the whole defect moved into a
-     window that scrolls rather than fixed. */
-  .report-lower, .report-people { flex: none; }
-}
 @media (max-width: 900px) {
   .report-charts { grid-template-columns: minmax(0, 1fr); }
-  .report-lower { flex: none; grid-auto-flow: row; }
-  .report-people { flex: none; }
-  /* Stacked, the charts are twice as tall and nothing fits. The chart
-     heights are constants that do not shrink, so a scrollbar is the
-     honest answer and crushing them is not, and the lower band's two
-     panels stack with them rather than sharing a row too narrow for
-     either. */
-  .report-body { overflow: auto; }
+  /* The lower band's two panels stack with the charts rather than sharing
+     a row too narrow for either. */
+  .report-lower { grid-auto-flow: row; }
 }
 @media (max-width: 720px) {
   .report-metrics { grid-template-columns: minmax(0, 1fr); }

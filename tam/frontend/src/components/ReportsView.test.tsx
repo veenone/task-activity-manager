@@ -633,7 +633,7 @@ describe("ReportsView's eight states", () => {
 // publishes.
 describe("the report's three bands", () => {
   const rebuild = () => screen.getByRole("button", { name: "Rebuild from Jira" });
-  const publish = () => screen.getByRole("button", { name: /Publish to Confluence/i });
+  const actions = () => screen.getByRole("button", { name: "Actions" });
 
   beforeEach(() => {
     vi.mocked(api.GetSprintReport).mockResolvedValue(report());
@@ -658,28 +658,30 @@ describe("the report's three bands", () => {
     expect(rebuild().closest(".report-body")).toBeNull();
   });
 
-  // The defect this is the fix for: a user could publish a report without
-  // having reached the burndown, which is the one figure no output table
-  // states, or the velocity trend.
-  it("offers the outputs after the evidence, not before it", async () => {
+  // #768: the three outputs were a bar at the foot of the frame, a row of
+  // buttons over two lines of text, paid for out of the capacity table's
+  // height. They are one menu on the row of the pickers now.
+  it("offers the three outputs as one Actions menu beside the pickers", async () => {
     renderView();
     await screen.findByText(SENTENCE);
-    const velocity = screen.getByRole("group", { name: /velocity/i });
-    expect(publish().closest(".report-body")).toBeNull();
-    // Node.compareDocumentPosition: 4 is DOCUMENT_POSITION_FOLLOWING, so the
-    // publish control comes after the velocity panel in document order, and
-    // therefore in focus order too.
-    expect(velocity.compareDocumentPosition(publish()) & 4).toBe(4);
+    expect(actions().closest(".board-head")).not.toBeNull();
+    expect(screen.queryByRole("button", { name: "Publish to Confluence" })).toBeNull();
+    await userEvent.click(actions());
+    expect(screen.getAllByRole("menuitem").map((i) => i.textContent)).toEqual([
+      "Publish to Confluence", "Export a spreadsheet", "Export a deck",
+    ]);
   });
 
-  // The strip used to carry a 233 character sentence as a flex item, which is
-  // what guaranteed the wrap. The buttons name their own actions.
-  it("keeps prose out of the row the buttons sit in", async () => {
+  it("still says at the foot of the frame what an output did", async () => {
     const { container } = renderView();
     await screen.findByText(SENTENCE);
-    const row = publish().parentElement!;
-    expect(row.textContent).not.toMatch(/carry these figures/);
-    expect(container.querySelector(".report-outputs")).not.toBeNull();
+    // Nothing is said there until an output has been used.
+    expect(container.querySelector(".report-outputs")!.textContent).toBe("");
+    await userEvent.click(actions());
+    await userEvent.click(screen.getByRole("menuitem", { name: "Publish to Confluence" }));
+    // jsdom draws no chart to attach, so this publish is refused. The foot
+    // names the output and what became of it either way.
+    await waitFor(() => expect(container.querySelector(".report-outputs .report-ribbon")?.textContent).toMatch(/^Confluence pageFailed/));
   });
 });
 

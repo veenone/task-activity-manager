@@ -52,6 +52,8 @@ export function ReportsView({ onOpenBoards }: { onOpenBoards?: () => void } = {}
   // from. When none has closed yet, the first active sprint is the default.
   const [sprintId, setSprintId] = useViewState(activeId, "reports", "sprintId", 0);
   const [canceling, setCanceling] = useState(false);
+  // Where the head draws the three outputs as one Actions menu (#768).
+  const [actionsSlot, setActionsSlot] = useState<HTMLElement | null>(null);
   const [tab, setTab] = useViewState<ReportTab>(activeId, "reports", "tab", "sprint");
 
   // Both belong to the profile they were chosen for, so a switch clears
@@ -199,11 +201,9 @@ export function ReportsView({ onOpenBoards }: { onOpenBoards?: () => void } = {}
     return (
       <>
         <SprintSummary series={r.series} builtAt={r.builtAt} live={inProgress} />
-        {/* Nothing between the figures and the charts. Rebuild sits with the
-            pickers, because it re-reads the report they name, and the three
-            outputs are the bar at the foot of the frame, because publishing
-            is what a reader does after the evidence rather than before it.
-            They were one strip here, and that strip was two nested copies of
+        {/* Nothing between the figures and the charts. Rebuild and the
+            Actions menu sit with the pickers. The three outputs were one
+            strip here once, and that strip was two nested copies of
             .report-actions: one rule carrying flex-wrap and a 70ch cap,
             applied twice, wrapped it to three rows at every window width. */}
         {/* The burndown is the wide one: it carries a point per sprint day,
@@ -230,7 +230,7 @@ export function ReportsView({ onOpenBoards }: { onOpenBoards?: () => void } = {}
             child of the fixed-height body that could shrink. It shrank to
             nothing and its head, which its own box does not clip, painted
             over the capacity heading. Sharing one row, neither can reach
-            the other. */}
+            the other, and the body scrolls rather than shrink them (#768). */}
         <div className="report-lower">
           <div className="report-velocity">
             <div className="report-velocity-head">
@@ -341,14 +341,17 @@ export function ReportsView({ onOpenBoards }: { onOpenBoards?: () => void } = {}
             column below them. .board-head-actions is the class every other
             head in the app puts its controls in, and its margin-left: auto
             is what sets this one at the far end. */}
-        {canRebuild && (
+        {shown && !kanban && (
           <div className="board-head-actions">
-            <button type="button" className="btn" disabled={report.isFetching} onClick={() => void rebuild()}>
-              {inProgress ? "Refresh report" : "Rebuild from Jira"}
-            </button>
             {report.isFetching && (
               <span className="muted small" role="status" aria-live="polite">Rebuilding the report…</span>
             )}
+            {canRebuild && (
+              <button type="button" className="btn" disabled={report.isFetching} onClick={() => void rebuild()}>
+                {inProgress ? "Refresh report" : "Rebuild from Jira"}
+              </button>
+            )}
+            <span className="report-actions-slot" ref={setActionsSlot} />
           </div>
         )}
         </div>
@@ -373,13 +376,11 @@ export function ReportsView({ onOpenBoards }: { onOpenBoards?: () => void } = {}
               {body()}
             </div>
 
-            {/* The foot of the frame, outside the body. Publishing is what a
-                reader does once the figures, the charts and the trend are
-                read, so the controls for it come after all three; and being a
+            {/* The foot of the frame, outside the body: what the three
+                outputs did, and nothing until one has been used. Being a
                 sibling of the body rather than a row inside it means three
                 publishers failing at once, each with its own unbounded reason,
-                scroll inside this bar instead of collapsing the velocity panel
-                that was the body's only shrinkable child. */}
+                scroll inside this bar and leave the report whole. */}
             {shown && (
               <div className="report-outputs">
                 <ReportOutputs
@@ -387,6 +388,7 @@ export function ReportsView({ onOpenBoards }: { onOpenBoards?: () => void } = {}
                   boardId={reportBoardId}
                   doc={reportDocument(shown, inProgress, {}, undefined, allocation.data)}
                   sprint={{ report: shown, live: inProgress, charts: reportFrame, allocation: allocation.data }}
+                  menuIn={actionsSlot}
                 />
               </div>
             )}

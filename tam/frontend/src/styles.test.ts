@@ -295,19 +295,17 @@ function withoutMediaBlocks(css: string): string {
 }
 
 describe("reports view fits its frame", () => {
-  it("the body does not scroll and lays its children out in a column", () => {
-    // The base rule, with the media blocks taken out: those deliberately
-    // hand the scrollbar back at a narrow or a short window, and
-    // declarationsOf collects every matching rule, overrides included.
+  it("the body scrolls and lays its children out in a column", () => {
+    // #768: it did not scroll, and at 1280x800 the lower band was left with
+    // room for the capacity heading and none of its rows.
     const body = declarationsOf(withoutMediaBlocks(appCss), ".report-body");
-    expect(valueOf(body, "overflow")).toBe("hidden");
+    expect(valueOf(body, "overflow")).toBe("auto");
     expect(valueOf(body, "display")).toBe("flex");
     expect(valueOf(body, "flex-direction")).toBe("column");
     expect(valueOf(body, "min-height")).toBe("0");
   });
 
-  it("the velocity table's panel is the one thing that scrolls", () => {
-    // All three, or the panel grows to its content instead of scrolling.
+  it("the velocity table's panel can scroll inside its own box", () => {
     const wrap = declarationsOf(appCss, ".report-table-wrap");
     expect(valueOf(wrap, "overflow")).toBe("auto");
     expect(valueOf(wrap, "flex")).toBe("1");
@@ -376,22 +374,26 @@ describe("reports view fits its frame", () => {
   // it collapsed and its unclipped head painted over the capacity heading.
   it("lays capacity beside velocity in one lower band of two columns", () => {
     const lower = declarationsOf(withoutMediaBlocks(appCss), ".report-lower");
-    expect([valueOf(lower, "grid-auto-flow"), valueOf(lower, "min-height")]).toEqual(["column", "0"]);
+    // #768: the band's basis is its content and it does not shrink, so
+    // neither panel is drawn shorter than what is in it.
+    expect([valueOf(lower, "grid-auto-flow"), valueOf(lower, "flex")]).toEqual(["column", "1 0 auto"]);
     const capacity = declarationsOf(appCss, ".report-capacity");
     expect(valueOf(capacity, "overflow-y")).toBe("auto");
     expect(valueOf(capacity, "max-height")).toBeUndefined();
   });
 
-  const FALLBACK = [
-    ["a narrow window", "max-width: 900px"],
-    ["a short window", "max-height"],
-  ] as const;
+  it("stacks the two panels in a narrow window", () => {
+    const at = appCss.slice(appCss.indexOf("@media (max-width: 900px"));
+    expect(at.slice(0, 600)).toMatch(/\.report-lower\s*\{[^}]*grid-auto-flow:\s*row/);
+  });
 
-  it.each(FALLBACK)("lets the page scroll again in %s", (_label, query) => {
-    // The charts are fixed heights that do not shrink, so below a floor a
-    // scrollbar is honest, and the band must stop growing or it collapses.
-    const at = appCss.slice(appCss.indexOf(`@media (${query}`));
-    expect(at.slice(0, 600)).toMatch(/\.report-body\s*\{[^}]*overflow:\s*auto/);
-    expect(at.slice(0, 900)).toMatch(/\.report-lower\s*\{[^}]*flex:\s*none/);
+  // The short-window fallback was the body scrolling, which is now what it
+  // does at every height, so no query on height is left.
+  it("asks nothing about the window's height", () => {
+    expect(appCss).not.toMatch(/@media \(max-height/);
+  });
+
+  it("draws no rule or gap for an outputs bar with nothing in it", () => {
+    expect(declarationsMentioning(appCss, ".report-outputs:not(:has(")).toMatch(/border-top:\s*0/);
   });
 });
