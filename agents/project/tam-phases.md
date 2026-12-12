@@ -2552,6 +2552,19 @@ call so the Jira username is read live.
   with the Confluence ask, and the entry stays journalled.
 - Not covered: editing or deleting a page entry (the change is journalled and
   Jira refuses it); a first Commit before any sync still goes to Jira.
+- Carry (#749): when Jira refuses a read, the user's entries already in the
+  ledger for the synced range are written to their year pages as `jira-<id>`
+  before the page is read. The write is idempotent, and a failed carry fails
+  the sync, so the ledger's rows are replaced only once they are on the page.
+- Each page entry keeps the issue summary: Jira's for a carried entry, the
+  issue cache's for one written on the page. The Worklog view shows it for an
+  issue the cache does not hold.
+- A year page shows the entries twice: a table for people (date, issue,
+  summary, time, comment), then the JSON block TAM reads. Both come from the
+  same entries on every write (#751).
+- Where the pages go is set per profile: `worklog_space_key` and
+  `worklog_root_page_id` (#753). Blank means the reports space and root, as
+  for sprint reports. A worklog root that is not a number is refused.
 
 ### Team worklogs for a leader (#747)
 
