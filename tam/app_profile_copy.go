@@ -15,6 +15,7 @@ import (
 // sync or a connection test and would describe the source.
 var userSettings = []string{
 	settingRequirementType, settingAllProjectBoards, settingTransitionResolution, settingDetailCacheMinutes, issuerepo.SettingExtraProjects, presets.Setting,
+	settingWorklogSpace, settingWorklogRoot,
 }
 
 // CreateProfileCopy creates a profile as a copy of another (#698): the form's

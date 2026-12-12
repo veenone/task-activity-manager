@@ -1,25 +1,66 @@
 package main
 
 import (
+	"context"
+	"errors"
+	"strings"
+
 	"agile-suite/core/profile"
 	"agile-suite/tam/internal/backend"
 	"agile-suite/tam/internal/worklogpage"
 )
 
+// Profile settings for where the year pages go. Blank means the reports
+// destination the sprint reports use.
+const (
+	settingWorklogSpace = "worklog_space_key"
+	settingWorklogRoot  = "worklog_root_page_id"
+)
+
+// worklogDestination is the space and parent the year pages go under. A
+// worklog space puts them at its top unless a root is set; a root alone keeps
+// the reports space. Confluence page ids are numbers, so a root with anything
+// else is refused before any call is made.
+func worklogDestination(cfg profile.ConfluenceConfig, space, root string) (string, string, error) {
+	space, root = strings.TrimSpace(space), strings.TrimSpace(root)
+	if root != "" && strings.Trim(root, "0123456789") != "" {
+		return "", "", errors.New("the worklog root page id has to be a number")
+	}
+	reports, reportsRoot := reportDestination(cfg, "")
+	if space == "" {
+		space = reports
+		if root == "" {
+			root = reportsRoot
+		}
+	}
+	return space, root, nil
+}
+
 // worklogBackend puts the Confluence worklog store behind the worklog calls of
 // b. A profile without Confluence keeps b as it is, and Jira's refusal is shown
-// as it always was.
+// as it always was. The pages go where worklogDestination says.
 //
 // It is built per call rather than cached with the backend: the store reads the
 // Jira username on each use, and the credential read for Confluence is the
 // cost the backend cache exists to avoid. Worklog calls are user actions, so
 // that read is not on a hot path.
-func (a *App) worklogBackend(p profile.Profile, b backend.IssueBackend) backend.IssueBackend {
+func (a *App) worklogBackend(p profile.Profile, b backend.IssueBackend) (backend.IssueBackend, error) {
 	cfg, pages, err := a.confluencePages(p)
 	if err != nil {
-		return b
+		return b, nil
 	}
-	space, parent := reportDestination(cfg, "")
+	wSpace, err := a.repo.ProfileSetting(a.ctx, p.ID, settingWorklogSpace)
+	if err != nil {
+		return nil, err
+	}
+	wRoot, err := a.repo.ProfileSetting(a.ctx, p.ID, settingWorklogRoot)
+	if err != nil {
+		return nil, err
+	}
+	space, parent, err := worklogDestination(cfg, wSpace, wRoot)
+	if err != nil {
+		return nil, err
+	}
 	return worklogpage.Backend{
 		IssueBackend: b,
 		Store: worklogpage.Store{
@@ -29,6 +70,20 @@ func (a *App) worklogBackend(p profile.Profile, b backend.IssueBackend) backend.
 			UserKey:   settingJiraUsername,
 			Settings:  a.repo,
 			ProfileID: p.ID,
+			Summaries: func(ctx context.Context, key string) string {
+				iss, err := a.repo.GetIssue(ctx, p.ID, key)
+				if err != nil {
+					return ""
+				}
+				return iss.Summary
+			},
 		},
-	}
+		Local: func(ctx context.Context) ([]backend.LoggedWork, error) {
+			span, ok, err := a.repo.StoredWorklogSpan(ctx, p.ID)
+			if err != nil || !ok {
+				return nil, err
+			}
+			return span.Entries, nil
+		},
+	}, nil
 }
