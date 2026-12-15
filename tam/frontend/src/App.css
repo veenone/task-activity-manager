@@ -1059,6 +1059,10 @@ input, button, select { font-family: inherit; font-size: inherit; }
 .team-worklog-day p { margin: 0 0 4px; }
 .team-worklog-entries { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
 .team-worklog-entries li { overflow-wrap: anywhere; }
+/* The entries a tally asks about (#773): the list scrolls, so the buttons stay
+   on screen however many there are. */
+.worklog-tally-list { margin: 12px 0; padding: 0 0 0 16px; max-height: 40vh; overflow-y: auto; }
+.worklog-tally-list li { overflow-wrap: anywhere; }
 .worklog-period { min-width: 170px; text-align: center; font-size: var(--fs-lg); font-weight: 600; }
 .worklog-target { display: inline-flex; align-items: center; gap: 8px; }
 .worklog-target .detail-input { width: 64px; }

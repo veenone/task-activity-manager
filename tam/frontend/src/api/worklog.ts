@@ -78,7 +78,8 @@ export const TeamWorklogs: (profileId: string, fromDay: string, toDay: string) =
 
 // WorklogTallyResult is what TallyWorklogPages found and did: the user's
 // entries on the Confluence pages, how many Jira already held, how many were
-// added, the ones Jira refused, and both totals in seconds.
+// added, the ones that cannot go to Jira, both totals in seconds, and the
+// entries Jira lacks that were not among the approved.
 export interface WorklogTallyResult {
   onPage: number;
   inJira: number;
@@ -86,9 +87,11 @@ export interface WorklogTallyResult {
   failed: string[];
   pageSeconds: number;
   jiraSeconds: number;
+  missing: LoggedWork[];
 }
 
-// TallyWorklogPages adds to Jira every page entry Jira does not hold (#773).
-// It writes to Jira and leaves the pages alone.
-export const TallyWorklogPages: (profileId: string) => Promise<WorklogTallyResult> =
-  App.TallyWorklogPages as unknown as (profileId: string) => Promise<WorklogTallyResult>;
+// TallyWorklogPages adds to Jira the approved page entries Jira does not hold
+// (#773) and leaves the pages alone. With none approved it writes nothing and
+// answers what is missing.
+export const TallyWorklogPages: (profileId: string, approved: LoggedWork[]) => Promise<WorklogTallyResult> =
+  App.TallyWorklogPages as unknown as (profileId: string, approved: LoggedWork[]) => Promise<WorklogTallyResult>;

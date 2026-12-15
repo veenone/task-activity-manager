@@ -95,11 +95,11 @@ func (a *App) worklogBackend(p profile.Profile, b backend.IssueBackend) (backend
 const tallyYearsBack = 1
 
 // TallyWorklogPages brings Jira level with the user's Confluence worklog
-// pages after Jira's worklog feature is turned back on (#773): each page
-// entry Jira does not hold is added to Jira, and the result counts both
-// sides. It reads from the start of last year to today. The stored week is
+// pages after Jira's worklog feature is turned back on (#773): each approved
+// page entry Jira does not hold is added to Jira, and the result counts both
+// sides. With none approved it writes nothing and lists what is missing. It reads from the start of last year to today. The stored week is
 // not refreshed here; a sync reads the added entries back.
-func (a *App) TallyWorklogPages(profileID string) (worklogpage.Tally, error) {
+func (a *App) TallyWorklogPages(profileID string, approved []backend.LoggedWork) (worklogpage.Tally, error) {
 	p, b, err := a.backendForProfile(profileID)
 	if err != nil {
 		return worklogpage.Tally{}, err
@@ -114,5 +114,5 @@ func (a *App) TallyWorklogPages(profileID string) (worklogpage.Tally, error) {
 	}
 	now := time.Now()
 	from := time.Date(now.Year()-tallyYearsBack, 1, 1, 0, 0, 0, 0, now.Location())
-	return wb.Tally(a.ctx, me, from.Format(backend.DayLayout), now.Format(backend.DayLayout))
+	return wb.Tally(a.ctx, me, from.Format(backend.DayLayout), now.Format(backend.DayLayout), approved)
 }

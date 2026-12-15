@@ -2572,7 +2572,8 @@ Entries logged on a page while Jira's feature was off stay on the page when
 Jira answers again, so Jira's totals are short by them. `WorklogTally` (the
 Tally with Jira button in the Worklog view's filter bar) -> `App.TallyWorklogPages`
 -> `worklogpage.Backend.Tally`, which reads Jira's own entries and the page's
-for the same days and adds to Jira each page entry Jira does not hold.
+for the same days. It runs twice: first with nothing approved, which writes
+nothing and answers `Missing`, then with the entries the reader agreed to.
 
 - Matching: a carried entry (`jira-<id>`) by its worklog id, then any entry
   by issue, start instant and seconds. Jira answers the start in the reader's
@@ -2581,7 +2582,12 @@ for the same days and adds to Jira each page entry Jira does not hold.
 - The pages are not rewritten, so the match is the only thing that makes a
   second run add nothing. An entry whose time or start was changed in Jira
   after the tally no longer matches and would be added again.
-- It writes straight to Jira, not through the journal, and asks first. One
+- Others can edit the pages, so the question lists every entry, and the second
+  run reads both sides again and writes an entry only if its issue, start,
+  seconds and comment are the ones approved. The rest come back in `Missing`.
+- The time sent is built from the seconds, and an entry that is not whole
+  minutes is refused: Jira would change it and the next tally add it again.
+- It writes straight to Jira, not through the journal. One
   refused entry is named in the result and the rest carry on.
 - The range is the start of last year to today (`tallyYearsBack`).
 - While Jira still answers `ErrWorklogsDisabled` it refuses and writes nothing.

@@ -12,7 +12,8 @@ import (
 
 // Tally is what bringing the pages and Jira back together found and did, for
 // the days asked about. The two totals are equal once every page entry is in
-// Jira; Failed holds the ones Jira refused, each named with the reason.
+// Jira; Failed holds the ones that cannot go to Jira, each named with the
+// reason, and Missing the ones that could but were not among the approved.
 type Tally struct {
 	OnPage      int      `json:"onPage"`
 	InJira      int      `json:"inJira"`
@@ -20,16 +21,31 @@ type Tally struct {
 	Failed      []string `json:"failed"`
 	PageSeconds int      `json:"pageSeconds"`
 	JiraSeconds int      `json:"jiraSeconds"`
+
+	Missing []backend.LoggedWork `json:"missing"`
 }
 
-// Tally adds to Jira every entry on the user's year pages that Jira does not
-// hold, for the days fromDay to toDay, once Jira's worklog feature is back on
-// (#773). An entry carried from Jira is found by its worklog id; one logged on
+// shown is the part of an entry the user reads before approving it, and all
+// of it that Jira is sent.
+type shown struct {
+	key, started, comment string
+	seconds               int
+}
+
+func shownOf(e backend.LoggedWork) shown {
+	return shown{key: e.Key, started: e.Log.Started, comment: e.Log.Comment, seconds: e.Log.Seconds}
+}
+
+// Tally compares the user's year pages with Jira for the days fromDay to
+// toDay, once Jira's worklog feature is back on (#773), and adds to Jira the
+// approved entries Jira does not hold. With none approved it is a preview: it
+// writes nothing and Missing lists what it would add. Others can edit the
+// pages, so an entry is written only while it still reads as it was approved. An entry carried from Jira is found by its worklog id; one logged on
 // the page by its issue, the instant it started and its seconds, so a second
 // run adds nothing. The pages are not changed. One refused entry does not stop
 // the rest. While Jira still has the feature off, nothing is written.
-func (b Backend) Tally(ctx context.Context, author, fromDay, toDay string) (Tally, error) {
-	out := Tally{Failed: []string{}}
+func (b Backend) Tally(ctx context.Context, author, fromDay, toDay string, approved []backend.LoggedWork) (Tally, error) {
+	out := Tally{Failed: []string{}, Missing: []backend.LoggedWork{}}
 	own, canRead := b.IssueBackend.(backend.OwnWorklogBackend)
 	jira, canWrite := b.IssueBackend.(backend.WorklogBackend)
 	if !canRead || !canWrite {
@@ -57,6 +73,10 @@ func (b Backend) Tally(ctx context.Context, author, fromDay, toDay string) (Tall
 		}
 		return false
 	}
+	agreed := map[shown]int{}
+	for _, e := range approved {
+		agreed[shownOf(e)]++
+	}
 	for _, e := range onPage {
 		out.OnPage++
 		out.PageSeconds += e.Log.Seconds
@@ -78,6 +98,11 @@ func (b Backend) Tally(ctx context.Context, author, fromDay, toDay string) (Tall
 			out.Failed = append(out.Failed, fmt.Sprintf("%s %s: the page does not give it a whole number of minutes", e.Key, backend.WorklogDay(e.Log.Started)))
 			continue
 		}
+		if agreed[shownOf(e)] == 0 {
+			out.Missing = append(out.Missing, e)
+			continue
+		}
+		agreed[shownOf(e)]--
 		// The time sent is built from the seconds the match and the totals
 		// read, so a page whose time text says something else cannot log it.
 		d := backend.WorklogDraft{Started: e.Log.Started, TimeSpent: fmt.Sprintf("%dm", e.Log.Seconds/60), Comment: e.Log.Comment, Seconds: e.Log.Seconds}

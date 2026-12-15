@@ -4,10 +4,8 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { errMsg, useConfirm, useNotice } from "@agile-suite/core";
 import { TallyWorklogPages } from "../api";
-import type { WorklogTallyResult } from "../api";
-import { workDuration } from "../lib/format";
-
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+import type { LoggedWork, WorklogTallyResult } from "../api";
+import { plural, workDuration } from "../lib/format";
 
 // tallyLines is the notice a finished tally shows: whether the two sides
 // agree, the counts, and each entry Jira refused with its reason.
@@ -19,6 +17,7 @@ export function tallyLines(t: WorklogTallyResult): { title: string; message: str
     `Jira now holds ${workDuration(t.jiraSeconds)} of them.`,
   ];
   if (t.failed.length > 0) parts.push(`Refused: ${t.failed.join("; ")}.`);
+  if (t.missing.length > 0) parts.push(`${plural(t.missing.length, "entry", "entries")} changed on the pages after the list was shown and were left out. Tally again to see them.`);
   if (t.added > 0) parts.push("Sync to read the added entries.");
   return {
     title: short > 0 ? `Jira is ${workDuration(short)} short of the pages` : "The pages and Jira agree",
@@ -27,8 +26,29 @@ export function tallyLines(t: WorklogTallyResult): { title: string; message: str
   };
 }
 
-// WorklogTally is the button. It asks first, because the tally writes
-// worklogs to Jira, then shows what it found and did.
+// entryLine is one entry as the question lists it: what Jira will be sent.
+// The day carries its year, because the tally reaches into last year.
+function entryLine(e: LoggedWork): string {
+  const what = `${e.key}, ${e.log.started.slice(0, 10)}, ${workDuration(e.log.seconds)}`;
+  return e.log.comment ? `${what}: ${e.log.comment}` : what;
+}
+
+// TallyQuestion is the body of the question: every entry that would be added,
+// none left out, since anyone who can edit the pages can put one there.
+function TallyQuestion({ preview }: { preview: WorklogTallyResult }) {
+  return (
+    <>
+      <p>These are on your Confluence worklog pages and not in Jira. They are added to Jira under your name. The pages are left as they are.</p>
+      <ul className="worklog-tally-list">
+        {preview.missing.map((e, i) => <li key={i}>{entryLine(e)}</li>)}
+      </ul>
+      {preview.failed.length > 0 && <p>Cannot be added: {preview.failed.join("; ")}.</p>}
+    </>
+  );
+}
+
+// WorklogTally is the button. It reads both sides, lists what it would add,
+// and writes to Jira only the entries listed, once the reader agrees.
 export function WorklogTally({ profileId }: { profileId: string }) {
   const { confirm } = useConfirm();
   const { notice } = useNotice();
@@ -36,15 +56,21 @@ export function WorklogTally({ profileId }: { profileId: string }) {
   const [busy, setBusy] = useState(false);
 
   async function run() {
-    const go = await confirm({
-      title: "Tally the worklog pages with Jira?",
-      message: "Every entry on your Confluence worklog pages since the start of last year that Jira does not hold is added to Jira. The pages are left as they are.",
-      confirmLabel: "Tally",
-    });
-    if (!go) return;
     setBusy(true);
     try {
-      const done = await TallyWorklogPages(profileId);
+      const preview = await TallyWorklogPages(profileId, []);
+      if (preview.missing.length === 0) {
+        await notice(tallyLines(preview));
+        return;
+      }
+      const go = await confirm({
+        title: `Add ${plural(preview.missing.length, "entry", "entries")} to Jira?`,
+        message: <TallyQuestion preview={preview} />,
+        confirmLabel: "Add to Jira",
+        danger: false,
+      });
+      if (!go) return;
+      const done = await TallyWorklogPages(profileId, preview.missing);
       void client.invalidateQueries({ queryKey: [profileId] });
       await notice(tallyLines(done));
     } catch (e) {

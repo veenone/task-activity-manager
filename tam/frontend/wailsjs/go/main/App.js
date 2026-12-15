@@ -582,8 +582,8 @@ export function SyncRituals(arg1, arg2) {
   return window['go']['main']['App']['SyncRituals'](arg1, arg2);
 }
 
-export function TallyWorklogPages(arg1) {
-  return window['go']['main']['App']['TallyWorklogPages'](arg1);
+export function TallyWorklogPages(arg1, arg2) {
+  return window['go']['main']['App']['TallyWorklogPages'](arg1, arg2);
 }
 
 export function TeamWorklogs(arg1, arg2, arg3) {
