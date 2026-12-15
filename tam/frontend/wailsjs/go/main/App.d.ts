@@ -315,6 +315,8 @@ export function SyncIssues(arg1:string,arg2:boolean):Promise<syncer.Summary>;
 
 export function SyncRituals(arg1:string,arg2:number):Promise<ritualsync.Result>;
 
+export function TallyWorklogPages(arg1:string,arg2:Array<backend.LoggedWork>):Promise<worklogpage.Tally>;
+
 export function TeamWorklogs(arg1:string,arg2:string,arg3:string):Promise<Array<worklogpage.Member>>;
 
 export function TestConnection(arg1:string,arg2:string,arg3:string,arg4:boolean):Promise<string>;

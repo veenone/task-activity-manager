@@ -75,6 +75,16 @@ When a workday in the last 14 days is under the target, a strip above the grid l
 
 **Log and go to next gap** logs the entry and moves the panel to the next day in the strip, so several days can be filled in a row.
 
+## Tally with Jira
+
+If Jira's worklog feature is turned off and the profile has Confluence set up, TAM keeps your entries on a Confluence page per year. When the feature comes back, the entries logged in between are on the page only. **Tally with Jira** in the filter bar adds them to Jira.
+
+It compares your pages with Jira from the start of last year to today and lists the entries Jira does not have, with the issue, day, time and comment of each. Read the list: they are logged under your name, and anyone who can edit the page could have added one. **Add to Jira** sends the listed entries at once, without waiting for a commit. **Cancel** sends nothing. The pages are not changed.
+
+The result gives both totals and names each entry Jira refused. An entry that changed on the page after you saw the list is left out; tally again to see it. Sync afterwards to see the added entries in the week.
+
+An entry whose time or start you change in Jira after a tally no longer matches the page, and the next tally lists it again.
+
 ## What it does not do
 
 - It does not edit or delete other people's entries.

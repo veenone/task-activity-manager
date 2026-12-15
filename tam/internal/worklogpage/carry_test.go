@@ -99,3 +99,32 @@ func TestAddKeepsTheSummaryTheIssueCacheGives(t *testing.T) {
 		t.Fatalf("summary read back = %+v, want Checkout flow", got)
 	}
 }
+
+// A sync in page mode stores what the page holds, and the next sync hands
+// that back to Carry. Those entries are already on the page.
+func TestCarryDoesNotAddAgainWhatWasReadFromThePage(t *testing.T) {
+	ctx := context.Background()
+	s := newStore(confluence.NewMemorySpace(), memSettings{})
+	if err := s.Carry(ctx, []backend.LoggedWork{synced("10001", "alice", "2026-12-10T09:00:00.000+0000", "from Jira")}); err != nil {
+		t.Fatalf("Carry: %v", err)
+	}
+	if err := s.Add(ctx, "PROJ-2", draft("2026-12-10T11:00:00.000+0000", "2h", 7200, "on the page")); err != nil {
+		t.Fatalf("Add: %v", err)
+	}
+	for range 3 {
+		onPage, err := s.WorklogsBy(ctx, "2026-12-10", "2026-12-10")
+		if err != nil {
+			t.Fatalf("WorklogsBy: %v", err)
+		}
+		if err := s.Carry(ctx, onPage); err != nil {
+			t.Fatalf("Carry: %v", err)
+		}
+	}
+	got, err := s.WorklogsBy(ctx, "2026-12-10", "2026-12-10")
+	if err != nil {
+		t.Fatalf("WorklogsBy: %v", err)
+	}
+	if len(got) != 2 {
+		t.Fatalf("page holds %d entries after carrying its own back, want 2: %+v", len(got), got)
+	}
+}

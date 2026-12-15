@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"strings"
+	"time"
 
 	"agile-suite/core/profile"
 	"agile-suite/tam/internal/backend"
@@ -86,4 +87,32 @@ func (a *App) worklogBackend(p profile.Profile, b backend.IssueBackend) (backend
 			return span.Entries, nil
 		},
 	}, nil
+}
+
+// tallyYearsBack is how far back TallyWorklogPages looks: the start of last
+// year. shortcut: a feature left off for longer leaves older page entries
+// untallied; widen this, or take the range from the view, if that happens.
+const tallyYearsBack = 1
+
+// TallyWorklogPages brings Jira level with the user's Confluence worklog
+// pages after Jira's worklog feature is turned back on (#773): each approved
+// page entry Jira does not hold is added to Jira, and the result counts both
+// sides. With none approved it writes nothing and lists what is missing. It reads from the start of last year to today. The stored week is
+// not refreshed here; a sync reads the added entries back.
+func (a *App) TallyWorklogPages(profileID string, approved []backend.LoggedWork) (worklogpage.Tally, error) {
+	p, b, err := a.backendForProfile(profileID)
+	if err != nil {
+		return worklogpage.Tally{}, err
+	}
+	wb, ok := b.(worklogpage.Backend)
+	if !ok {
+		return worklogpage.Tally{}, errors.New("Confluence is not set up for this profile, so there are no worklog pages to tally")
+	}
+	me, err := a.repo.ProfileSetting(a.ctx, p.ID, settingJiraUsername)
+	if err != nil {
+		return worklogpage.Tally{}, err
+	}
+	now := time.Now()
+	from := time.Date(now.Year()-tallyYearsBack, 1, 1, 0, 0, 0, 0, now.Location())
+	return wb.Tally(a.ctx, me, from.Format(backend.DayLayout), now.Format(backend.DayLayout), approved)
 }
