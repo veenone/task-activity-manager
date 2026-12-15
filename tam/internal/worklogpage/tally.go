@@ -72,7 +72,13 @@ func (b Backend) Tally(ctx context.Context, author, fromDay, toDay string) (Tall
 			out.JiraSeconds += e.Log.Seconds
 			continue
 		}
-		d := backend.WorklogDraft{Started: e.Log.Started, TimeSpent: e.Log.TimeSpent, Comment: e.Log.Comment, Seconds: e.Log.Seconds}
+		if e.Log.Seconds < 60 {
+			out.Failed = append(out.Failed, fmt.Sprintf("%s %s: the page gives it no time", e.Key, backend.WorklogDay(e.Log.Started)))
+			continue
+		}
+		// The time sent is built from the seconds the match and the totals
+		// read, so a page whose time text says something else cannot log it.
+		d := backend.WorklogDraft{Started: e.Log.Started, TimeSpent: fmt.Sprintf("%dm", e.Log.Seconds/60), Comment: e.Log.Comment, Seconds: e.Log.Seconds}
 		if err := jira.AddWorklog(ctx, e.Key, d); err != nil {
 			out.Failed = append(out.Failed, fmt.Sprintf("%s %s %s: %v", e.Key, backend.WorklogDay(e.Log.Started), e.Log.TimeSpent, err))
 			continue

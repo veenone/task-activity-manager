@@ -108,3 +108,27 @@ func TestTallyWritesNothingWhileJiraHasTheFeatureOff(t *testing.T) {
 		t.Fatalf("Jira was given %d worklogs while the feature is off", len(jira.held))
 	}
 }
+
+// The match reads an entry's seconds, so the write must send the same
+// duration: a page whose time text says more than its seconds is not trusted.
+func TestTallyLogsTheSecondsItCountedNotThePagesTimeText(t *testing.T) {
+	ctx := context.Background()
+	jira := &tallyJira{}
+	b := worklogpage.Backend{IssueBackend: jira, Store: newStore(confluence.NewMemorySpace(), memSettings{})}
+	if err := b.Store.Add(ctx, "PROJ-2", draft("2026-12-10T09:00:00.000+0000", "8h", 3600, "")); err != nil {
+		t.Fatal(err)
+	}
+	if err := b.Store.Add(ctx, "PROJ-3", draft("2026-12-10T10:00:00.000+0000", "1h", 0, "")); err != nil {
+		t.Fatal(err)
+	}
+	got, err := b.Tally(ctx, "alice", "2026-12-01", "2026-12-31")
+	if err != nil {
+		t.Fatalf("Tally: %v", err)
+	}
+	if len(jira.held) != 1 || jira.held[0].Log.TimeSpent != "60m" {
+		t.Fatalf("Jira was sent %+v, want PROJ-2 alone as 60m", jira.held)
+	}
+	if got.Added != 1 || len(got.Failed) != 1 || !strings.Contains(got.Failed[0], "PROJ-3") {
+		t.Fatalf("tally = %+v, want 1 added and PROJ-3 refused for having no time", got)
+	}
+}
