@@ -550,7 +550,8 @@ input, button, select { font-family: inherit; font-size: inherit; }
 
    The negative margin seats the tablist on the panel below it, the same
    join .richfield-tabs makes over its textarea. */
-.epics-tabs { flex: none; margin-bottom: -1px; }
+.epics-tabs,
+.worklog-tabs { flex: none; margin-bottom: -1px; }
 .epics-tab-count { margin-left: 6px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .richfield-tab[aria-selected="true"] .epics-tab-count { color: var(--text); }
 .epics-tree-panel, .epics-noepic-pane { flex: 1; min-height: 0; display: flex; flex-direction: column; }
@@ -586,12 +587,6 @@ input, button, select { font-family: inherit; font-size: inherit; }
 /* The total above the entries: the one number a reader of a work log came
    for, so it sits on its own line rather than inside the list. */
 .worklog-total { margin: 0 0 8px; font-weight: 600; }
-/* Team section under the week grid (#747): one block per member, the entries
-   under each name. */
-.team-worklog { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 12px; }
-.team-worklog-member { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.team-worklog-member h3 { margin: 0; font-size: var(--fs-md); overflow-wrap: anywhere; }
-.team-worklog-entries { margin: 0; padding-left: 18px; font-size: var(--fs-sm); }
 .linked-row .pending-dot { margin-left: 4px; }
 /* A moved card's dot is not the plain pending dot: its position is what is
    provisional, and a card carrying a pending edit is not making that
@@ -1051,6 +1046,26 @@ input, button, select { font-family: inherit; font-size: inherit; }
 .worklog-view .filter-bar .detail-input { width: auto; }
 .worklog-view .filter-bar .worklog-filter { width: 220px; }
 .worklog-view .small { font-size: var(--fs-sm); }
+/* The grid's side of the view: the tabs a team leader has, over whichever
+   week is chosen. The day panel sits beside this, not inside it, so it keeps
+   its place when the tab changes. */
+.worklog-main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.worklog-tabs { align-self: flex-start; }
+.worklog-tabpanel { flex: 1; min-height: 0; display: flex; }
+/* The first tab meets the corner, so the corner is square under it. */
+.worklog-view .worklog-main:has(.worklog-tabs) .backlog-grid { border-top-left-radius: 0; }
+/* The team's week (#747) is the same table with members for rows. A member's
+   entries open in a row of their own under the hours. */
+.team-worklog-member { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.team-worklog-member h3 { margin: 0; font-size: var(--fs-md); font-weight: 600; color: var(--text-strong); overflow-wrap: anywhere; }
+.team-worklog-table .worklog-issue p { margin: 0; overflow-wrap: anywhere; }
+.team-worklog-table .worklog-issue { padding: 8px 12px; }
+.team-worklog-table .worklog-cell { padding: 4px; }
+.team-worklog-detail td { padding: 8px 12px 12px 32px; background: var(--surface-2); }
+.team-worklog-day + .team-worklog-day { margin-top: 8px; }
+.team-worklog-day p { margin: 0 0 4px; }
+.team-worklog-entries { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.team-worklog-entries li { overflow-wrap: anywhere; }
 .worklog-period { min-width: 170px; text-align: center; font-size: var(--fs-lg); font-weight: 600; }
 .worklog-target { display: inline-flex; align-items: center; gap: 8px; }
 .worklog-target .detail-input { width: 64px; }
@@ -1141,7 +1156,7 @@ input, button, select { font-family: inherit; font-size: inherit; }
    place and Close brings the week back. It is off the shared 560/720/900
    scale because the window stops at 960, where none of those applies. */
 @media (max-width: 1100px) {
-  .worklog-view .backlog-body:has(.detail-panel) .backlog-grid { display: none; }
+  .worklog-view .backlog-body:has(.detail-panel) .worklog-main { display: none; }
   .worklog-view .detail-panel { width: 100%; max-width: none; border-radius: var(--r-2); }
 }
 /* Attachments section of the detail panel. The row is a .linked-row; the

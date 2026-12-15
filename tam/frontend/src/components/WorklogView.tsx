@@ -9,6 +9,8 @@ import { WorklogDayPanel } from "./WorklogDayPanel";
 import { WorklogGaps } from "./WorklogGaps";
 import { TeamWorklog } from "./TeamWorklog";
 import { WorklogGrid } from "./WorklogGrid";
+import { WORKLOG_PANEL_ID, WorklogTabs, worklogTabId } from "./WorklogTabs";
+import type { WorklogTab } from "./WorklogTabs";
 import type { WorklogCell } from "./WorklogGrid";
 
 // LOOKBACK_DAYS is how far behind today the view looks for short days.
@@ -19,7 +21,8 @@ const WORKDAYS = 5;
 // WorklogView is a week of the reader's own time: their issues down the
 // side, the days across the top, and the Log work form beside the grid. A
 // workday that came in under the target stays listed above the grid for a
-// fortnight, so yesterday can be filled today.
+// fortnight, so yesterday can be filled today. A team leader also gets the
+// team's week, behind a tab over the same place.
 //
 // Nothing here asks Jira. The entries are the ones the last sync stored for
 // this week and the two before it (#689), joined with the ones the journal
@@ -34,6 +37,8 @@ export function WorklogView() {
   // empty form.
   const [opened, setOpened] = useState(0);
   const [text, setText] = useState("");
+  // Whose week is on screen. Only a team leader has the choice.
+  const [tab, setTab] = useState<WorklogTab>("mine");
   // What is being typed into Day target, until the field is left. The stored
   // value is written once then, not on every keystroke.
   const [typedHours, setTypedHours] = useState<string | null>(null);
@@ -49,6 +54,8 @@ export function WorklogView() {
   const setLeader = useSetTeamLeader(activeId);
   const team = useTeamWorklogs(activeId, days[0], days[6], leader.data === true);
   const target = hours * 3600;
+  const leads = leader.data === true;
+  const showTeam = leads && tab === "team";
 
   if (!activeId) {
     return (
@@ -72,6 +79,8 @@ export function WorklogView() {
   function openCell(next: WorklogCell) {
     if (next.key === cell?.key && next.day === cell.day) return;
     setAnchor(next.day);
+    // A day is opened to log on it, which is the leader's own week.
+    setTab("mine");
     setCell(next);
     setOpened((n) => n + 1);
   }
@@ -180,25 +189,37 @@ export function WorklogView() {
         </EmptyState>
       ) : (
         <div className="backlog-body">
-          <WorklogGrid
-            days={days}
-            today={today}
-            rows={shown}
-            filtered={rows.length > 0}
-            searching={needle !== ""}
-            entries={entries}
-            target={target}
-            selected={cell}
-            onSelect={openCell}
-          />
-          {leader.data === true && (
-            <TeamWorklog
-              members={team.data ?? []}
-              loading={team.isPending}
-              error={team.error}
-              onRetry={() => void team.refetch()}
-            />
-          )}
+          <div className="worklog-main">
+            {leads && <WorklogTabs current={tab} onSelect={setTab} members={team.data ? team.data.length : null} />}
+            <div
+              className="worklog-tabpanel"
+              {...(leads && { role: "tabpanel", id: WORKLOG_PANEL_ID, "aria-labelledby": worklogTabId(tab) })}
+            >
+              {showTeam ? (
+                <TeamWorklog
+                  members={team.data ?? []}
+                  loading={team.isPending}
+                  error={team.error}
+                  onRetry={() => void team.refetch()}
+                  days={days}
+                  today={today}
+                  target={target}
+                />
+              ) : (
+                <WorklogGrid
+                  days={days}
+                  today={today}
+                  rows={shown}
+                  filtered={rows.length > 0}
+                  searching={needle !== ""}
+                  entries={entries}
+                  target={target}
+                  selected={cell}
+                  onSelect={openCell}
+                />
+              )}
+            </div>
+          </div>
           {cell && (
             <WorklogDayPanel
               key={opened}
