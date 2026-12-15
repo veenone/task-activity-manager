@@ -12,6 +12,7 @@ const h = vi.hoisted(() => ({
   statsRefetch: vi.fn(),
   graphRefetch: vi.fn(),
   filters: [] as unknown[],
+  sankeyArgs: [] as unknown[][],
 }));
 
 vi.mock("../../api", () => ({
@@ -34,10 +35,16 @@ vi.mock("@agile-suite/core/src/g6/G6Canvas", () => ({
   ),
 }));
 
+// The Sankey measures its container, which jsdom cannot: list its node labels.
+vi.mock("../SankeyChart", () => ({
+  SankeyChart: (p: { data: { nodes: { label: string }[] } }) => <p data-testid="sankey">{p.data.nodes.map((n) => n.label).join(" ")}</p>,
+}));
+
 // One object per hook for the whole file, so effects keyed on query data settle.
 const q = vi.hoisted(() => {
   const loaded = (data: unknown) => ({ data, error: null, refetch: () => {} });
-  return { stats: loaded({ total: 3 }), list: loaded([]) };
+  const sankey = { nodes: [{ id: "plan:TP-1", label: "TP-1", layer: 0, value: 2 }, { id: "status:PASS", label: "PASS", layer: 2, value: 2 }], links: [] };
+  return { stats: loaded({ total: 3 }), list: loaded([]), sankey: loaded(sankey) };
 });
 vi.mock("../../queries/traceability", () => ({
   useTraceabilityStats: () => (h.statsError ? { data: undefined, error: h.statsError, refetch: h.statsRefetch } : q.stats),
@@ -45,6 +52,10 @@ vi.mock("../../queries/traceability", () => ({
   useTraceGraph: (_p: string, filter: unknown) => {
     h.filters.push(filter);
     return h.graphError ? { data: undefined, error: h.graphError, refetch: h.graphRefetch } : { data: h.graph, error: null, refetch: h.graphRefetch };
+  },
+  usePlanExecSankey: (...args: unknown[]) => {
+    h.sankeyArgs.push(args);
+    return q.sankey;
   },
   useTraceabilityPlanContainers: () => q.list,
   useTraceabilityExecContainers: () => q.list,
@@ -77,6 +88,19 @@ describe("TraceabilityView", () => {
     h.graphError = null;
     h.graph = graph;
     h.filters.length = 0;
+    h.sankeyArgs.length = 0;
+  });
+
+  it("draws the plan to execution Sankey above the graph when Execution flow is chosen", async () => {
+    render(<TraceabilityView />);
+    expect(screen.queryByTestId("sankey")).toBeNull();
+    await userEvent.click(screen.getByRole("checkbox", { name: "Cross-project only" }));
+    await userEvent.selectOptions(screen.getByRole("combobox", { name: "Flow" }), "Execution flow");
+    expect(screen.getByTestId("sankey")).toHaveTextContent("TP-1 PASS");
+    // It reads the same filters as the graph, and only loads while it is shown.
+    expect(h.sankeyArgs[h.sankeyArgs.length - 1]).toEqual(["p1", [], [], true, true]);
+    expect(h.sankeyArgs[0][4]).toBe(false);
+    expect(await screen.findByTestId("canvas")).toHaveTextContent("test:QA-1");
   });
 
   it("says what is shown and lists every run result with its total", async () => {

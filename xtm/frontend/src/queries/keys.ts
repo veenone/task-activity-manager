@@ -147,6 +147,8 @@ export const keys = {
     [profileId, "traceability", "reqOptions"] as const,
   traceGraph: (profileId: string, filter: object) =>
     [profileId, "traceability", "graph", filter] as const,
+  planExecSankey: (profileId: string, planSel: readonly string[], execSel: readonly string[], crossProject: boolean) =>
+    [profileId, "traceability", "sankey", planSel, execSel, crossProject] as const,
   traceabilityPlanContainers: (profileId: string) =>
     [profileId, "traceability", "planContainers"] as const,
   traceabilityExecContainers: (profileId: string) =>
