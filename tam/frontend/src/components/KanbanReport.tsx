@@ -28,10 +28,13 @@ export function KanbanReport({
   profileId,
   board,
   onOpenBoards,
+  menuIn,
 }: {
   profileId: string;
   board: Board;
   onOpenBoards?: () => void;
+  // Where the view's head draws the three outputs as one menu (#768).
+  menuIn?: HTMLElement | null;
 }) {
   const view = useBoard(profileId, board.id, "", "none", true);
   const columns = view.data?.columns ?? [];
@@ -84,7 +87,7 @@ export function KanbanReport({
       <div className="report-body">{body()}</div>
       {publishable && (
         <div className="report-outputs">
-          <ReportOutputs profileId={profileId} boardId={board.id} doc={doc} />
+          <ReportOutputs profileId={profileId} boardId={board.id} doc={doc} menuIn={menuIn} />
         </div>
       )}
     </>

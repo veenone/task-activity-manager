@@ -55,12 +55,14 @@ interface Props {
     // render would be work for a button nobody pressed.
     charts: RefObject<HTMLDivElement | null>;
   };
+  // menuIn is DocumentOutputs' own: where the three are drawn as one menu.
+  menuIn?: HTMLElement | null;
 }
 
 const INTRO =
   "The page, the spreadsheet and the deck carry these figures as tables, with the caveats on them, and the charts as pictures. On the page the charts are attached files the page references.";
 
-export function ReportOutputs({ profileId, boardId, doc, sprint }: Props) {
+export function ReportOutputs({ profileId, boardId, doc, sprint, menuIn }: Props) {
   // drawn is a sprint report's document with the pictures of the charts on
   // screen in it, and the sprint's done agreement beside them. The document
   // passed in is what it falls back to, which is the same document without
@@ -91,6 +93,7 @@ export function ReportOutputs({ profileId, boardId, doc, sprint }: Props) {
       exportXlsx={ExportSprintReportXLSX}
       exportPptx={ExportSprintReportPPTX}
       intro={INTRO}
+      menuIn={menuIn}
     />
   );
 }

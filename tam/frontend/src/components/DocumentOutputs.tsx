@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { call, errMsg } from "@agile-suite/core";
+import { createPortal } from "react-dom";
+import { Menu, call, errMsg } from "@agile-suite/core";
 import type { PublishedPage, ReportDocument } from "../api";
 import {
   busyLine,
@@ -38,6 +39,11 @@ interface Props {
   exportPptx: (doc: ReportDocument) => Promise<string>;
   // What the outputs carry, said before anything has been pressed.
   intro: string;
+  // menuIn turns the three buttons into one Actions menu and draws it in
+  // that element, for a view whose head has room for one control and whose
+  // body has no height to spare for a bar (#768). It is null until the view
+  // has mounted the element. The states stay where this component is.
+  menuIn?: HTMLElement | null;
 }
 
 // A publisher is idle until it is used. "failed" carries a reason, "done"
@@ -61,7 +67,8 @@ const PUBLISHERS = [
 
 type PublisherID = (typeof PUBLISHERS)[number]["id"];
 
-export function DocumentOutputs({ doc, prepare, publish, exportXlsx, exportPptx, intro }: Props) {
+export function DocumentOutputs({ doc, prepare, publish, exportXlsx, exportPptx, intro, menuIn }: Props) {
+  const asMenu = menuIn !== undefined;
   const [outcomes, setOutcomes] = useState<Record<PublisherID, Outcome>>({
     publish: IDLE,
     xlsx: IDLE,
@@ -133,13 +140,26 @@ export function DocumentOutputs({ doc, prepare, publish, exportXlsx, exportPptx,
           flex-wrap and a 70ch cap applied twice and the strip wrapped to
           three rows at every width. The row is its own class now and the view
           owns the bar around it. */}
-      <div className="report-outputs-row">
-        {PUBLISHERS.map((p) => (
-          <button key={p.id} type="button" className="btn" disabled={busy} onClick={() => onRun(p.id, p.label)}>
-            {p.action}
-          </button>
-        ))}
-      </div>
+      {asMenu ? (
+        menuIn && createPortal(
+          <Menu
+            label="Actions"
+            align="right"
+            triggerClassName="btn"
+            title={intro}
+            items={PUBLISHERS.map((p) => ({ key: p.id, label: p.action, disabled: busy, onClick: () => onRun(p.id, p.label) }))}
+          />,
+          menuIn,
+        )
+      ) : (
+        <div className="report-outputs-row">
+          {PUBLISHERS.map((p) => (
+            <button key={p.id} type="button" className="btn" disabled={busy} onClick={() => onRun(p.id, p.label)}>
+              {p.action}
+            </button>
+          ))}
+        </div>
+      )}
       {/* One region for all three. Three of them announce over each other,
           and a region mounted with its text already inside announces
           unreliably, so this one is always present and only its text
@@ -153,7 +173,9 @@ export function DocumentOutputs({ doc, prepare, publish, exportXlsx, exportPptx,
       {!doc ? (
         <p className="muted small report-outputs-note">{nothingToPublishLine()}</p>
       ) : !used ? (
-        <p className="muted small report-outputs-note">{intro}</p>
+        // A menu keeps the sentence on its trigger: the bar it used to open
+        // is the height the view asked to have back.
+        !asMenu && <p className="muted small report-outputs-note">{intro}</p>
       ) : (
       <ul className="report-ribbon">
         {PUBLISHERS.map((p) => {

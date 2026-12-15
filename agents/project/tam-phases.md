@@ -2834,3 +2834,29 @@ pending change and every draft stay. `IssueDraft.Project` says where a draft is
 created. `App.resolveProject` is the one check that a project a binding names
 belongs to the profile. A sprint is read across all of the profile's projects.
 Spec: `docs/superpowers/specs/699-multi-project-profile.md`.
+
+### The sprint report scrolls, and its outputs are one menu (#768)
+
+The report body was a fixed-height column that did not scroll, with the band
+holding Velocity and Column capacity as its one child that could shrink. At
+1280x800 that left the capacity heading and none of its rows. `.report-body`
+scrolls now, and `.report-lower` has `flex: 1 0 auto`, so the band takes
+spare height in a tall window and is never shorter than its content. The
+`max-height: 760px` fallback is gone, because scrolling is what it switched on.
+
+Publish to Confluence, Export a spreadsheet and Export a deck are the items of
+an Actions menu in the head, beside Rebuild. `DocumentOutputs` takes `menuIn`,
+the element to draw the menu in, and portals it there; the states of the three
+stay in the bar at the foot, which draws nothing until one has been used. Both
+reports in this view pass `menuIn`, the sprint report and a kanban board's. The
+Releases, Sprints and Release timeline views keep the three buttons.
+
+A kanban board's report needed one more rule. Its capacity panel is a direct
+child of the body's column and had `min-height: 0`. Once the allocation under
+it stopped shrinking, capacity became the child that gave way: rendered at
+1280x800 it was 50px of a 249px table. `.report-capacity` is `flex: none` now.
+
+Measured in a 1264x761 viewport on the demo profile: before, the sprint
+report's lower band had no height at all and the charts were cut off under
+the outputs bar; after, the band is 445px and the body scrolls 1197px of
+content through 500px.
