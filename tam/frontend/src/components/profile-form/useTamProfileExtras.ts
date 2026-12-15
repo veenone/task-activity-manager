@@ -15,6 +15,15 @@ const REQUIREMENT_TYPE_KEY = "requirement_issue_type";
 // requirement type and is read and written the same way.
 const DETAIL_CACHE_KEY = "detail_cache_minutes";
 
+// WORKLOG_SPACE_KEY and WORKLOG_ROOT_KEY are the per-profile settings for the
+// Confluence space and root the worklog pages go under. Blank means the reports
+// destination.
+const WORKLOG_SPACE_KEY = "worklog_space_key";
+const WORKLOG_ROOT_KEY = "worklog_root_page_id";
+
+// WORKLOG_ROOT_NOT_NUMBER is said when the worklog root is not a page id.
+const WORKLOG_ROOT_NOT_NUMBER = "The worklog root page id has to be a number.";
+
 export const DETAIL_MINUTES_NOT_A_NUMBER =
   "Minutes is a whole number, such as 10. Use 0 to keep issue details cached until a Refresh.";
 
@@ -53,6 +62,9 @@ export function useTamProfileExtras(profile: Profile | undefined, copyFromId?: s
   // space, under the sprint's own page or the rituals root.
   const [reportsSpace, setReportsSpace] = useState("");
   const [reportsRootPageID, setReportsRootPageID] = useState("");
+  // Where worklog pages go, when a profile wants them apart from the reports.
+  const [worklogSpace, setWorklogSpace] = useState("");
+  const [worklogRootPageID, setWorklogRootPageID] = useState("");
   // Whether the project key is checked against Jira's documented shape, an
   // application setting (#99). It starts on, which is both the default and
   // what the field did before the setting existed, so a settings read that is
@@ -77,6 +89,16 @@ export function useTamProfileExtras(profile: Profile | undefined, copyFromId?: s
         .then((v) => live() && setDetailMinutes(v))
         .catch(() => {
           /* same: blank is the default freshness */
+        }),
+      GetProfileSetting(id, WORKLOG_SPACE_KEY)
+        .then((v) => live() && setWorklogSpace(v))
+        .catch(() => {
+          /* blank means the reports destination */
+        }),
+      GetProfileSetting(id, WORKLOG_ROOT_KEY)
+        .then((v) => live() && setWorklogRootPageID(v))
+        .catch(() => {
+          /* same: blank means the reports root */
         }),
       // The first entry is the profile's own key, which has its own field.
       GetProfileProjects(id)
@@ -128,7 +150,8 @@ export function useTamProfileExtras(profile: Profile | undefined, copyFromId?: s
   const rootInput = readRootPageInput(confluenceRootPageID, confluenceURL);
   const extraBad = parseExtraProjects(extraProjects).bad;
   const extraProjectsError = extraBad.length > 0 ? EXTRA_PROJECTS_NOT_KEYS : "";
-  const valid = rootInput.error === "" && minutesError === "" && extraProjectsError === "" && copying === "" && !confluenceMove.blocks;
+  const worklogRootError = worklogRootPageID.trim() !== "" && /\D/.test(worklogRootPageID.trim()) ? WORKLOG_ROOT_NOT_NUMBER : "";
+  const valid = rootInput.error === "" && minutesError === "" && extraProjectsError === "" && worklogRootError === "" && copying === "" && !confluenceMove.blocks;
 
   // copyFrom fills the fields from the profile a new one starts from. The
   // Confluence token stays out of the form: the backend copies it.
@@ -170,6 +193,8 @@ export function useTamProfileExtras(profile: Profile | undefined, copyFromId?: s
   async function saveFor(id: string, isEdit: boolean, demo: boolean) {
     await SetProfileSetting(id, REQUIREMENT_TYPE_KEY, requirementType.trim());
     await SetProfileSetting(id, DETAIL_CACHE_KEY, detailMinutes.trim());
+    await SetProfileSetting(id, WORKLOG_SPACE_KEY, worklogSpace.trim());
+    await SetProfileSetting(id, WORKLOG_ROOT_KEY, worklogRootPageID.trim());
     // A new profile with no extras has nothing to write.
     if (isEdit || extraProjects.trim() !== "") {
       await SetExtraProjects(id, parseExtraProjects(extraProjects).keys);
@@ -201,6 +226,7 @@ export function useTamProfileExtras(profile: Profile | undefined, copyFromId?: s
     confluenceRootPageID, setConfluenceRootPageID, confluenceToken, setConfluenceToken, confluenceLoaded,
     confluenceMove,
     reportsSpace, setReportsSpace, reportsRootPageID, setReportsRootPageID,
+    worklogSpace, setWorklogSpace, worklogRootPageID, setWorklogRootPageID, worklogRootError,
     rootInput, checkKeyPattern, valid, fillDemo, saveFor, copyFrom,
   };
 }

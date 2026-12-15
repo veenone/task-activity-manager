@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"strconv"
+	"strings"
 
 	"agile-suite/core/confluence"
 	"agile-suite/tam/internal/backend"
@@ -37,6 +38,17 @@ type Store struct {
 	UserKey   string
 	Settings  Settings
 	ProfileID string
+	// Summaries answers the issue's summary for a key the page is written
+	// for, from the issue cache. Nil, or a blank answer, writes no summary.
+	Summaries func(ctx context.Context, key string) string
+}
+
+// summary is the summary to keep with an entry for key.
+func (s Store) summary(ctx context.Context, key string) string {
+	if s.Summaries == nil {
+		return ""
+	}
+	return s.Summaries(ctx, key)
 }
 
 // user is the Jira username the entries belong to.
@@ -64,20 +76,82 @@ func (s Store) Add(ctx context.Context, key string, d backend.WorklogDraft) erro
 	if err != nil {
 		return err
 	}
+	summary := s.summary(ctx, key)
+	return s.apply(ctx, user, year, func(entries []Entry) []Entry {
+		return append(entries, Entry{
+			ID: fmt.Sprintf("%s-%d", key, len(entries)+1), Key: key, Summary: summary, Started: d.Started,
+			TimeSpent: d.TimeSpent, Seconds: d.Seconds, Comment: d.Comment,
+		})
+	})
+}
+
+// Carry writes the user's entries among entries to their year pages, keeping
+// each Jira worklog id as "jira-<id>". Entries by other people are ignored, and
+// one already on its page is not added again, so a second carry changes nothing.
+// A page that cannot be read or written is an error, so the caller keeps its
+// own copy.
+func (s Store) Carry(ctx context.Context, entries []backend.LoggedWork) error {
+	user, err := s.user(ctx)
+	if err != nil {
+		return err
+	}
+	byYear := map[int][]Entry{}
+	for _, w := range entries {
+		if !strings.EqualFold(w.Log.Author, user) {
+			continue
+		}
+		year, err := yearOf(w.Log.Started)
+		if err != nil {
+			return err
+		}
+		byYear[year] = append(byYear[year], Entry{
+			ID: carriedPrefix + w.Log.ID, Key: w.Key, Summary: w.Summary, Started: w.Log.Started,
+			TimeSpent: w.Log.TimeSpent, Seconds: w.Log.Seconds, Comment: w.Log.Comment,
+		})
+	}
+	for year, fresh := range byYear {
+		err := s.apply(ctx, user, year, func(have []Entry) []Entry {
+			ids := map[string]bool{}
+			for _, e := range have {
+				ids[e.ID] = true
+			}
+			for _, e := range fresh {
+				if !ids[e.ID] {
+					have = append(have, e)
+					ids[e.ID] = true
+				}
+			}
+			return have
+		})
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// carriedPrefix marks an entry that came from Jira's ledger, so a carry can tell
+// it is already on the page.
+const carriedPrefix = "jira-"
+
+// apply reads the user's page for the year, lets change alter its entries, and
+// writes the page back when change added any. Nothing is written when the
+// entries are unchanged.
+func (s Store) apply(ctx context.Context, user string, year int, change func([]Entry) []Entry) error {
 	title := Title(year, user)
 	rec, err := s.record(ctx, user, year)
 	if err != nil {
 		return err
 	}
-	entries, err := s.entries(ctx, title, rec)
+	current, err := s.entries(ctx, title, rec)
 	if err != nil {
 		return err
 	}
-	entries = append(entries, Entry{
-		ID: fmt.Sprintf("%s-%d", key, len(entries)+1), Key: key, Started: d.Started,
-		TimeSpent: d.TimeSpent, Seconds: d.Seconds, Comment: d.Comment,
-	})
-	body, err := encode(entries)
+	next := change(current)
+	if len(next) == len(current) {
+		return nil
+	}
+	body, err := encode(next)
 	if err != nil {
 		return err
 	}
@@ -138,7 +212,7 @@ func readEntries(ctx context.Context, pages confluence.Pages, space, user, fromD
 			if day := backend.WorklogDay(e.Started); day < fromDay || day > toDay {
 				continue
 			}
-			out = append(out, backend.LoggedWork{Key: e.Key, Log: backend.Worklog{
+			out = append(out, backend.LoggedWork{Key: e.Key, Summary: e.Summary, Log: backend.Worklog{
 				ID: e.ID, Author: user, AuthorName: user, Started: e.Started,
 				TimeSpent: e.TimeSpent, Seconds: e.Seconds, Comment: e.Comment,
 			}})

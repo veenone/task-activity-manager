@@ -3,6 +3,7 @@ package worklogpage
 import (
 	"context"
 	"errors"
+	"fmt"
 
 	"agile-suite/tam/internal/backend"
 )
@@ -17,6 +18,10 @@ import (
 type Backend struct {
 	backend.IssueBackend
 	Store Store
+	// Local is what the ledger holds for the synced range. When Jira refuses
+	// the read, those entries are carried to the pages before the page is read,
+	// so the sync that follows does not replace them with less.
+	Local func(ctx context.Context) ([]backend.LoggedWork, error)
 }
 
 var (
@@ -36,6 +41,15 @@ func (b Backend) WorklogsBy(ctx context.Context, author, fromDay, toDay string) 
 	case errors.Is(err, backend.ErrWorklogsDisabled):
 		if err := b.Store.SetPageMode(ctx, true); err != nil {
 			return nil, err
+		}
+		if b.Local != nil {
+			synced, err := b.Local(ctx)
+			if err != nil {
+				return nil, err
+			}
+			if err := b.Store.Carry(ctx, synced); err != nil {
+				return nil, fmt.Errorf("keep your synced worklogs on Confluence before they are replaced: %w", err)
+			}
 		}
 		return b.Store.WorklogsBy(ctx, fromDay, toDay)
 	case err == nil:
