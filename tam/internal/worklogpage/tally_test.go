@@ -132,3 +132,21 @@ func TestTallyLogsTheSecondsItCountedNotThePagesTimeText(t *testing.T) {
 		t.Fatalf("tally = %+v, want 1 added and PROJ-3 refused for having no time", got)
 	}
 }
+
+// Jira keeps whole minutes. An entry of 3601 seconds sent as 60m would come
+// back as 3600, fail the match on the next run and be added again.
+func TestTallyRefusesAnEntryThatIsNotWholeMinutes(t *testing.T) {
+	ctx := context.Background()
+	jira := &tallyJira{}
+	b := worklogpage.Backend{IssueBackend: jira, Store: newStore(confluence.NewMemorySpace(), memSettings{})}
+	if err := b.Store.Add(ctx, "PROJ-2", draft("2026-12-10T09:00:00.000+0000", "1h", 3601, "")); err != nil {
+		t.Fatal(err)
+	}
+	got, err := b.Tally(ctx, "alice", "2026-12-01", "2026-12-31")
+	if err != nil {
+		t.Fatalf("Tally: %v", err)
+	}
+	if len(jira.held) != 0 || got.Added != 0 || len(got.Failed) != 1 || !strings.Contains(got.Failed[0], "PROJ-2") {
+		t.Fatalf("tally = %+v with Jira sent %+v, want PROJ-2 refused and nothing sent", got, jira.held)
+	}
+}

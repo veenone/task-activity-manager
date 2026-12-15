@@ -72,8 +72,10 @@ func (b Backend) Tally(ctx context.Context, author, fromDay, toDay string) (Tall
 			out.JiraSeconds += e.Log.Seconds
 			continue
 		}
-		if e.Log.Seconds < 60 {
-			out.Failed = append(out.Failed, fmt.Sprintf("%s %s: the page gives it no time", e.Key, backend.WorklogDay(e.Log.Started)))
+		// Jira keeps whole minutes; anything else would come back changed and
+		// be added again by the next tally.
+		if e.Log.Seconds < 60 || e.Log.Seconds%60 != 0 {
+			out.Failed = append(out.Failed, fmt.Sprintf("%s %s: the page does not give it a whole number of minutes", e.Key, backend.WorklogDay(e.Log.Started)))
 			continue
 		}
 		// The time sent is built from the seconds the match and the totals
