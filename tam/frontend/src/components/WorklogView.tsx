@@ -7,6 +7,7 @@ import { workDuration } from "../lib/format";
 import { addDays, dayOf, gaps, periodLabel, seconds, weekOf } from "../lib/worklogWeek";
 import { WorklogDayPanel } from "./WorklogDayPanel";
 import { WorklogGaps } from "./WorklogGaps";
+import { WorklogTally } from "./WorklogTally";
 import { TeamWorklog } from "./TeamWorklog";
 import { WorklogGrid } from "./WorklogGrid";
 import { WORKLOG_PANEL_ID, WorklogTabs, worklogTabId } from "./WorklogTabs";
@@ -141,6 +142,7 @@ export function WorklogView() {
           />
           <span className="muted">Team leader</span>
         </label>
+        <WorklogTally profileId={activeId} />
         {targetRefused && (
           <span className="error-text" role="alert">
             {`The day target has to be between ${MIN_DAY_HOURS} and ${MAX_DAY_HOURS} hours.`}

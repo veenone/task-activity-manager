@@ -2566,6 +2566,26 @@ call so the Jira username is read live.
   `worklog_root_page_id` (#753). Blank means the reports space and root, as
   for sprint reports. A worklog root that is not a number is refused.
 
+### Tallying the pages with Jira once the feature is back (#773)
+
+Entries logged on a page while Jira's feature was off stay on the page when
+Jira answers again, so Jira's totals are short by them. `WorklogTally` (the
+Tally with Jira button in the Worklog view's filter bar) -> `App.TallyWorklogPages`
+-> `worklogpage.Backend.Tally`, which reads Jira's own entries and the page's
+for the same days and adds to Jira each page entry Jira does not hold.
+
+- Matching: a carried entry (`jira-<id>`) by its worklog id, then any entry
+  by issue, start instant and seconds. Jira answers the start in the reader's
+  profile offset, so the stamps are compared as instants, not as text. Each
+  Jira entry matches one page entry at most.
+- The pages are not rewritten, so the match is the only thing that makes a
+  second run add nothing. An entry whose time or start was changed in Jira
+  after the tally no longer matches and would be added again.
+- It writes straight to Jira, not through the journal, and asks first. One
+  refused entry is named in the result and the rest carry on.
+- The range is the start of last year to today (`tallyYearsBack`).
+- While Jira still answers `ErrWorklogsDisabled` it refuses and writes nothing.
+
 ### Team worklogs for a leader (#747)
 
 `worklogpage.Team` and `App.TeamWorklogs`, shown on the Team tab of the

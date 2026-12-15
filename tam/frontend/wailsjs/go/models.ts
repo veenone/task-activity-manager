@@ -3027,6 +3027,28 @@ export namespace worklogpage {
 		    return a;
 		}
 	}
+	export class Tally {
+	    onPage: number;
+	    inJira: number;
+	    added: number;
+	    failed: string[];
+	    pageSeconds: number;
+	    jiraSeconds: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new Tally(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.onPage = source["onPage"];
+	        this.inJira = source["inJira"];
+	        this.added = source["added"];
+	        this.failed = source["failed"];
+	        this.pageSeconds = source["pageSeconds"];
+	        this.jiraSeconds = source["jiraSeconds"];
+	    }
+	}
 
 }
 

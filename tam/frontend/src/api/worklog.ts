@@ -75,3 +75,20 @@ export interface TeamMember {
 // reads Confluence and writes nothing.
 export const TeamWorklogs: (profileId: string, fromDay: string, toDay: string) => Promise<TeamMember[]> =
   App.TeamWorklogs as unknown as (profileId: string, fromDay: string, toDay: string) => Promise<TeamMember[]>;
+
+// WorklogTallyResult is what TallyWorklogPages found and did: the user's
+// entries on the Confluence pages, how many Jira already held, how many were
+// added, the ones Jira refused, and both totals in seconds.
+export interface WorklogTallyResult {
+  onPage: number;
+  inJira: number;
+  added: number;
+  failed: string[];
+  pageSeconds: number;
+  jiraSeconds: number;
+}
+
+// TallyWorklogPages adds to Jira every page entry Jira does not hold (#773).
+// It writes to Jira and leaves the pages alone.
+export const TallyWorklogPages: (profileId: string) => Promise<WorklogTallyResult> =
+  App.TallyWorklogPages as unknown as (profileId: string) => Promise<WorklogTallyResult>;
