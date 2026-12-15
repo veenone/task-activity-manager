@@ -5,6 +5,7 @@ import {
   useTraceabilityStats,
   useTraceabilityReqOptions,
   useTraceGraph,
+  usePlanExecSankey,
   useTraceabilityPlanContainers,
   useTraceabilityExecContainers,
   useTraceabilityExecutions,
@@ -15,6 +16,7 @@ import { buildTrace, chainOf, focusOn, gapsOnly } from "./traceModel";
 import { TraceFilters, type TraceFilterState } from "./TraceFilters";
 import { TraceGraphPane } from "./TraceGraphPane";
 import { TraceDetails, TraceSideList } from "./TraceSide";
+import { SankeyChart } from "../SankeyChart";
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 const EXPORTS = [
@@ -25,8 +27,9 @@ const EXPORTS = [
 
 // TraceabilityView is the Traceability page (#711): one G6 graph, laid out in
 // columns from requirement to Test to execution to what holds it, replacing
-// the three Sankeys. Computed from the local store; refreshed through
-// invalidateProfileData.
+// the three Sankeys. Choosing Execution flow also draws its Plan, Execution,
+// Status Sankey above the graph (#771). Computed from the local store;
+// refreshed through invalidateProfileData.
 export function TraceabilityView({ jiraUrl }: { jiraUrl?: string }) {
   const { activeId: profileId } = useProfile();
   const [reqSel, setReqSel] = useViewState<string[]>(profileId, "traceability", "reqSel", []);
@@ -56,6 +59,8 @@ export function TraceabilityView({ jiraUrl }: { jiraUrl?: string }) {
     [reqSel, planSel, execSel, parentSel, crossProject, crossMembers],
   );
   const graphQuery = useTraceGraph(profileId, filter);
+  const showSankey = exportKind === "execution";
+  const sankeyQuery = usePlanExecSankey(profileId, planSel, execSel, crossProject, showSankey);
 
   const parents = useMemo(() => {
     const byKey = new Map<string, string>();
@@ -155,13 +160,16 @@ export function TraceabilityView({ jiraUrl }: { jiraUrl?: string }) {
             <span className="stat-panel-sub">requirements, the tests covering them, where they ran and what holds those executions</span>
           </h4>
           <div className="trace-export">
-            <select aria-label="Flow to export" value={exportKind} onChange={(e) => setExportKind(e.target.value)}>
-              {EXPORTS.map((x) => (
-                <option key={x.kind} value={x.kind}>
-                  {x.label}
-                </option>
-              ))}
-            </select>
+            <label className="trace-check" title="The flow Export XLSX writes. Execution flow also draws its Sankey above the graph.">
+              Flow
+              <select value={exportKind} onChange={(e) => setExportKind(e.target.value)}>
+                {EXPORTS.map((x) => (
+                  <option key={x.kind} value={x.kind}>
+                    {x.label}
+                  </option>
+                ))}
+              </select>
+            </label>
             <button type="button" className="btn btn-ghost" onClick={exportFlow} disabled={exporting} title="Export the chosen flow (flow and table) with these filters as an XLSX file">
               {exporting ? "Exporting…" : "Export XLSX"}
             </button>
@@ -185,6 +193,17 @@ export function TraceabilityView({ jiraUrl }: { jiraUrl?: string }) {
               </li>
             ))}
           </ul>
+        )}
+        {showSankey && (
+          <section className="trace-sankey" aria-label="Execution flow: plan, execution, run status">
+            {sankeyQuery.error ? (
+              <LoadError message={`Couldn't build the execution flow: ${errMsg(sankeyQuery.error)}`} onRetry={() => void sankeyQuery.refetch()} />
+            ) : !sankeyQuery.data ? (
+              <p className="muted">Loading…</p>
+            ) : (
+              <SankeyChart data={sankeyQuery.data} filtered={planSel.length + execSel.length > 0 || crossProject} onClearFilter={clear} />
+            )}
+          </section>
         )}
         {graphQuery.error ? (
           <LoadError message={`Couldn't build the traceability graph: ${errMsg(graphQuery.error)}`} onRetry={() => void graphQuery.refetch()} />

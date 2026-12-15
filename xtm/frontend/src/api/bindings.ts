@@ -186,6 +186,7 @@ export {
   CloneTestSteps,
   ReorderTestSteps,
   GetStatistics,
+  GetTraceabilitySankey,
   GetExecutionsForPlans,
   GetProfileProjectKey,
   SearchTestsCrossProject,

@@ -26,6 +26,10 @@
   background: var(--surface);
   color: var(--text);
 }
+/* The execution flow's Sankey sits between the legend and the graph (#771). */
+.trace-sankey {
+  margin-bottom: 16px;
+}
 .trace-filters {
   display: flex;
   align-items: center;

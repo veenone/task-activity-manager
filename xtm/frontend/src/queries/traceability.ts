@@ -3,6 +3,7 @@ import {
   GetExecutionsForPlans,
   GetStatistics,
   GetTraceGraph,
+  GetTraceabilitySankey,
   ListBugsWithTests,
   ListContainers,
   ListRequirementsWithCoverage,
@@ -41,6 +42,16 @@ export function useTraceGraph(profileId: string, filter: TraceFilter) {
     queryKey: keys.traceGraph(profileId, filter),
     queryFn: () => call(() => GetTraceGraph(profileId, filter)),
     enabled: !!profileId,
+  });
+}
+
+// usePlanExecSankey loads the plan -> execution -> status Sankey (#771) for the
+// selected plans, executions and the cross-project toggle, while it is shown.
+export function usePlanExecSankey(profileId: string, planSel: string[], execSel: string[], crossProject: boolean, shown: boolean) {
+  return useQuery({
+    queryKey: keys.planExecSankey(profileId, planSel, execSel, crossProject),
+    queryFn: () => call(() => GetTraceabilitySankey(profileId, planSel, execSel, crossProject)),
+    enabled: !!profileId && shown,
   });
 }
 

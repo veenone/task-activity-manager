@@ -3064,6 +3064,22 @@ func (a *App) CleanSampleData(profileID string) (int, error) {
 	return a.repo.CleanSampleContainers(profileID, p.ProjectKey)
 }
 
+// GetTraceabilitySankey returns the Plan -> Execution -> run-status flow the
+// Traceability page draws for its Execution flow (FR-9, #771). Empty filters
+// include everything.
+func (a *App) GetTraceabilitySankey(profileID string, planFilters, execFilters []string, crossProjectOnly bool) (testrepo.Sankey, error) {
+	if err := a.requireStore(); err != nil {
+		return testrepo.Sankey{}, err
+	}
+	// The cross-project filter compares each Execution's project key against the
+	// active profile's project.
+	projectKey := ""
+	if p, err := a.profiles.Get(profileID); err == nil {
+		projectKey = p.ProjectKey
+	}
+	return a.repo.GetTraceabilitySankey(profileID, projectKey, planFilters, execFilters, crossProjectOnly)
+}
+
 // GetExecutionsForPlans returns the Test Executions sharing a Test with the
 // given Test Plans, to cascade the dashboard's Execution filter (#5a). Empty
 // planKeys returns all executions.

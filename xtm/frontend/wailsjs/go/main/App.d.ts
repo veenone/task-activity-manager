@@ -351,6 +351,8 @@ export function GetTestTransitions(arg1:string,arg2:string):Promise<Array<jira.T
 
 export function GetTraceGraph(arg1:string,arg2:testrepo.TraceFilter):Promise<testrepo.TraceGraph>;
 
+export function GetTraceabilitySankey(arg1:string,arg2:Array<string>,arg3:Array<string>,arg4:boolean):Promise<testrepo.Sankey>;
+
 export function GetVersionDistribution(arg1:string,arg2:string):Promise<Array<coverage.VersionShare>>;
 
 export function Health():Promise<main.HealthInfo>;

@@ -60,9 +60,13 @@ The lists and boxes under the title narrow what is drawn. Each list opens with a
 
 The graph draws up to 300 boxes. Above that it asks you to narrow it: pick some requirements, plans or executions, tick **Gaps only**, or pick an item in the list and use **Focus on this**.
 
+## The execution flow chart
+
+Set **Flow** to **Execution flow** and a Sankey appears above the graph: Test Plans on the left, the executions their tests ran in, and the run statuses on the right. Band widths are run counts. It follows the plan, execution and **Cross-project only** filters. The other two flows draw no chart of their own; the graph below stays for all three.
+
 ## Export a flow
 
-Pick **Requirement flow**, **Execution flow** or **Sub-task flow** next to **Export XLSX** and click it. The workbook holds that flow and its table, with the current filters. A message shows where the file was saved.
+Pick **Requirement flow**, **Execution flow** or **Sub-task flow** under **Flow**, next to **Export XLSX**, and click the button. The workbook holds that flow and its table, with the current filters. A message shows where the file was saved.
 
 ## Troubleshooting
 
