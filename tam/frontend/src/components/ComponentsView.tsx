@@ -170,7 +170,7 @@ export function ComponentsView() {
               <input className="components-search" value={filter} placeholder="Filter components…" aria-label="Filter components"
                 onChange={(e) => { setFilter(e.target.value); setPage(0); }} />
               <ProjectFilter profileId={activeId} value={project} onChange={(k) => { setProject(k); setPage(0); }} />
-              <select className="components-sort" aria-label="Sort by" value={sortBy} onChange={(e) => { setSortBy(e.target.value as ComponentSort); setPage(0); }}>
+              <select className="detail-input detail-input-inline components-sort" aria-label="Sort by" value={sortBy} onChange={(e) => { setSortBy(e.target.value as ComponentSort); setPage(0); }}>
                 {COMPONENT_SORTS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
               </select>
               <button type="button" className="btn btn-primary components-new" disabled={!!denied} title={denied || undefined} onClick={() => setForm({})}>New component</button>
