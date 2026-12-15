@@ -88,6 +88,8 @@ func (s Store) Add(ctx context.Context, key string, d backend.WorklogDraft) erro
 // Carry writes the user's entries among entries to their year pages, keeping
 // each Jira worklog id as "jira-<id>". Entries by other people are ignored, and
 // one already on its page is not added again, so a second carry changes nothing.
+// That holds for entries that were read from the page too: a sync in page mode
+// stores them and the next one hands them back here.
 // A page that cannot be read or written is an error, so the caller keeps its
 // own copy.
 func (s Store) Carry(ctx context.Context, entries []backend.LoggedWork) error {
@@ -116,7 +118,9 @@ func (s Store) Carry(ctx context.Context, entries []backend.LoggedWork) error {
 				ids[e.ID] = true
 			}
 			for _, e := range fresh {
-				if !ids[e.ID] {
+				// An entry read back from the page arrives under the id it has
+				// there, so it is on the page already under its unprefixed id.
+				if !ids[e.ID] && !ids[strings.TrimPrefix(e.ID, carriedPrefix)] {
 					have = append(have, e)
 					ids[e.ID] = true
 				}

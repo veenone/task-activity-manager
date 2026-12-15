@@ -74,5 +74,19 @@ func Parse(body string) ([]Entry, error) {
 	if err := json.Unmarshal([]byte(html.UnescapeString(body[start:start+end])), &entries); err != nil {
 		return nil, errors.New("the worklog block on the page could not be read: " + err.Error())
 	}
-	return entries, nil
+	// A carry used to write again, as "jira-<id>", each entry it had read from
+	// the page. Such a copy is dropped here, so nothing counts it and the next
+	// write leaves it off the page.
+	ids := map[string]bool{}
+	for _, e := range entries {
+		ids[e.ID] = true
+	}
+	kept := entries[:0]
+	for _, e := range entries {
+		if rest, ok := strings.CutPrefix(e.ID, carriedPrefix); ok && ids[rest] {
+			continue
+		}
+		kept = append(kept, e)
+	}
+	return kept, nil
 }
