@@ -9,9 +9,9 @@ There is one guide for each entry in the **View** menu. Start with Getting start
 | Guide | What it covers |
 |---|---|
 | [Getting started](00-getting-started.md) | Profiles, demo mode, syncing, the local-first loop, committing, conflicts, settings |
-| [Backlog](01-backlog.md) | The issue grid, filters, the detail panel, creating issues, importing, exporting |
+| [Backlog](01-backlog.md) | The issue grid, filters, the detail panel, creating issues one at a time or in bulk, importing, exporting |
 | [Assigned to me](02-assigned.md) | The same grid, narrowed to your own issues |
-| [Worklog](09-worklog.md) | A week of your own logged time, and filling the days that came up short |
+| [Worklog](09-worklog.md) | A week of your own logged time, filling the days that came up short, the team's week, and worklogs kept in Confluence |
 | [Epics](03-epics.md) | The epic to story to task tree, and what hangs off an epic |
 | [Boards](04-boards.md) | Columns, cards, moving work, swimlanes, column limits, sprint ceremonies |
 | [Sprints](05-sprints.md) | Every sprint a board has, what is in each, and creating, starting and completing them |
@@ -21,7 +21,7 @@ There is one guide for each entry in the **View** menu. Start with Getting start
 | [Dashboards](07-dashboards.md) | Saved Jira filters, counted and kept so they read offline |
 | [Rituals](08-rituals.md) | Sprint ritual pages in Confluence, and the done agreement |
 | [Dependencies](10-dependencies.md) | How issues block each other as a graph, and adding, removing and retyping links |
-| [Release timeline](13-release-timeline.md) | The project's releases by date, and what each one implemented |
+| [Release timeline](13-release-timeline.md) | The project's releases by date, what each one holds, and exporting both |
 
 ## Switching views
 
@@ -45,10 +45,10 @@ TAM writes nothing to Jira until you press Commit. Editing a field, dragging a c
 
 Everything else in these guides assumes that loop. [Getting started](00-getting-started.md) walks through it.
 
-## One document instead of twelve
+## One document instead of fourteen
 
 [USER_GUIDE.md](USER_GUIDE.md) is the same material as one numbered document, which is what the PDF is built from. The pages here are the ones to read on screen and the ones to edit; the single file carries the same content for distribution.
 
 ## About the figures
 
-The screenshots come from a demo profile, so the keys start with `DEMO-` and the data is generated. See [Demo mode](00-getting-started.md#3-demo-mode-try-it-without-jira) for how to get the same window.
+The screenshots come from a demo profile, so the keys start with `PLAT-`, or `DEMO-` in older figures, and the data is generated. See [Try TAM without Jira](00-getting-started.md#try-tam-without-jira) for how to get the same window.

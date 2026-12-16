@@ -73,8 +73,8 @@ Sync only fetches what changed since the last run. If the folder structure looks
 
 Use the tabs below the top bar or the **View** menu to move between Browse,
 Preconditions, Requirements, Duplicates, Gap Analysis, Test Calls, Dashboard,
-Traceability, Containers, Datasets, Components, Coverage and Spellcheck. A
-view appears only when the selected profile's backend supports it. Coverage
+Traceability, Containers, Datasets, Components, Coverage, Spellcheck and
+Reviews. A view appears only when the selected profile's backend supports it. Coverage
 also needs to be enabled from the **More** menu.
 
 Datasets has its own **Scan datasets** action. The normal **Sync** command does

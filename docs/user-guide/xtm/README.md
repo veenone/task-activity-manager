@@ -14,13 +14,13 @@ There is one guide for each entry in the **View** menu. Start with Getting start
 | [Gap Analysis](05-gap-analysis.md) | Comparing your project against a CSV or XLSX test list |
 | [Test Calls](06-test-calls.md) | Which tests call other tests, and broken calls |
 | [Dashboard](07-dashboard.md) | Project statistics and the XLSX export |
-| [Traceability](08-traceability.md) | Requirement, execution and sub-task flow charts |
+| [Traceability](08-traceability.md) | One graph from requirement to test to execution, finding the gaps, and the execution flow chart |
 | [Containers](09-containers.md) | Test Sets, Plans and Executions, run results, JUnit import, bugs |
 | [Datasets](13-datasets.md) | Test defaults, Plan and Execution overrides, and their container links |
 | [Components](10-components.md) | Managing the project's Jira components |
 | [Coverage](11-coverage.md) | Parameter-level coverage for functional requirements |
 | [Spellcheck](12-spellcheck.md) | Finding and fixing typos in test text |
-| [Reviews](14-reviews.md) | Review sessions: scoping tests, deciding, closing into pending changes, Excel export |
+| [Reviews](14-reviews.md) | Review sessions: scoping tests, deciding, closing into pending changes, series, publishing to Confluence, Excel export |
 
 ## Switching views
 

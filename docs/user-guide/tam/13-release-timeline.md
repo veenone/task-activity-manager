@@ -63,6 +63,8 @@ select a status to show its issue keys and summaries. Each status shows
 its issue count while collapsed. Select an issue to open the issue panel.
 Choose **Timeline** to return to the date chart.
 
+![Release contents with v1.2 open and its issues grouped by Jira status](images/timeline-04-contents.png)
+
 ### Export release contents
 
 Choose **Export to Excel** in Release contents, then pick where to save the
@@ -70,3 +72,5 @@ workbook. The sheet uses the same release and Jira status order as the
 chart. It includes the issues in collapsed groups and releases. Use the
 outline controls at the left of the worksheet to hide or show the rows
 under a release or status.
+
+![The exported workbook in Excel, with the outline controls at the left](images/release-excel-workbook.png)

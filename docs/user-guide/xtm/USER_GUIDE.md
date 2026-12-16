@@ -1,6 +1,6 @@
 # Xray Test Manager — User Guide
 
-**Version:** 1.12.0 · **Platform:** Windows 10/11 (64-bit) · **Audience:** QA engineers,
+**Version:** 1.13.0 · **Platform:** Windows 10/11 (64-bit) · **Audience:** QA engineers,
 test leads, and anyone managing Xray test cases in Jira Data Center.
 
 Xray Test Manager is a lightweight Windows desktop app for managing **Xray test
@@ -12,10 +12,49 @@ you commit.
 
 > **About the screenshots in this guide.** Figures are referenced from the
 > `images/` folder next to this file. If a figure is blank, the screenshot has
-> not been captured yet — see the [Screenshot capture guide](#screenshot-capture-guide) appendix for the exact
+> not been captured yet — see the [Screenshot capture guide](references/SCREENSHOTS.md) appendix for the exact
 > view and state to capture for each one. The fastest way to produce every
 > screenshot is to run the app against a **demo profile** (no Jira required —
-> see [Demo mode](#demo-mode-try-it-without-jira)).
+> see [Demo mode](#demo-mode--try-it-without-jira)).
+
+---
+
+## What's new in 1.13.0
+
+Version 1.13.0 adds review sessions and lets a Test Execution hold other
+executions. Traceability is one graph now, and the Dashboard has a new layout.
+
+**Reviews**
+- **Review sessions.** Scope a batch of tests, decide approve, rework or defer
+  on each, and close the session to queue the changes for Commit. See
+  [Review sessions](#19-review-sessions).
+- **Series** keep the same setup for a review that repeats, with the results of
+  each session side by side. See [Review series](#review-series).
+- **Publish to Confluence**, one page per closed session or an index page over
+  several. See [Publish to Confluence](#publish-to-confluence).
+
+**Executions**
+- **A Test Execution can hold others**, linked in Jira, with the results of all
+  of them added up on the parent. See
+  [Executions that hold other executions](#executions-that-hold-other-executions).
+
+**Traceability and Dashboard**
+- **One graph** from requirement to test to execution to what holds it, in
+  place of three diagrams, with **Gaps only** and **Focus on this**. The
+  execution flow also has a chart of its own. See
+  [Traceability](#15-traceability).
+- **A new Dashboard layout.** Four figures at the top and the charts grouped
+  under Progress, Quality and Coverage. See [Dashboard](#14-dashboard).
+
+**Profiles**
+- **Copy a profile** from its row in Manage Profiles, with its saved views and
+  Confluence settings.
+- **A new token for a new server.** Pointing a profile, bug tracker or
+  connection at another server asks for that server's token and no longer sends
+  it the stored one. See
+  [Connecting to Jira](#2-connecting-to-jira-profiles).
+
+See [`CHANGELOG.md`](../../../xtm/CHANGELOG.md) for the full history.
 
 ---
 
@@ -42,7 +81,7 @@ the look TAM uses, so the two apps match.
 **Commit**
 - **A progress bar.** While a commit runs, the pending changes dialog counts
   the rows done and names the key going out. See
-  [Committing changes to Jira](#19-committing-changes-to-jira).
+  [Committing changes to Jira](#20-committing-changes-to-jira).
 - **Sync keeps your pending work.** Requirement edits, coverage links, links
   between requirements, preconditions and containers you changed stay as you
   left them after a sync.
@@ -100,7 +139,7 @@ Test Execution gives its tests most of the window.
   [Where editing and results happen](#where-editing-and-results-happen).
 - **A Datasets view.** **View → Datasets** scans the profile and lists each
   parameterized test once, with its Plan and Execution overrides and the
-  containers that use it. See [Datasets](#datasets).
+  containers that use it. See [Datasets](#12-datasets).
 - **Iterations on a live Xray profile.** A dataset test in a Test Execution
   expands into its iterations, with the values each ran with and the steps
   already substituted. Pick an iteration's result, or tick several and apply
@@ -132,7 +171,7 @@ Test Execution gives its tests most of the window.
   [Project components](#project-components-components-tab).
 - **Replace step text.** **Replace step text…** in the bulk toolbar finds a
   string in the steps of the selected tests and replaces it, after a preview of
-  every match. See [Bulk operations](#bulk-operations).
+  every match. See [Bulk operations](#7-bulk-operations).
 
 **Preconditions and creating tests**
 - **Import preconditions** from CSV or XLSX, with a template to download. See
@@ -147,7 +186,7 @@ Test Execution gives its tests most of the window.
 - **The tests get the room.** The execution's card is one line, with a slim
   run bar, **Related bugs** and **+ Add tests**. The filters fold into one
   **Filters** row; each filter in force shows as a chip beside it that you can
-  remove. See [Test Sets, Plans & Executions](#test-sets-plans-executions-containers).
+  remove. See [Test Sets, Plans & Executions](#11-test-sets-plans--executions-containers).
 - **Click the run bar to filter.** A segment keeps the tests with that result,
   the same filter as **Filters › Result**. Click it again to clear it.
 - **Filter by label and by JQL.** **Label** works offline from the local
@@ -274,12 +313,12 @@ Version 1.8.0 is a major feature release. Highlights:
 - **Requirements suite.** Create, import, and link requirements, edit their full
   detail (priority, components, fix versions, sprint, and a markdown
   description), and choose which Jira link type connects Tests to Requirements.
-  See [Requirements & coverage](#requirements-coverage).
+  See [Requirements & coverage](#9-requirements--coverage).
 - **Coverage module (opt-in).** A new **Coverage** tab measures parameter-level
   test coverage and lets you define a functional requirement once and reuse it
   across customer projects, with per-version coverage, change requests, and a
   visual Coverage Map. Enable it from **More → Show Coverage tab**. See
-  [Coverage module](#coverage-module).
+  [Coverage module](#17-coverage-module).
 - **Preconditions** gain a dedicated **Condition** field and a read-only detail
   with explicit Edit, Save, and Cancel.
 - **Dashboard** adds a **By requirement** breakdown beside By component.
@@ -295,7 +334,7 @@ Version 1.8.0 is a major feature release. Highlights:
   execution it ran in, with the result, date, who ran it, environment, Test
   Plan(s), Fix Version(s), and linked defects. Test Executions gain run date /
   tester / environment columns, and Test Plans / Sets show a run roll-up. See
-  [Run history](#run-history) and [Containers](#test-sets-plans-executions-containers).
+  [Run history](#run-history) and [Containers](#11-test-sets-plans--executions-containers).
 - **View sessions.** Switching tabs no longer resets a view: your selection,
   filters, search, pagination, and sub-tab are restored when you return to it
   (until you restart the app or change profile).
@@ -304,27 +343,27 @@ Version 1.8.0 is a major feature release. Highlights:
   environment / date / tester / defects). From there you can open a test's
   **read-only detail** in a side panel without leaving the Bugs view, or add the
   bug's tests to an **existing** Test Execution. See
-  [Defect tracking](#defect-tracking).
+  [Defect tracking](#13-defect-tracking).
 - **Read-only detail side panels.** The read-only test detail also opens beside
   the Test Execution member list in Containers, and the same side-panel layout is
   used from the **Requirements** view's covering-tests table (it no longer takes
-  over the whole screen). See [Requirements & coverage](#requirements-coverage).
+  over the whole screen). See [Requirements & coverage](#9-requirements--coverage).
 - **Import JUnit XML results.** Update a Test Execution's run results by importing
   a JUnit-compatible report, matching each `<testcase name>` to a test by summary.
   Import into the **selected execution**, or **create a new execution** from the
   report (optionally creating any tests it does not find). See
-  [Containers](#test-sets-plans-executions-containers).
+  [Containers](#11-test-sets-plans--executions-containers).
 - **Per-test Fix Version on executions.** Each member of a Test Execution shows
   its **own** Jira Fix Version(s) in a column, and the execution's Fix Version
   chips are clickable to filter the member list. See
-  [Containers](#test-sets-plans-executions-containers).
+  [Containers](#11-test-sets-plans--executions-containers).
 - **Run history nested by Test Plan, sortable.** A bug's per-test run breakdown
   groups runs under each **Test Plan** (a plan can span several executions and fix
   versions), adds **Created / Updated** timestamps, and the run rows sort by them.
-  See [Defect tracking](#defect-tracking).
+  See [Defect tracking](#13-defect-tracking).
 - **Traceability detail.** The Requirement flow gains a **Test** column
   (requirement → coverage → Test plan → **test** → result), and the Sub-task flow
-  labels each parent with its **summary**. See [Traceability](#traceability).
+  labels each parent with its **summary**. See [Traceability](#15-traceability).
 - **Bugs panel polish.** A scrollable bug list with a **select-all** checkbox,
   working rows-per-page (default 5), and full-colour run-status highlighting.
 - **macOS fixes.** Copy/paste and right-click now work in text inputs (a standard
@@ -332,7 +371,7 @@ Version 1.8.0 is a major feature release. Highlights:
   **allow an untrusted certificate** to connect through an internal CA; and the
   Personal Access Token field has a **show/hide** toggle. You can also **test the
   connection while editing** a saved profile (it uses the stored token). See
-  [Connecting to Jira](#connecting-to-jira-profiles).
+  [Connecting to Jira](#2-connecting-to-jira-profiles).
 
 > This is an **alpha** build (`1.7.0a`) for validation. The live Xray run data
 > and the macOS TLS / menu fixes still need verifying against a real instance.
@@ -342,29 +381,29 @@ Version 1.8.0 is a major feature release. Highlights:
 - **Test Case Gap Analysis.** A new **Gap Analysis** tab compares a project (or
   an imported CSV/XLSX list) against a target list and reports what is missing on
   each side, with an optional folder-mismatch check, create-tests-from-gaps, and
-  a formatted Excel report. See [Gap analysis](#gap-analysis).
+  a formatted Excel report. See [Gap analysis](#16-gap-analysis).
 - **Cross-project Test Executions.** Member tests that live in a *different* Jira
   project now appear on the execution board and in the traceability flow (with an
   **include cross-project members** toggle), and their linked bugs are harvested.
-  See [Containers](#test-sets-plans-executions-containers) and
-  [Traceability](#traceability).
+  See [Containers](#11-test-sets-plans--executions-containers) and
+  [Traceability](#15-traceability).
 - **Execution Type.** The Xray **Test Type** (Manual / Automated / Generic /
   Cucumber) is now a Browse column and filter, and is editable per test and in
-  bulk. See [Browsing tests](#browsing-tests).
+  bulk. See [Browsing tests](#4-browsing-tests).
 - **Test Environments & Fix Version(s) on executions.** A Test Execution shows
   its **Test Environments** (editable, single and bulk) and its read-only Jira
-  **Fix Version(s)**. See [Containers](#test-sets-plans-executions-containers).
+  **Fix Version(s)**. See [Containers](#11-test-sets-plans--executions-containers).
 - **Swap and multi-pick links.** Add several requirements or preconditions to a
   test at once, or **Replace** (swap) the whole set in one step — per test and in
-  bulk. See [Bulk operations](#bulk-operations).
+  bulk. See [Bulk operations](#7-bulk-operations).
 - **Add tests to a requirement.** Link covering tests straight from the
-  Requirements view. See [Requirements & coverage](#requirements-coverage).
+  Requirements view. See [Requirements & coverage](#9-requirements--coverage).
 - **Export to XLSX everywhere.** Export the **Dashboard** and the active
   **Traceability** tab to Excel, on top of the existing CSV/XLSX exports, and
   filter the Dashboard by folder / component / status.
 - **Duplicates: compare summaries.** Compare duplicate members' summaries side by
   side (in addition to steps), with a scan progress bar. See
-  [Finding duplicates](#finding-duplicates).
+  [Finding duplicates](#10-finding-duplicates).
 - **Live Jira/Xray wiring.** Every operation now runs against a live Jira Data
   Center / Xray Server instance, not just demo data (see the note below).
 
@@ -377,15 +416,15 @@ Version 1.8.0 is a major feature release. Highlights:
 - **Defect tracking.** Raise a bug straight from a failed test in a Test
   Execution, browse every bug linked to your tests in a new **Bugs** panel, and
   see a test's linked bugs — including ones filed in other projects — on its
-  detail panel. See [Defect tracking](#defect-tracking).
+  detail panel. See [Defect tracking](#13-defect-tracking).
 - **Sub-task Test Executions.** Xray sub-task Test Executions (an execution that
   is a sub-task of a parent issue) now sync and sit alongside standalone ones —
   filter by Standalone or Sub-task and open the parent issue from the container
-  card. See [Containers](#test-sets-plans-executions-containers).
+  card. See [Containers](#11-test-sets-plans--executions-containers).
 - **Traceability view.** The traceability Sankeys moved out of the Dashboard
   into their own **Traceability** tab with three diagrams — Requirement,
   Execution, and the new **Sub-task** (parent → execution → result). See
-  [Traceability](#traceability).
+  [Traceability](#15-traceability).
 - **Searchable, filterable lists.** Type-to-filter dropdowns and sort/filter
   controls on the Requirements, Preconditions and Bugs panels and the container
   picker (filter executions by Standalone / Sub-task too).
@@ -405,31 +444,31 @@ Earlier releases added commit **conflict management** (three-way merge),
 
 ## Contents
 
-1. [Installation & first launch](#installation-first-launch)
-2. [Connecting to Jira (profiles)](#connecting-to-jira-profiles)
+1. [Installation & first launch](#1-installation--first-launch)
+2. [Connecting to Jira (profiles)](#2-connecting-to-jira-profiles)
    - [Working with a Zephyr Essential profile](#working-with-a-zephyr-essential-profile)
-   - [Demo mode, without a Jira connection](#demo-mode-try-it-without-jira)
-3. [The main window](#the-main-window)
-4. [Browsing tests](#browsing-tests)
-5. [Viewing & editing a test](#viewing-editing-a-test)
-6. [Creating & importing tests](#creating-importing-tests)
-7. [Bulk operations](#bulk-operations)
-8. [Preconditions](#preconditions)
-9. [Requirements & coverage](#requirements-coverage)
-10. [Finding duplicates](#finding-duplicates)
-11. [Test Sets, Plans & Executions (Containers)](#test-sets-plans-executions-containers)
-12. [Datasets](#datasets)
-13. [Defect tracking](#defect-tracking)
-14. [Dashboard](#dashboard)
-15. [Traceability](#traceability)
-16. [Gap analysis](#gap-analysis)
-17. [Coverage module](#coverage-module)
-18. [Spellcheck](#spellcheck)
-19. [Review sessions](#review-sessions)
-20. [Committing changes to Jira](#committing-changes-to-jira)
-21. [Syncing](#syncing)
-22. [Settings & profile management](#settings-profile-management)
-23. [Diagnostics & troubleshooting](#diagnostics-troubleshooting)
+   - [Demo mode, without a Jira connection](#demo-mode--try-it-without-jira)
+3. [The main window](#3-the-main-window)
+4. [Browsing tests](#4-browsing-tests)
+5. [Viewing & editing a test](#5-viewing--editing-a-test)
+6. [Creating & importing tests](#6-creating--importing-tests)
+7. [Bulk operations](#7-bulk-operations)
+8. [Preconditions](#8-preconditions)
+9. [Requirements & coverage](#9-requirements--coverage)
+10. [Finding duplicates](#10-finding-duplicates)
+11. [Test Sets, Plans & Executions (Containers)](#11-test-sets-plans--executions-containers)
+12. [Datasets](#12-datasets)
+13. [Defect tracking](#13-defect-tracking)
+14. [Dashboard](#14-dashboard)
+15. [Traceability](#15-traceability)
+16. [Gap analysis](#16-gap-analysis)
+17. [Coverage module](#17-coverage-module)
+18. [Spellcheck](#18-spellcheck)
+19. [Review sessions](#19-review-sessions)
+20. [Committing changes to Jira](#20-committing-changes-to-jira)
+21. [Syncing](#21-syncing)
+22. [Settings & profile management](#22-settings--profile-management)
+23. [Diagnostics & troubleshooting](#23-diagnostics--troubleshooting)
 24. [Glossary](#glossary)
 
 ---
@@ -721,7 +760,7 @@ Export, and Columns controls.*
 
 To act on many tests at once, tick their checkboxes — or use **Select all
 matching this filter** to select every test the current filter returns, across
-all pages. See [Bulk operations](#bulk-operations).
+all pages. See [Bulk operations](#7-bulk-operations).
 
 ![Figure 7: Columns panel](images/07-columns-panel.png)
 *Figure 7 — The **Columns** panel: toggle visibility and reorder with the
@@ -850,7 +889,7 @@ The detail panel also shows the **preconditions** the test depends on and the
 **requirements** it covers, with controls to link or unlink them. Use the
 searchable picker to **add several at once**, or **Replace** to swap the whole
 set (unlink the current ones and link the chosen ones) in a single step. The same
-applies in bulk — see [Bulk operations](#bulk-operations).
+applies in bulk — see [Bulk operations](#7-bulk-operations).
 
 ![Figure 11: Preconditions & requirements sections](images/11-detail-links.png)
 *Figure 11 — The preconditions and requirement-coverage sections of a test.*
@@ -864,7 +903,7 @@ panel; the transition is queued for commit like any other edit.
 
 If a test has defects linked to it (including bugs filed in a different Jira
 project), they appear in a **Linked bugs** section on the detail panel as
-clickable keys that open in the browser. See [Defect tracking](#defect-tracking).
+clickable keys that open in the browser. See [Defect tracking](#13-defect-tracking).
 
 ### Run history
 
@@ -976,7 +1015,7 @@ toolbar** appears above the grid:
   never written to.
 - **Bulk transition…** — move all selected tests through a workflow transition.
 - **Allocate…** — add the selected tests to a Test Set / Plan / Execution.
-- **Add to review…** — add the selected tests to a review session (see [Review sessions](#review-sessions)).
+- **Add to review…** — add the selected tests to a review session (see [Review sessions](#19-review-sessions)).
 - **Move to folder…** — re-file into a Test Repository folder.
 - **Preconditions…** — link, unlink, or **Replace** (swap) preconditions in bulk.
 - **Requirements…** — link, unlink, or **Replace** requirement coverage in bulk.
@@ -1145,7 +1184,7 @@ The **Containers** tab manages the three Xray container types. Pick a **kind**
 (Test Set / Test Plan / Test Execution), then choose a container from a
 **type-to-filter dropdown** that you can narrow by keyword, status, and — for
 executions — Standalone vs Sub-task. A **Bugs** toggle at the top of the tab
-switches to the defect view (see [Defect tracking](#defect-tracking)).
+switches to the defect view (see [Defect tracking](#13-defect-tracking)).
 
 ![Figure 22: Containers view](images/22-containers.png)
 *Figure 22 — The Containers view: kind selector, container list, and member
@@ -1211,8 +1250,8 @@ chips when the execution has them.)*
 **Cross-project members.** A Test Execution can include member tests that live in
 a *different* Jira project. These are cached locally and shown on the board with
 their run results just like in-project members, and their linked bugs are
-harvested into the [Bugs panel](#defect-tracking) and the test detail. The
-[Traceability](#traceability) Execution flow can include or exclude them with
+harvested into the [Bugs panel](#13-defect-tracking) and the test detail. The
+[Traceability](#15-traceability) Execution flow can include or exclude them with
 the **include cross-project members** toggle.
 
 **Run details on executions.** A Test Execution's member table also shows, per
@@ -1233,7 +1272,7 @@ executions.*
 
 **Open a test read-only.** The open-detail icon on a member test opens that
 test's **read-only** detail in a side panel beside the board (the same panel the
-Bugs view uses, see [Defect tracking](#defect-tracking)), so you can read its
+Bugs view uses, see [Defect tracking](#13-defect-tracking)), so you can read its
 steps and fields without leaving Containers.
 
 **Per-test Fix Version filter.** Each member of a Test Execution shows its **own**
@@ -1264,6 +1303,25 @@ and a run-comment update).
 ![Figure 55: Test Execution run defects and remarks](images/55-exec-defects-remarks.png)
 *Figure 55 — A Test Execution's member table with the **Defects** column (linked
 bug chips and the ＋ picker) and the editable **Remarks** column.*
+
+### Executions that hold other executions
+
+On an Xray profile a Test Execution can hold other Test Executions, for example
+a release execution over the runs each team did. Pick the Jira link type that
+means "contains" under **Nested executions link type** in the profile form,
+then sync.
+
+The execution's card then lists its children with their own results, and
+**+ Add child execution…** and **✕** add and remove them. Each change is an
+issue link that waits for Commit. XTM refuses a child that would make a loop.
+**Consolidated results** adds up the runs of the execution and everything below
+it, counting each child once, and **Including child executions** under
+**Filters** lists those runs. See
+[Containers](09-containers.md) for the details.
+
+![Figure 53: An execution that holds others](images/containers-15-child-executions.png)
+*Figure 53: an execution with its child executions and the consolidated
+results.*
 
 ### A test with a dataset
 
@@ -1343,7 +1401,7 @@ execution has no server run ids until it exists, so the signature is stored and
 resolved on commit.
 
 Either way the work is queued as pending changes and a preview shows what will be
-applied before you commit. See [Committing changes](#committing-changes-to-jira).
+applied before you commit. See [Committing changes](#20-committing-changes-to-jira).
 
 ![Figure 50: Create a Test Execution from a JUnit report](images/50-junit-new-exec.png)
 *Figure 50 — The "New execution from JUnit XML" dialog: an execution summary, the
@@ -1600,10 +1658,11 @@ whole dashboard by **folder**, **component**, and **status** to scope every card
 to a slice of the project. **Refresh** recomputes it from the cache without a
 sync, and **Export XLSX** writes a workbook with a summary sheet plus one sheet
 per breakdown (honouring the active filters). The traceability diagrams live in
-their own [Traceability](#traceability) tab.
+their own [Traceability](#15-traceability) tab.
 
-![Figure 25: Dashboard](images/25-dashboard.png)
-*Figure 25 — The statistics dashboard with summary cards and breakdowns.*
+![Figure 25: Dashboard](images/dashboard-01-overview.png)
+*Figure 25: the Dashboard, with its four figures and the Progress and Quality
+charts.*
 
 ---
 
@@ -1627,6 +1686,14 @@ flow sheet plus a flat table, with the same filters. See
 ![Figure 27: The traceability graph](images/traceability-01-graph.png)
 *Figure 27: requirements, tests, executions and what holds them, with each
 run's result on its line.*
+
+Set **Flow** to **Execution flow** and a chart of that flow appears above the
+graph: Test Plans on the left, the executions their tests ran in, and the run
+statuses on the right. The width of a band is its number of runs.
+
+![Figure 52: The execution flow chart](images/traceability-02-execution-flow.png)
+*Figure 52: the execution flow, from Test Plan to execution to run status, above
+the graph.*
 
 ---
 
@@ -2018,7 +2085,7 @@ The **Profile** menu (top-left) manages the active profile:
 - **Set scope…** — a JQL scope that narrows which tests sync (blank = all).
 - **Set token…** — set or rotate the PAT.
 - **Confluence** (in **Edit profile…**) — where closed review sessions are
-  published; see [Review sessions](#review-sessions).
+  published; see [Review sessions](#19-review-sessions).
 - **Export profile…** / **Import profile…** — share a profile's config (without
   its token).
 - **New profile…**

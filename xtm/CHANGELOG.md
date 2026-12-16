@@ -8,6 +8,13 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 
 ## [Unreleased]
 
+## [1.13.0] - 2026-12-16
+
+A release about reviewing tests and about seeing how they connect. Review
+sessions take a batch of tests through approve or rework and queue the result
+for Commit, Traceability is one graph from requirement to result, and the
+Dashboard is laid out again around the questions it answers.
+
 ### Added
 
 - A Test Execution can hold other Test Executions on an Xray profile. Pick the
@@ -21,7 +28,6 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
   cadence label. **Start a session** from it fills the new session's tests from
   the filter and names the ones it left out. A series lists its sessions with
   approved, rework, deferred and undecided counts.
-
 - Review sessions publish to Confluence (#697). A closed session has
   **Publish to Confluence**, and ticked sessions publish as an index page that
   links each one. Publishing is one way: XTM asks before it takes over a page
@@ -29,7 +35,6 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
   space, parent page and token are set in the profile form and are the same
   settings TAM uses for the profile. Deleting a profile now also deletes its
   Confluence token.
-
 - **Reviews**, a new view for review sessions (#697). A test leader prepares a
   session with the statuses it reviews, a Test Plan, and what approve and
   rework do (status, labels, fix versions); adds tests from Browse with
@@ -44,14 +49,11 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 - A test's fix versions can be edited as a pending change, which a review
   session's approve outcome uses.
 
-### Security
-
-- Editing a workspace connection now follows the same rule: moving its URL to another server needs a new token or the keep option, and the backend refuses a move with neither (#714).
-- Editing a profile, its bug tracker or its Confluence settings so the URL points at another server now asks for a new token (or Kiwi login), and Save waits for it. The stored one used to stay and be sent to the new server. A **Keep the current token for the new server** option, off by default, keeps it for a mirror where the account is the same. Copying a profile to another server offers the same option, and the backend refuses a move with neither (#714).
-
 ### Changed
 
-- **Start from: Copy of** also copies saved views, the Confluence settings and a Kiwi profile's bug tracker connection (#698).
+- **Start from: Copy of** also copies saved views, the Confluence settings and a
+  Kiwi profile's bug tracker connection, and **Copy** on a row in Manage Profiles
+  starts one (#698).
 - Traceability is one graph instead of three Sankey tabs (#711). Columns run
   from requirement (grouped by epic) to test to execution to Held by: the
   story of a sub-task execution and the executions holding it (#688). Each
@@ -60,7 +62,8 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
   **Gaps only** hides the rest. A chosen box lights its whole chain, a list
   beside the graph reaches every box by keyboard, and **Focus on this** draws
   one chain alone. Above 300 boxes the view asks for a filter. **Export XLSX**
-  now asks which flow to write.
+  takes the flow from the **Flow** list, and **Execution flow** there also draws
+  a Sankey from plan to execution to run status above the graph (#771).
 - The Dashboard is laid out again and its charts are drawn with AntV G2, the same
   way TAM's report charts are (#705). It opens with four figures (tests,
   executed, requirements passed, pending changes), then groups the charts under
@@ -73,6 +76,14 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 ### Fixed
 
 - A copied profile reuses the stored token only on the same server; one pointed at another server asks for its own (#698).
+- The requirement type badges (Story, Epic, Bug, Task) are readable in the
+  light theme (#720).
+- Manage Profiles shows long names and keys in full (#755).
+
+### Security
+
+- Editing a workspace connection now follows the same rule: moving its URL to another server needs a new token or the keep option, and the backend refuses a move with neither (#714).
+- Editing a profile, its bug tracker or its Confluence settings so the URL points at another server now asks for a new token (or Kiwi login), and Save waits for it. The stored one used to stay and be sent to the new server. A **Keep the current token for the new server** option, off by default, keeps it for a mirror where the account is the same. Copying a profile to another server offers the same option, and the backend refuses a move with neither (#714).
 
 ## [1.12.0] - 2026-12-06
 
@@ -1324,6 +1335,8 @@ with on-commit sync, bulk operations, Test Sets/Plans/Executions, Test
 Repository folders, preconditions, CSV/XLSX import & export, pytest scaffold,
 statistics dashboard, diagnostics, light/dark themes, profile management).
 
+[1.13.0]: https://github.com/veenone/task-activity-manager/releases/tag/xtm/v1.13.0
+[1.12.0]: https://github.com/veenone/task-activity-manager/releases/tag/xtm/v1.12.0
 [1.11.0]: https://github.com/veenone/task-activity-manager/releases/tag/xtm/v1.11.0
 [1.10.0]: https://github.com/veenone/xray-testcase-manager/releases/tag/xtm/v1.10.0
 [1.9.0]: https://github.com/veenone/xray-testcase-manager/releases/tag/v1.9.0
