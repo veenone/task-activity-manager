@@ -41,6 +41,15 @@ runs long enough), `getting-started-17-first-run.png` (no profile),
 (Actions open on a Test Plan) and `datasets-01-catalog.png` (one Test expanded
 after **Scan datasets**).
 
+**New for 1.13.0.** The Dashboard has a new layout, so `dashboard-01` to `-03`
+were taken again and figure **25** now uses `dashboard-01-overview.png`. Added:
+`traceability-02-execution-flow.png` (**Flow** set to **Execution flow**, figure
+52) and `containers-15-child-executions.png` (a parent execution's card, figure
+53), next to the twelve `reviews-*` figures. `getting-started-02-profile-form.png`
+and `getting-started-14-profiles.png` were taken again for **Start from**,
+**Copy** and the wider profile list. Figures from before 1.12.0 that were not
+retaken still show the older tab band and status colours.
+
 ## How to capture
 
 1. **Run the app on a demo profile** so every screen has rich data and no Jira is
@@ -89,7 +98,7 @@ after **Scan datasets**).
 | 22 | `22-containers.png` | **Containers** tab | Kind = Test Plan, a plan selected, members listed |
 | 23 | `23-execution-runstatus.png` | Containers → kind **Test Execution** | A run-result dropdown open (or the bulk "set result" bar) |
 | 24 | `24-pytest.png` | Containers → Actions → **Generate pytest…** | The menu open, or the generated file/path confirmation |
-| 25 | `25-dashboard.png` | **Dashboard** tab | Summary cards + breakdowns near the top |
+| 25 | `dashboard-01-overview.png` | **Dashboard** tab | The four figures and the first chart groups |
 | 26 | `traceability-01-graph.png` | **Traceability** tab | The graph: requirements, tests, executions and Held by, with run results on the lines (#711) |
 | 27 | (retired) | | The Execution Sankey, replaced by the graph in #711 |
 | 28 | `28-pending-changes.png` | Make an edit, then click the **N pending** badge | The Pending Changes dialog listing queued edits |

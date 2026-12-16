@@ -80,7 +80,7 @@ columns: date / tester / environment), **44** (Plan / Set run roll-up), **45**
 | 22 | `22-containers.png` | **Containers** tab | Kind = Test Plan, a plan selected, members listed |
 | 23 | `23-execution-runstatus.png` | Containers → kind **Test Execution** | A run-result dropdown open (or the bulk "set result" bar) |
 | 24 | `24-pytest.png` | Containers → Actions → **Generate pytest…** | The menu open, or the generated file/path confirmation |
-| 25 | `25-dashboard.png` | **Dashboard** tab | Summary cards + breakdowns near the top |
+| 25 | `dashboard-01-overview.png` | **Dashboard** tab | The four figures and the first chart groups |
 | 26 | `traceability-01-graph.png` | **Traceability** tab | The graph: requirements, tests, executions and Held by, with run results on the lines (#711) |
 | 27 | (retired) | | The Execution Sankey, replaced by the graph in #711 |
 | 28 | `28-pending-changes.png` | Make an edit, then click the **N pending** badge | The Pending Changes dialog listing queued edits |

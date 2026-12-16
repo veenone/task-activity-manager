@@ -64,6 +64,8 @@ The graph draws up to 300 boxes. Above that it asks you to narrow it: pick some 
 
 Set **Flow** to **Execution flow** and a Sankey appears above the graph: Test Plans on the left, the executions their tests ran in, and the run statuses on the right. Band widths are run counts. It follows the plan, execution and **Cross-project only** filters. The other two flows draw no chart of their own; the graph below stays for all three.
 
+![The execution flow chart above the graph](images/traceability-02-execution-flow.png)
+
 ## Export a flow
 
 Pick **Requirement flow**, **Execution flow** or **Sub-task flow** under **Flow**, next to **Export XLSX**, and click the button. The workbook holds that flow and its table, with the current filters. A message shows where the file was saved.

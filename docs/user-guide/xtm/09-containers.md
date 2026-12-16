@@ -152,6 +152,8 @@ Pick a Test Execution. Its card lists **Child executions**, each with its key,
 name, status and a bar of its results. The bar counts the child's own tests
 and those of the executions under it.
 
+![An execution with its child executions and the consolidated results](images/containers-15-child-executions.png)
+
 - Click a child's key to open it.
 - Click **+ Add child execution…**, tick one or more synced executions, and
   click **Add**.
