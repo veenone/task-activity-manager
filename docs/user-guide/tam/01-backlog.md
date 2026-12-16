@@ -112,6 +112,8 @@ Write the spec
 [bug] Fix the login crash
 ```
 
+![The Bulk add dialog with a list for Sprint 13 and the issues it makes](images/backlog-08-bulk-add.png)
+
 Below the text the dialog says how many issues and sub-tasks the list makes, and lists each problem with its line number, for example `Line 2: unknown type "chore"`. **Create drafts** stays off until the list has no problems. **Project** (only when the profile covers several), **Type**, **Epic**, **Sprint**, **Priority** and **Labels** apply to the whole batch. The epic and sprint go on the issues; a sub-task follows its parent's sprint. Everything is saved as drafts in one step, so a failure leaves none of them behind, and Commit creates each issue before its sub-tasks. It needs the Create Issues permission, like **+ New**.
 
 A preset is a name and the same text, kept for the profile and copied with it by **Start from: Copy of**. Pick one under **Presets** to load its text into the list, edit it, and **Save preset** to store it again under its name; saving under an existing name replaces that preset's text. **Delete preset** removes the one picked. Write `{sprint}` anywhere in the text and choose a sprint: the sprint's name takes its place in every line, so one preset such as `Plan {sprint}` with `Retro for {sprint}` under it drafts the same set for each sprint. With `{sprint}` in the text and no sprint chosen, the dialog reports the line.

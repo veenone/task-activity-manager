@@ -36,6 +36,7 @@ The rest are optional:
 - **Requirement issue type** is the Jira issue type TAM treats as a requirement. Blank means `Requirement`. Changing it makes the next sync pull everything again.
 - **Issue detail freshness (minutes)** is how long a cached issue detail is used before TAM asks Jira for it again. Blank means 10 minutes. **0** keeps details cached until you press Refresh, which is what to set if you work with no connection.
 - **Confluence Rituals** and **Reports root page** are for the [Rituals](08-rituals.md) and [Reports](06-reports.md) views. Both can be added later.
+- **Worklog space key** and **Worklog root page id** say where TAM keeps your worklog pages while Jira's worklog feature is turned off. Blank means the same place as the reports. See [Worklog](09-worklog.md#when-jiras-worklog-feature-is-off).
 
 Press **Test connection** to check the URL and the token, then **Create profile**.
 
@@ -83,7 +84,7 @@ Column limits and creating a board are not covered: Jira does not report board a
 
 When you have uncommitted work, a **N pending** button appears in the top bar.
 
-1. Press it to open **Pending changes (N)**. Rows are grouped by issue, and each shows the field, the value before and the value after. A sprint drafted here, a card moved between columns, a sprint waiting to be completed a release waiting to be created, edited, released, archived or deleted, and a component waiting to be created, edited or deleted all appear as rows of their own.
+1. Press it to open **Pending changes (N)**. Rows are grouped by issue, and each shows the field, the value before and the value after. A sprint drafted here, a card moved between columns, a sprint waiting to be completed, a release waiting to be created, edited, released, archived or deleted, and a component waiting to be created, edited or deleted all appear as rows of their own.
 
    ![The Pending changes dialog over the board, holding one status move](images/getting-started-01-pending.png)
 2. **Discard** on a row throws that one change away. Nothing in Jira is touched. A draft issue, sprint or board asks first, because discarding it loses everything typed into it.

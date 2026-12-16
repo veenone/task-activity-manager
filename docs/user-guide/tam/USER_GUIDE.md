@@ -1,6 +1,6 @@
 # Task Activity Manager User Guide
 
-**Version:** 1.2.0 · **Platform:** Windows 10/11 (64-bit) · **Audience:** scrum
+**Version:** 1.3.0 · **Platform:** Windows 10/11 (64-bit) · **Audience:** scrum
 masters, product owners, and anyone planning work in Jira Data Center.
 
 Task Activity Manager (TAM) is a Windows desktop app for planning and tracking
@@ -15,12 +15,44 @@ TAM shares its connection profiles with Xray Test Manager, so a project set up
 in one app is already set up in the other.
 
 > **About the figures in this guide.** They are captured from a demo profile,
-> so the keys start with `DEMO-` and the data is generated. Your field set and
+> so the keys start with `PLAT-`, or `DEMO-` in older figures, and the data is
+> generated. Your field set and
 > issue types will differ.
 >
 > **Reading this on screen.** The same material is split one page per view in
 > [this folder](README.md), which is easier to navigate and is where edits are
 > made.
+
+---
+
+## What's new in 1.3.0
+
+- **Several projects in one profile.** **Extra projects** in the profile form
+  adds other Jira projects to the sync. Lists gain a **Project** filter, and
+  the Dependencies graph groups issues by project. See
+  [Connecting to Jira](#2-connecting-to-jira-profiles).
+- **A Release timeline view.** Releases by date, what each one implemented, and
+  **Release contents** by Jira status with an Excel export. See
+  [Release timeline](#18-release-timeline).
+- **More to publish.** The Releases, Sprints and Release timeline views go to
+  Confluence, a spreadsheet or a deck, like the sprint report.
+- **Worklogs without Jira's worklog feature.** Entries are kept on a Confluence
+  page while an administrator has the feature off, and **Tally with Jira** adds
+  them to Jira when it is back. A team leader can read the team's week. See
+  [Worklog](#8-worklog).
+- **Bulk add.** Draft many issues and sub-tasks from a list of text, and keep
+  the list as a preset for the next sprint. See
+  [Creating, importing, exporting](#creating-importing-exporting).
+- **Start a profile from another one** with **Copy** in Manage Profiles.
+- **A new token for a new server.** Pointing a profile at another Jira or
+  Confluence server asks for that server's token and no longer sends it the
+  stored one.
+- **Views open from the cache.** Nothing waits for Jira when you open a view;
+  Sync brings the data and every view refreshes after it.
+- **Sprints are easier to read**, with the goal, the days left and a bar of the
+  work done on each. See [Sprints](#11-sprints).
+
+See [`CHANGELOG.md`](../../../tam/CHANGELOG.md) for the full history.
 
 ---
 
@@ -160,6 +192,9 @@ The rest are optional:
 - **Confluence Rituals** and **Reports root page** are for the
   [Rituals](#16-rituals) and [Reports](#14-reports) views, and can be added
   later.
+- **Worklog space key** and **Worklog root page id** say where worklog pages go
+  while Jira's worklog feature is off. Blank means the same place as the
+  reports. See [Worklog](#8-worklog).
 
 **Test connection** checks the URL and the token. **Create profile** saves it.
 
@@ -270,6 +305,7 @@ detail panel for whatever is selected.
   Both lists are read from this project's cached issues, so neither offers a
   value the grid has nothing for. **Unassigned** is its own choice.
 - **Sprint** narrows to one sprint, or stays on **All sprints**.
+- **Project** narrows to one project. It appears when the profile covers several.
 
 Changing any filter returns to page one.
 
@@ -341,7 +377,9 @@ an attachment already in Jira is done in Jira.
 Description, Priority, Labels, Components, Fix versions, Story points,
 Assignee, Epic, Parent and Sprint are optional. TAM checks which fields your project requires and says so. The
 issue appears in the grid with a temporary key and a **Draft** mark; Commit
-creates it in Jira and the real key replaces the temporary one.
+creates it in Jira and the real key replaces the temporary one. When the
+profile covers several projects, the dialog also asks which **Project** it
+belongs to.
 
 **Import** reads a CSV or XLSX file. Map the columns to TAM's fields and the
 dialog dry-runs the mapping as you change it, saying how many rows are valid
@@ -360,6 +398,8 @@ Write the spec
   Review with the team
 [bug] Fix the login crash
 ```
+
+![The Bulk add dialog with a list for Sprint 13 and the issues it makes](images/backlog-08-bulk-add.png)
 
 Below the text the dialog says how many issues and sub-tasks the list makes, and lists each problem with its line number, for example `Line 2: unknown type "chore"`. **Create drafts** stays off until the list has no problems. **Project** (only when the profile covers several), **Type**, **Epic**, **Sprint**, **Priority** and **Labels** apply to the whole batch. The epic and sprint go on the issues; a sub-task follows its parent's sprint. Everything is saved as drafts in one step, so a failure leaves none of them behind, and Commit creates each issue before its sub-tasks. It needs the Create Issues permission, like **+ New**.
 
@@ -388,6 +428,8 @@ to you until somebody assigns it. Both live in the Backlog.
 
 A week of your own logged time: your issues down the side, the days across the
 top, and what you logged in each cell. Only your own entries are counted.
+
+![The Worklog week: two issues, six pending entries and the day headers](images/worklog-01-week.png)
 
 The first group of rows is the issues you logged time on in the week shown.
 Under it are your other open issues, grouped by sprint. A group folds when you
@@ -420,7 +462,35 @@ and the strip follow the pending change. If the entry changed or went away in
 Jira since you read it, Commit reports a conflict and writes nothing. These
 need Edit Own Worklogs and Delete Own Worklogs.
 
-The view shows only your own entries, and it does not know about holidays or
+### When Jira's worklog feature is off
+
+When an administrator has turned the feature off and the profile has Confluence
+set up, TAM keeps your entries on one Confluence page per year, named
+`Worklog 2026 - ` and your Jira username. You log work the same way, and Commit
+writes to the page. Entries already synced from Jira are copied there first.
+The pages go to the **Worklog space key** and **Worklog root page id** of the
+profile, or to the same place as the sprint reports when both are blank. An
+entry already on the page cannot be edited or deleted from TAM, and TAM refuses
+to write over a page someone changed in Confluence.
+
+**Tally with Jira** is for when the feature comes back. It lists the entries on
+your pages that Jira does not have, from the start of last year to today.
+**Add to Jira** logs the listed entries under your name at once, without a
+commit; **Cancel** sends nothing. Read the list first, since anyone who can edit
+the page could have added one.
+
+### The team's week
+
+Tick **Team leader** and the view gets **My week** and **Team** tabs. **Team**
+has a row per person assigned to a synced issue, with the hours they logged each
+day, `0h` on a past workday with none, and their entries behind the arrow. The
+hours come from each person's own worklog page, in the space your profile uses
+for its worklog pages, so someone with no page there is listed without hours. See [Worklog](09-worklog.md)
+for the details.
+
+### What it leaves out
+
+The grid shows only your own entries, and it does not know about holidays or
 leave. An issue you logged on that TAM has not synced
 is listed with its time but cannot be logged on from here.
 
@@ -526,11 +596,19 @@ Where the board answers "where is this card", this view answers "what is in
 this sprint, and what happens to it next".
 
 Pick a **Board** and its sprints appear as a tree, with the issues in each
-beneath and the board's unassigned work folded in. Each row carries the
-sprint's name, state, dates and what it holds: how many issues are done and how
-many points have landed. A closed sprint whose figures have not been rebuilt
-says so rather than drawing a bar at zero. **Show closed** brings closed
-sprints back.
+beneath and the board's unassigned work folded in. Each sprint takes two lines:
+its name, state, dates and days left, then its goal and a bar of the work done
+with the points done, points left and cards done beside it. A thin line on the
+bar marks today, so a fill that reaches past it is ahead of the calendar. A
+planned sprint says what it holds and draws no bar. A closed sprint whose cards
+have not been read yet says so rather than drawing a bar at zero. **Show closed
+sprints** brings closed sprints back.
+
+![The Sprints view: a board's sprints with the work in each](images/sprints-01-view.png)
+
+**Publish to Confluence**, **Export a spreadsheet** and **Export a deck** write
+the sprints on screen, one section each: state, dates, goal, points and the
+issues the filter keeps.
 
 The **Type**, **Status** and **Assignee** row below the board picker narrows
 the cards drawn under every sprint at once, which is how you read what one
@@ -561,7 +639,15 @@ releases with their status, dates and progress, filtered by **Show** to
 **Unreleased** (the default), **Released**, **Archived** or **All**. Progress
 counts the synced issues that carry the release and how many are done, by
 Jira's status category. Picking a row shows the release's issues in the usual
-issue table and panel.
+issue table and panel. The list scrolls on its own, so the issues keep their
+room in a project with many releases. When the profile covers several projects,
+a **Project** control narrows the list to one.
+
+![The Releases view with v1.2 picked](images/releases-01-view.png)
+
+**Publish to Confluence**, **Export a spreadsheet** and **Export a deck** write
+the releases the filter shows, one section each: status, dates, progress and the
+issues grouped by type.
 
 **New release** drafts one: pickers offer it at once, and Commit creates it
 before the issue changes that name it. **Edit** rewrites a draft, or queues an
@@ -587,6 +673,8 @@ A component is one of the groups a Jira project files its issues under. The
 view has Xray Test Manager's layout: a filtered, paged list of components
 with their issue counts beside the picked one's description, lead and default
 assignee, and the issues filed under it in the usual issue table and panel.
+When the profile covers several projects, a **Project** control narrows the list
+to one, and **New component** asks which project it belongs to.
 
 **New component** drafts one with a name, description, lead and default
 assignee; pickers offer it at once, and Commit creates it before the issue
@@ -624,9 +712,12 @@ Four charts, each with its numbers written beside it: **burndown** over the
 sprint's days in points, **burndown in hours** against logged and remaining
 time, **sprint outcome** as bars, and **velocity** across recent closed
 sprints. A velocity table lists those sprints with what each committed and
-completed, and a column capacity table follows it.
+completed, and a column capacity table sits beside it. Scroll the report to
+reach them.
 
-A stored report opens instantly, including with Jira unreachable. **Rebuild
+A stored report opens instantly, including with Jira unreachable. **Sync** builds
+each scrum board's current report, and a sprint no sync has built says so and
+offers a rebuild. **Rebuild
 from Jira** reconstructs it from the changelog, holds the profile's lock while
 it runs, and can be cancelled.
 
@@ -637,7 +728,8 @@ rebuild rather than showing an empty panel.
 A kanban board has no sprint to report on, so the view shows its columns
 against their limits and the open work per assignee instead.
 
-Three buttons take the report off the screen, all rendering the same document:
+**Actions**, at the top right, takes the report off the screen in three ways, all
+writing the same document:
 **Publish to Confluence** (under the profile's reports root), **Export a
 spreadsheet** and **Export a deck**. Exports go to the folder in **File →
 Settings…**. None of them touches Jira.
@@ -719,9 +811,13 @@ re-syncs straight afterwards.
 A graph of how the project's issues wait on each other: each issue is a box and
 each link an arrow from the issue that blocks to the one it holds up, laid out
 left to right. The sync reads every issue's links, so the graph covers the whole
-cached project. It starts on Jira's **Blocks** type; the sprint, status,
-assignee and link type filters narrow it, keeping a link while either of its
-issues matches.
+cached project. Issues sit in a box per project, and an issue TAM has not synced,
+such as one in another project, has a dashed border and shows its status. The
+graph starts on Jira's **Blocks** type; the sprint, status, assignee and link
+type filters narrow it, keeping a link while either of its issues matches.
+**Cross-project links only** keeps the links between two projects.
+
+![The Dependencies view with PLAT-412 picked and its chain lit, including an issue in another project](images/dependencies-01-view.png)
 
 Pressing an issue lights what it waits on and what waits on it, and opens the
 issue panel. Dragging from one issue to another asks for the link's wording and
@@ -747,6 +843,8 @@ the release stands:
 released box is solid green, an overdue one solid red, and one not released
 yet is dashed. A release you drafted in TAM wears a **Draft** badge.
 
+![The Release timeline with v1.1 picked](images/timeline-01-view.png)
+
 Under the graph the same releases are listed as a table, so the view works
 from the keyboard and with a screen reader. Picking a release in either shows
 what it implemented: its finished issues, one table per issue type with the
@@ -756,12 +854,21 @@ reads the local cache only, and a sync refreshes it. See
 
 Choose **Release contents** in the header to see versions vertically, with
 linked issues grouped and counted by Jira status. Open a version, then
-open any status group to see its issue keys and summaries.
+open any status group to see its issue keys and summaries. **Export to Excel**
+writes every release, status and issue to one sheet, whatever is open on screen.
+
+![Release contents with v1.2 open and its issues grouped by Jira status](images/timeline-04-contents.png)
+
+In **Timeline** mode, **Publish to Confluence**, **Export a spreadsheet** and
+**Export a deck** write the timeline as a picture followed by one section per
+release.
 
 ## 19. Syncing
 
 **Sync** at the right of the top bar pulls what changed since the last sync in
-one click. Also **File → Sync** or **Ctrl+R**.
+one click. Also **File → Sync** or **Ctrl+R**. Views read what the last sync
+stored and ask Jira nothing when you open them, and each one refreshes when a
+sync finishes. Data no sync has stored yet says so and points at Sync.
 
 **More → Full sync** fetches every issue again and drops the ones Jira no
 longer returns. Also **Ctrl+Shift+R**. It asks before it starts, since it can
@@ -798,7 +905,8 @@ decks are written.
 setting.
 **Ctrl+\\** shows or hides the navigation rail. Both are remembered.
 
-**Manage**, beside the profile picker, edits, exports and deletes profiles.
+**Manage**, beside the profile picker, edits, copies, exports and deletes
+profiles.
 Deleting a profile also discards its pending changes; when it has any, the
 confirmation says how many will be lost.
 Switching profiles is blocked while a sync or a commit is running.

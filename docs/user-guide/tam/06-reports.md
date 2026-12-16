@@ -8,6 +8,8 @@ Pick a **Board** and a **Sprint**. A board defaults to its most recently closed 
 
 ## The sprint report
 
+The report is taller than most windows. Scroll it to reach the sprint outcome, the velocity table and the column capacity table.
+
 The summary sentence names the sprint and gives the figures: committed, added, removed, completed and carried over, in points or in cards, with the completion rate.
 
 Under it is the method line, which says how the numbers were counted:
@@ -29,7 +31,9 @@ Four, each with its numbers written beside it so no figure is only available as 
 
 A table of the recent closed sprints with what each committed and completed. Committed is a minimum in every row, for the same reason it is in the summary, and the table says so.
 
-**Column capacity** follows: the board's columns against their limits, with each limit attributed to Jira or to this team, and a line naming any column over its limit.
+**Column capacity** sits beside it: the board's columns against their limits, with each limit attributed to Jira or to this team, and a line naming any column over its limit.
+
+![The lower half of the report: sprint outcome, velocity and column capacity](images/reports-04-lower.png)
 
 ### Rebuilding
 
@@ -47,10 +51,12 @@ A kanban board has no sprint to report on, so this view shows its columns agains
 
 ## Publishing
 
-Three buttons take the report off the screen, and all three render the same document, so a figure reads identically wherever it lands:
+Open **Actions** at the top right, beside **Rebuild from Jira**. It has three entries, and all three write the same document, so a figure reads the same wherever it lands:
 
 - **Publish to Confluence** writes the report to a page under the profile's reports root. Set that root in the profile's Confluence settings.
 - **Export a spreadsheet** writes a workbook.
-- **Export a deck** writes slides.
+- **Export a deck** writes slides. A table too long for one slide continues on the next.
+
+![The Actions menu open on a sprint report](images/reports-03-actions.png)
 
 Exports go to the folder in **File → Settings…**. None of the three touches Jira.

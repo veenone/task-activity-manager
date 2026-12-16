@@ -2,7 +2,7 @@
 
 A graph of how the project's issues wait on each other. Each issue is a box and each link is an arrow from the issue that blocks to the issue it holds up, so a chain such as "A blocks B blocks C" reads left to right. Links can be added, removed and retyped here, and like every other change in TAM they reach Jira when you [commit](00-getting-started.md).
 
-![The Dependencies view with a chain picked](images/dependencies-01-view.png)
+![The Dependencies view with PLAT-412 picked and its chain lit, including an issue in another project](images/dependencies-01-view.png)
 
 ## What it draws
 

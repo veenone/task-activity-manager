@@ -2,11 +2,11 @@
 
 A week of your own logged time. Your issues run down the side, the days run across the top, and each cell holds what you logged on that issue on that day. The Log work form opens beside the grid, so a day can be filled without opening each issue in turn.
 
-Only your own time is shown. Entries other people logged on the same issues are left out.
+The grid shows only your own time. Entries other people logged on the same issues are left out. A team leader can read the whole team's week in a [tab of its own](#the-team-tab).
 
 The view reads no Jira data when it opens. **Sync** in the topbar stores your entries for this week and the two weeks before it, and a commit that sends a worklog reads them again. An entry you log, edit or delete here shows at once, before any sync. A week further back says **These days are not synced yet**.
 
-![The Worklog week: two issues, five pending entries and the day headers](images/worklog-01-week.png)
+![The Worklog week: two issues, six pending entries and the day headers](images/worklog-01-week.png)
 
 ## The grid
 
@@ -75,9 +75,36 @@ When a workday in the last 14 days is under the target, a strip above the grid l
 
 **Log and go to next gap** logs the entry and moves the panel to the next day in the strip, so several days can be filled in a row.
 
+## When Jira's worklog feature is off
+
+A Jira administrator can turn the worklog feature off, and Jira then refuses to read or log time. TAM notices on the next sync. What happens next depends on the profile:
+
+- **With Confluence set up**, TAM keeps your entries on a Confluence page instead. You log work the same way, and Commit writes the entry to the page rather than to Jira.
+- **Without it**, the view says your administrator has turned worklogs off, and nothing can be logged.
+
+There is one page per year, named `Worklog 2026 - ` and your Jira username. It holds a table with the date, issue, summary, time and comment of each entry. **Worklog space key** and **Worklog root page id** in the profile form say where the pages go. With both blank they go where the sprint reports go: the reports space, under the reports root. With only a space they go to the top of that space.
+
+Entries TAM had already synced from Jira are copied to the page before the sync replaces them, so this week and the two before it are not lost. Older entries stay in Jira only.
+
+Three things work differently while entries are on the page:
+
+- An entry already on the page cannot be edited or deleted from TAM.
+- Don't edit the page by hand. TAM refuses to write over a page someone changed in Confluence, and the commit says so.
+- Anyone who can open the page can read your entries, including the comments.
+
+## The Team tab
+
+Tick **Team leader** in the filter bar and the view gets two tabs, **My week** and **Team**. The setting is kept per profile. TAM does not check whether you lead the team; Confluence decides which pages you can read.
+
+**Team** has a row for each person assigned to a synced issue, with the hours they logged on each day and their total for the week. A past workday with nothing logged shows `0h`. Press the arrow beside a name to list that person's entries by day.
+
+The hours come from each person's own worklog page in Confluence, so the tab needs Confluence set up and covers only people whose TAM keeps such a page. Someone without one is listed with **No readable worklog page was found for this member.** Nothing in this tab can be changed.
+
+The tab looks for the pages in the space your own profile uses: its **Worklog space key**, or the reports space when that is blank. Members who keep their pages in another space show up without hours, so a team should use the same space.
+
 ## Tally with Jira
 
-If Jira's worklog feature is turned off and the profile has Confluence set up, TAM keeps your entries on a Confluence page per year. When the feature comes back, the entries logged in between are on the page only. **Tally with Jira** in the filter bar adds them to Jira.
+When Jira's worklog feature comes back, the entries logged while it was off are on the [Confluence page](#when-jiras-worklog-feature-is-off) only. **Tally with Jira** in the filter bar adds them to Jira.
 
 It compares your pages with Jira from the start of last year to today and lists the entries Jira does not have, with the issue, day, time and comment of each. Read the list: they are logged under your name, and anyone who can edit the page could have added one. **Add to Jira** sends the listed entries at once, without waiting for a commit. **Cancel** sends nothing. The pages are not changed.
 
