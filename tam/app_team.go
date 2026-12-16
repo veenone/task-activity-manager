@@ -15,9 +15,9 @@ import (
 const settingTeamLeader = "team_leader"
 
 // TeamWorklogs is every member's entries for the days fromDay to toDay, read
-// from the member's own Worklog pages. The members are the assignees in the
-// profile's cached issues, sorted by name; a member not among them is not
-// read. It writes nothing.
+// from the member's own Worklog pages, in the space this profile's pages go
+// to. The members are the assignees in the profile's cached issues, sorted by
+// name; a member not among them is not read. It writes nothing.
 func (a *App) TeamWorklogs(profileID, fromDay, toDay string) ([]worklogpage.Member, error) {
 	p, err := a.requireProfile(profileID)
 	if err != nil {
@@ -48,6 +48,9 @@ func (a *App) TeamWorklogs(profileID, fromDay, toDay string) ([]worklogpage.Memb
 		}
 	}
 	sort.Strings(users)
-	space, _ := reportDestination(cfg, "")
+	space, _, err := a.profileWorklogDestination(p.ID, cfg)
+	if err != nil {
+		return nil, err
+	}
 	return worklogpage.Team(a.ctx, pages, space, users, fromDay, toDay)
 }

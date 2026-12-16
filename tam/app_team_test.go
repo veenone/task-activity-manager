@@ -74,3 +74,29 @@ func TestTeamWorklogsLoadsEveryAssigneesEntries(t *testing.T) {
 		t.Fatalf("entries per member = %v, want one each", got)
 	}
 }
+
+// The members' pages are where the profile's own go (#753): a worklog space
+// set on the profile is the one the team is read from, not the reports space.
+func TestTeamWorklogsReadsTheWorklogSpace(t *testing.T) {
+	a, p := seedTeam(t)
+	if err := a.profiles.SetConfluenceConfig(p.ID, profile.ConfluenceConfig{BaseURL: "demo", SpaceKey: "DEMO", RootPageID: "demo-root", ReportsSpaceKey: "RPT"}); err != nil {
+		t.Fatal(err)
+	}
+	for key, value := range map[string]string{settingTeamLeader: "1", settingWorklogSpace: "DEMO"} {
+		if err := a.repo.SetProfileSetting(context.Background(), p.ID, key, value); err != nil {
+			t.Fatal(err)
+		}
+	}
+	day := time.Now().Format("2006-01-02")
+	members, err := a.TeamWorklogs(p.ID, day, day)
+	if err != nil {
+		t.Fatalf("TeamWorklogs: %v", err)
+	}
+	got := map[string]int{}
+	for _, m := range members {
+		got[m.User] = len(m.Entries)
+	}
+	if got["alice"] != 1 || got["bob"] != 1 {
+		t.Fatalf("entries per member = %v, want one each from the worklog space", got)
+	}
+}

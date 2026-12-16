@@ -37,6 +37,20 @@ func worklogDestination(cfg profile.ConfluenceConfig, space, root string) (strin
 	return space, root, nil
 }
 
+// profileWorklogDestination is worklogDestination with the profile's own
+// settings. The user's pages and the team's are both found through it.
+func (a *App) profileWorklogDestination(profileID string, cfg profile.ConfluenceConfig) (string, string, error) {
+	space, err := a.repo.ProfileSetting(a.ctx, profileID, settingWorklogSpace)
+	if err != nil {
+		return "", "", err
+	}
+	root, err := a.repo.ProfileSetting(a.ctx, profileID, settingWorklogRoot)
+	if err != nil {
+		return "", "", err
+	}
+	return worklogDestination(cfg, space, root)
+}
+
 // worklogBackend puts the Confluence worklog store behind the worklog calls of
 // b. A profile without Confluence keeps b as it is, and Jira's refusal is shown
 // as it always was. The pages go where worklogDestination says.
@@ -50,15 +64,7 @@ func (a *App) worklogBackend(p profile.Profile, b backend.IssueBackend) (backend
 	if err != nil {
 		return b, nil
 	}
-	wSpace, err := a.repo.ProfileSetting(a.ctx, p.ID, settingWorklogSpace)
-	if err != nil {
-		return nil, err
-	}
-	wRoot, err := a.repo.ProfileSetting(a.ctx, p.ID, settingWorklogRoot)
-	if err != nil {
-		return nil, err
-	}
-	space, parent, err := worklogDestination(cfg, wSpace, wRoot)
+	space, parent, err := a.profileWorklogDestination(p.ID, cfg)
 	if err != nil {
 		return nil, err
 	}
