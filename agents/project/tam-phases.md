@@ -2608,6 +2608,8 @@ day panel, which left it an unsized column between the two.
 - Members are the distinct assignee names in the cached issues. Each member's
   page is looked up by its exact title for each year in the week, and read
   only; nothing is written.
+  The space is the one the profile's own pages go to: both call
+  `profileWorklogDestination` (#776).
 - A page that exists but cannot be parsed is the member's `problem`; the rest
   of the team still loads. A member with no page the reader can see has
   `found` false. Confluence omits a page the reader may not see, so the two
