@@ -8,28 +8,42 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 
 ## [Unreleased]
 
-### Fixed
+## [1.3.0] - 2026-12-16
 
-- The Releases view keeps the release list in a pane that scrolls on its own, so the picked release's issues keep a usable height however many releases there are (#701).
+A release about planning beyond one project and one sprint. A profile can cover
+several Jira projects, a Release timeline lays the releases out by date, and
+the Releases, Sprints and timeline views go out to Confluence, Excel or a deck
+the way the sprint report does. The Worklog view keeps working when an
+administrator turns Jira's worklog feature off, and no view waits for Jira to
+open.
 
 ### Added
 
-- **Bulk add** in the Backlog drafts many issues from a list of text: an indented line is a sub-task of the line above, `[type]` sets a line's type, and the whole batch is saved as drafts or not at all. Per-profile presets store the same text, and `{sprint}` in a preset becomes the chosen sprint's name, so one preset drafts the same set for every sprint (#734).
-- One profile can cover several Jira projects. **Extra projects** in the profile form lists their keys; a sync reads all of them and keeps issue types, permissions, releases, components, the issue count and boards per project. Removing a key purges that project's cached rows and keeps drafts and uncommitted changes. The list views, Releases and Components gain a **Project** filter, and New issue, New release and New component ask which project when there is more than one (#699).
-- The Release timeline publishes to Confluence and saves as a spreadsheet or a deck: the timeline as a picture, then one section per release with its issues by type (#692).
-- The Releases and Sprints views publish to Confluence and save as a spreadsheet or a deck, one section per release or sprint. They go through new generic report bindings that the Release timeline export will share (#702).
-- **Start from: Copy of** in the profile form starts a new profile from an existing one, with its settings, per-profile choices and Confluence settings (#698).
+**Several projects in one profile**
+- **Extra projects** in the profile form lists the keys of other Jira projects; a sync reads all of them and keeps issue types, permissions, releases, components, the issue count and boards per project. Removing a key purges that project's cached rows and keeps drafts and uncommitted changes. The list views, Releases and Components gain a **Project** filter, and New issue, New release and New component ask which project when there is more than one (#699).
 - The Dependencies view groups issues by project, shows the status of a linked issue in another project, and can show only cross-project links. The export gains project columns (#700).
-- A Release timeline view lays the project's releases out by date on a graph,
-  marks each one released, due or overdue, and lists the same releases as a
-  table. Picking one shows its finished issues by type and how many are still
-  open (#691).
 
-### Security
+**Releases over time**
+- A **Release timeline** view lays the project's releases out by date on a graph, marks each one released, due or overdue, and lists the same releases as a table. Picking one shows its finished issues by type and how many are still open (#691).
+- **Release contents** in that view lists the releases from latest to earliest, each with its issues grouped and counted by Jira status (#719), and exports them to an Excel sheet with the same groups (#723).
 
-- Editing a profile so its Jira or Confluence URL points at another server now asks for a new token, and Save waits for it. The stored token used to stay and be sent to the new server. A **Keep the current token for the new server** option, off by default, keeps it for a mirror where the account is the same. Copying a profile to another server offers the same option, and the backend refuses a move with neither (#714).
+**Publishing and exports**
+- The Release timeline publishes to Confluence and saves as a spreadsheet or a deck: the timeline as a picture, then one section per release with its issues by type (#692).
+- The Releases and Sprints views publish to Confluence and save as a spreadsheet or a deck, one section per release or sprint (#702).
+
+**Worklogs when Jira's worklog feature is off**
+- The Worklog view failed with an error from Jira on an instance whose administrator turned the feature off (#743). With Confluence set up in the profile, TAM now keeps your entries on one Confluence page per year and reads them back from there. The page shows them as a table (#745, #751).
+- Entries already synced from Jira are written to the page before a sync replaces them, so turning the feature off loses none (#749).
+- **Worklog space key** and **Worklog root page id** in the profile form say where those pages go. Left blank, they go where the sprint reports go (#753).
+- **Team leader** in the Worklog view adds a **Team** tab: every assignee in the synced issues, with the hours each logged per day, read from their own pages (#747, #764).
+- **Tally with Jira** adds the entries kept on the pages to Jira once the feature is back on. It lists every entry Jira lacks and adds only those, after you agree (#773).
+
+**Creating issues and profiles**
+- **Bulk add** in the Backlog drafts many issues from a list of text: an indented line is a sub-task of the line above, `[type]` sets a line's type, and the whole batch is saved as drafts or not at all. Per-profile presets store the same text, and `{sprint}` in a preset becomes the chosen sprint's name, so one preset drafts the same set for every sprint (#734).
+- **Start from: Copy of** in the profile form, and **Copy** on a row in Manage Profiles, start a new profile from an existing one, with its settings, per-profile choices and Confluence settings. The stored token is reused only on the same Jira server (#698).
 
 ### Changed
+
 - Opening a view no longer asks Jira for its data. Sync stores the sub-task
   type name, the link types, your saved filters and Jira dashboards, your
   worklog for this week and the two before it, and each scrum board's current
@@ -40,10 +54,27 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
   still go to Jira when pressed (#689).
 - The Rituals view picks up a board or sprint a sync brings in without being
   reopened (#689).
+- Each sprint in the Sprints view takes two lines: its name, state, dates and
+  days left, then its goal and a bar of the work done with a mark for today
+  (#704).
+- The report charts are drawn with AntV G2. They show the same figures (#703).
+- In Reports, **Publish to Confluence**, **Export a spreadsheet** and **Export
+  a deck** are in one **Actions** menu beside Rebuild (#768).
 
 ### Fixed
 
-- A profile started from another one reuses the stored token only on the same Jira server, and keeps the TLS settings. Changing the Confluence URL to another host drops the old Confluence token (#698).
+- The sprint report scrolls, so the Velocity and Column capacity tables can be
+  read at the default window size. They were cut off below the charts (#768).
+- The Releases view keeps the release list in a pane that scrolls on its own, so the picked release's issues keep a usable height however many releases there are (#701).
+- A table in a deck starts a new slide when the next row would not fit, by its
+  wrapped height. Rows with long text used to run off the bottom (#690).
+- The Board, Sprint and Show pickers look like the app's other lists (#767).
+- A profile started from another one keeps its TLS settings (#698).
+- Manage Profiles shows long names and keys in full (#755).
+
+### Security
+
+- Editing a profile so its Jira or Confluence URL points at another server now asks for a new token, and Save waits for it. The stored token used to stay and be sent to the new server. A **Keep the current token for the new server** option, off by default, keeps it for a mirror where the account is the same. Copying a profile to another server offers the same option, and the backend refuses a move with neither (#714).
 
 ## [1.2.0] - 2026-12-06
 
@@ -334,4 +365,6 @@ shared with Xray Test Manager, demo mode, CSV and XLSX import and export,
 sprint reports published to Confluence, the sprint ritual pages and the done
 agreement, diagnostics, and light and dark themes.
 
+[1.3.0]: https://github.com/veenone/task-activity-manager/releases/tag/tam/v1.3.0
+[1.2.0]: https://github.com/veenone/task-activity-manager/releases/tag/tam/v1.2.0
 [1.1.0]: https://github.com/veenone/task-activity-manager/releases/tag/tam/v1.1.0
