@@ -3300,6 +3300,8 @@ export namespace testrepo {
 	    cucumberScenario: string;
 	    cucumberType: string;
 	    genericDefinition: string;
+	    requirements: string;
+	    existing: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new ImportMapping(source);
@@ -3321,6 +3323,8 @@ export namespace testrepo {
 	        this.cucumberScenario = source["cucumberScenario"];
 	        this.cucumberType = source["cucumberType"];
 	        this.genericDefinition = source["genericDefinition"];
+	        this.requirements = source["requirements"];
+	        this.existing = source["existing"];
 	    }
 	}
 	export class UnknownComponent {

@@ -32,6 +32,7 @@ const FIELDS: Array<{ key: keyof ImportMapping; label: string; required?: boolea
   { key: "cucumberScenario", label: "Cucumber Scenario" },
   { key: "cucumberType", label: "Scenario Type" },
   { key: "genericDefinition", label: "Generic Test Definition" },
+  { key: "requirements", label: "Requirements" },
 ];
 
 const EMPTY_MAPPING: ImportMapping = {
@@ -49,6 +50,8 @@ const EMPTY_MAPPING: ImportMapping = {
   cucumberScenario: "",
   cucumberType: "",
   genericDefinition: "",
+  requirements: "",
+  existing: "",
 };
 
 // ImportTestsModal imports Tests from a CSV file (FR-10): pick a file, map
@@ -210,6 +213,25 @@ export function ImportTestsModal({ onComplete, onCancel }: Props) {
                       </select>
                     </label>
                   ))}
+                  <label className="bulk-row">
+                    <span>If a test is already here</span>
+                    <select
+                      value={mapping.existing}
+                      onChange={(e) => {
+                        const existing = e.target.value;
+                        setMapping((m) => ({ ...m, existing }));
+                        setValidation(null);
+                      }}
+                    >
+                      <option value="">Create another one</option>
+                      <option value="skip">Skip the row</option>
+                      <option value="update">Update that test</option>
+                    </select>
+                  </label>
+                  <p className="muted">
+                    A row without a key is compared with your tests by summary,
+                    and by pytest name in a file from allure-code.
+                  </p>
                 </div>
               )}
 
@@ -321,7 +343,9 @@ function arrayBufferToBase64(buf: ArrayBuffer): string {
 
 // guessMapping pre-selects columns whose header matches a field name. The
 // Jira and Xray names a container export or import template writes (Issue
-// key, Component/s, Test Repository Path, Expected Result) map too.
+// key, Component/s, Test Repository Path, Expected Result) map too, and so do
+// those of an allure-code file. That file is imported again whenever its
+// scripts change, so its tests are not created twice by default (#786).
 function guessMapping(headers: string[]): ImportMapping {
   const find = (...names: string[]) =>
     headers.find((h) => names.includes(h.trim().toLowerCase())) ?? "";
@@ -332,13 +356,15 @@ function guessMapping(headers: string[]): ImportMapping {
     priority: find("priority"),
     labels: find("labels"),
     components: find("components", "component/s"),
-    folder: find("folder", "test repository path"),
+    folder: find("folder", "test repository path", "test repo"),
     action: find("action"),
     data: find("data"),
-    expected: find("expected", "expected result"),
+    expected: find("expected", "expected result", "result"),
     testType: find("test type"),
     cucumberScenario: find("cucumber scenario"),
     cucumberType: find("cucumber test type", "scenario type"),
     genericDefinition: find("generic test definition", "generic definition"),
+    requirements: find("requirements", "requirement"),
+    existing: find("test repo") && find("issue id") ? "skip" : "",
   };
 }

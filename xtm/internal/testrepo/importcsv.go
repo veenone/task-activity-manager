@@ -37,6 +37,15 @@ type ImportMapping struct {
 	CucumberScenario  string `json:"cucumberScenario"`
 	CucumberType      string `json:"cucumberType"`
 	GenericDefinition string `json:"genericDefinition"`
+
+	// Requirements names the column of requirement keys the Test covers. They
+	// are added to the links a Test already has.
+	Requirements string `json:"requirements"`
+
+	// Existing says what a row without a key does when a Test like it is
+	// already here: "" creates another Test, "update" updates that Test and
+	// "skip" leaves it alone (#786). See matchExisting.
+	Existing string `json:"existing"`
 }
 
 // importStep is one step parsed from an import row (FR-10.7).
@@ -192,6 +201,14 @@ func (r *Repository) ImportTests(profileID, projectKey string, records [][]strin
 		}
 	}
 
+	rows, reqErrs := dropBadRequirements(rows)
+	rows, skips, matchErrs, err := r.matchExisting(profileID, rows, mapping.Existing)
+	if err != nil {
+		return result, err
+	}
+	errs = append(append(errs, reqErrs...), matchErrs...)
+	skipped += len(reqErrs) + len(matchErrs) + len(skips)
+
 	createRows, updateRows := splitImportRows(rows)
 	if steps == nil {
 		steps = r.ListTestSteps
@@ -203,7 +220,7 @@ func (r *Repository) ImportTests(profileID, projectKey string, records [][]strin
 	result.Errors = append(errs, updateErrs...)
 	result.Skipped = skipped + len(updateErrs)
 	result.Created = len(createRows)
-	result.Rows = planImportRows(createRows, updates)
+	result.Rows = planImportRows(createRows, updates, skips)
 	for _, u := range updates {
 		if u.plan.Action == importActionUpdate {
 			result.Updated++
@@ -232,8 +249,12 @@ func (r *Repository) ImportTests(profileID, projectKey string, records [][]strin
 		return result, err
 	}
 	result.Errors = append(result.Errors, folderErrs...)
-	for _, p := range tests {
-		if err := insertImportedTest(tx, profileID, p); err != nil {
+	for i, p := range tests {
+		tempKey, err := insertImportedTest(tx, profileID, p)
+		if err != nil {
+			return result, err
+		}
+		if err := setTestRequirementsTx(tx, profileID, tempKey, createRows[i].Requirements); err != nil {
 			return result, err
 		}
 	}
@@ -321,11 +342,12 @@ func ensureImportFolders(tx *sql.Tx, profileID string, tests []testCreatePayload
 	return errs, nil
 }
 
-// insertImportedTest creates one pending Test from an import row.
-func insertImportedTest(tx *sql.Tx, profileID string, p testCreatePayload) error {
+// insertImportedTest creates one pending Test from an import row and returns
+// its temp key.
+func insertImportedTest(tx *sql.Tx, profileID string, p testCreatePayload) (string, error) {
 	tempKey, err := insertLocalTest(tx, profileID, p, "import-test-local")
 	if err != nil {
-		return err
+		return "", err
 	}
 	// A mapped Folder must ride the same folder-placement rail CreateTest uses
 	// (MoveTestToFolder): otherwise the imported Test is created in Xray at the
@@ -336,10 +358,10 @@ func insertImportedTest(tx *sql.Tx, profileID string, p testCreatePayload) error
 	// key by the commit's temp-key choreography, exactly like CreateTest's.
 	if strings.TrimSpace(p.Folder) != "" {
 		if err := upsertPendingChange(tx, profileID, entityTestCase, tempKey, "folder", "", p.Folder, ""); err != nil {
-			return err
+			return "", err
 		}
 	}
-	return nil
+	return tempKey, nil
 }
 
 // insertLocalTest writes a brand-new local Test (temp "NEW-N" key) plus its
@@ -462,7 +484,11 @@ func (r *Repository) RenameTest(profileID, oldKey, newKey string) error {
 // ParseRecords parses raw import file bytes into rows — CSV or XLSX (FR-10.1 /
 // 10.2). For XLSX the first worksheet is used.
 func ParseRecords(data []byte, isXlsx bool) ([][]string, error) {
-	return importfile.ParseRecords(data, isXlsx)
+	records, err := importfile.ParseRecords(data, isXlsx)
+	if err != nil {
+		return nil, err
+	}
+	return normalizeAllureSheet(records), nil
 }
 
 // utf8BOMBytes is the UTF-8 byte-order mark (EF BB BF) that Excel and Windows

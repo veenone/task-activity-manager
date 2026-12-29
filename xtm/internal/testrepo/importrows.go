@@ -10,6 +10,9 @@ import (
 type importRow struct {
 	Row int
 	Key string
+	// Matched is set when Key was found by matchExisting, not read from the file.
+	Matched      bool
+	Requirements []string
 	testCreatePayload
 }
 
@@ -56,6 +59,7 @@ func groupImportSheet(records [][]string, mapping ImportMapping) (rows []importR
 	cucumberScenarioIdx := col(mapping.CucumberScenario)
 	cucumberTypeIdx := col(mapping.CucumberType)
 	genericDefinitionIdx := col(mapping.GenericDefinition)
+	requirementsIdx := col(mapping.Requirements)
 
 	get := func(row []string, idx int) string {
 		if idx < 0 || idx >= len(row) {
@@ -79,7 +83,7 @@ func groupImportSheet(records [][]string, mapping ImportMapping) (rows []importR
 		hasStep := step.Action != "" || step.Data != "" || step.Expected != ""
 
 		if summary != "" || key != "" {
-			rows = append(rows, importRow{Row: rowNum, Key: key, testCreatePayload: testCreatePayload{
+			rows = append(rows, importRow{Row: rowNum, Key: key, Requirements: splitKeys(get(records[i], requirementsIdx)), testCreatePayload: testCreatePayload{
 				Summary:           summary,
 				Description:       get(records[i], descIdx),
 				Priority:          get(records[i], prioIdx),

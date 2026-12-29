@@ -18,6 +18,7 @@ const (
 	importActionCreate    = "create"
 	importActionUpdate    = "update"
 	importActionUnchanged = "unchanged"
+	importActionSkip      = "skip"
 )
 
 // tempTestKeyPrefix starts the key of a Test created locally and not yet
@@ -67,7 +68,7 @@ func (r *Repository) planImportUpdates(profileID string, rows []importRow, steps
 			continue
 		}
 		seen[row.Key] = row.Row
-		if strings.HasPrefix(row.Key, tempTestKeyPrefix) {
+		if !row.Matched && strings.HasPrefix(row.Key, tempTestKeyPrefix) {
 			errs = append(errs, ImportError{Row: row.Row, Message: fmt.Sprintf("%s is not in Jira yet; edit it in the detail panel or commit it first", row.Key)})
 			continue
 		}
@@ -80,6 +81,15 @@ func (r *Repository) planImportUpdates(profileID string, rows []importRow, steps
 			return nil, nil, err
 		}
 		u := importUpdate{importRow: row, fields: planFieldChanges(current, row.testCreatePayload)}
+		if len(row.Requirements) > 0 {
+			linked, err := r.testRequirementKeys(profileID, row.Key)
+			if err != nil {
+				return nil, nil, err
+			}
+			if all := uniqueSorted(append(linked, row.Requirements...)); len(all) > len(linked) {
+				u.fields = append(u.fields, fieldChange{field: "requirements", label: "Requirements", value: strings.Join(all, " ")})
+			}
+		}
 		if len(row.Steps) > 0 {
 			if u.current, err = steps(profileID, row.Key); err != nil {
 				return nil, nil, fmt.Errorf("steps of %s: %w", row.Key, err)
@@ -181,6 +191,8 @@ func (r *Repository) applyImportUpdate(profileID string, u importUpdate) error {
 			err = r.SetTestComponents(profileID, u.Key, splitComponents(f.value))
 		case "folder":
 			err = r.MoveTestToFolder(profileID, u.Key, f.value)
+		case "requirements":
+			err = r.SetTestRequirements(profileID, u.Key, splitKeys(f.value))
 		case "testType":
 			_, err = r.ChangeTestType(profileID, u.Key, f.value)
 		default:
@@ -220,10 +232,10 @@ func (r *Repository) applyImportUpdate(profileID string, u importUpdate) error {
 	return nil
 }
 
-// planImportRows lists every imported Test's plan in sheet order: the creates
-// and the planned updates.
-func planImportRows(creates []importRow, updates []importUpdate) []ImportRowPlan {
-	out := make([]ImportRowPlan, 0, len(creates)+len(updates))
+// planImportRows lists every imported Test's plan in sheet order: the
+// creates, the planned updates and the skipped rows.
+func planImportRows(creates []importRow, updates []importUpdate, skips []importRow) []ImportRowPlan {
+	out := make([]ImportRowPlan, 0, len(creates)+len(updates)+len(skips))
 	for _, c := range creates {
 		out = append(out, ImportRowPlan{
 			Row: c.Row, Summary: c.Summary, Action: importActionCreate, Fields: []string{}, StepsAdded: len(c.Steps),
@@ -231,6 +243,9 @@ func planImportRows(creates []importRow, updates []importUpdate) []ImportRowPlan
 	}
 	for _, u := range updates {
 		out = append(out, u.plan)
+	}
+	for _, s := range skips {
+		out = append(out, ImportRowPlan{Row: s.Row, Key: s.Key, Summary: s.Summary, Action: importActionSkip, Fields: []string{}})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Row < out[j].Row })
 	return out

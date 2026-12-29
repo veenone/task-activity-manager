@@ -180,7 +180,7 @@ Changing the search or the replacement after a scan clears the list, because the
 
    ![The Import tests dialog](images/browse-14-import.png)
 
-2. Click **Choose File** and pick a CSV or XLSX file. **Download template** saves a sample file with every column XTM understands.
+2. Click **Choose File** and pick a CSV or XLSX file. A CSV can be separated by commas or semicolons. **Download template** saves a sample file with every column XTM understands.
 
 3. Check the mapping. XTM matches columns whose header is the field name, such as `Summary`, `Priority` or `Folder`. Pick a column for any field it did not match, or leave it as **(not mapped)**. Summary is required.
 
@@ -208,6 +208,22 @@ The import can change tests you already have, as well as create new ones.
 5. Click **Import**. The updates become pending edits, steps included, and wait for Commit like any other change.
 
 A workbook from **Export to Excel** in [Containers](09-containers.md) has the same layout and imports the same way.
+
+### Import tests from allure-code
+
+The Allure Test Insights extension for VS Code (allure-code) exports the pytest tests of a project as a CSV for Xray. Import that file here to review and adjust the tests before they go to Jira.
+
+1. Sync the profile, so XTM can compare the file with the tests Jira already has. The import also works in a profile that was never synced, but then every test without a key is new.
+2. Choose **More → Import tests…** and pick the `…-xray.csv` file. Both the Cloud and the Server / Data Center file work, and XTM maps the columns itself.
+3. Choose what happens **If a test is already here**. XTM finds the test by its pytest name in the description, else by its summary.
+   - **Skip the row** leaves your test as it is. This is the default for these files.
+   - **Update that test** replaces its fields and steps with those in the file, also when you changed them in XTM. Requirement links are only added.
+   - **Create another one** always creates a test.
+4. Click **Validate** and read the list. A row that matches several tests is left out. Put the key of the right test in the `Issue key` column to update it.
+5. Click **Import**. New tests get a `NEW-` key until you commit them. Edit or discard them like any other pending test.
+6. Commit from the Pending list. Jira gives the tests their keys, and XTM sends the steps, folders and requirement links.
+
+XTM shows a requirement in the detail panel once that requirement is synced. The link is sent on commit either way.
 
 ## Troubleshooting
 

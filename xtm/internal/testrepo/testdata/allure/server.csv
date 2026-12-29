@@ -1,0 +1,48 @@
+﻿Issue Id;Issue key;Summary;Priority;Action;Data;Result;Description;Labels;Labels;Test Repo;Requirement
+1;;Customer orders a book that is in stock;High;Order 2 x book;;;"A customer can order an item as long as there is enough stock.
+
+Preconditions:
+- The shop has 3 books in stock
+- The customer is signed in
+
+Automated test: tests/test_std_example.py::test_order_in_stock";smoke;orders;Ordering;SHOP-10
+1;;;;Check the order;;;;;;;
+1;;;;Check the stock;;"The order is accepted
+The stock is reduced by the ordered quantity
+The order is in the order list";;;;;
+2;;Order quantity is checked against the stock;Medium;Order {quantity} x book;"quantity = 1, status = ACCEPTED
+quantity = 3, status = ACCEPTED
+quantity = 4, status = REJECTED";The order has the status of its input row;"An order is accepted up to the stock, and rejected above it.
+
+Preconditions (derived from the test code):
+- shop: A shop with 3 books in stock and no orders.
+
+Automated test: tests/test_std_example.py::test_order_quantity";;;Ordering;SHOP-11
+3;;Order with an invalid quantity is refused;Low;Order 0 books;;"pytest.raises(ValueError)
+shop.orders == []";"A quantity below 1 is an input error.
+
+Preconditions (derived from the test code):
+- shop: A shop with 3 books in stock and no orders.
+
+The expected results are derived from the test code.
+
+Automated test: tests/test_std_example.py::test_order_invalid_quantity";;;Ordering;SHOP-11
+4;;Customer uses up the stock in two orders;Medium;Order a part of the stock;item = book, quantity = 2;The order is accepted;"Every order reduces the stock, until an order is rejected.
+
+Preconditions:
+- The shop has 3 books in stock
+
+Automated test: tests/test_std_example.py::test_order_step_by_step";;;Ordering;SHOP-10
+4;;;;Look up the stock;item = book;1 book is left;;;;;
+4;;;;Order more than is left;item = book, quantity = 2;"The order is rejected
+Only the first order is in the order list";;;;;
+5;;Order confirmation is printed;Lowest;Place an order;;;"The shop prints a confirmation for the customer.
+
+Preconditions:
+- A printer is connected
+
+Constraints:
+- Skipped: needs a printer, run it in the lab
+
+Automated test: tests/test_std_example.py::test_print_confirmation";;;Order confirmation;
+5;;;;"Press ""Print confirmation""";;The printout shows the ordered item and its quantity;;;;;

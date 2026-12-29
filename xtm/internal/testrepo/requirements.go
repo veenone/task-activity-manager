@@ -90,16 +90,23 @@ const (
 // set is a no-op. The before snapshot keeps each prior link's id so a removed
 // link can be deleted in Jira and restored on discard.
 func (r *Repository) SetTestRequirements(profileID, testKey string, reqKeys []string) error {
-	newSet := uniqueSorted(reqKeys)
-
 	tx, err := r.db.Begin()
 	if err != nil {
 		return fmt.Errorf("begin transaction: %w", err)
 	}
 	defer func() { _ = tx.Rollback() }()
+	if err := setTestRequirementsTx(tx, profileID, testKey, reqKeys); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+// setTestRequirementsTx is SetTestRequirements inside the caller's transaction.
+func setTestRequirementsTx(tx *sql.Tx, profileID, testKey string, reqKeys []string) error {
+	newSet := uniqueSorted(reqKeys)
 
 	var baseVersion string
-	err = tx.QueryRow(
+	err := tx.QueryRow(
 		`SELECT updated_at FROM test_case WHERE profile_id = ? AND jira_key = ?`,
 		profileID, testKey,
 	).Scan(&baseVersion)
@@ -162,13 +169,10 @@ func (r *Repository) SetTestRequirements(profileID, testKey string, reqKeys []st
 	); err != nil {
 		return err
 	}
-	if err := writeAudit(
+	return writeAudit(
 		tx, profileID, entityRequirementSet, testKey,
 		"set-requirements-local", "requirements", string(beforeJSON), string(afterJSON), "",
-	); err != nil {
-		return err
-	}
-	return tx.Commit()
+	)
 }
 
 // testRequirementKeys returns the requirement keys a single Test covers.
