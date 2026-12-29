@@ -1,6 +1,7 @@
 package importfile_test
 
 import (
+	"reflect"
 	"strings"
 	"testing"
 
@@ -55,5 +56,21 @@ func TestParsePreview(t *testing.T) {
 	headerOnly, err := importfile.ParsePreview([][]string{{"A", "B"}})
 	if err != nil || len(headerOnly.Sample) != 0 {
 		t.Errorf("header only: %+v %v", headerOnly, err)
+	}
+}
+
+func TestReadCSVFindsTheSeparator(t *testing.T) {
+	for name, c := range map[string]struct {
+		in   string
+		want [][]string
+	}{
+		"semicolons":                      {"A;B\n1,5;2\n", [][]string{{"A", "B"}, {"1,5", "2"}}},
+		"commas, semicolon in the header": {"\"A;x;y\",B\n1;5,2\n", [][]string{{"A;x;y", "B"}, {"1;5", "2"}}},
+		"one column":                      {"A\n1;5\n", [][]string{{"A"}, {"1;5"}}},
+	} {
+		got, err := importfile.ReadCSV(c.in)
+		if err != nil || !reflect.DeepEqual(got, c.want) {
+			t.Errorf("%s: got %q (err %v), want %q", name, got, err, c.want)
+		}
 	}
 }

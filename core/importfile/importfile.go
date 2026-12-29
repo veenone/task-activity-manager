@@ -55,9 +55,37 @@ func StripUTF8BOM(data []byte) []byte {
 	return bytes.TrimPrefix(data, utf8BOM)
 }
 
-// ReadCSV parses CSV content leniently (variable field counts allowed).
+// separatorOf returns ';' when the header line has more semicolons than commas
+// outside quotes, as in files from Excel in many locales and from allure-code.
+func separatorOf(content string) rune {
+	commas, semicolons, quoted := 0, 0, false
+	for _, c := range content {
+		switch {
+		case c == '"':
+			quoted = !quoted
+		case quoted:
+		case c == ',':
+			commas++
+		case c == ';':
+			semicolons++
+		case c == '\n':
+			if semicolons > commas {
+				return ';'
+			}
+			return ','
+		}
+	}
+	if semicolons > commas {
+		return ';'
+	}
+	return ','
+}
+
+// ReadCSV parses CSV content leniently (variable field counts allowed). The
+// separator is a comma or a semicolon, whichever the header line uses.
 func ReadCSV(content string) ([][]string, error) {
 	reader := csv.NewReader(strings.NewReader(content))
+	reader.Comma = separatorOf(content)
 	reader.FieldsPerRecord = -1
 	reader.TrimLeadingSpace = true
 	records, err := reader.ReadAll()
