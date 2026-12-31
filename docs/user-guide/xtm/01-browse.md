@@ -242,8 +242,13 @@ XTM remembers which pytest test each imported test is, and keeps a snapshot of t
 Once the tests are in Jira, write them to a file that carries their Jira keys.
 
 1. Commit first. A test that is still pending is exported with an empty `Issue key`.
+
+   ![The tests with their Jira keys after the commit](images/browse-23-allure-committed.png)
+
 2. In the test list, check the tests you want, or check none to export every test the filter shows. Tests that did not come from allure-code are left out.
 3. Click **Export for allure-code** and choose where to save the CSV. The message says how many tests are in it, how many changed in XTM since the import, and how many are still pending.
+
+   ![Five tests exported, one of them changed in XTM since the import](images/browse-24-allure-export.png)
 
 The file has the layout of the last import, Cloud or Server / Data Center, with the tests as they are in XTM now. Two columns are added at the end:
 
