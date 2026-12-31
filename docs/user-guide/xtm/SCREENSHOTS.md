@@ -50,6 +50,11 @@ and `getting-started-14-profiles.png` were taken again for **Start from**,
 **Copy** and the wider profile list. Figures from before 1.12.0 that were not
 retaken still show the older tab band and status colours.
 
+**New for the allure-code import.** `browse-20-allure-import.png` (Validate on a
+`-xray.csv` file in an empty profile), `browse-21-allure-pending.png` (after
+**Import**, one test open) and `browse-22-allure-again.png` (Validate on the same
+file again).
+
 ## How to capture
 
 1. **Run the app on a demo profile** so every screen has rich data and no Jira is
