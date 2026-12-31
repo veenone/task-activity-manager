@@ -110,7 +110,7 @@ func (r *Repository) planImportUpdates(profileID string, rows []importRow, steps
 func planFieldChanges(cur TestCase, p testCreatePayload) []fieldChange {
 	out := []fieldChange{}
 	add := func(field, label, value, now string) {
-		if value != "" && value != now {
+		if value != "" && value != sheetText(now) {
 			out = append(out, fieldChange{field: field, label: label, value: value})
 		}
 	}
@@ -170,13 +170,13 @@ func planOf(u importUpdate) ImportRowPlan {
 // mapped to their new values.
 func stepEdits(cur Step, want importStep) map[string]string {
 	out := map[string]string{}
-	if cur.Action != want.Action {
+	if sheetText(cur.Action) != want.Action {
 		out["action"] = want.Action
 	}
-	if cur.Data != want.Data {
+	if sheetText(cur.Data) != want.Data {
 		out["data"] = want.Data
 	}
-	if cur.Expected != want.Expected {
+	if sheetText(cur.Expected) != want.Expected {
 		out["expected"] = want.Expected
 	}
 	return out

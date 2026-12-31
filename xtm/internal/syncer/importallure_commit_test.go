@@ -85,4 +85,13 @@ func TestCommitImportedAllureFile(t *testing.T) {
 			t.Errorf("link body %s", l)
 		}
 	}
+
+	// The export for allure-code (#787) finds every test under its new key.
+	data, exp, err := repo.BuildAllureExport("p1", testrepo.Query{}, nil, repo.ListTestSteps)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if exp.Tests != 5 || exp.Pending != 0 || exp.Changed != 0 || strings.Contains(string(data), "NEW-") {
+		t.Errorf("export after commit = %+v, want 5 tests with keys and no changes", exp)
+	}
 }

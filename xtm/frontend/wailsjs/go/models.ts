@@ -2299,6 +2299,26 @@ export namespace testrepo {
 	        this.alreadyMembers = source["alreadyMembers"];
 	    }
 	}
+	export class AllureExport {
+	    path: string;
+	    tests: number;
+	    pending: number;
+	    changed: number;
+	    left: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new AllureExport(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.path = source["path"];
+	        this.tests = source["tests"];
+	        this.pending = source["pending"];
+	        this.changed = source["changed"];
+	        this.left = source["left"];
+	    }
+	}
 	export class AuditEntry {
 	    id: number;
 	    occurredAt: string;

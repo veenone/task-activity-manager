@@ -3,7 +3,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { TestTable } from "./TestTable";
 import { clearViewState } from "@agile-suite/core";
-import { CreateSavedView, ExportImportTemplateFromTests, ExportTests, ListMatchingKeys } from "../api";
+import { CreateSavedView, ExportAllureTests, ExportImportTemplateFromTests, ExportTests, ListMatchingKeys } from "../api";
 
 // What the mocked queries and selection return; each test sets its own.
 const h = vi.hoisted(() => ({
@@ -15,12 +15,14 @@ const h = vi.hoisted(() => ({
   error: null as Error | null,
   refetch: vi.fn(),
   testTypes: false,
+  notice: vi.fn(async (_: { title: string; message?: string }) => {}),
 }));
 
 vi.mock("../api", () => ({
   ListMatchingKeys: vi.fn(async () => ["QA-1", "QA-2", "QA-3"]),
   ListStatuses: vi.fn(async () => []),
   ExportTests: vi.fn(async () => ""),
+  ExportAllureTests: vi.fn(async () => ({ path: "/tmp/a.csv", tests: 2, pending: 1, changed: 1, left: 0 })),
   ExportImportTemplateFromTests: vi.fn(async () => ""),
   CreateSavedView: vi.fn(async () => ({ id: "v1", name: "Mine", query: "" })),
   ListSavedViews: vi.fn(async () => []),
@@ -74,7 +76,7 @@ vi.mock("./usePrompt", () => ({
   usePrompt: () => ({ prompt: vi.fn(async () => h.promptAnswer) }),
 }));
 vi.mock("./useNotice", () => ({
-  useNotice: () => ({ notice: vi.fn(async () => {}) }),
+  useNotice: () => ({ notice: h.notice }),
 }));
 
 // The Columns panel was a bare popover: no dialog role, no name, and no way
@@ -212,6 +214,20 @@ describe("TestTable grid", () => {
     renderTable();
     await user.click(screen.getByRole("button", { name: "Import template" }));
     expect(ExportImportTemplateFromTests).toHaveBeenCalledWith("p1", expect.anything(), ["QA-2"]);
+  });
+
+  it("exports the checked tests for allure-code and says what is pending", async () => {
+    const user = userEvent.setup();
+    h.page = { tests: tests(2), total: 2 };
+    h.selectedSet.add("QA-2");
+    renderTable();
+    await user.click(screen.getByRole("button", { name: "Export for allure-code" }));
+    expect(ExportAllureTests).toHaveBeenCalledWith("p1", expect.objectContaining({ limit: 0, folderId: "F1" }), ["QA-2"]);
+    await waitFor(() =>
+      expect(h.notice).toHaveBeenCalledWith(
+        expect.objectContaining({ message: expect.stringMatching(/a\.csv.*without a Jira key until you commit them: 1/s) }),
+      ),
+    );
   });
 
   it("hides a column from the Columns dialog", async () => {

@@ -1,4 +1,4 @@
-import { ListMatchingKeys, ExportTests, ExportImportTemplateFromTests, CreateSavedView, DeleteSavedView, errMsg } from "../../api";
+import { ListMatchingKeys, ExportTests, ExportAllureTests, ExportImportTemplateFromTests, CreateSavedView, DeleteSavedView, errMsg } from "../../api";
 import type { TestQuery } from "../../api";
 import type { SortCol } from "./columns";
 import type { TestTableProps, TestTableState } from "./useTestTableState";
@@ -102,6 +102,21 @@ export function useTestTableActions(s: TestTableState, p: TestTableProps) {
     }
   }
 
+  // exportForAllure writes the tests that came from allure-code back in its
+  // layout, with their Jira keys, and says what is in the file (#787).
+  async function exportForAllure() {
+    try {
+      const r = await ExportAllureTests(profileId, filterQuery(), [...selectedSet]);
+      if (!r.path) return;
+      const parts = [`Tests: ${r.tests}`, `changed in XTM since the import: ${r.changed}`];
+      if (r.pending) parts.push(`without a Jira key until you commit them: ${r.pending}`);
+      if (r.left) parts.push(`checked but left out, not from allure-code: ${r.left}`);
+      await notice({ title: "Exported for allure-code", message: `${r.path}\n\n${parts.join("; ")}.` });
+    } catch (e) {
+      await notice({ title: "Export for allure-code failed", message: errMsg(e), tone: "error" });
+    }
+  }
+
   async function selectAllMatching() {
     if (selectingAll) return;
     setSelectingAll(true);
@@ -116,7 +131,7 @@ export function useTestTableActions(s: TestTableState, p: TestTableProps) {
     }
   }
 
-  return { saveView, applyView, deleteActiveView, exportTests, exportImportTemplate, selectAllMatching };
+  return { saveView, applyView, deleteActiveView, exportTests, exportForAllure, exportImportTemplate, selectAllMatching };
 }
 
 export type TestTableActions = ReturnType<typeof useTestTableActions>;

@@ -3439,6 +3439,12 @@ func (r *Repository) DiscardPendingChange(profileID string, changeID int64) erro
 		); err != nil {
 			return fmt.Errorf("remove imported test steps: %w", err)
 		}
+		if _, err := tx.Exec(
+			`DELETE FROM allure_import WHERE profile_id = ? AND test_key = ?`,
+			profileID, entityKey,
+		); err != nil {
+			return fmt.Errorf("remove import record: %w", err)
+		}
 	case entityRequirementCreate:
 		// entity_key is the temporary requirement key; discarding removes the
 		// not-yet-created requirement.

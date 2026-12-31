@@ -35,10 +35,8 @@ func normalizeAllureSheet(records [][]string) [][]string {
 		return records
 	}
 	header := records[0]
-	for _, name := range allureColumns {
-		if headerColumn(header, name) < 0 {
-			return records
-		}
+	if allureLayout(header) == "" {
+		return records
 	}
 	names := []string{}
 	target := make([]int, len(header))
@@ -97,8 +95,9 @@ func nodeIDOf(description string) string {
 func summaryID(s string) string { return strings.ToLower(strings.TrimSpace(s)) }
 
 // matchExisting looks up the Test each row without a key was imported into, or
-// that has the same summary, uncommitted Tests included. The pytest node ID in
-// the description decides first, because a summary can be edited in XTM.
+// that has the same summary, uncommitted Tests included. The pytest node ID
+// decides first, because a summary can be edited in XTM: the one recorded at
+// import, else the one in the description.
 // Depending on existing, a matched row gets that Test's key or is returned in
 // skips. A row matching several Tests is an error: only the user can tell
 // which one it is.
@@ -113,21 +112,27 @@ func (r *Repository) matchExisting(profileID string, rows []importRow, existing 
 
 	inFile := map[string]bool{}
 	for _, row := range rows {
-		inFile[nodeIDOf(row.Description)] = true
+		inFile[row.NodeID] = true
 	}
 	delete(inFile, "")
 
-	byNodeID, bySummary := map[string][]string{}, map[string][]string{}
+	byRecord, byNodeID, bySummary := map[string][]string{}, map[string][]string{}, map[string][]string{}
 	found, err := r.db.Query(
-		`SELECT jira_key, summary, description FROM test_case WHERE profile_id = ? ORDER BY jira_key`, profileID)
+		`SELECT t.jira_key, t.summary, t.description, COALESCE(a.node_id, '')
+		 FROM test_case t LEFT JOIN allure_import a ON a.profile_id = t.profile_id AND a.test_key = t.jira_key
+		 WHERE t.profile_id = ? ORDER BY t.jira_key`, profileID)
 	if err != nil {
 		return nil, nil, nil, fmt.Errorf("read tests to match: %w", err)
 	}
 	defer found.Close()
 	for found.Next() {
-		var key, summary, description string
-		if err := found.Scan(&key, &summary, &description); err != nil {
+		var key, summary, description, recorded string
+		if err := found.Scan(&key, &summary, &description, &recorded); err != nil {
 			return nil, nil, nil, err
+		}
+		if inFile[recorded] {
+			byRecord[recorded] = append(byRecord[recorded], key)
+			continue
 		}
 		id := nodeIDOf(description)
 		if inFile[id] {
@@ -146,7 +151,10 @@ func (r *Repository) matchExisting(profileID string, rows []importRow, existing 
 			kept = append(kept, row)
 			continue
 		}
-		keys := byNodeID[nodeIDOf(row.Description)]
+		keys := byRecord[row.NodeID]
+		if len(keys) == 0 {
+			keys = byNodeID[row.NodeID]
+		}
 		if len(keys) == 0 {
 			keys = bySummary[summaryID(row.Summary)]
 		}

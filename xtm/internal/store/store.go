@@ -18,7 +18,7 @@ import (
 )
 
 // schemaVersion is bumped whenever the schema changes.
-const schemaVersion = 62
+const schemaVersion = 63
 
 // SchemaVersion returns the schema version this build writes — surfaced in the
 // diagnostics view (FR-12.4).
@@ -1599,6 +1599,12 @@ func applyMigrations(db *sql.DB) error {
 	if current < 62 {
 		if _, err := db.Exec(execChildSchema); err != nil {
 			return fmt.Errorf("v62 create exec_child: %w", err)
+		}
+	}
+	// v63: the Tests that came from an allure-code file (#787).
+	if current < 63 {
+		if _, err := db.Exec(allureImportSchema); err != nil {
+			return fmt.Errorf("v63 create allure_import: %w", err)
 		}
 	}
 	return nil

@@ -67,6 +67,30 @@ func (a *App) ExportImportTemplateFromTests(profileID string, q testrepo.Query, 
 	return path, nil
 }
 
+// ExportAllureTests writes the grid's tests that came from allure-code (of the
+// checked keys, or of every test matching q when none are checked) to a
+// user-chosen CSV file in allure-code's layout, with their Jira keys (#787).
+// The result's Path is "" when the user cancels.
+func (a *App) ExportAllureTests(profileID string, q testrepo.Query, keys []string) (testrepo.AllureExport, error) {
+	if err := a.requireStore(); err != nil {
+		return testrepo.AllureExport{}, err
+	}
+	data, res, err := a.repo.BuildAllureExport(profileID, q, keys, a.cachedOrFetchedSteps)
+	if err != nil {
+		return testrepo.AllureExport{}, err
+	}
+	path, err := a.askSavePath("Export for allure-code", exportFilename("allure-code-xray.csv"),
+		runtime.FileFilter{DisplayName: "CSV", Pattern: "*.csv"})
+	if err != nil || path == "" {
+		return testrepo.AllureExport{}, err
+	}
+	if err := os.WriteFile(path, data, 0o644); err != nil {
+		return testrepo.AllureExport{}, fmt.Errorf("write export: %w", err)
+	}
+	res.Path = path
+	return res, nil
+}
+
 // ExecutionExport is what exporting a Test Execution reports: the saved path,
 // "" when the user cancelled, and the tests whose results could not be read.
 type ExecutionExport struct {
