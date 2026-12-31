@@ -76,6 +76,39 @@ describe("ImportTestsModal", () => {
     });
   });
 
+  it("maps an allure-code file and skips tests that are already here", async () => {
+    api.PreviewImport.mockResolvedValue({
+      headers: ["Issue Id", "Issue key", "Summary", "Action", "Data", "Result", "Labels", "Test Repo", "Requirement"],
+      rowCount: 2,
+      sample: [],
+    });
+    api.ImportTests.mockResolvedValue({
+      ...imported,
+      created: 1,
+      skipped: 1,
+      rows: [
+        { row: 2, key: "NEW-1", summary: "Login", action: "skip", fields: [], stepsAdded: 0, stepsChanged: 0, stepsRemoved: 0 },
+        { row: 3, key: "", summary: "Logout", action: "create", fields: [], stepsAdded: 0, stepsChanged: 0, stepsRemoved: 0 },
+      ],
+    });
+    const { container } = render(<ImportTestsModal onComplete={vi.fn()} onCancel={vi.fn()} />);
+    await userEvent.upload(container.querySelector<HTMLInputElement>('input[type="file"]')!, new File(["x"], "std-xray.csv"));
+    await screen.findByText(/std-xray\.csv/);
+
+    await userEvent.click(screen.getByRole("button", { name: "Validate" }));
+
+    expect(api.ImportTests.mock.calls[0][3]).toMatchObject({
+      key: "Issue key", expected: "Result", folder: "Test Repo", requirements: "Requirement", existing: "skip",
+    });
+    expect(await screen.findByText("1 to create, 1 already here.")).toBeInTheDocument();
+    expect(screen.getByText("row 2: skip, NEW-1 is already here")).toBeInTheDocument();
+
+    await userEvent.selectOptions(screen.getByLabelText("If a test is already here"), "update");
+    expect(screen.queryByText("1 to create, 1 already here.")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Validate" }));
+    expect(api.ImportTests.mock.calls[1][3]).toMatchObject({ existing: "update" });
+  });
+
   it("lists which rows create and which update, with their step changes", async () => {
     api.ImportTests.mockResolvedValue({
       ...imported,

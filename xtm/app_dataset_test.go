@@ -354,4 +354,8 @@ func TestGetTestDatasetNeverCallsJiraForALocalTest(t *testing.T) {
 	if len(ds.Parameters) != 0 {
 		t.Fatalf("a local test has no dataset, got %+v", ds)
 	}
+	// The step editor reads both as arrays: null blanked the whole window.
+	if ds.Parameters == nil || ds.Rows == nil {
+		t.Fatalf("an absent dataset must encode as empty arrays, got %#v", ds)
+	}
 }

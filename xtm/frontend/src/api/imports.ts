@@ -43,6 +43,10 @@ export interface ImportMapping {
   cucumberScenario: string;
   cucumberType: string;
   genericDefinition: string;
+  requirements: string;
+  // existing says what a row without a key does when its test is already
+  // here: "" creates another, "skip" or "update" (#786).
+  existing: string;
 }
 
 export interface ImportError {
@@ -59,7 +63,7 @@ export interface UnknownComponent {
 }
 
 // ImportRowPlan mirrors testrepo.ImportRowPlan: what one imported test does.
-// action is "create", "update" or "unchanged"; fields are the labels of the
+// action is "create", "update", "unchanged" or "skip"; fields are the labels of the
 // fields an update changes.
 export interface ImportRowPlan {
   row: number;
