@@ -49,7 +49,7 @@ func (r *Repository) GetTestDataset(profileID, testKey, contextKey string) (Data
 		profileID, testKey, contextKey,
 	).Scan(&paramsJSON, &rowsJSON)
 	if errors.Is(err, sql.ErrNoRows) {
-		return Dataset{}, false, nil
+		return Dataset{Parameters: []DatasetParameter{}, Rows: [][]string{}}, false, nil
 	}
 	if err != nil {
 		return Dataset{}, false, fmt.Errorf("read dataset for %s: %w", testKey, err)

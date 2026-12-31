@@ -20,6 +20,11 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 - **Import tests** can map a requirements column, and reads CSV files separated
   by semicolons.
 
+### Fixed
+
+- Opening a test that is not in Jira yet no longer blanks the window when the
+  test has steps.
+
 ## [1.13.0] - 2026-12-16
 
 A release about reviewing tests and about seeing how they connect. Review

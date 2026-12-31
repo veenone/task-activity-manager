@@ -220,8 +220,18 @@ The Allure Test Insights extension for VS Code (allure-code) exports the pytest 
    - **Update that test** replaces its fields and steps with those in the file, also when you changed them in XTM. Requirement links are only added.
    - **Create another one** always creates a test.
 4. Click **Validate** and read the list. A row that matches several tests is left out. Put the key of the right test in the `Issue key` column to update it.
+
+   ![An allure-code file with its columns mapped and five tests to create](images/browse-20-allure-import.png)
+
 5. Click **Import**. New tests get a `NEW-` key until you commit them. Edit or discard them like any other pending test.
+
+   ![The imported tests with their folders, and the detail panel of NEW-1](images/browse-21-allure-pending.png)
+
 6. Commit from the Pending list. Jira gives the tests their keys, and XTM sends the steps, folders and requirement links.
+
+Import the file again and the tests that are already here are skipped, also before they have a Jira key.
+
+![The same file validated a second time: five rows are already here](images/browse-22-allure-again.png)
 
 XTM shows a requirement in the detail panel once that requirement is synced. The link is sent on commit either way.
 
