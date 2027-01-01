@@ -96,7 +96,7 @@ func (e *Engine) commitDatasets(ctx context.Context, profileID string, rows []te
 			})
 			continue
 		}
-		result.Succeeded = append(result.Succeeded, c.EntityKey)
+		result.succeed(kindTest, c.EntityKey)
 	}
 }
 

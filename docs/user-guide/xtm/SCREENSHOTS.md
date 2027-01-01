@@ -52,8 +52,10 @@ retaken still show the older tab band and status colours.
 
 **New for the allure-code import.** `browse-20-allure-import.png` (Validate on a
 `-xray.csv` file in an empty profile), `browse-21-allure-pending.png` (after
-**Import**, one test open) and `browse-22-allure-again.png` (Validate on the same
-file again).
+**Import**, one test open), `browse-22-allure-again.png` (Validate on the same
+file again), `browse-23-allure-committed.png` (Commit finished) and
+`browse-24-allure-export.png` (**Export for allure-code** after one summary was
+edited). The last two need a Jira that hands out keys, which demo mode does not.
 
 ## How to capture
 

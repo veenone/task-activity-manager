@@ -110,7 +110,7 @@ func (e *Engine) commitExecChildren(ctx context.Context, profileID string, rows 
 			result.Failed = append(result.Failed, FailedCommit{TestKey: row.EntityKey, Error: "Jira accepted the child executions but local cleanup failed: " + err.Error()})
 			continue
 		}
-		result.Succeeded = append(result.Succeeded, row.EntityKey)
+		result.succeed(kindContainer, row.EntityKey)
 	}
 }
 

@@ -205,6 +205,8 @@ export function ExcludeFromDuplicates(arg1:string,arg2:string):Promise<void>;
 
 export function ExcludePreconditionFromDuplicates(arg1:string,arg2:string):Promise<void>;
 
+export function ExportAllureTests(arg1:string,arg2:testrepo.Query,arg3:Array<string>):Promise<testrepo.AllureExport>;
+
 export function ExportBugsWithRunHistory(arg1:string,arg2:Array<string>):Promise<string>;
 
 export function ExportContainerTests(arg1:string,arg2:string):Promise<string>;

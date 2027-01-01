@@ -378,6 +378,10 @@ export function ExcludePreconditionFromDuplicates(arg1, arg2) {
   return window['go']['main']['App']['ExcludePreconditionFromDuplicates'](arg1, arg2);
 }
 
+export function ExportAllureTests(arg1, arg2, arg3) {
+  return window['go']['main']['App']['ExportAllureTests'](arg1, arg2, arg3);
+}
+
 export function ExportBugsWithRunHistory(arg1, arg2) {
   return window['go']['main']['App']['ExportBugsWithRunHistory'](arg1, arg2);
 }

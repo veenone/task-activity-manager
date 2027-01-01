@@ -28,6 +28,7 @@ var profileScopedTables = []string{
 	"test_custom_field",
 	"sync_log",
 	"test_review",
+	"allure_import",
 
 	// Review sessions and the tests scoped into them (#697).
 	"review_session",

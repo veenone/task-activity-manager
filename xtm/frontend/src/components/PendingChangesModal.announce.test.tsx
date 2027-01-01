@@ -20,9 +20,17 @@ function show(lastResult: CommitResult) {
 
 describe("commit results reach a screen reader (#537)", () => {
   it("announces what landed as status and what failed as an alert", () => {
-    show({ succeeded: ["QA-1"], conflicted: [], failed: [{ testKey: "QA-2", error: "Jira said no" }] } as CommitResult);
+    show({ succeeded: ["QA-1"], counts: [{ kind: "test", count: 1 }], conflicted: [], failed: [{ testKey: "QA-2", error: "Jira said no" }] } as CommitResult);
     expect(screen.getByRole("status")).toHaveTextContent("Committed 1 test to Jira.");
     expect(screen.getByRole("alert")).toHaveTextContent("QA-2: Jira said no");
+  });
+
+  it("says what was committed when it is more than tests", () => {
+    show({
+      succeeded: ["QA-1", "QA-2", "/New"], conflicted: [], failed: [],
+      counts: [{ kind: "test", count: 2 }, { kind: "new folder", count: 1 }],
+    });
+    expect(screen.getByRole("status")).toHaveTextContent("Committed 3 items (2 tests, 1 new folder) to Jira.");
   });
 });
 

@@ -8,7 +8,7 @@ import type { TestTableActions } from "./useTestTableActions";
 // views, Sync, Export and the Columns dialog.
 export function FilterBar({ s, a, p }: { s: TestTableState; a: TestTableActions; p: TestTableProps }) {
   const { selectedKey, search, setSearch, status, setStatus, execType, setExecType, review, setReview, savedViews, activeView, statusOptions, columns, showColumns, setShowColumns, caps, page, toggleColumn, moveColumn } = s;
-  const { saveView, applyView, deleteActiveView, exportTests, exportImportTemplate } = a;
+  const { saveView, applyView, deleteActiveView, exportTests, exportForAllure, exportImportTemplate } = a;
   const { onSync, syncing } = p;
   return (
     <>
@@ -114,6 +114,14 @@ export function FilterBar({ s, a, p }: { s: TestTableState; a: TestTableActions;
           disabled={page.total === 0}
         >
           Import template
+        </button>
+        <button
+          className="btn"
+          onClick={exportForAllure}
+          title="Write the tests that came from allure-code, checked or filtered, back to a CSV with their Jira keys"
+          disabled={page.total === 0}
+        >
+          Export for allure-code
         </button>
         {!selectedKey && (
         <div className="columns-menu">

@@ -11,7 +11,9 @@ type importRow struct {
 	Row int
 	Key string
 	// Matched is set when Key was found by matchExisting, not read from the file.
-	Matched      bool
+	Matched bool
+	// NodeID is the pytest test an allure-code row describes.
+	NodeID       string
 	Requirements []string
 	testCreatePayload
 }
@@ -60,6 +62,7 @@ func groupImportSheet(records [][]string, mapping ImportMapping) (rows []importR
 	cucumberTypeIdx := col(mapping.CucumberType)
 	genericDefinitionIdx := col(mapping.GenericDefinition)
 	requirementsIdx := col(mapping.Requirements)
+	nodeIDIdx := col(allureColNodeID)
 
 	get := func(row []string, idx int) string {
 		if idx < 0 || idx >= len(row) {
@@ -96,6 +99,9 @@ func groupImportSheet(records [][]string, mapping ImportMapping) (rows []importR
 				GenericDefinition: get(records[i], genericDefinitionIdx),
 			}})
 			curIdx = len(rows) - 1
+			if rows[curIdx].NodeID = get(records[i], nodeIDIdx); rows[curIdx].NodeID == "" {
+				rows[curIdx].NodeID = nodeIDOf(rows[curIdx].Description)
+			}
 			if hasStep {
 				rows[curIdx].Steps = append(rows[curIdx].Steps, step)
 			}

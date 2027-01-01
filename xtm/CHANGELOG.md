@@ -14,8 +14,17 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
   extension for VS Code (#786). **Import tests** maps its columns, labels,
   folders and requirement links. A new **If a test is already here** choice
   skips or updates a test that is already in XTM, also before it has a Jira key.
+- **Export for allure-code** writes the tests that came from allure-code back to
+  a CSV in the same layout, with their Jira keys (#787). XTM keeps a snapshot of
+  each test at import, and the file lists what changed in XTM since then.
 - **Import tests** can map a requirements column, and reads CSV files separated
   by semicolons.
+
+### Changed
+
+- The message after a commit says what was committed, for example
+  "Committed 7 items (5 tests, 2 new folders) to Jira". It counted everything as
+  tests before.
 
 ### Fixed
 

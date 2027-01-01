@@ -80,7 +80,7 @@ func (e *Engine) commitRunSteps(ctx context.Context, profileID string, rows []te
 			result.Failed = append(result.Failed, FailedCommit{TestKey: testKey, Error: "the backend accepted the step result but local cleanup failed: " + err.Error()})
 			continue
 		}
-		result.Succeeded = append(result.Succeeded, testKey)
+		result.succeed(kindTest, testKey)
 	}
 }
 

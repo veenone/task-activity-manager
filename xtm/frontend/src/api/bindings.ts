@@ -127,6 +127,7 @@ export {
   CreateTest,
   CloneTest,
   ExportTests,
+  ExportAllureTests,
   ExportImportTemplate,
   ExportImportTemplateFromTests,
   ExportSummaryTemplate,

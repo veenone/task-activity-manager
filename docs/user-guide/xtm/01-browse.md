@@ -235,6 +235,28 @@ Import the file again and the tests that are already here are skipped, also befo
 
 XTM shows a requirement in the detail panel once that requirement is synced. The link is sent on commit either way.
 
+XTM remembers which pytest test each imported test is, and keeps a snapshot of the test as the file described it. Both stay when you edit the test, commit it or sync.
+
+### Export tests back for allure-code
+
+Once the tests are in Jira, write them to a file that carries their Jira keys.
+
+1. Commit first. A test that is still pending is exported with an empty `Issue key`.
+
+   ![The tests with their Jira keys after the commit](images/browse-23-allure-committed.png)
+
+2. In the test list, check the tests you want, or check none to export every test the filter shows. Tests that did not come from allure-code are left out.
+3. Click **Export for allure-code** and choose where to save the CSV. The message says how many tests are in it, how many changed in XTM since the import, and how many are still pending.
+
+   ![Five tests exported, one of them changed in XTM since the import](images/browse-24-allure-export.png)
+
+The file has the layout of the last import, Cloud or Server / Data Center, with the tests as they are in XTM now. Two columns are added at the end:
+
+- `Automated test` is the pytest name of the test, also when its description no longer has it.
+- `Changed in XTM` lists what differs from the snapshot, for example `Summary, Steps`. It is empty when the test is still as it was imported. So a difference between the file and the script that is not listed there was made in the script.
+
+A new file from allure-code replaces the snapshot of a test when you choose **Update that test**. It stays as it was when you skip the row, or when you import a file that XTM exported.
+
 ## Troubleshooting
 
 - **A test you expect is missing.** Check the folder selection, the search box and the status and exec type filters. Then sync, because the test may be newer than your cache.

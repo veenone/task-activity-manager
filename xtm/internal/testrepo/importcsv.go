@@ -233,6 +233,7 @@ func (r *Repository) ImportTests(profileID, projectKey string, records [][]strin
 		return result, nil
 	}
 
+	layout := allureLayout(records[0])
 	tests := payloadsOf(createRows)
 	tx, err := r.db.Begin()
 	if err != nil {
@@ -257,6 +258,11 @@ func (r *Repository) ImportTests(profileID, projectKey string, records [][]strin
 		if err := setTestRequirementsTx(tx, profileID, tempKey, createRows[i].Requirements); err != nil {
 			return result, err
 		}
+		if layout != "" {
+			if err := putAllureRecord(tx, profileID, tempKey, createRows[i].NodeID, layout, snapshotOfRow(createRows[i]), false); err != nil {
+				return result, err
+			}
+		}
 	}
 	if err := tx.Commit(); err != nil {
 		return result, fmt.Errorf("commit import: %w", err)
@@ -269,7 +275,19 @@ func (r *Repository) ImportTests(profileID, projectKey string, records [][]strin
 			return result, err
 		}
 	}
-	return result, nil
+	if layout == "" {
+		return result, nil
+	}
+	updated := make([]importRow, 0, len(updates))
+	for _, u := range updates {
+		updated = append(updated, u.importRow)
+	}
+	// A file XTM wrote is not a newer version of the scripts.
+	fromXTM := headerColumn(records[0], allureColChanged) >= 0
+	if err := r.recordExisting(profileID, layout, updated, fromXTM); err != nil {
+		return result, err
+	}
+	return result, r.recordExisting(profileID, layout, skips, true)
 }
 
 // ensureImportFolders creates the local Test Repository folder hierarchy
@@ -437,6 +455,7 @@ func (r *Repository) RenameTest(profileID, oldKey, newKey string) error {
 		{"test_requirement", "test_key"},
 		{"test_custom_field", "test_key"},
 		{"test_review", "test_key"},
+		{"allure_import", "test_key"},
 		{"test_bug", "test_key"},
 	} {
 		if _, err := tx.Exec(

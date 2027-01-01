@@ -46,6 +46,8 @@ export interface CommitResult {
   // created maps each newly-created Test's temporary "NEW-N" key to the real
   // Jira key it was assigned (FR-1). Optional so error-path literals can omit it.
   created?: CreatedTest[];
+  // counts splits succeeded by kind; kind is a singular noun ("new folder").
+  counts?: { kind: string; count: number }[];
 }
 
 // CreatedTest mirrors syncer.CreatedTest — a locally-created Test's temp key and

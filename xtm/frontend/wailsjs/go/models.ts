@@ -2128,6 +2128,20 @@ export namespace spellcheck {
 
 export namespace syncer {
 	
+	export class CommitCount {
+	    kind: string;
+	    count: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new CommitCount(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.kind = source["kind"];
+	        this.count = source["count"];
+	    }
+	}
 	export class SkippedCommit {
 	    entityKey: string;
 	    entityType: string;
@@ -2244,6 +2258,7 @@ export namespace syncer {
 	    failed: FailedCommit[];
 	    created: CreatedTest[];
 	    skipped: SkippedCommit[];
+	    counts: CommitCount[];
 	
 	    static createFrom(source: any = {}) {
 	        return new CommitResult(source);
@@ -2256,6 +2271,7 @@ export namespace syncer {
 	        this.failed = this.convertValues(source["failed"], FailedCommit);
 	        this.created = this.convertValues(source["created"], CreatedTest);
 	        this.skipped = this.convertValues(source["skipped"], SkippedCommit);
+	        this.counts = this.convertValues(source["counts"], CommitCount);
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -2297,6 +2313,26 @@ export namespace testrepo {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.added = source["added"];
 	        this.alreadyMembers = source["alreadyMembers"];
+	    }
+	}
+	export class AllureExport {
+	    path: string;
+	    tests: number;
+	    pending: number;
+	    changed: number;
+	    left: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new AllureExport(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.path = source["path"];
+	        this.tests = source["tests"];
+	        this.pending = source["pending"];
+	        this.changed = source["changed"];
+	        this.left = source["left"];
 	    }
 	}
 	export class AuditEntry {

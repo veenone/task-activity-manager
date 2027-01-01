@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -74,6 +75,9 @@ func TestCommitImportedAllureFile(t *testing.T) {
 	if created != 5 || len(res.Created) != 5 {
 		t.Fatalf("created %d issues, reported %d, want 5 (failed %+v)", created, len(res.Created), res.Failed)
 	}
+	if want := []syncer.CommitCount{{Kind: "test", Count: 5}, {Kind: "new folder", Count: 2}}; !slices.Equal(res.Counts, want) {
+		t.Errorf("counts = %v, want %v", res.Counts, want)
+	}
 	if steps != 10 {
 		t.Errorf("%d steps written, want 10", steps)
 	}
@@ -84,5 +88,14 @@ func TestCommitImportedAllureFile(t *testing.T) {
 		if !json.Valid([]byte(l)) || !strings.Contains(l, `"SHOP-10`) {
 			t.Errorf("link body %s", l)
 		}
+	}
+
+	// The export for allure-code (#787) finds every test under its new key.
+	data, exp, err := repo.BuildAllureExport("p1", testrepo.Query{}, nil, repo.ListTestSteps)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if exp.Tests != 5 || exp.Pending != 0 || exp.Changed != 0 || strings.Contains(string(data), "NEW-") {
+		t.Errorf("export after commit = %+v, want 5 tests with keys and no changes", exp)
 	}
 }
