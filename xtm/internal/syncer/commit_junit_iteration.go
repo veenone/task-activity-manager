@@ -56,7 +56,7 @@ func (e *Engine) commitDeferredJUnitIterations(ctx context.Context, profileID st
 			result.Failed = append(result.Failed, FailedCommit{TestKey: testKey, Error: "backend accepted the imported dataset result but local cleanup failed: " + err.Error()})
 			continue
 		}
-		result.Succeeded = append(result.Succeeded, testKey)
+		result.succeed(kindTest, testKey)
 	}
 }
 

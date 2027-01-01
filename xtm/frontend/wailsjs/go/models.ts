@@ -2128,6 +2128,20 @@ export namespace spellcheck {
 
 export namespace syncer {
 	
+	export class CommitCount {
+	    kind: string;
+	    count: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new CommitCount(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.kind = source["kind"];
+	        this.count = source["count"];
+	    }
+	}
 	export class SkippedCommit {
 	    entityKey: string;
 	    entityType: string;
@@ -2244,6 +2258,7 @@ export namespace syncer {
 	    failed: FailedCommit[];
 	    created: CreatedTest[];
 	    skipped: SkippedCommit[];
+	    counts: CommitCount[];
 	
 	    static createFrom(source: any = {}) {
 	        return new CommitResult(source);
@@ -2256,6 +2271,7 @@ export namespace syncer {
 	        this.failed = this.convertValues(source["failed"], FailedCommit);
 	        this.created = this.convertValues(source["created"], CreatedTest);
 	        this.skipped = this.convertValues(source["skipped"], SkippedCommit);
+	        this.counts = this.convertValues(source["counts"], CommitCount);
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {

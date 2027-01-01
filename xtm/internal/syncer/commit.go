@@ -13,7 +13,8 @@ import (
 )
 
 // CommitResult reports the outcome of pushing pending changes to Jira,
-// per-Test. Succeeded, Conflicted and Failed are disjoint sets of Test keys.
+// per-Test. Succeeded, Conflicted and Failed are disjoint sets of keys, mostly
+// of Tests. Counts says how many of Succeeded are of each kind.
 // Created maps each newly-created Test's temporary "NEW-N" key to the real Jira
 // key it was assigned, so the UI can re-point an open detail view (FR-1).
 type CommitResult struct {
@@ -22,6 +23,45 @@ type CommitResult struct {
 	Failed     []FailedCommit  `json:"failed"`
 	Created    []CreatedTest   `json:"created"`
 	Skipped    []SkippedCommit `json:"skipped"`
+	Counts     []CommitCount   `json:"counts"`
+
+	kinds map[string]string // kind of each key in Succeeded
+}
+
+// CommitCount is how many items of one kind a commit pushed. Kind is the
+// singular noun the UI shows, and takes an "s" for more than one.
+type CommitCount struct {
+	Kind  string `json:"kind"`
+	Count int    `json:"count"`
+}
+
+const (
+	kindTest         = "test"
+	kindFolderNew    = "new folder"
+	kindPrecondition = "precondition"
+	kindContainer    = "container"
+	kindRequirement  = "requirement"
+	kindBug          = "bug"
+)
+
+var folderKinds = map[string]string{
+	"folder_create": kindFolderNew,
+	"folder_rename": "renamed folder",
+	"folder_delete": "deleted folder",
+}
+
+// commitKinds is the order Counts lists the kinds in.
+var commitKinds = []string{
+	kindTest, kindFolderNew, folderKinds["folder_rename"], folderKinds["folder_delete"],
+	kindPrecondition, kindContainer, kindRequirement, kindBug,
+}
+
+func (r *CommitResult) succeed(kind, key string) {
+	r.Succeeded = append(r.Succeeded, key)
+	if r.kinds == nil {
+		r.kinds = map[string]string{}
+	}
+	r.kinds[key] = kind
 }
 
 // SkippedCommit is one pending row the current backend cannot commit because
@@ -132,17 +172,25 @@ func (e *Engine) CommitChangesForIDs(ctx context.Context, profileID, projectKey 
 // succeed in two passes of a commit: a new Test is created, then its folder
 // move or field edits go out under the real key. Succeeded is a set of Test
 // keys, and the UI counts it, so a key listed twice counted the Test twice
-// (#263).
+// (#263). Counts is filled in from what is left.
 func succeededOnce(r CommitResult, err error) (CommitResult, error) {
 	seen := make(map[string]bool, len(r.Succeeded))
+	perKind := map[string]int{}
 	keys := r.Succeeded[:0]
 	for _, k := range r.Succeeded {
 		if !seen[k] {
 			seen[k] = true
 			keys = append(keys, k)
+			perKind[r.kinds[k]]++
 		}
 	}
 	r.Succeeded = keys
+	r.Counts = []CommitCount{}
+	for _, kind := range commitKinds {
+		if n := perKind[kind]; n > 0 {
+			r.Counts = append(r.Counts, CommitCount{Kind: kind, Count: n})
+		}
+	}
 	return r, err
 }
 
@@ -902,7 +950,7 @@ testLoop:
 				})
 				continue
 			}
-			result.Succeeded = append(result.Succeeded, testKey)
+			result.succeed(kindTest, testKey)
 
 			// Selective commit: our PUT just advanced this Test's remote `updated`,
 			// so any of its OTHER pending edits (not in this commit) would now look
@@ -1115,7 +1163,7 @@ func (e *Engine) commitRuns(ctx context.Context, profileID string, rows []testre
 			result.Failed = append(result.Failed, FailedCommit{TestKey: testKey, Error: "the backend accepted the result but local cleanup failed: " + err.Error()})
 			continue
 		}
-		result.Succeeded = append(result.Succeeded, testKey)
+		result.succeed(kindTest, testKey)
 	}
 }
 
@@ -1192,7 +1240,7 @@ func (e *Engine) commitRunDefects(ctx context.Context, profileID string, rows []
 			result.Failed = append(result.Failed, FailedCommit{TestKey: testKey, Error: "Xray accepted the defect update but local cleanup failed: " + err.Error()})
 			continue
 		}
-		result.Succeeded = append(result.Succeeded, testKey)
+		result.succeed(kindTest, testKey)
 	}
 }
 
@@ -1230,7 +1278,7 @@ func (e *Engine) commitRunComments(ctx context.Context, profileID string, rows [
 			result.Failed = append(result.Failed, FailedCommit{TestKey: testKey, Error: "Xray accepted the comment but local cleanup failed: " + err.Error()})
 			continue
 		}
-		result.Succeeded = append(result.Succeeded, testKey)
+		result.succeed(kindTest, testKey)
 	}
 }
 
@@ -1281,7 +1329,7 @@ func (e *Engine) commitRequirements(ctx context.Context, profileID string, rows 
 			result.Failed = append(result.Failed, FailedCommit{TestKey: testKey, Error: "Jira updated links but local cleanup failed: " + err.Error()})
 			continue
 		}
-		result.Succeeded = append(result.Succeeded, testKey)
+		result.succeed(kindTest, testKey)
 	}
 }
 
@@ -1314,7 +1362,7 @@ func (e *Engine) commitRequirementEdits(ctx context.Context, profileID string, r
 			result.Failed = append(result.Failed, FailedCommit{TestKey: key, Error: "Jira accepted requirement update but local cleanup failed: " + err.Error()})
 			continue
 		}
-		result.Succeeded = append(result.Succeeded, key)
+		result.succeed(kindRequirement, key)
 	}
 }
 
@@ -1331,7 +1379,7 @@ func (e *Engine) commitRequirementDeletes(ctx context.Context, profileID string,
 			result.Failed = append(result.Failed, FailedCommit{TestKey: c.EntityKey, Error: "Jira deleted requirement but local cleanup failed: " + err.Error()})
 			continue
 		}
-		result.Succeeded = append(result.Succeeded, c.EntityKey)
+		result.succeed(kindRequirement, c.EntityKey)
 	}
 }
 
@@ -1475,7 +1523,7 @@ func (e *Engine) commitBugCreates(ctx context.Context, profileID string, rows []
 			result.Failed = append(result.Failed, FailedCommit{TestKey: key, Error: "Jira created the bug but local cleanup failed: " + err.Error()})
 			continue
 		}
-		result.Succeeded = append(result.Succeeded, key)
+		result.succeed(kindBug, key)
 	}
 }
 
@@ -1517,7 +1565,7 @@ func (e *Engine) commitRequirementCreates(ctx context.Context, profileID string,
 			result.Failed = append(result.Failed, FailedCommit{TestKey: key, Error: "Jira created the requirement but local cleanup failed: " + err.Error()})
 			continue
 		}
-		result.Succeeded = append(result.Succeeded, key)
+		result.succeed(kindRequirement, key)
 	}
 }
 
@@ -1541,7 +1589,7 @@ func (e *Engine) commitComments(ctx context.Context, profileID string, rows []te
 			result.Failed = append(result.Failed, FailedCommit{TestKey: c.EntityKey, Error: "Jira accepted the comment but local cleanup failed: " + err.Error()})
 			continue
 		}
-		result.Succeeded = append(result.Succeeded, c.EntityKey)
+		result.succeed(kindTest, c.EntityKey)
 	}
 }
 
@@ -1566,7 +1614,7 @@ func (e *Engine) commitReviews(ctx context.Context, profileID string, rows []tes
 			result.Failed = append(result.Failed, FailedCommit{TestKey: c.EntityKey, Error: "Jira accepted the review but local cleanup failed: " + err.Error()})
 			continue
 		}
-		result.Succeeded = append(result.Succeeded, c.EntityKey)
+		result.succeed(kindTest, c.EntityKey)
 	}
 }
 
@@ -1706,7 +1754,7 @@ func (e *Engine) commitTestCreates(ctx context.Context, profileID, projectKey st
 			result.Failed = append(result.Failed, FailedCommit{TestKey: key, Error: "Jira created test but local cleanup failed: " + err.Error()})
 			continue
 		}
-		result.Succeeded = append(result.Succeeded, key)
+		result.succeed(kindTest, key)
 	}
 }
 
@@ -1806,7 +1854,7 @@ func (e *Engine) commitFolderCreates(ctx context.Context, profileID, projectKey 
 			result.Failed = append(result.Failed, FailedCommit{TestKey: c.EntityKey, Error: "Jira accepted folder change but local cleanup failed: " + err.Error()})
 			continue
 		}
-		result.Succeeded = append(result.Succeeded, c.EntityKey)
+		result.succeed(kindFolderNew, c.EntityKey)
 		createdCount++
 	}
 
@@ -1883,7 +1931,7 @@ func (e *Engine) commitFolders(ctx context.Context, profileID, projectKey string
 			result.Failed = append(result.Failed, FailedCommit{TestKey: c.EntityKey, Error: "Jira accepted folder change but local cleanup failed: " + err.Error()})
 			continue
 		}
-		result.Succeeded = append(result.Succeeded, c.EntityKey)
+		result.succeed(folderKinds[c.EntityType], c.EntityKey)
 	}
 }
 
@@ -1945,7 +1993,7 @@ func (e *Engine) commitPreconditionCreates(ctx context.Context, profileID, proje
 		if key == "" {
 			key = c.EntityKey
 		}
-		result.Succeeded = append(result.Succeeded, key)
+		result.succeed(kindPrecondition, key)
 		processed = true
 	}
 	return processed
@@ -2023,7 +2071,7 @@ func (e *Engine) commitPreconditionEdits(ctx context.Context, profileID string, 
 			})
 			continue
 		}
-		result.Succeeded = append(result.Succeeded, key)
+		result.succeed(kindPrecondition, key)
 	}
 }
 
@@ -2046,7 +2094,7 @@ func (e *Engine) commitPreconditionDeletes(ctx context.Context, profileID string
 			})
 			continue
 		}
-		result.Succeeded = append(result.Succeeded, c.EntityKey)
+		result.succeed(kindPrecondition, c.EntityKey)
 	}
 }
 
@@ -2074,7 +2122,7 @@ func (e *Engine) commitContainerCreates(ctx context.Context, profileID string, c
 			})
 			continue
 		}
-		result.Succeeded = append(result.Succeeded, key)
+		result.succeed(kindContainer, key)
 	}
 	return processed
 }
@@ -2142,7 +2190,7 @@ func (e *Engine) commitMemberships(ctx context.Context, profileID string, rows [
 			})
 			continue
 		}
-		result.Succeeded = append(result.Succeeded, key)
+		result.succeed(kindContainer, key)
 	}
 }
 
@@ -2450,6 +2498,6 @@ func (e *Engine) commitReqReqLinks(ctx context.Context, profileID string, rows [
 			result.Failed = append(result.Failed, FailedCommit{TestKey: fromKey, Error: "Jira updated req links but local cleanup failed: " + err.Error()})
 			continue
 		}
-		result.Succeeded = append(result.Succeeded, fromKey)
+		result.succeed(kindRequirement, fromKey)
 	}
 }

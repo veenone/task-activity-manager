@@ -10,6 +10,13 @@ import { CommitProgress } from "./CommitProgress";
 import { formatComponentsValue } from "../lib/components";
 import { discardAsksFirst } from "../lib/pendingDiscard";
 
+// committedItems is "5 tests", or "7 items (5 tests, 2 new folders)" when a
+// commit pushed more than one kind.
+function committedItems(r: CommitResult): string {
+  const parts = (r.counts ?? []).map((c) => `${c.count} ${c.kind}${c.count === 1 ? "" : "s"}`);
+  return parts.length === 1 ? parts[0] : `${r.succeeded.length} items (${parts.join(", ")})`;
+}
+
 interface Props {
   changes: PendingChange[];
   onDiscard: (id: number) => Promise<void> | void;
@@ -121,8 +128,7 @@ export function PendingChangesModal({
           <div className="commit-result">
             {lastResult!.succeeded.length > 0 && (
               <p className="ok-text" role="status">
-                <span aria-hidden="true">✓</span> Committed {lastResult!.succeeded.length}{" "}
-                {lastResult!.succeeded.length === 1 ? "test" : "tests"} to Jira.
+                <span aria-hidden="true">✓</span> Committed {committedItems(lastResult!)} to Jira.
               </p>
             )}
             {lastResult!.conflicted.length > 0 && (

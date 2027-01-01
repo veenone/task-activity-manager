@@ -85,7 +85,7 @@ func (e *Engine) commitIterations(ctx context.Context, profileID string, rows []
 			result.Failed = append(result.Failed, FailedCommit{TestKey: identity.testKey, Error: "backend accepted the parameterized result but local cleanup failed: " + err.Error()})
 			continue
 		}
-		result.Succeeded = append(result.Succeeded, identity.testKey)
+		result.succeed(kindTest, identity.testKey)
 	}
 }
 

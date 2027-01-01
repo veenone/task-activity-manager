@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -73,6 +74,9 @@ func TestCommitImportedAllureFile(t *testing.T) {
 	}
 	if created != 5 || len(res.Created) != 5 {
 		t.Fatalf("created %d issues, reported %d, want 5 (failed %+v)", created, len(res.Created), res.Failed)
+	}
+	if want := []syncer.CommitCount{{Kind: "test", Count: 5}, {Kind: "new folder", Count: 2}}; !slices.Equal(res.Counts, want) {
+		t.Errorf("counts = %v, want %v", res.Counts, want)
 	}
 	if steps != 10 {
 		t.Errorf("%d steps written, want 10", steps)

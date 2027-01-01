@@ -20,6 +20,12 @@ The version is single-sourced in `wails.json` (`info.productVersion`).
 - **Import tests** can map a requirements column, and reads CSV files separated
   by semicolons.
 
+### Changed
+
+- The message after a commit says what was committed, for example
+  "Committed 7 items (5 tests, 2 new folders) to Jira". It counted everything as
+  tests before.
+
 ### Fixed
 
 - Opening a test that is not in Jira yet no longer blanks the window when the
